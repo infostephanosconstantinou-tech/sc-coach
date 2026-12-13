@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<!-- The policy stays with the document after the app is written into it. frame-ancestors cannot be set from a meta tag. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' https://fzmxoduyehcipgkughpn.supabase.co wss://fzmxoduyehcipgkughpn.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'">
+<title>SC</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+:root { --bg: #000; --card: #121316; --line: #2a2c31; --ink: #f2f3f5; --mut: #9aa0a8; --acc: #e8ff47; --acc-ink: #10120a; --bad: #ff8a80; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 Commissioner, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#ld { max-width: 420px; margin: 0 auto; padding: 12vh 20px 40px; }
+.ld-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+.ld-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.ld-mark { font-weight: 800; background: var(--acc); color: var(--acc-ink); border-radius: 10px; padding: 4px 10px; }
+h1 { font-size: 22px; line-height: 1.2; margin: 0 0 6px; font-weight: 800; }
+p { margin: 0 0 12px; }
+.ld-mut { color: var(--mut); }
+.ld-warn { color: var(--bad); font-weight: 600; }
+label { display: block; font-size: 14px; color: var(--mut); margin: 0 0 12px; }
+input[type=email], input[type=password] { display: block; width: 100%; margin-top: 6px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: #000; color: var(--ink); font: inherit; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.ld-check { display: flex; gap: 10px; align-items: center; color: var(--ink); font-size: 15px; }
+.ld-check input { width: 20px; height: 20px; accent-color: var(--acc); }
+button { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--acc); color: var(--acc-ink); font: inherit; font-weight: 700; cursor: pointer; }
+button[disabled] { opacity: .6; cursor: default; }
+button.ld-danger { background: var(--bad); }
+.ld-links { margin-top: 16px; font-size: 14px; text-align: center; }
+a { color: var(--mut); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="ld">
+  <section class="ld-card" data-panel="login" hidden>
+    <div class="ld-top"><div><h1 data-t="title"></h1><p class="ld-mut" data-t="sub"></p></div><div class="ld-mark" aria-hidden="true">SC</div></div>
+    <form id="ld-login" autocomplete="on" novalidate>
+      <label><span data-t="email"></span><input id="ld-email" type="email" inputmode="email" autocomplete="username"></label>
+      <label><span data-t="code"></span><input id="ld-code" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>
+      <p class="ld-warn" id="ld-err" role="alert" hidden></p>
+      <button id="ld-go" type="submit" data-t="go"></button>
+    </form>
+    <p class="ld-links"><a href="?reset=1" data-t="linkReset"></a></p>
+  </section>
+  <section class="ld-card" data-panel="msg" hidden>
+    <h1 id="ld-msg-title"></h1><p class="ld-mut" id="ld-msg-sub"></p>
+    <button id="ld-retry" type="button" data-t="retry" hidden></button>
+    <p class="ld-links" id="ld-msg-back" hidden><a data-home data-t="back"></a></p>
+    <p class="ld-links" id="ld-msg-again" hidden><a id="ld-again" data-t="again"></a></p>
+    <p class="ld-links" id="ld-msg-open" hidden><a data-home target="_blank" rel="noopener" data-t="frameOpen"></a></p>
+  </section>
+  <section class="ld-card" data-panel="reset" hidden>
+    <h1 data-t="resetTitle"></h1><p class="ld-mut" data-t="resetSub"></p>
+    <p class="ld-warn" id="ld-reset-n" hidden></p>
+    <button id="ld-reset-ok" type="button" class="ld-danger" data-t="resetOk"></button>
+    <p class="ld-links"><a data-home data-t="back"></a></p>
+  </section>
+  <section class="ld-card" data-panel="out" hidden>
+    <h1 data-t="outTitle"></h1><p class="ld-mut" data-t="outSub"></p>
+    <p class="ld-warn" id="ld-out-n" hidden></p>
+    <label class="ld-check"><input id="ld-out-kart" type="checkbox"><span data-t="outKart"></span></label>
+    <label class="ld-check"><input id="ld-out-cache" type="checkbox"><span data-t="outCache"></span></label>
+    <button id="ld-out-ok" type="button" data-t="outOk"></button>
+    <p class="ld-links"><a data-home data-t="back"></a> · <a href="?reset=1" data-t="linkReset"></a></p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* ---------- every text of this page, in one table (a second language is a second table) ---------- */
+  var T = {
+    title: 'SC',
+    sub: 'Μπες με το email και τον κωδικό σου.',
+    email: 'Email',
+    code: 'Κωδικός (8 ψηφία)',
+    go: 'Σύνδεση',
+    going: 'Μπαίνεις…',
+    needEmail: 'Γράψε το email σου.',
+    needCode: 'Ο κωδικός είναι 8 ψηφία.',
+    badLogin: 'Λάθος email ή κωδικός. Δοκίμασε ξανά.',
+    offlineFirst: 'Χωρίς σύνδεση. Η πρώτη είσοδος σε αυτόν τον υπολογιστή θέλει ίντερνετ.',
+    notMember: 'Αυτός ο λογαριασμός δεν έχει πρόσβαση στο SC.',
+    tryLater: 'Κάτι δεν πήγε καλά ({n}). Δοκίμασε ξανά σε λίγο.',
+    loading: 'Κατεβαίνει το SC…',
+    loadingSub: 'Μόνο την πρώτη φορά σε αυτόν τον υπολογιστή.',
+    expired: 'Η σύνδεση έληξε. Μπες ξανά με τον κωδικό σου.',
+    offlineLoad: 'Χωρίς σύνδεση',
+    offlineLoadSub: 'Το SC δεν έχει κατέβει ακόμα σε αυτόν τον υπολογιστή. Θέλει ίντερνετ μία φορά.',
+    noBundle: 'Το SC δεν κατέβηκε',
+    noBundleSub: 'Δεν βρέθηκε έκδοση να κατέβει ({n}). Δοκίμασε ξανά σε λίγο.',
+    retry: 'Δοκίμασε ξανά',
+    again: 'Κατέβασε ξανά',
+    brokenCopy: 'Το αντίγραφο του SC σε αυτόν τον υπολογιστή είναι μισό',
+    brokenCopySub: 'Δεν ανοίγει όπως είναι και τώρα δεν κατέβηκε καινούριο. Τα δεδομένα σου δεν πειράχτηκαν. Με ίντερνετ, πάτα «Κατέβασε ξανά».',
+    stuck: 'Το SC δεν άνοιξε.',
+    frameTitle: 'Το SC δεν ανοίγει μέσα σε άλλη σελίδα',
+    frameSub: 'Για την ασφάλεια του λογαριασμού σου ανοίγει μόνο σε δική του καρτέλα.',
+    frameOpen: 'Άνοιξε το SC σε δική του καρτέλα',
+    tabTitle: 'Το SC είναι ήδη ανοιχτό σε άλλη καρτέλα',
+    tabSub: 'Συνέχισε εκεί. Ή κλείσε εκείνη την καρτέλα και πάτα «Δοκίμασε ξανά».',
+    toCoach: 'Ανοίγει η σελίδα του προπονητή…',
+    resetTitle: 'Καθάρισμα υπολογιστή',
+    resetSub: 'Σβήνει από αυτόν τον υπολογιστή τη σύνδεση, το τοπικό αντίγραφο των δεδομένων και την τηλεμετρία που έχει περαστεί εδώ. Ό,τι έχει ήδη σταλεί μένει στον λογαριασμό.',
+    resetWarn1: '1 αλλαγή δεν έχει σταλεί και θα χαθεί.',
+    resetWarnN: '{n} αλλαγές δεν έχουν σταλεί και θα χαθούν.',
+    resetOk: 'Καθάρισε αυτόν τον υπολογιστή',
+    resetDone: 'Ο υπολογιστής καθαρίστηκε',
+    resetDoneSub: 'Δεν έμεινε τίποτα από το SC εδώ.',
+    resetHalf: 'Δεν σβήστηκαν όλα',
+    resetHalfSub: 'Κλείσε κάθε άλλη καρτέλα του SC και δοκίμασε ξανά.',
+    outTitle: 'Αποσύνδεση;',
+    outSub: 'Για να ξαναμπείς θα χρειαστείς τον κωδικό σου.',
+    outWarn1: '1 αλλαγή δεν έχει σταλεί ακόμα. Θα σταλεί όταν ξαναμπείς.',
+    outWarnN: '{n} αλλαγές δεν έχουν σταλεί ακόμα. Θα σταλούν όταν ξαναμπείς.',
+    outKart: 'Σβήσε και τα τοπικά δεδομένα τηλεμετρίας',
+    outCache: 'Κοινός υπολογιστής: σβήσε και το τοπικό αντίγραφο των δεδομένων',
+    outOk: 'Αποσύνδεση',
+    outDone: 'Αποσυνδέθηκες',
+    outDoneSub: 'Ο υπολογιστής αυτός δεν έχει πια ανοιχτή σύνδεση.',
+    outNone: 'Δεν υπάρχει ανοιχτή σύνδεση',
+    outNoneSub: 'Κανείς δεν είναι συνδεδεμένος στο SC σε αυτόν τον υπολογιστή.',
+    linkReset: 'Κοινός υπολογιστής; Καθάρισέ τον',
+    back: 'Πίσω στο SC'
+  };
+
+  /* ---------- settings (public values only: the same address and public key as the coach page) ---------- */
+  var SB_URL = 'https://fzmxoduyehcipgkughpn.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ6bXhvZHV5ZWhjaXBna3VnaHBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1MTkxNDgsImV4cCI6MjEwOTA5NTE0OH0.YqlmBIwsucd_EElw-pcrWghf3LzAveIwgn6u4P20BaQ';
+  var COACH_PAGE = '../';          /* where the coach's page is, from this folder (mirror.sh can change it) */
+  var SHELL = 999;                    /* above every min_shell in use: only a row that asks for more shows «νέο APK» */
+  var MIN_HTML = 2000;
+  var DB = 'sc-loader', STORE = 'bundle', CUR = 'cur', KART_DB = 'sc-kart';
+  var ROLE_KEY = 'sc-loader-role';
+
+  var Q = new URLSearchParams(location.search);
+  /* This page without its query: works from any folder. Always ONE leading slash: a path that starts with two
+     («//other.example/…») would be read as another site's address by every link and location change made from it. */
+  var HOME = String(location.pathname).replace(/^[\/\\]{2,}/, function (m) { return m.charAt(0); });
+  var WATCH_MS = 6000;                /* an app written into the page that has not started after this gets a way out */
+  var T0 = performance.now();
+
+  var MARK = new RegExp('id="rc-' + 'data"[^>]*data-version="\\d+"');   /* the app's own version marker (spelled in two parts: this page holds nothing of the app) */
+  var AGAIN = HOME + '?fresh=1';      /* «Κατέβασε ξανά»: the app is downloaded again, his data stays */
+
+  /* ---------- small helpers ---------- */
+  /* A whole SC page: long enough, with the app's version marker, and closed. A download cut short, an error page of
+     a proxy or a half-written copy is none of these, and is neither stored nor run. */
+  function okBundle(html) {
+    return typeof html === 'string' && html.length >= MIN_HTML && MARK.test(html) && /<\/html>\s*$/i.test(html.slice(-64));
+  }
+  /* only addresses a person can be sent to: a web page, a mail, a phone number (never javascript:, data:, file:, blob:) */
+  function safeUrl(u) {
+    try { var x = new URL(String(u), location.href); return /^(https?|mailto|tel):$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; }
+  }
+  function $(id) { return document.getElementById(id); }
+  function txt(key, n) { return String(T[key] || '').replace('{n}', n === undefined ? '' : String(n)); }
+  var LS = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* unavailable */ } },
+    keys: function () { var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* unavailable */ } return out; }
+  };
+  function show(panel) {
+    var all = document.querySelectorAll('[data-panel]');
+    for (var i = 0; i < all.length; i++) all[i].hidden = all[i].getAttribute('data-panel') !== panel;
+  }
+  function message(kind, titleKey, subKey, opts) {
+    opts = opts || {};
+    $('ld-msg-title').textContent = txt(titleKey, opts.n);
+    $('ld-msg-sub').textContent = subKey ? txt(subKey, opts.n) : '';
+    $('ld-retry').hidden = !opts.retry;
+    $('ld-msg-back').hidden = !opts.back;
+    $('ld-msg-again').hidden = !opts.again;
+    $('ld-msg-open').hidden = !opts.open;
+    document.querySelector('[data-panel="msg"]').setAttribute('data-kind', kind);
+    show('msg');
+  }
+  function paintTexts() {
+    var els = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = txt(els[i].getAttribute('data-t'));
+    var homes = document.querySelectorAll('[data-home]');
+    for (var j = 0; j < homes.length; j++) homes[j].setAttribute('href', HOME);
+    $('ld-again').setAttribute('href', AGAIN);
+    document.title = T.title;
+  }
+  function pendingCount() {   /* the unsent changes of every account on this computer (rc-queue-<who>) */
+    var n = 0;
+    LS.keys().forEach(function (k) {
+      if (k && k.indexOf('rc-queue-') === 0) { var q = LS.get(k); if (q && typeof q === 'object') n += Object.keys(q).length; }
+    });
+    return n;
+  }
+
+  /* ---------- IndexedDB: the downloaded app (too big for localStorage) ---------- */
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore(STORE); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+      r.onblocked = function () { rej(new Error('blocked')); };
+    });
+  }
+  function kvGet(k) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var q = db.transaction(STORE).objectStore(STORE).get(k);
+        q.onsuccess = function () { db.close(); res(q.result); };
+        q.onerror = function () { db.close(); rej(q.error); };
+      });
+    });
+  }
+  function kvSet(k, v) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var t = db.transaction(STORE, 'readwrite');
+        if (v === null) t.objectStore(STORE).delete(k); else t.objectStore(STORE).put(v, k);
+        t.oncomplete = function () { db.close(); res(true); };
+        t.onerror = t.onabort = function () { db.close(); rej(t.error); };
+      });
+    });
+  }
+  function dropDb(name) {   /* → true when it is gone */
+    return new Promise(function (res) {
+      var done = false, end = function (ok) { if (!done) { done = true; res(ok); } };
+      try {
+        var r = indexedDB.deleteDatabase(name);
+        r.onsuccess = function () { end(true); };
+        r.onerror = function () { end(false); };
+        r.onblocked = function () { end(false); };
+      } catch (e) { end(false); }
+      setTimeout(function () { end(false); }, 4000);
+    });
+  }
+
+  /* ---------- network ---------- */
+  function http(method, url, token, body) {
+    return fetch(url, {
+      method: method,
+      headers: Object.assign({ apikey: SB_KEY, 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        if (!r.ok) { var err = new Error('http ' + r.status); err.status = r.status; throw err; }
+        return j;
+      });
+    });
+  }
+  /* the app's own session shape (Auth.pack): { access_token, refresh_token, expires_at, user: { id, email }, who } */
+  function pack(j, who) {
+    return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: { id: j.user && j.user.id, email: j.user && j.user.email }, who: who };
+  }
+  function token() {
+    var s = LS.get('rc-session');
+    if (!s || !s.access_token) { var e = new Error('no session'); e.status = 401; return Promise.reject(e); }
+    if (s.expires_at - Date.now() / 1000 >= 90) return Promise.resolve(s.access_token);
+    return http('POST', SB_URL + '/auth/v1/token?grant_type=refresh_token', null, { refresh_token: s.refresh_token }).then(function (j) {
+      var n = pack(j, s.who); LS.set('rc-session', n); return n.access_token;
+    });
+  }
+  /* The app is asked for only here, only with the token of an account that `members` answered for. */
+  function newest() {
+    return token().then(function (t) {
+      return http('GET', SB_URL + '/rest/v1/app_bundle?select=version,notes,min_shell&order=version.desc&limit=1', t).then(function (rows) {
+        var top = rows && rows[0];
+        if (!top || !(top.version > 0)) { var e = new Error('no bundle'); e.kind = 'nobundle'; throw e; }
+        return http('GET', SB_URL + '/rest/v1/app_bundle?select=version,html&version=eq.' + encodeURIComponent(top.version), t).then(function (full) {
+          var b = full && full[0];
+          if (!b || !okBundle(b.html)) { var e2 = new Error('short bundle'); e2.kind = 'nobundle'; throw e2; }
+          return { version: b.version | 0, html: b.html };
+        });
+      });
+    });
+  }
+
+  /* ---------- run the app inside this document ---------- */
+  function run(b, from) {
+    var pending = Promise.resolve();
+    window.__loader = { from: from, version: b.version, ms: Math.round(performance.now() - T0) };
+    /* A web shell: the app's own update check installs through it and «Άνοιξέ τη» reloads.
+       No reminders, health, actions or file methods: the app finds features by the method being there. */
+    window.RCNative = {
+      version: function () { return JSON.stringify({ shell: SHELL, name: 'web-1', bundle: b.version, ota: true, platform: 'web' }); },
+      installBundle: function (v, html) {
+        if (!((v | 0) > 0) || !okBundle(html)) return false;
+        pending = kvSet(CUR, { version: v | 0, html: html }).catch(function () { return false; });
+        return true;
+      },
+      reload: function () { pending.then(function () { location.reload(); }); },
+      openExternal: function (u) { var to = safeUrl(u); if (!to) return; try { window.open(to, '_blank', 'noopener'); } catch (e) { /* blocked */ } },
+      copy: function (t) { try { navigator.clipboard.writeText(String(t)); } catch (e) { /* not allowed */ } },
+      share: function (t) {
+        try { if (navigator.share) { navigator.share({ text: String(t) }).catch(function () {}); return; } navigator.clipboard.writeText(String(t)); } catch (e) { /* not allowed */ }
+      },
+      insets: function () { return '{"top":0,"bottom":0,"left":0,"right":0}'; }
+    };
+    /* the one absolute link of the app (the shells' font path) → the fonts beside this page */
+    var html = b.html.replace('href="/assets/www/assets/fonts/fonts.css"', 'href="assets/fonts/fonts.css"');
+    document.open(); document.write(html); document.close();
+    /* The copy looked whole but the app in it never started (a damaged script): one line with a way out, over the page. */
+    setTimeout(function () {
+      if (window.__rc || !document.body) return;
+      var bar = document.createElement('div'), a = document.createElement('a');
+      bar.id = 'ld-rescue'; bar.setAttribute('role', 'alert');
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;padding:14px 16px;background:#121316;color:#f2f3f5;border-top:1px solid #2a2c31;font:16px/1.4 system-ui,sans-serif;text-align:center';
+      bar.appendChild(document.createTextNode(txt('stuck') + ' '));
+      a.href = AGAIN; a.textContent = txt('again'); a.style.cssText = 'color:#e8ff47;font-weight:700';
+      bar.appendChild(a); document.body.appendChild(bar);
+    }, WATCH_MS);
+  }
+  function boot() {
+    var fresh = Q.get('fresh') === '1';
+    return kvGet(CUR).catch(function () { return null; }).then(function (cached) {
+      var good = !!cached && okBundle(cached.html);      /* a copy that is not a whole page is never run */
+      var broken = !!cached && !good;
+      if (good && !fresh) return run(cached, 'cache');
+      message('load', 'loading', 'loadingSub');
+      return newest().then(function (b) {
+        return kvSet(CUR, b).catch(function () { return false; }).then(function () {
+          if (fresh) { try { history.replaceState(null, '', HOME + location.hash); } catch (e) { /* keep the address */ } }
+          run(b, 'network');
+        });
+      }, function (e) {
+        if (good) {
+          if (fresh) { try { history.replaceState(null, '', HOME + location.hash); } catch (x) { /* keep the address */ } }
+          return run(cached, 'cache');
+        }
+        if (e.status === 400 || e.status === 401 || e.status === 403) { LS.del('rc-session'); return login(txt('expired')); }
+        if (broken) return message('err', 'brokenCopy', 'brokenCopySub', { again: true });
+        if (e.kind === 'nobundle' || e.status) return message('err', 'noBundle', 'noBundleSub', { retry: true, again: true, n: e.status || 0 });
+        return message('err', 'offlineLoad', 'offlineLoadSub', { retry: true });
+      });
+    });
+  }
+
+  /* ---------- sign-in: a member gets the app, the coach gets his page, anyone else stops here ---------- */
+  function toCoach() { message('load', 'toCoach'); location.replace(new URL(COACH_PAGE, location.href).href); }
+  function signIn(email, code) {
+    return http('POST', SB_URL + '/auth/v1/token?grant_type=password', null, { email: email, password: code }).then(function (j) {
+      var uid = j && j.user && j.user.id, at = j && j.access_token;
+      if (!uid || !at) { var e = new Error('login'); e.status = 400; throw e; }
+      var by = '&user_id=eq.' + encodeURIComponent(uid);
+      return http('GET', SB_URL + '/rest/v1/members?select=who' + by, at).then(function (m) {
+        var who = m && m[0] && m[0].who;
+        if (typeof who === 'string' && /^[a-z]{2,20}$/.test(who)) { LS.del(ROLE_KEY); LS.set('rc-session', pack(j, who)); return 'member'; }
+        return http('GET', SB_URL + '/rest/v1/coaches?select=user_id' + by, at).catch(function () { return null; }).then(function (c) {
+          if (c && c[0]) {
+            /* the coach page's own session shape (coach/index.html): he is signed in there without typing again */
+            LS.set('scc-session', { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: j.user.email });
+            LS.set('scc-email', j.user.email || email);
+            LS.set(ROLE_KEY, 'coach');
+            return 'coach';
+          }
+          http('POST', SB_URL + '/auth/v1/logout', at).catch(function () {});
+          var e = new Error('not a member'); e.kind = 'notmember'; throw e;
+        });
+      });
+    });
+  }
+  function login(msg) {
+    var err = $('ld-err');
+    err.textContent = msg || ''; err.hidden = !msg;
+    show('login');
+    try { $('ld-email').focus(); } catch (e) { /* not focusable yet */ }
+  }
+  function onLogin(ev) {
+    ev.preventDefault();
+    var email = $('ld-email').value.trim(), code = $('ld-code').value.trim(), go = $('ld-go'), err = $('ld-err');
+    var say = function (key, n) { err.textContent = txt(key, n); err.hidden = false; go.disabled = false; go.textContent = txt('go'); };
+    if (!email || email.indexOf('@') < 1) return say('needEmail');
+    if (!/^[0-9]{8}$/.test(code)) return say('needCode');
+    if (go.disabled) return;
+    go.disabled = true; go.textContent = txt('going'); err.hidden = true;
+    signIn(email, code).then(function (kind) {
+      $('ld-code').value = '';
+      if (kind === 'coach') return toCoach();
+      go.disabled = false; go.textContent = txt('go');
+      return boot();
+    }).catch(function (e) {
+      if (e.kind === 'notmember') return say('notMember');
+      if (e.status === 400 || e.status === 401 || e.status === 403 || e.status === 422) return say('badLogin');
+      if (e.status) return say('tryLater', e.status);
+      return say('offlineFirst');
+    });
+  }
+
+  /* End a session on the server too (its refresh token stops working), never for longer than 4 s and never in the way
+     of what follows: without a network the local part is still done. */
+  function serverOut(tokens) {
+    var calls = tokens.filter(Boolean).map(function (t) { return http('POST', SB_URL + '/auth/v1/logout', t).catch(function () {}); });
+    return Promise.race([Promise.all(calls), new Promise(function (r) { setTimeout(r, 4000); })]);
+  }
+  function freshToken(s) {   /* the app session's token, renewed when it ran out (an expired one signs nothing out) */
+    return token().catch(function () { return s && s.access_token; });
+  }
+
+  /* ---------- ?reset=1: nothing is cleared before the button ---------- */
+  function resetPage() {
+    var n = pendingCount(), w = $('ld-reset-n');
+    if (n) { w.textContent = n === 1 ? txt('resetWarn1') : txt('resetWarnN', n); w.hidden = false; }
+    show('reset');
+    $('ld-reset-ok').addEventListener('click', function () {
+      var b = $('ld-reset-ok'); if (b.disabled) return; b.disabled = true;
+      var coach = LS.get(ROLE_KEY) === 'coach', s = LS.get('rc-session'), cs = coach ? LS.get('scc-session') : null;
+      (s && s.access_token ? freshToken(s) : Promise.resolve(null)).then(function (t) {
+        return serverOut([t, cs && cs.access_token]);
+      }).then(function () {
+        LS.keys().forEach(function (k) { if (k && (k.indexOf('rc-') === 0 || (coach && k.indexOf('scc-') === 0))) LS.del(k); });
+        LS.del(ROLE_KEY);
+        return Promise.all([dropDb(DB), dropDb(KART_DB)]);
+      }).then(function (ok) {
+        if (ok[0] && ok[1]) message('done', 'resetDone', 'resetDoneSub', { back: true });
+        else message('err', 'resetHalf', 'resetHalfSub', { retry: true });
+      });
+    });
+  }
+
+  /* ---------- ?out=1: sign out of this computer, optionally with the local telemetry ---------- */
+  function outPage() {
+    var s = LS.get('rc-session');
+    if (!s || !s.access_token) return message('done', 'outNone', 'outNoneSub', { back: true });
+    var n = pendingCount(), w = $('ld-out-n');
+    if (n) { w.textContent = n === 1 ? txt('outWarn1') : txt('outWarnN', n); w.hidden = false; }
+    show('out');
+    $('ld-out-ok').addEventListener('click', function () {
+      var b = $('ld-out-ok'); if (b.disabled) return; b.disabled = true;
+      var kart = $('ld-out-kart').checked, cache = $('ld-out-cache').checked;
+      freshToken(s).then(function (t) { return serverOut([t]); }).then(function () {
+        LS.del('rc-session');
+        /* a shared PC: the copy of the data the app keeps for starting without a network (rc-cache-<who>…) goes too;
+           changes not sent yet (rc-queue-…) stay, they are sent at the next sign-in */
+        if (cache) LS.keys().forEach(function (k) { if (k && k.indexOf('rc-cache-') === 0) LS.del(k); });
+        return kart ? dropDb(KART_DB) : true;
+      }).then(function () { message('done', 'outDone', 'outDoneSub', { back: true }); });
+    });
+  }
+
+  /* ---------- one tab only: two tabs of one origin lose each other's unsent changes ---------- */
+  function oneTab() {   /* → true (ours, held while this page lives) | false (another tab has it) | null (no Web Locks here) */
+    if (!navigator.locks || typeof navigator.locks.request !== 'function') return Promise.resolve(null);
+    return new Promise(function (res) {
+      try {
+        navigator.locks.request('sc-app', { ifAvailable: true }, function (lock) {
+          if (!lock) { res(false); return undefined; }
+          res(true);
+          return new Promise(function () {});
+        }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  }
+
+  /* ---------- start ---------- */
+  paintTexts();
+  /* Never inside a frame: a page that shows SC in a frame could lay its own buttons over it (the policy's
+     frame-ancestors cannot be set from a meta tag, so the page checks for itself). Nothing is read or started. */
+  var framed = true;
+  try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (framed) { message('frame', 'frameTitle', 'frameSub', { open: true }); return; }
+  $('ld-login').addEventListener('submit', onLogin);
+  $('ld-retry').addEventListener('click', function () { location.reload(); });
+  oneTab().then(function (mine) {
+    if (mine === false) return message('tab', 'tabTitle', 'tabSub', { retry: true });
+    if (Q.get('reset') === '1') return resetPage();
+    if (Q.get('out') === '1') return outPage();
+    if (LS.get('rc-session')) return boot();
+    if (LS.get(ROLE_KEY) === 'coach' && LS.get('scc-session')) return toCoach();
+    return login('');
+  });
+})();
+</script>
+</body>
+</html>
