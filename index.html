@@ -39,6 +39,7 @@ p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .btn { appearance: none; border: 0; border-radius: 999px; padding: 11px 18px; background: var(--pit); color: var(--pit-ink); font-weight: 700; cursor: pointer; min-height: 44px; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--edge); }
+a.btn.tele-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; font-size: 15px; }
 .btn:disabled { opacity: .5; }
 .link { appearance: none; background: none; border: 0; color: var(--pit); font-weight: 600; padding: 6px 0; cursor: pointer; }
 label { display: grid; gap: 6px; font-size: 14px; color: var(--ink2); }
@@ -69,6 +70,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .laps .b { color: var(--best); font-weight: 700; }
 .note { border-left: 3px solid var(--warn); padding: 6px 0 6px 10px; display: grid; gap: 2px; }
 .note .kind { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--warn); font-weight: 700; }
+.note.db { border-left-color: var(--pit); margin: 8px 0; } .note.db .kind { color: var(--pit); }
 .tbl { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--edge); white-space: nowrap; }
@@ -469,7 +471,7 @@ const Auth = {
     if (this.s.expires_at - 60 < Date.now() / 1000) await this.token('refresh_token', { refresh_token: this.s.refresh_token });
     return this.s.access_token;
   },
-  out() { this.s = null; LS.del('scc-session'); },
+  out() { this.s = null; LS.del('scc-session'); try { ['sc-coach-list', 'sc-coach-ktrace'].forEach(n => indexedDB.deleteDatabase(n)); } catch (e) {} },   // the Τηλεμετρία's copy on this device (tele.html) goes with the sign-in
 };
 async function api(path, opts = {}) {
   const tok = await Auth.fresh();
@@ -513,7 +515,8 @@ async function load() {
   S.busy = true; S.err = ''; render();
   try {
     const [kart, coach, settings] = await Promise.all([pageAll('kart'), pageAll('coach'), api('/rest/v1/docs?select=id,data&collection=eq.settings&id=eq.kart')]);
-    S.sessions = kart.map(r => Object.assign({ _id: r.id }, r.data, { a: analyse(r.data.lapTimes) })).filter(k => k.date)
+    const kartIds = new Set(kart.map(r => r.id));   // SC PC release 1: a twin of an imported session (dupOf) is hidden while its keeper exists
+    S.sessions = kart.map(r => Object.assign({ _id: r.id }, r.data, { a: analyse(r.data.lapTimes) })).filter(k => k.date && !k.rival && !(k.dupOf && kartIds.has(k.dupOf)))   // SC v83: an opponent's session (rival: true) is never his
       .sort((x, y) => (y.date + (y.time || '')).localeCompare(x.date + (x.time || '')));
     S.karts = ((settings[0] || {}).data || {}).karts || {};
     const byId = Object.fromEntries(coach.map(r => [r.id, r.data]));
@@ -540,8 +543,12 @@ function viewLogin(msg) {
 }
 function head() {
   return `<div class="top"><div><h1>Στέφανος · Karting</h1><p class="muted small">${S.sessions.length.toLocaleString('el-GR')} sessions από το Race Studio</p></div><button class="link" id="refresh" aria-label="Ανανέωση">${S.busy ? 'Φορτώνει…' : 'Ανανέωση'}</button></div>
-    ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}`;
+    ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}
+    <a class="btn ghost tele-btn" href="tele.html#kart/data">Τηλεμετρία: γραφήματα και χάρτης ›</a>`;
 }
+/* SC Coach → Τηλεμετρία (tele.html beside this page, built by coach/build_tele.py from SC's own telemetry files): every
+   session the PC put up (fx + trace), read-only, on the phone and on a computer. Same sign-in (scc-session). */
+const hasTele = k => !!(k && k.fx && k.fx.sid && k.trace);
 function weightCard() {
   const W = S.weight; if (!W.length) return '';
   const last = W[W.length - 1], wk = W.filter(x => x.d <= addD(last.d, -7)).pop();
@@ -580,7 +587,9 @@ function racePrep(r) {
 }
 function racesCard() {
   if (!S.races.length) return '';
-  return `<section class="card"><h2>Αγώνες</h2><div class="races">${S.races.map(r => `<div class="race"><b>${esc(dm(r.d))}</b> · ${esc(r.name || KART[r.kart] || '')}<br><span class="muted small">${esc(r.track || '')}${r.time ? ` · ${esc(r.time)}` : ''}${r.min ? ` · ελάχιστο ${esc(r.min)} kg` : ''}</span>${r.kart ? racePrep(r) : ''}</div>`).join('')}</div></section>`;
+  // SC v108 writes coach/races from the plan: label = SC's name of the layout, track = the stored name his laps have there (what
+  // racePrep matches), guess = the race's layout is not written yet, so it is the one he drove last
+  return `<section class="card"><h2>Αγώνες</h2><div class="races">${S.races.map(r => `<div class="race"><b>${esc(dm(r.d))}</b> · ${esc(r.name || KART[r.kart] || '')}<br><span class="muted small">${esc(r.label || r.track || '')}${r.time ? ` · ${esc(r.time)}` : ''}${r.min ? ` · ελάχιστο ${esc(r.min)} kg` : ''}</span>${r.guess ? `<br><span class="muted small">Η διάταξη του αγώνα δεν έχει γραφτεί: οι χρόνοι είναι της ${esc(r.track)}, όπου οδήγησε τελευταία.</span>` : ''}${r.kart ? racePrep(r) : ''}</div>`).join('')}</div></section>`;
 }
 function kartChips() {
   const ks = [['all', 'Όλα'], ['iame', 'IAME'], ['rotax', 'Rotax']];
@@ -588,13 +597,24 @@ function kartChips() {
 }
 function notesFor(d) { return S.notes.filter(n => n.d === d); }
 function noteHtml(n) { return `<div class="note"><span class="kind">${esc(KIND[n.kind] || 'Σημείωση')}${n.d ? ` · ${esc(dm(n.d))}` : ''}</span><span>${esc(n.text)}</span><small class="muted">${esc(hm(n.at))}</small></div>`; }
+/* v82 (research item 2): the debrief Stefanos writes in SC after a session (kart/<id>.debrief {feel 1–5, good, change, at}),
+   in his own words, on the session and to the engineer, as in SC (31-kart.js kDebriefText / kDebriefHtml) */
+const FEEL = ['', 'Χάλια', 'Μέτρια', 'Εντάξει', 'Καλά', 'Τέλεια'];
+const hasDebrief = k => !!(k.debrief && (k.debrief.feel || k.debrief.good || k.debrief.change));
+const debriefText = db => !db || !(db.feel || db.good || db.change) ? '' : [db.feel ? `αίσθηση ${db.feel}/5` : '', db.good ? `δούλεψε: ${db.good}` : '', db.change ? `αλλάζω: ${db.change}` : ''].filter(Boolean).join(' · ');
+function debriefHtml(k) {
+  if (!hasDebrief(k)) return '';
+  const db = k.debrief;
+  return `<div class="note db"><span class="kind">Debrief του Στέφανου</span>${db.feel ? `<span>Αίσθηση ${esc(String(db.feel))}/5${FEEL[db.feel] ? `, ${esc(FEEL[db.feel])}` : ''}</span>` : ''}${db.good ? `<span>Δούλεψε: ${esc(db.good)}</span>` : ''}${db.change ? `<span>Στο επόμενο: ${esc(db.change)}</span>` : ''}</div>`;
+}
 function sessHtml(k) {
   const a = k.a, setup = k.setup ? Object.entries({ gear: 'γρανάζια', jet: 'ζιγκλέρ', pc: 'κρύα', ph: 'ζεστή', tyres: 'λάστιχα', air: 'αέρας °' }).filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '';
-  return `<details class="sess"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${a ? `${a.L.length} γύροι` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
+  return `<details class="sess"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${a ? `${a.L.length} γύροι` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) ? ' · debrief' : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
+    ${debriefHtml(k)}
     ${a ? `<p class="small">Μέσος καθαρών <span class="t">${lapFmt(a.avg)}</span> · σταθερότητα <span class="t">±${f3(a.sd)}</span></p>
     <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}">${i + 1}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
     ${verdict(k)}
-    ${k.trace ? `<button class="btn" data-trace="${esc(k._id)}">Δεδομένα: γράφημα, sectors, χάρτης</button>` : ''}
+    ${hasTele(k) ? `<a class="btn tele-btn" href="tele.html#kart/data/${encodeURIComponent(k._id)}">Τηλεμετρία του session</a>` : k.trace ? `<button class="btn" data-trace="${esc(k._id)}">Δεδομένα: γράφημα, sectors, χάρτης</button>` : ''}
     ${a && a.fake.some(Boolean) ? '<p class="muted small">Διαγραμμένος: γύρος που έκοψε το beacon, δεν μετράει.</p>' : ''}
     ${setup ? `<p class="small muted">Setup: ${esc(setup)}</p>` : ''}
     <form class="sedit" data-sid="${esc(k._id)}"><div class="row">${SETUP_F.map(([f, t]) => `<label>${t}<input name="${f}" value="${esc((k.setup || {})[f] || '')}"></label>`).join('')}</div>
@@ -689,7 +709,7 @@ function engAns(a) {
     ${a.watch ? `<h3>Στο επόμενο session</h3><p>${esc(a.watch)}</p>` : ''}<button class="btn ghost" data-engkeep="1">Κράτα το ως σημείωση</button></div>`;
 }
 function engSessions(kart) {
-  return S.sessions.filter(k => k.kart === kart && k.a).slice(0, 6).map(k => ({ date: k.date, track: trackLabel(k.track), kart: KART[k.kart], cond: k.cond || '', air: k.setup && k.setup.air, best: +k.a.best.toFixed(3), avg: k.a.clean.length > 1 ? +k.a.avg.toFixed(3) : null, sd: k.a.clean.length > 2 ? +k.a.sd.toFixed(3) : null, laps: k.a.L.length, setup: k.setup ? SETUP_F.filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '', corner: k.corner || '', note: k.note && k.note !== 'από Race Studio' ? k.note : '' }));
+  return S.sessions.filter(k => k.kart === kart && k.a).slice(0, 6).map(k => ({ date: k.date, track: trackLabel(k.track), kart: KART[k.kart], cond: k.cond || '', air: k.setup && k.setup.air, best: +k.a.best.toFixed(3), avg: k.a.clean.length > 1 ? +k.a.avg.toFixed(3) : null, sd: k.a.clean.length > 2 ? +k.a.sd.toFixed(3) : null, laps: k.a.L.length, setup: k.setup ? SETUP_F.filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '', corner: k.corner || '', note: [debriefText(k.debrief) ? `debrief: ${debriefText(k.debrief)}` : '', k.note && k.note !== 'από Race Studio' ? k.note : ''].filter(Boolean).join(' · ') }));
 }
 function viewNotes(dayPreset) {
   const days = [...new Set(S.sessions.map(k => k.date))].slice(0, 30), races = S.races.map(r => r.d);

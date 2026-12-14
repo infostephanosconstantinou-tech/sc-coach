@@ -506,9 +506,9 @@ a { color: var(--mut); }
       }).then(function () {
         LS.keys().forEach(function (k) { if (k && (k.indexOf('rc-') === 0 || (coach && k.indexOf('scc-') === 0))) LS.del(k); });
         LS.del(ROLE_KEY);
-        return Promise.all([dropDb(DB), dropDb(KART_DB)]);
+        return Promise.all([dropDb(DB), dropDb(KART_DB)].concat(coach ? [dropDb('sc-coach-list'), dropDb('sc-coach-ktrace')] : []));   /* the coach's Τηλεμετρία copy (coach/tele.html) */
       }).then(function (ok) {
-        if (ok[0] && ok[1]) message('done', 'resetDone', 'resetDoneSub', { back: true });
+        if (ok.every(Boolean)) message('done', 'resetDone', 'resetDoneSub', { back: true });
         else message('err', 'resetHalf', 'resetHalfSub', { retry: true });
       });
     });
