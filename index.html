@@ -84,6 +84,32 @@ td.r, th.r { text-align: right; }
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(11,13,14,.96); border-top: 1px solid var(--edge); display: flex; justify-content: center; gap: 4px; padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
 nav.tabs button { appearance: none; background: none; border: 0; color: var(--ink3); padding: 8px 4px; font-size: 14px; border-radius: 12px; font-weight: 600; flex: 1; max-width: 140px; min-height: 44px; cursor: pointer; }
 nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
+/* «Οδηγός» (14/12/2026): the first-open walkthrough over the real page, then «Οι ερωτήσεις σου» */
+.hd-acts { display: flex; gap: 8px; }
+.hd-acts .btn { flex: 1 1 0; min-width: 0; padding: 9px 10px; font-size: 15px; }
+#gd { position: fixed; inset: 0; z-index: 50; }
+#gd .gd-hole { position: fixed; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(3,5,6,.78); border: 2px solid var(--pit); pointer-events: none; }
+#gd .gd-hole.none { left: 50%; top: 40%; width: 0; height: 0; border: 0; }
+#gd .gd-card { position: fixed; left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; background: var(--board); border: 1px solid var(--pit); border-radius: 18px; padding: 16px; display: grid; gap: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+#gd .gd-card.at-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+#gd .gd-card.at-top { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+#gd .gd-card.at-mid { top: 50%; transform: translate(-50%, -50%); }
+#gd .gd-step { font-size: 13px; color: var(--pit); font-weight: 700; letter-spacing: .04em; }
+#gd h2 { margin: 0; font-size: 19px; }
+#gd p { font-size: 15px; line-height: 1.5; color: var(--ink); }
+#gd .gd-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+#gd .gd-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--edge); }
+#gd .gd-dots i.on { background: var(--pit); }
+#gd .gd-nav { display: flex; gap: 8px; align-items: center; }
+#gd .gd-nav .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 11px 10px; }
+#gd .gd-skip { flex: none; min-height: 44px; padding: 6px 8px; }
+.iq { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.iq legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.iq legend small { display: block; font-weight: 400; color: var(--ink3); font-size: 13px; }
+.iq-list { display: grid; gap: 8px; }
+.iq-asked ul { margin: 4px 0 6px; padding-left: 18px; }
+.reply { border-left: 3px solid var(--pit); padding: 4px 0 4px 10px; white-space: pre-wrap; }
+.reply small { display: block; color: var(--ink3); font-size: 12px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 /* TR-CSS:begin */
@@ -158,6 +184,7 @@ nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
   <button data-tab="eng">Μηχανικός</button>
   <button data-tab="chat">Chat</button>
 </nav>
+<div id="gd" hidden></div>
 <script>
 'use strict';
 /* SC Coach — Stefanos' karting for his coach (Dimos), 05/11/2026. Source: race-coach/coach/index.html.
@@ -513,6 +540,7 @@ function analyse(laps) {
 const S = { tab: LS.get('scc-tab', 'days'), sessions: [], karts: {}, races: [], notes: [], chat: { sent: [], replies: [] }, weight: [], survey: null, days: 12, kart: 'all', err: '', busy: false };
 async function load() {
   S.busy = true; S.err = ''; render();
+  const gen = surveyGen;   // a write of coach/survey-dimos started or ended while this read was out: keep the page's newer copy
   try {
     const [kart, coach, settings] = await Promise.all([pageAll('kart'), pageAll('coach'), api('/rest/v1/docs?select=id,data&collection=eq.settings&id=eq.kart')]);
     const kartIds = new Set(kart.map(r => r.id));   // SC PC release 1: a twin of an imported session (dupOf) is hidden while its keeper exists
@@ -523,11 +551,13 @@ async function load() {
     S.races = ((byId.races || {}).races || []).filter(r => r.d >= new Date(Date.now() - 864e5).toISOString().slice(0, 10));
     S.chat = Object.assign({ sent: [], replies: [] }, byId['chat-dimos'] || {});
     S.weight = ((byId.weight || {}).series || []).filter(x => x && x.kg);
-    S.survey = byId['survey-dimos'] || null;
+    const sv = byId['survey-dimos'] || null, n = x => ((x && x.sent) || []).length;
+    if (gen === surveyGen && !(S.survey && n(S.survey) > n(sv))) S.survey = sv;
     S.raw = Object.fromEntries(kart.map(r => [r.id, r.data])); S.settings = ((settings[0] || {}).data) || {};
     S.notes = coach.filter(r => r.id.startsWith('n-')).map(r => Object.assign({ _id: r.id }, r.data)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
   } catch (e) { if (e.message !== 'auth') S.err = 'Δεν φόρτωσαν τα δεδομένα. Έλεγξε τη σύνδεση και ξαναδοκίμασε.'; }
   S.busy = false; render();
+  guideCheck();
 }
 
 /* ---------- views ---------- */
@@ -544,7 +574,8 @@ function viewLogin(msg) {
 function head() {
   return `<div class="top"><div><h1>Στέφανος · Karting</h1><p class="muted small">${S.sessions.length.toLocaleString('el-GR')} sessions από το Race Studio</p></div><button class="link" id="refresh" aria-label="Ανανέωση">${S.busy ? 'Φορτώνει…' : 'Ανανέωση'}</button></div>
     ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}
-    <a class="btn ghost tele-btn" href="tele.html#kart/data">Τηλεμετρία: γραφήματα και χάρτης ›</a>`;
+    <a class="btn ghost tele-btn" href="tele.html#kart/data">Τηλεμετρία: γραφήματα και χάρτης ›</a>
+    <div class="hd-acts" id="hd-acts"><button class="btn ghost" id="guide-open">Οδηγός</button><button class="btn ghost" id="ask-change">Ζήτα αλλαγή</button></div>`;
 }
 /* SC Coach → Τηλεμετρία (tele.html beside this page, built by coach/build_tele.py from SC's own telemetry files): every
    session the PC put up (fx + trace), read-only, on the phone and on a computer. Same sign-in (scc-session). */
@@ -560,7 +591,7 @@ function weightCard() {
     const tot = last.kg + kk, need = r.min - tot;
     return `<li>${esc(dm(r.d))} ${esc(KART[r.kart] || '')}: οδηγός ${f1(last.kg)} + καρτ ${f1(kk)} = <b class="t">${f1(tot)}</b> kg, ελάχιστο ${r.min} → ${need > 0 ? `<b class="t">μολύβι ${f1(need)} kg</b>` : `<span class="ok">πάνω από το ελάχιστο κατά ${f1(-need)} kg</span>`}</li>`;
   }).join('');
-  return `<section class="card"><h2>Βάρος οδηγού</h2>
+  return `<section class="card" id="wcard"><h2>Βάρος οδηγού</h2>
     <div class="row" style="align-items:baseline"><span class="lap t">${f1(last.kg)} kg</span><span class="muted small">${esc(dm(last.d))}${wk ? ` · ${last.kg - wk.kg <= 0 ? '−' : '+'}${f1(Math.abs(last.kg - wk.kg))} σε μία εβδομάδα` : ''}</span></div>
     <div class="laps t muted">${W.slice(-10).map(x => `<span>${esc(dm(x.d))}: ${f1(x.kg)}</span>`).join('')}</div>
     ${rows ? `<ul class="notes" style="padding-left:18px;margin:0;display:grid;gap:6px">${rows}</ul>` : ''}
@@ -589,7 +620,7 @@ function racesCard() {
   if (!S.races.length) return '';
   // SC v108 writes coach/races from the plan: label = SC's name of the layout, track = the stored name his laps have there (what
   // racePrep matches), guess = the race's layout is not written yet, so it is the one he drove last
-  return `<section class="card"><h2>Αγώνες</h2><div class="races">${S.races.map(r => `<div class="race"><b>${esc(dm(r.d))}</b> · ${esc(r.name || KART[r.kart] || '')}<br><span class="muted small">${esc(r.label || r.track || '')}${r.time ? ` · ${esc(r.time)}` : ''}${r.min ? ` · ελάχιστο ${esc(r.min)} kg` : ''}</span>${r.guess ? `<br><span class="muted small">Η διάταξη του αγώνα δεν έχει γραφτεί: οι χρόνοι είναι της ${esc(r.track)}, όπου οδήγησε τελευταία.</span>` : ''}${r.kart ? racePrep(r) : ''}</div>`).join('')}</div></section>`;
+  return `<section class="card" id="races-card"><h2>Αγώνες</h2><div class="races">${S.races.map(r => `<div class="race"><b>${esc(dm(r.d))}</b> · ${esc(r.name || KART[r.kart] || '')}<br><span class="muted small">${esc(r.label || r.track || '')}${r.time ? ` · ${esc(r.time)}` : ''}${r.min ? ` · ελάχιστο ${esc(r.min)} kg` : ''}</span>${r.guess ? `<br><span class="muted small">Η διάταξη του αγώνα δεν έχει γραφτεί: οι χρόνοι είναι της ${esc(r.track)}, όπου οδήγησε τελευταία.</span>` : ''}${r.kart ? racePrep(r) : ''}</div>`).join('')}</div></section>`;
 }
 function kartChips() {
   const ks = [['all', 'Όλα'], ['iame', 'IAME'], ['rotax', 'Rotax']];
@@ -627,7 +658,7 @@ function viewDays() {
   const days = []; const seen = {};
   list.forEach(k => { if (!seen[k.date]) { seen[k.date] = { d: k.date, s: [] }; days.push(seen[k.date]); } seen[k.date].s.push(k); });
   const shown = days.slice(0, S.days);
-  return `${racesCard()}${weightCard()}<section class="card"><div class="top"><h2 style="margin:0">Μέρες πίστας</h2><button class="btn ghost" data-tab="notes">+ Σημείωση</button></div>${kartChips()}
+  return `${introCard()}${racesCard()}${weightCard()}<section class="card" id="days-card"><div class="top"><h2 style="margin:0">Μέρες πίστας</h2><button class="btn ghost" data-tab="notes" id="note-new">+ Σημείωση</button></div>${kartChips()}
     ${shown.map(day => {
       const tracks = [...new Set(day.s.map(k => trackLabel(k.track)))].join(', ');
       const as = day.s.map(k => k.a).filter(Boolean), best = as.length ? Math.min(...as.map(a => a.best)) : null;
@@ -726,7 +757,7 @@ function viewNotes(dayPreset) {
 }
 function viewChat() {
   const msgs = [].concat(S.chat.sent.map(m => ({ at: m.at, text: m.text, me: true })), S.chat.replies.map(m => ({ at: m.at, text: m.text, me: false }))).sort((a, b) => String(a.at).localeCompare(String(b.at)));
-  return `<section class="card"><div class="top"><span class="muted small">Πώς θέλεις το karting του app;</span><button class="btn ghost" data-tab="ask">Ερωτηματολόγιο</button></div></section><section class="card"><h2>Chat με τον Coach του app</h2><p class="muted small">Γράψε προτάσεις για το karting του Στέφανου στο app: τι να δείχνει, τι να μετράει, τι να αλλάξει. Ο Coach απαντά εδώ (μέσα σε μία ώρα, 07:40–23:40) και ενημερώνει τον Στέφανο.</p>
+  return `<section class="card"><div class="top"><span class="muted small">Τι θέλεις να αλλάξει, τι χρειάζεσαι από τον Στέφανο</span><button class="btn ghost" data-tab="ask">Οι ερωτήσεις</button></div></section><section class="card"><h2>Chat με τον Coach του app</h2><p class="muted small">Γράψε προτάσεις για το karting του Στέφανου στο app: τι να δείχνει, τι να μετράει, τι να αλλάξει. Ο Coach απαντά εδώ (μέσα σε μία ώρα, 07:40–23:40) και ενημερώνει τον Στέφανο.</p>
     <div class="msgs" id="msgs">${msgs.map(m => `<div class="msg ${m.me ? 'me' : 'coach'}">${esc(m.text)}<small>${m.me ? 'Εσύ' : 'Coach'} · ${esc(hm(m.at))}</small></div>`).join('') || '<p class="muted">Κανένα μήνυμα ακόμα.</p>'}</div>
     <form id="chat" class="card" style="padding:0;border:0;background:none">
       <label class="sr">Μήνυμα<textarea id="ctext" maxlength="2000" placeholder="π.χ. Θέλω να βλέπω τους τομείς κάθε γύρου στη V1."></textarea></label>
@@ -735,26 +766,185 @@ function viewChat() {
     </form></section>`;
 }
 
-const ASK = [
-  ['first', 'Τι θέλεις να βλέπεις πρώτο όταν ανοίγεις το karting του Στέφανου;', 'one', ['Την τελευταία μέρα πίστας', 'Τον επόμενο αγώνα', 'Ρεκόρ και πρόοδο', 'Το βάρος και το μολύβι']],
-  ['metrics', 'Ποιες μετρήσεις σου είναι πιο χρήσιμες;', 'many', ['Καλύτερος γύρος', 'Μέσος όρος', 'Σταθερότητα (±)', 'Θεωρητικός καλύτερος από τομείς', 'Ελάχιστη ταχύτητα στις στροφές', 'Τελική ταχύτητα', 'RPM', 'Θερμοκρασίες νερού / EGT', 'Πιέσεις λάστιχων', 'Βάρος']],
-  ['setup', 'Τι setup θέλεις να γράφεται σε κάθε session;', 'many', ['Γρανάζια', 'Πιέσεις κρύες και ζεστές', 'Άξονας', 'Πλάτος μπρος / πίσω', 'Ύψος', 'Caster / camber', 'Θέση καθίσματος', 'Καρμπιρατέρ / ζιγκλέρ', 'Σετ λάστιχων και γύροι', 'Μολύβι']],
-  ['debrief', 'Μετά από κάθε session, πώς θέλεις να γίνεται η αναφορά;', 'one', ['Ο Στέφανος γράφει τι ένιωσε', 'Γράφω εγώ σχόλια', 'Αυτόματη ανάλυση από τον AI coach', 'Όλα μαζί']],
-  ['targets', 'Θέλεις να βάζεις στόχους χρόνου ανά πίστα και καρτ;', 'one', ['Ναι', 'Όχι']],
-  ['dayplan', 'Θέλεις πλάνο για κάθε μέρα πίστας (τι δουλεύουμε σε κάθε session);', 'one', ['Ναι, το γράφω εγώ', 'Ναι, να το προτείνει ο AI και να το διορθώνω', 'Όχι']],
-  ['video', 'Θα ήθελες να ανεβαίνει και video (onboard) στα sessions;', 'one', ['Ναι', 'Όχι', 'Ίσως αργότερα']],
+/* ---------- «Οι ερωτήσεις σου» (14/12/2026, Stefanos: after the guide, ask Dimos what he wants changed and what he needs
+   from Stefanos; the hourly task «Coach — αιτήματα» carries out what he answers, no approval asked). Every send appends one
+   entry to coach/survey-dimos.sent: { at, form: 'intro', v: 1, <id>: code | [codes] | [texts], <id>_text: text }; an
+   unanswered question has no key. The codes and what they mean are listed in race-coach/CLAUDE.md («Οδηγός»). ---------- */
+const INTRO = [
+  { id: 'first', kind: 'one', q: 'Τι θέλεις να βλέπεις πρώτο όταν ανοίγεις τη σελίδα;', opts: [['last_day', 'Την τελευταία μέρα πίστας'], ['next_race', 'Τον επόμενο αγώνα και τον στόχο'], ['tele', 'Την τηλεμετρία του τελευταίου session'], ['records', 'Ρεκόρ και πρόοδο'], ['weight', 'Βάρος και μολύβι'], ['notes', 'Τις σημειώσεις μου']], text: 'Κάτι άλλο;' },
+  { id: 'channels', kind: 'many', q: 'Ποια νούμερα και κανάλια σε ενδιαφέρουν περισσότερο;', sub: 'Διάλεξε όσα θέλεις.', opts: [['best_lap', 'Καλύτερος γύρος'], ['ideal_lap', 'Ιδανικός γύρος (sectors)'], ['consistency', 'Σταθερότητα (±)'], ['sectors', 'Sectors ανά γύρο'], ['corner_loss', 'Πού χάνει, ανά στροφή'], ['min_speed', 'Ελάχιστη ταχύτητα στις στροφές'], ['top_speed', 'Τελική ταχύτητα'], ['rpm', 'Στροφές (RPM)'], ['water_egt', 'Νερό / EGT'], ['lat_g', 'Πλευρικά g'], ['brake_throttle', 'Φρένο / γκάζι'], ['delta', 'Διαφορά από τον καλύτερο γύρο'], ['lap_compare', 'Σύγκριση δύο γύρων'], ['pressures', 'Πιέσεις λάστιχων'], ['weight', 'Βάρος']], text: 'Κάποιο άλλο;' },
+  { id: 'missing', kind: 'many', q: 'Τι λείπει ή τι βγαίνει λάθος;', opts: [['wrong_numbers', 'Κάποιοι αριθμοί δεν βγαίνουν σωστοί'], ['hard_to_find', 'Δύσκολα βρίσκω αυτό που θέλω'], ['sessions_missing', 'Λείπουν sessions'], ['small_on_phone', 'Μικρά ή στριμωγμένα στο κινητό'], ['slow', 'Αργεί ή κολλάει'], ['nothing', 'Τίποτα για την ώρα']], text: 'Τι ακριβώς; (π.χ. «στις 12/12 το S2 της V1 βγαίνει λάθος»)', long: true },
+  { id: 'changes', kind: 'list', q: 'Τι θέλεις να αλλάξει ή να προστεθεί;', sub: 'Μία αλλαγή σε κάθε γραμμή. Γίνονται αυτόματα, μία μία.', ph: ['π.χ. Πρώτα ο ιδανικός γύρος', 'π.χ. Ύψος καθίσματος στο setup', 'π.χ. Ειδοποίηση για νέο session'] },
+  { id: 'from_stef', kind: 'many', q: 'Τι πληροφορίες θέλεις από τον Στέφανο;', sub: 'Θα του ζητηθούν· ό,τι δεχτεί να δίνει θα το βλέπεις εδώ.', opts: [['setup', 'Setup κάθε session'], ['pressures', 'Πιέσεις κρύες και ζεστές'], ['tyres', 'Σετ λάστιχων και γύροι τους'], ['weather', 'Καιρός, αέρας, θερμοκρασία πίστας'], ['feel', 'Πώς ένιωσε μετά από κάθε session'], ['goals', 'Στόχοι ανά πίστα'], ['day_plan', 'Τι δουλεύει κάθε μέρα πίστας'], ['video_onboard', 'Video onboard (σύνδεσμος)'], ['video_outside', 'Video από έξω, στροφές (σύνδεσμος)'], ['race_results', 'Αποτελέσματα και θέσεις αγώνων'], ['rest', 'Ύπνος / κούραση τη μέρα της πίστας (αν το δεχτεί)']], text: 'Κάτι άλλο που χρειάζεσαι;' },
+  { id: 'how_often', kind: 'one', q: 'Πόσο συχνά τα θέλεις;', opts: [['every_session', 'Μετά από κάθε session'], ['every_day', 'Μία φορά κάθε μέρα πίστας'], ['weekly', 'Μία φορά την εβδομάδα'], ['before_race', 'Πριν από κάθε αγώνα']], text: 'Διαφορετικά για κάποιο;' },
+  { id: 'feedback', kind: 'many', q: 'Πώς θέλεις να δίνεις το σχόλιό σου για κάθε session;', opts: [['note', 'Σημείωση στο session, εδώ'], ['rating', 'Γρήγορος βαθμός 1–5 και μία φράση'], ['chat', 'Στο Chat'], ['in_person', 'Από κοντά στην πίστα, όχι εδώ']], text: 'Πώς αλλιώς;' },
+  { id: 'device', kind: 'one', q: 'Πού τη βλέπεις συνήθως;', opts: [['phone', 'Στο κινητό'], ['computer', 'Στον υπολογιστή'], ['both', 'Και στα δύο']] },
+  { id: 'other', kind: 'text', q: 'Κάτι άλλο που θέλεις να πεις;', text: 'Ό,τι θέλεις για το πρόγραμμα ή για τη δουλειά με τον Στέφανο' },
 ];
+const introKey = () => `scc-intro-${(Auth.s && Auth.s.email) || ''}`;   // his draft on this device, per account
+const introSent = () => ((S.survey && S.survey.sent) || []).filter(x => x && x.form === 'intro');
+function introDraft() {
+  if (!S.intro) {
+    const draft = LS.get(introKey(), null), last = introSent().slice(-1)[0];
+    // «Άλλαξε ή πρόσθεσε κάτι» starts from his last answers, but `changes` and `other_text` start empty: they hold only
+    // what is new in a send, so the hourly task never carries out the same change twice (contract in CLAUDE.md)
+    S.intro = draft || (last ? JSON.parse(JSON.stringify(last)) : {});
+    if (!draft) { delete S.intro.changes; delete S.intro.other_text; }
+    delete S.intro.at; delete S.intro.form; delete S.intro.v;
+  }
+  return S.intro;
+}
+/** the answers as one entry: only what he answered, texts trimmed, codes in the order of the question */
+function introEntry(d) {
+  const e = { at: nowIso(), form: 'intro', v: 1 };
+  INTRO.forEach(q => {
+    if (q.kind === 'one' && d[q.id] && q.opts.some(([c]) => c === d[q.id])) e[q.id] = d[q.id];
+    if (q.kind === 'many') { const a = q.opts.map(([c]) => c).filter(c => (d[q.id] || []).includes(c)); if (a.length) e[q.id] = a; }
+    if (q.kind === 'list') { const a = (d[q.id] || []).map(x => String(x || '').trim().slice(0, 600)).filter(Boolean); if (a.length) e[q.id] = a; }
+    if (q.kind !== 'list') { const t = String(d[`${q.id}_text`] || '').trim().slice(0, 2000); if (t) e[`${q.id}_text`] = t; }
+  });
+  return e;
+}
+/** the changes he already asked for in earlier sends, read-only above the empty lines (only new ones are written there) */
+function introAsked(id) {
+  const xs = introSent().flatMap(x => Array.isArray(x[id]) ? x[id] : []).filter(Boolean);
+  return xs.length ? `<div class="iq-asked small muted" id="intro-asked">Ήδη ζήτησες (δεν χρειάζεται να τα ξαναγράψεις):<ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>Γράψε εδώ μόνο τα καινούρια.</div>` : '';
+}
+const introAnswered = e => Object.keys(e).some(k => !['at', 'form', 'v'].includes(k));
+function introCard() {
+  if (introSent().length || !guideSeen() || S.tab !== 'days') return '';
+  return `<section class="card" id="intro-card" style="border-color:var(--pit)"><h2 style="margin:0">Οι ερωτήσεις σου για το πρόγραμμα</h2><p class="small">Τι θέλεις να αλλάξει και τι χρειάζεσαι από τον Στέφανο. Λίγα λεπτά· ό,τι γράψεις γίνεται αυτόματα.</p><button class="btn" data-tab="ask">Άνοιξε τις ερωτήσεις</button></section>`;
+}
+function repliesSince(at) {
+  const ms = x => { const t = Date.parse(x || ''); return Number.isFinite(t) ? t : 0; }, from = ms(at);   // times may carry different offsets: compare instants
+  return (S.chat.replies || []).filter(r => r && r.text && (r.re === at || ms(r.at) >= from)).sort((a, b) => ms(a.at) - ms(b.at));
+}
 function viewAsk() {
-  const last = S.survey && (S.survey.sent || []).slice(-1)[0];
-  const d = S.askDraft || (last ? JSON.parse(JSON.stringify(last)) : {});
-  S.askDraft = d;
-  return `<section class="card"><h2>Πώς θέλεις το karting του app</h2><p class="muted small">Οι απαντήσεις σου πάνε στον Coach του app, που φτιάχνει το karting του Στέφανου στα μέτρα σου και σου απαντά στο Chat.${last ? ` Τελευταία αποστολή: ${esc(hm(last.at))}.` : ''}</p>
-    <form id="ask" class="card" style="padding:0;border:0;background:none">
-    ${ASK.map(([id, q, kind, opts]) => `<fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><legend style="font-weight:700;margin-bottom:6px">${esc(q)}</legend>
-      <div class="chips">${opts.map(o => { const on = kind === 'many' ? (d[id] || []).includes(o) : d[id] === o; return `<button type="button" class="chip" data-ask="${id}" data-kind="${kind}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`; }).join('')}</div></fieldset>`).join('')}
-    <label>Τι άλλο θέλεις να έχει το app για να δουλεύουμε καλύτερα;<textarea id="ask-free" maxlength="2000">${esc(d.free || '')}</textarea></label>
-    <p id="amsg" class="small" hidden></p>
-    <button class="btn" type="submit">Αποστολή</button></form></section>`;
+  const sent = introSent(), last = sent.slice(-1)[0];
+  if (last && !S.introAgain) {
+    const reps = repliesSince(last.at);
+    return `<section class="card" id="intro-done"><h2>Οι ερωτήσεις σου</h2><p class="ok" style="font-size:16px"><b>Στάλθηκε — οι αλλαγές γίνονται αυτόματα, θα σου απαντήσει εδώ.</b></p>
+      <p class="muted small">Τελευταία αποστολή: ${esc(hm(last.at))}. Ο Coach του app (07:40–23:40) κάνει τις αλλαγές μέσα σε μία ώρα περίπου και ενημερώνει τον Στέφανο.</p>
+      <h3>Απαντήσεις</h3>${reps.map(r => `<div class="reply">${esc(r.text)}<small>Coach · ${esc(hm(r.at))}</small></div>`).join('') || '<p class="muted small">Καμία ακόμα. Πάτα «Ανανέωση» πάνω για τις νεότερες.</p>'}
+      <div class="row"><button class="btn ghost" id="intro-again">Άλλαξε ή πρόσθεσε κάτι</button><button class="btn ghost" data-tab="chat">Στο Chat</button></div></section>`;
+  }
+  const d = introDraft();
+  const chip = (q, c, t) => { const on = q.kind === 'many' ? (d[q.id] || []).includes(c) : d[q.id] === c; return `<button type="button" class="chip" data-iq="${q.id}" data-kind="${q.kind}" data-v="${esc(c)}" aria-pressed="${on}">${esc(t)}</button>`; };
+  const field = q => {
+    if (q.kind === 'list') { const xs = (d[q.id] || []).slice(); while (xs.length < Math.max(3, (d[q.id] || []).length + (S.introMore || 0))) xs.push(''); return `<div class="iq-list">${xs.map((x, i) => `<input data-iqlist="${q.id}" data-i="${i}" maxlength="600" value="${esc(x)}" placeholder="${esc(q.ph[i] || 'Κι άλλη αλλαγή')}" aria-label="Αλλαγή ${i + 1}">`).join('')}</div><button type="button" class="link" id="intro-more" style="min-height:44px;justify-self:start">+ Κι άλλη αλλαγή</button>`; }
+    const t = q.text ? (q.long || q.kind === 'text' ? `<textarea data-iqtext="${q.id}" maxlength="2000" placeholder="${esc(q.text)}" aria-label="${esc(q.text)}">${esc(d[`${q.id}_text`] || '')}</textarea>` : `<input data-iqtext="${q.id}" maxlength="2000" placeholder="${esc(q.text)}" aria-label="${esc(q.text)}" value="${esc(d[`${q.id}_text`] || '')}">`) : '';
+    return `${q.opts ? `<div class="chips">${q.opts.map(([c, tt]) => chip(q, c, tt)).join('')}</div>` : ''}${t}`;
+  };
+  return `<section class="card" id="intro-form-card"><h2>Οι ερωτήσεις σου</h2><p class="muted small">Για να γίνει το πρόγραμμα όπως το θέλεις για να προπονείς τον Στέφανο. Ό,τι γράψεις το κάνει αυτόματα ο Coach του app και σου απαντά εδώ και στο Chat. Απάντησε όσα θέλεις.</p>
+    <form id="intro" class="card" style="padding:0;border:0;background:none">
+    ${INTRO.map((q, i) => `<fieldset class="iq" data-q="${q.id}"><legend>${i + 1}. ${esc(q.q)}${q.sub ? `<small>${esc(q.sub)}</small>` : ''}</legend>${q.kind === 'list' ? introAsked(q.id) : ''}${field(q)}</fieldset>`).join('')}
+    <p id="imsg" class="small" hidden></p>
+    <div class="row"><button class="btn" type="submit">Αποστολή</button>${sent.length ? '<button class="btn ghost" type="button" id="intro-cancel">Άκυρο</button>' : '<button class="btn ghost" type="button" data-tab="days">Αργότερα</button>'}</div></form></section>`;
+}
+function introRead() {
+  const f = document.getElementById('intro'); if (!f) return;
+  const d = introDraft();
+  f.querySelectorAll('[data-iqtext]').forEach(el => { d[`${el.dataset.iqtext}_text`] = el.value; });
+  const lists = {}; f.querySelectorAll('[data-iqlist]').forEach(el => { (lists[el.dataset.iqlist] = lists[el.dataset.iqlist] || [])[+el.dataset.i] = el.value; });
+  Object.entries(lists).forEach(([k, a]) => { d[k] = a.map(x => x || ''); });
+  LS.set(introKey(), d);
+}
+/** read-modify-write of coach/survey-dimos: the server's copy now, changed by fn, written back whole (earlier entries stay) */
+// Writes run one after another (the guide mark and the answers): each reads the server's copy only once the one before
+// it is written, so neither can write an older copy over the other. surveyGen counts them for load() below.
+let surveyQ = Promise.resolve(), surveyGen = 0;
+function surveyWrite(fn) {
+  const run = surveyQ.then(async () => {
+    surveyGen++;
+    const cur = await api('/rest/v1/docs?select=data&collection=eq.coach&id=eq.survey-dimos');
+    const data = Object.assign({ sent: [] }, (cur[0] || {}).data || {});
+    data.sent = Array.isArray(data.sent) ? data.sent : [];
+    fn(data);
+    await saveCoachDoc('survey-dimos', data);
+    surveyGen++; S.survey = data;
+    return data;
+  });
+  surveyQ = run.catch(() => {});
+  return run;
+}
+
+/* ---------- «Οδηγός»: the first time he opens the page signed in, short steps over the real page (a hole round the part
+   it speaks of); then the questions. Seen = localStorage scc-guide-<email> on this device AND coach/survey-dimos.guide
+   {at, how: 'done' | 'skip'}, so another device of his does not show it again. «Οδηγός» on top opens it any time. ---------- */
+const GUIDE = [
+  { t: 'Καλώς ήρθες, Δήμο', p: 'Αυτή είναι η σελίδα σου για το karting του Στέφανου: τα sessions του, η τηλεμετρία, το βάρος του, οι σημειώσεις σου και ένα Chat που αλλάζει το πρόγραμμα όπως το θέλεις. Σε λίγα βήματα σου δείχνω τι κάνει το καθένα· μετά σε ρωτάω τι θέλεις να αλλάξει.' },
+  { tab: 'days', el: '#days-card', t: 'Μέρες πίστας', p: 'Όλα τα sessions, η νεότερη μέρα πάνω. Έρχονται μόνα τους: από το κινητό του Στέφανου (ό,τι γράφει στο SC) και από τον υπολογιστή του, όταν περνάει τα αρχεία του MyChron (Race Studio). Εσύ δεν περνάς τίποτα· «Ανανέωση» φέρνει τα νεότερα. IAME / Rotax φιλτράρουν ανά καρτ.' },
+  { tab: 'days', el: '#days-card .sess', open: true, t: 'Ένα session', p: 'Πάτα ένα session και ανοίγει: όλοι οι γύροι (μωβ ο καλύτερος, γκρι οι αργοί, πάνω από 7% πίσω από τον καλύτερο, διαγραμμένος όποιος έκοψε το beacon), μέσος όρος, σταθερότητα και «Ταχύτητα ή σταθερότητα;». Αν το έγραψε, το debrief του Στέφανου. Και το setup του, που μπορείς να διορθώσεις και να κρατήσεις.' },
+  { tab: 'days', el: '#note-new', t: 'Οι σημειώσεις σου', p: 'Με «+ Σημείωση» (ή κάτω από κάθε μέρα) γράφεις setup, πιέσεις, τεχνική ή σχόλιο, για μία μέρα ή γενικά. Ο Στέφανος τις βλέπει στο SC, στο Karting, και τις διαβάζει ο AI μηχανικός του.' },
+  { tab: 'days', el: '#wcard', opt: true, t: 'Το βάρος του', p: 'Τα κιλά του από τα ζυγίσματά του (μόνο τα κιλά), ενημερώνονται μόνα τους. Με το βάρος κάθε καρτ βγαίνει το μολύβι για τον αγώνα. Τα βάρη των καρτ τα γράφεις εδώ.' },
+  { tab: 'days', el: '#races-card', opt: true, t: 'Οι αγώνες', p: 'Οι επόμενοι αγώνες από το πλάνο του, με τους χρόνους του σε εκείνη τη διάταξη και έναν στόχο για τον καλύτερο γύρο.' },
+  { tab: 'days', el: '#app > .tele-btn', t: 'Τηλεμετρία', p: 'Τα sessions που πέρασε ο υπολογιστής από το MyChron έχουν τηλεμετρία, σε δική της σελίδα: εδώ για όλα, ή «Τηλεμετρία του session» μέσα σε κάθε session. Αναφορά (καλύτερος και ιδανικός γύρος, τελική, στροφές κινητήρα (RPM), νερό, «Το ένα πράγμα»: η στροφή της πίστας όπου χάνει τα περισσότερα), γραφήματα με δείκτη που κινεί την τελεία στον χάρτη (σύρε το δάχτυλο, ή πέρασε το ποντίκι από πάνω), σύγκριση γύρων, Sectors και «Πού χάνεις». Μόνο διαβάζεται. Άνοιξέ τη μετά τον οδηγό.' },
+  { tab: 'analysis', el: '#tabs [data-tab="analysis"]', t: 'Ανάλυση', p: 'Ρεκόρ ανά διάταξη και καρτ, η πρόοδος σε κάθε πίστα, ποιο setup δούλεψε με ποιον καιρό, και η στροφή που δουλεύει.' },
+  { tab: 'tech', el: '#tabs [data-tab="tech"]', t: 'Τεχνική', p: 'Οι κάρτες τεχνικής που έχει ο Στέφανος στο app. Για σχόλιο σε κάποια, γράψε σημείωση «Τεχνική».' },
+  { tab: 'eng', el: '#tabs [data-tab="eng"]', t: 'Μηχανικός', p: 'Ο ίδιος AI μηχανικός με του Στέφανου: πες του τι κάνει το καρτ ή τις ζεστές πιέσεις και σου προτείνει αλλαγές με τη σειρά. «Κράτα το» το κάνει σημείωσή σου.' },
+  { tab: 'chat', el: '#tabs [data-tab="chat"]', t: 'Chat: ζήτα αλλαγή', p: 'Εδώ γράφεις στον Coach του app, ένα AI που φτιάχνει το πρόγραμμα: τι να δείχνει, τι να μετράει, τι λείπει, τι βγαίνει λάθος. Οι αλλαγές γίνονται αυτόματα, μέσα σε μία ώρα περίπου (07:40–23:40), σου απαντά εδώ και ενημερώνει τον Στέφανο.' },
+  { tab: 'days', el: '#hd-acts', t: 'Πάντα εδώ', p: '«Ζήτα αλλαγή» σε πάει στο Chat, «Οδηγός» ξαναδείχνει αυτά τα βήματα. Τώρα λίγες ερωτήσεις: τι θέλεις να αλλάξει και τι χρειάζεσαι από τον Στέφανο.', last: 'Στις ερωτήσεις ›' },
+];
+const guideKey = () => `scc-guide-${(Auth.s && Auth.s.email) || ''}`;
+const guideSeen = () => !!(LS.get(guideKey(), null) || (S.survey && S.survey.guide));
+function guideSteps() { return GUIDE.filter(g => !g.opt || (g.el === '#wcard' ? S.weight.length : S.races.length)); }
+function guideOpen() { S.guide = { i: 0, back: S.tab }; guideShow(); }
+function guideShow() {
+  const G = S.guide, box = document.getElementById('gd'); if (!G || !box) return;
+  const steps = guideSteps(), g = steps[G.i];
+  guideFold();
+  if (g.tab && S.tab !== g.tab) { S.tab = g.tab; render(); window.scrollTo(0, 0); }
+  box.hidden = false;
+  box.innerHTML = `<div class="gd-hole none"></div><div class="gd-card at-mid" role="dialog" aria-modal="true" aria-labelledby="gd-t">
+    <div class="gd-step">ΟΔΗΓΟΣ · ${G.i + 1} / ${steps.length}</div><h2 id="gd-t">${esc(g.t)}</h2><p>${esc(g.p)}</p>
+    <div class="gd-dots" aria-hidden="true">${steps.map((x, i) => `<i class="${i <= G.i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="gd-nav">${G.i ? '<button class="btn ghost" data-gd="back">‹ Πίσω</button>' : ''}<button class="btn" data-gd="next">${esc(G.i === steps.length - 1 ? g.last || 'Τέλος' : 'Επόμενο ›')}</button><button class="link gd-skip" data-gd="skip">Παράλειψη</button></div></div>`;
+  const el = g.el && document.querySelector(g.el);
+  if (el && g.open && el.tagName === 'DETAILS' && !el.open) { el.open = true; G.opened = el; }   // closed again when the step is left
+  if (el && !el.closest('nav')) window.scrollTo(0, Math.max(0, scrollY + el.getBoundingClientRect().top - 12));   // its top near the top: the card goes under it
+  else if (!el) window.scrollTo(0, 0);
+  G.el = el || null; guidePlace();
+  const nx = box.querySelector('[data-gd="next"]'); if (nx) nx.focus({ preventScroll: true });
+}
+function guidePlace() {
+  const G = S.guide, box = document.getElementById('gd'); if (!G || !box || box.hidden) return;
+  const hole = box.querySelector('.gd-hole'), card = box.querySelector('.gd-card'), el = G.el && G.el.isConnected ? G.el : null;
+  if (!el) { hole.className = 'gd-hole none'; hole.removeAttribute('style'); card.className = 'gd-card at-mid'; return; }
+  const r = el.getBoundingClientRect(), pad = 6, gap = 12, ch = card.getBoundingClientRect().height, vh = innerHeight;
+  let top = Math.max(4, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad), at;
+  if (vh - bot >= ch + gap * 2) at = 'at-bottom';
+  else if (top >= ch + gap * 2) at = 'at-top';
+  else if (r.top < vh / 2) { at = 'at-bottom'; bot = Math.max(top + 24, vh - ch - gap * 2); }   // a tall part: the hole shows its top, the card under it
+  else { at = 'at-top'; top = Math.min(bot - 24, ch + gap * 2); }
+  hole.className = 'gd-hole';
+  Object.assign(hole.style, { left: `${Math.max(4, r.left - pad)}px`, top: `${top}px`, width: `${Math.min(innerWidth - 8, r.width + pad * 2)}px`, height: `${Math.max(24, bot - top)}px` });
+  card.className = `gd-card ${at}`;
+}
+/** a session the guide opened for its step goes back to closed */
+function guideFold() { const G = S.guide; if (G && G.opened) { G.opened.open = false; G.opened = null; } }
+async function guideEnd(how) {
+  guideFold();
+  const steps = S.guide ? guideSteps().length : 0, back = S.guide && S.guide.back;
+  S.guide = null; const box = document.getElementById('gd'); box.hidden = true; box.innerHTML = '';
+  const first = !guideSeen(), mark = { at: nowIso(), how, steps };
+  LS.set(guideKey(), mark);
+  S.tab = first && !introSent().length ? 'ask' : back || 'days'; LS.set('scc-tab', S.tab);
+  render(); window.scrollTo(0, 0);
+  if (!(S.survey && S.survey.guide)) guideSync(mark);
+}
+/** his device knows he saw the guide, his coach doc does not yet (a first finish, or one made without signal): write it */
+async function guideSync(mark) {
+  if (S.guideSyncing) return; S.guideSyncing = true;
+  try { await surveyWrite(data => { if (!data.guide) data.guide = mark; }); } catch (e) {}
+  S.guideSyncing = false;
+}
+/** after the page loaded: the first time on any of his devices opens the guide; seen elsewhere = remembered here too */
+function guideCheck() {
+  if (!Auth.s || S.guide || S.err) return;
+  const local = LS.get(guideKey(), null), remote = S.survey && S.survey.guide;
+  if (remote && !local) LS.set(guideKey(), remote);
+  else if (local && !remote) guideSync(local);
+  else if (!local && !remote) guideOpen();
 }
 function engRead() {
   const E = S.eng, v = id => { const el = document.getElementById(id); return el ? el.value.trim() : undefined; };
@@ -847,30 +1037,37 @@ function render() {
   app.innerHTML = head() + body() + `<p class="muted small" style="text-align:center"><button class="link" id="logout">Αποσύνδεση</button></p>`;
   const m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight;
   if (S.tab === 'data') trBind();
+  if (S.guide) requestAnimationFrame(guideShow);
 }
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.tab) { S.tab = t.dataset.tab; LS.set('scc-tab', S.tab); notePreset = ''; render(); window.scrollTo(0, 0); }
+  if (t.dataset.gd) { const G = S.guide; if (!G) return; const n = guideSteps().length; if (t.dataset.gd === 'skip') guideEnd('skip'); else if (t.dataset.gd === 'back') { G.i = Math.max(0, G.i - 1); guideShow(); } else if (G.i >= n - 1) guideEnd('done'); else { G.i++; guideShow(); } return; }
+  if (t.dataset.tab) { if (S.tab === 'ask') introRead(); S.introAgain = false; S.tab = t.dataset.tab; LS.set('scc-tab', S.tab); notePreset = ''; render(); window.scrollTo(0, 0); }
   else if (t.dataset.kart) { S.kart = t.dataset.kart; render(); }
   else if (t.dataset.noteDay) { notePreset = t.dataset.noteDay; S.tab = 'notes'; render(); window.scrollTo(0, 0); }
   else if (t.dataset.engmode) { engRead(); S.eng.mode = t.dataset.engmode; S.eng.ans = null; S.eng.err = ''; render(); }
   else if (t.dataset.engsym) { engRead(); const i = +t.dataset.engsym; S.eng.sym[i] = !S.eng.sym[i]; t.setAttribute('aria-pressed', String(!!S.eng.sym[i])); }
   else if (t.dataset.engkeep) { const a = S.eng && S.eng.ans; if (a) { const text = [a.diagnosis, a.driving, ...(a.changes || []).map(c => `${c.what}: ${c.why}`), a.pressure && a.pressure.front ? `Πιέσεις κρύες μπρος ${a.pressure.front}, πίσω ${a.pressure.rear}, ζεστές ${a.pressure.hot}` : '', a.watch].filter(Boolean).join('\n'); const note = { at: nowIso(), by: 'dimos', kind: S.eng.mode === 'pressure' ? 'pressure' : 'setup', d: null, text: `AI μηχανικός: ${text}`.slice(0, 2000) }; saveCoachDoc(`n-${Date.now().toString(36)}`, note).then(() => { S.notes.unshift(note); t.textContent = 'Κρατήθηκε στις σημειώσεις'; t.disabled = true; }).catch(() => { t.textContent = 'Δεν κρατήθηκε, ξαναδοκίμασε'; }); } }
-  else if (t.dataset.ask) {
-    const d = S.askDraft = S.askDraft || {}, id = t.dataset.ask, v = t.dataset.v;
-    const fr = document.getElementById('ask-free'); if (fr) d.free = fr.value;
-    if (t.dataset.kind === 'many') { const a = d[id] = d[id] || []; const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); t.setAttribute('aria-pressed', String(i < 0)); }
-    else { d[id] = v; document.querySelectorAll(`[data-ask="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === t))); }
+  else if (t.dataset.iq) {
+    introRead(); const d = introDraft(), id = t.dataset.iq, v = t.dataset.v;
+    if (t.dataset.kind === 'many') { const a = d[id] = Array.isArray(d[id]) ? d[id] : []; const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); t.setAttribute('aria-pressed', String(i < 0)); }
+    else { d[id] = d[id] === v ? '' : v; document.querySelectorAll(`[data-iq="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === d[id]))); }
+    LS.set(introKey(), d);
   }
   else if (t.dataset.trace) { S.dataId = t.dataset.trace; S.dataTab = 'td'; S.tab = 'data'; trLoad(S.dataId); render(); window.scrollTo(0, 0); }
   else if (t.dataset.trtab) { S.dataTab = t.dataset.trtab; render(); }
   else if (t.dataset.trlap) { trLap(+t.dataset.trlap); render(); }
   else if (t.dataset.trch) { const k = t.dataset.trch, c = trChans(), n = c.includes(k) ? c.filter(x => x !== k) : c.concat(k); LS.set('scc-tr-ch', n.length ? n : ['spd']); render(); }
   else if (t.id === 'more') { S.days += 12; render(); }
+  else if (t.id === 'guide-open') guideOpen();
+  else if (t.id === 'ask-change') { S.tab = 'chat'; LS.set('scc-tab', S.tab); render(); const c = document.getElementById('ctext'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); } }
+  else if (t.id === 'intro-again') { S.introAgain = true; S.intro = null; render(); window.scrollTo(0, 0); }
+  else if (t.id === 'intro-cancel') { introRead(); S.introAgain = false; render(); window.scrollTo(0, 0); }
+  else if (t.id === 'intro-more') { introRead(); S.introMore = (S.introMore || 0) + 1; render(); const xs = document.querySelectorAll('[data-iqlist]'); if (xs.length) xs[xs.length - 1].focus(); }
   else if (t.id === 'refresh') load();
-  else if (t.id === 'logout') { Auth.out(); render(); }
+  else if (t.id === 'logout') { if (S.guide) { S.guide = null; const g = document.getElementById('gd'); g.hidden = true; g.innerHTML = ''; } S.intro = null; S.survey = null; Auth.out(); render(); }
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();
@@ -918,16 +1115,15 @@ document.addEventListener('submit', async e => {
     catch (err) { E.err = 'Δεν βγήκε απάντηση. Δοκίμασε ξανά σε λίγο.'; }
     E.busy = false; render(); return;
   }
-  if (f.id === 'ask') {
-    const d = Object.assign({}, S.askDraft || {}), msg = f.querySelector('#amsg');
-    d.free = f.querySelector('#ask-free').value.trim(); d.at = nowIso();
+  if (f.id === 'intro') {
+    introRead(); const e = introEntry(introDraft()), msg = f.querySelector('#imsg');
+    if (!introAnswered(e)) { msg.hidden = false; msg.className = 'err small'; msg.textContent = 'Απάντησε τουλάχιστον σε μία ερώτηση.'; return; }
     f.querySelector('button[type=submit]').disabled = true;
     try {
-      const cur = await api('/rest/v1/docs?select=data&collection=eq.coach&id=eq.survey-dimos');
-      const data = Object.assign({ sent: [] }, (cur[0] || {}).data || {}); data.sent = (data.sent || []).concat([d]);
-      await saveCoachDoc('survey-dimos', data); S.survey = data; S.askDraft = null; render();
-      const m = document.getElementById('amsg'); if (m) { m.hidden = false; m.className = 'ok small'; m.textContent = 'Στάλθηκε. Θα σου απαντήσει ο Coach στο Chat.'; }
-    } catch (err) { f.querySelector('button[type=submit]').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = 'Δεν στάλθηκε. Ξαναδοκίμασε.'; }
+      const mark = LS.get(guideKey(), null);
+      await surveyWrite(data => { data.sent = data.sent.concat([e]); data.sentAt = e.at; if (!data.guide && mark) data.guide = mark; });
+      LS.del(introKey()); S.intro = null; S.introAgain = false; S.introMore = 0; render(); window.scrollTo(0, 0);
+    } catch (err) { f.querySelector('button[type=submit]').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = 'Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε· οι απαντήσεις σου έμειναν εδώ.'; }
     return;
   }
   if (f.id === 'chat') {
@@ -942,7 +1138,18 @@ document.addEventListener('submit', async e => {
     } catch (err) { f.querySelector('button').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = 'Δεν στάλθηκε. Ξαναδοκίμασε.'; }
   }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Auth.s && S.tab === 'chat') load(); });
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#intro')) introRead(); });
+document.addEventListener('keydown', e => {
+  if (!S.guide) return;
+  if (e.key === 'Tab') {   // aria-modal: Tab and Shift+Tab stay on the card's buttons
+    const bs = [...document.querySelectorAll('#gd .gd-card button')]; if (!bs.length) return;
+    const i = bs.indexOf(document.activeElement); e.preventDefault();
+    bs[(i < 0 ? 0 : i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); return;
+  }
+  if (e.key === 'Escape') guideEnd('skip'); else if (e.key === 'ArrowRight') document.querySelector('#gd [data-gd="next"]').click(); else if (e.key === 'ArrowLeft' && S.guide.i) document.querySelector('#gd [data-gd="back"]').click(); });
+window.addEventListener('resize', () => requestAnimationFrame(guidePlace));
+window.addEventListener('scroll', () => requestAnimationFrame(guidePlace), { passive: true });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Auth.s && (S.tab === 'chat' || S.tab === 'ask')) load(); });
 render();
 if (Auth.s) load();
 </script>
