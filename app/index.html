@@ -31,6 +31,8 @@ button[disabled] { opacity: .6; cursor: default; }
 button.ld-danger { background: var(--bad); }
 .ld-links { margin-top: 16px; font-size: 14px; text-align: center; }
 a { color: var(--mut); }
+.ld-lang a { display: inline-block; padding: 6px 4px; }
+.ld-lang a[aria-current="true"] { color: var(--ink); font-weight: 700; text-decoration: none; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -45,6 +47,7 @@ a { color: var(--mut); }
       <button id="ld-go" type="submit" data-t="go"></button>
     </form>
     <p class="ld-links"><a href="?reset=1" data-t="linkReset"></a></p>
+    <p class="ld-links ld-lang" role="group" id="ld-lang"><a href="#" role="button" data-lang="el" lang="el" id="ld-lang-el"></a> · <a href="#" role="button" data-lang="en" lang="en">English</a></p>
   </section>
   <section class="ld-card" data-panel="msg" hidden>
     <h1 id="ld-msg-title"></h1><p class="ld-mut" id="ld-msg-sub"></p>
@@ -71,8 +74,12 @@ a { color: var(--mut); }
 <script>
 (function () {
   'use strict';
-  /* ---------- every text of this page, in one table (a second language is a second table) ---------- */
-  var T = {
+  /* ---------- every text of this page: the Greek table, then the English one (v123). The language is the app's own
+     setting on this computer (localStorage rc-lang, the same origin as the app), else Greek, as the app (a Greek user
+     on an English browser, common in Cyprus, would otherwise sign in in English and land in a Greek app). The switch
+     «Ελληνικά · English» under the sign-in writes the same key, so the app opens in the language chosen here.
+     A key missing in English is said in Greek. ---------- */
+  var T_EL = {
     title: 'SC',
     sub: 'Μπες με το email και τον κωδικό σου.',
     email: 'Email',
@@ -124,8 +131,77 @@ a { color: var(--mut); }
     outNone: 'Δεν υπάρχει ανοιχτή σύνδεση',
     outNoneSub: 'Κανείς δεν είναι συνδεδεμένος στο SC σε αυτόν τον υπολογιστή.',
     linkReset: 'Κοινός υπολογιστής; Καθάρισέ τον',
-    back: 'Πίσω στο SC'
+    back: 'Πίσω στο SC',
+    langName: 'Ελληνικά', langLabel: 'Γλώσσα / Language'
   };
+  var T_EN = {
+    title: 'SC',
+    sub: 'Sign in with your email and code.',
+    email: 'Email',
+    code: 'Code (8 digits)',
+    go: 'Sign in',
+    going: 'Signing in…',
+    needEmail: 'Type your email.',
+    needCode: 'The code is 8 digits.',
+    badLogin: 'Wrong email or code. Try again.',
+    offlineFirst: 'Offline. The first sign-in on this computer needs the internet.',
+    notMember: 'This account has no access to SC.',
+    tryLater: 'Something went wrong ({n}). Try again shortly.',
+    loading: 'Downloading SC…',
+    loadingSub: 'Only the first time on this computer.',
+    expired: 'Your session expired. Sign in again with your code.',
+    offlineLoad: 'Offline',
+    offlineLoadSub: 'SC has not been downloaded to this computer yet. It needs the internet once.',
+    noBundle: 'SC did not download',
+    noBundleSub: 'No version found to download ({n}). Try again shortly.',
+    retry: 'Try again',
+    again: 'Download again',
+    brokenCopy: 'The copy of SC on this computer is incomplete',
+    brokenCopySub: 'It does not open as it is, and no new one downloaded just now. Your data is untouched. With internet, press "Download again".',
+    stuck: 'SC did not open.',
+    frameTitle: 'SC does not open inside another page',
+    frameSub: 'For your account\'s safety it only opens in its own tab.',
+    frameOpen: 'Open SC in its own tab',
+    tabTitle: 'SC is already open in another tab',
+    tabSub: 'Carry on there. Or close that tab and press "Try again".',
+    toCoach: 'Opening the coach page…',
+    resetTitle: 'Clear this computer',
+    resetSub: 'Deletes the sign-in, the local copy of your data and the telemetry imported here from this computer. Whatever has been sent stays in your account.',
+    resetWarn1: '1 change has not been sent and will be lost.',
+    resetWarnN: '{n} changes have not been sent and will be lost.',
+    resetOk: 'Clear this computer',
+    resetDone: 'This computer is clear',
+    resetDoneSub: 'Nothing of SC is left here.',
+    resetHalf: 'Not everything was deleted',
+    resetHalfSub: 'Close every other SC tab and try again.',
+    outTitle: 'Sign out?',
+    outSub: 'You will need your code to sign in again.',
+    outWarn1: '1 change has not been sent yet. It is sent when you sign in again.',
+    outWarnN: '{n} changes have not been sent yet. They are sent when you sign in again.',
+    outKart: 'Also delete the local telemetry data',
+    outCache: 'Shared computer: also delete the local copy of the data',
+    outOk: 'Sign out',
+    outDone: 'Signed out',
+    outDoneSub: 'This computer no longer has an open session.',
+    outNone: 'No open session',
+    outNoneSub: 'Nobody is signed in to SC on this computer.',
+    linkReset: 'Shared computer? Clear it',
+    back: 'Back to SC',
+    langName: 'Greek', langLabel: 'Language'
+  };
+  function langOf() {
+    var v = null;
+    try { v = localStorage.getItem('rc-lang'); } catch (e) { v = null; }
+    if (v !== null) { try { v = JSON.parse(v); } catch (e) { /* a bare string */ } if (v === 'el' || v === 'en') return v; }
+    return 'el';
+  }
+  var LANG_CODE = langOf();
+  var T = {};
+  function setTable() {
+    Object.keys(T_EL).forEach(function (k) { T[k] = LANG_CODE === 'en' && T_EN[k] ? T_EN[k] : T_EL[k]; });
+    document.documentElement.lang = LANG_CODE;
+  }
+  setTable();
 
   /* ---------- settings (public values only: the same address and public key as the coach page) ---------- */
   var SB_URL = 'https://fzmxoduyehcipgkughpn.supabase.co';
@@ -186,7 +262,25 @@ a { color: var(--mut); }
     for (var j = 0; j < homes.length; j++) homes[j].setAttribute('href', HOME);
     $('ld-again').setAttribute('href', AGAIN);
     document.title = T.title;
+    /* the switch names Greek in Greek whatever the page's language, so whoever reads either finds it */
+    $('ld-lang-el').textContent = T_EL.langName;
+    $('ld-lang').setAttribute('aria-label', T.langLabel);
+    var lb = document.querySelectorAll('[data-lang]');
+    for (var m = 0; m < lb.length; m++) lb[m].setAttribute('aria-current', String(lb[m].getAttribute('data-lang') === LANG_CODE));
   }
+  /* the language switch under the sign-in: kept as the app's own setting (rc-lang, JSON like the app's LS) */
+  function pickLang(code) {
+    if (code !== 'el' && code !== 'en') return;
+    LANG_CODE = code;
+    try { localStorage.setItem('rc-lang', JSON.stringify(code)); localStorage.removeItem('rc-lang-by'); } catch (e) { /* storage unavailable: this page only */ }   /* a device choice: every account without its own takes it */
+    setTable(); paintTexts();
+    $('ld-err').hidden = true;
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('[data-lang]') : null;
+    if (!a) return;
+    ev.preventDefault(); pickLang(a.getAttribute('data-lang'));
+  });
   function pendingCount() {   /* the unsent changes of every account on this computer (rc-queue-<who>) */
     var n = 0;
     LS.keys().forEach(function (k) {
