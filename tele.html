@@ -72,7 +72,6 @@ b, strong{font-weight: 600;}
 .tab.on{color: var(--pit);}
 .tab.on::before{content: ''; position: absolute; top: -7px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--brand, var(--pit));}
 @keyframes pulse{ 50% { opacity: .25; } }
-.netline{position: sticky; top: 0; z-index: 25; background: var(--warn-panel); color: var(--warn); font-size: 14px; padding: calc(var(--sat-v) + 6px) 16px 6px; text-align: center;}
 .block{background: var(--board); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 16px; margin: 0 0 12px;}
 .block.flat{background: transparent; border: 0; padding: 4px 4px 0; margin-bottom: 14px;}
 .block h2{font-size: 22.5px; line-height: 1.12;}
@@ -114,6 +113,9 @@ input::placeholder, textarea::placeholder{color: var(--ink3);}
 input[type="date"]{color-scheme: dark;}
 .delta{font-size: 15px; color: var(--ink2);}
 .opts{display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 10px;}
+.opts.three{grid-template-columns: repeat(3, minmax(0, 1fr));}
+.opts.three .opt{min-width: 0;}
+.opts.three .opt span{overflow-wrap: anywhere; hyphens: auto;}
 .opt{display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--ctl-edge); background: var(--board2); text-align: left; min-height: 46px;}
 .opt span{font-weight: 600; font-size: 15.5px; line-height: 1.25;}
 .opt small{color: var(--ink2); font-size: 13.5px;}
@@ -157,6 +159,22 @@ input[type="date"]{color-scheme: dark;}
 .stat{background: var(--board); border: 1px solid var(--edge); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px;}
 .stat b{font: 800 30px/1.05 var(--f-display); font-variant-numeric: tabular-nums;}
 .stat span{font-size: 13.5px; color: var(--ink2); line-height: 1.3;}
+.chart{position: relative;}
+.chart svg{width: 100%; height: auto; display: block; touch-action: pan-y;}
+.chart .grid{stroke: var(--edge); stroke-width: 1;}
+.chart .ax{fill: var(--ink2); font-size: 13px; font-family: var(--f-body); font-variant-numeric: tabular-nums;}
+.chart .today{stroke: var(--ink3); stroke-dasharray: 2 4;}
+.chart .target{fill: none; stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 5 5;}
+.chart .cp{fill: var(--board); stroke: var(--ink2); stroke-width: 1.5;}
+.chart .sc.good{fill: var(--good);}
+.chart .sc.warn{fill: var(--warn);}
+.chart .sc.bad{fill: var(--bad); opacity: .85;}
+.chart .flag rect{fill: var(--ink);}
+.chart .avg{fill: none; stroke: var(--pit); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round;}
+.chart .pt{fill: var(--ink); stroke: var(--board); stroke-width: 2;}
+.chart .cross line{stroke: var(--ink2); stroke-width: 1;}
+.chart .cross circle{fill: var(--pit); stroke: var(--board); stroke-width: 2;}
+.chart .hit{fill: transparent;}
 .legend{display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink2); margin-top: 10px;}
 .legend i{display: inline-block; vertical-align: middle; margin-right: 6px;}
 .rate{width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--ctl-edge); display: grid; place-items: center; font-size: 17px; color: var(--ink2);}
@@ -203,6 +221,9 @@ input:focus, textarea:focus, select:focus{border-color: #fff;}
 #toast{border-radius: 16px;}
 .toast-act{text-decoration: underline;}
 .stat{background: var(--board); border: 0; border-radius: 16px;}
+.chart .avg{stroke: #fff;}
+.chart .pt{fill: var(--ink2); stroke: var(--board);}
+.chart .cross circle{fill: #fff;}
 .steps li::before{color: var(--ink2);}
 .timer{background: var(--board2); border: 1px solid var(--edge2); border-radius: 16px;}
 .timer .ic{color: #fff;}
@@ -231,6 +252,8 @@ input:focus, textarea:focus, select:focus{border-color: var(--pit);}
 .timer.run{border-color: var(--pit);}
 .timer.run .ic, .timer.run span{color: var(--pit);}
 .timer.done{background: var(--pit); border-color: var(--pit); color: #050505;}
+.chart .avg{stroke: var(--c-progress);}
+.chart .cross circle{fill: var(--c-progress);}
 [data-sheet="strength"]{--pit: var(--c-train);}
 .sheet-panel[data-sheet="kday"], .sheet-panel[data-sheet="klap"]{--pit: var(--c-train);}
 .sp{display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; margin-top: 8px; min-height: 34px; padding: 4px 12px 4px 9px; border-radius: 17px; border: 1px solid var(--edge2); background: var(--board2); color: var(--ink); font-size: 14.5px; font-weight: 500; line-height: 1.25; text-align: left;}
@@ -249,7 +272,8 @@ input:focus, textarea:focus, select:focus{border-color: var(--pit);}
 .seg button:active{background-color: var(--press);}
 .linkbtn:active{opacity: .7;}
 @media (min-width: 640px){.screen{padding-left: 24px; padding-right: 24px;}}
-@media (max-width: 360px){.dtitle{font-size: 27.5px;}}
+@media (max-width: 360px){.dtitle{font-size: 27.5px;}
+.opts.three{grid-template-columns: 1fr;}}
 @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation: none !important; transition: none !important;}}
 .bx{background: var(--board); border: 1px solid var(--edge); border-left: 4px solid var(--st); border-radius: var(--r-lg); padding: 12px 14px;}
 .bx.so{border-left-color: var(--so);}
@@ -339,7 +363,6 @@ html[data-desk] .desk-foot-slot{width: 100%; min-width: 0; font-size: 14px; colo
 html[data-desk] .desk-foot .linkbtn{font-size: 14px;}
 html[data-desk] .screen{max-width: 760px; padding: 24px 32px 40px; margin-left: max(var(--desk-side), calc(var(--desk-side) + (100vw - var(--desk-side) - 760px) / 2)); margin-right: 0;}
 html[data-desk] #screen:has(.desk-wide){max-width: none; margin-left: var(--desk-side);}
-html[data-desk] .netline{margin-left: var(--desk-side);}
 html[data-desk] .seg.sub, html[data-desk] .seg.sub.wrap{display: flex; flex-wrap: wrap; overflow: visible; border-radius: 22px;}
 html[data-desk] .seg.sub button, html[data-desk] .seg.sub.wrap button{flex: 0 1 auto; min-width: 0; padding: 0 16px; font-size: 15px;}
 html[data-desk] .sheet-panel{top: 50%; right: auto; bottom: auto; left: 50%; translate: -50% -50%; width: min(600px, calc(100vw - 48px)); max-height: 86vh; margin: 0; padding: 20px 24px 24px; border-top: 0; border-radius: 20px;}
@@ -347,6 +370,7 @@ html[data-desk] .sheet-panel.wide{width: min(760px, calc(100vw - 48px)); max-wid
 html[data-desk] .grab{display: none;}
 html[data-desk] #toast{left: calc(var(--desk-side) + 16px); right: 16px;}
 html[data-desk] .chips.scroll{margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0;}
+html[data-desk] .chart svg{max-width: 520px;}
 html[data-desk] .btn:hover, html[data-desk] .chip:hover{filter: brightness(1.12);}
 html[data-desk] .tab:hover{background: var(--board2); color: var(--ink);}
 html[data-desk] .seg button:hover:not([aria-pressed="true"]){color: var(--ink); background: var(--board2);}
@@ -847,28 +871,29 @@ const DOW_LONG_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fr
 const DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const dm = s => { const d = parseD(s); return `${d.getDate()}/${d.getMonth() + 1}`; };
-const dow = s => DOW[parseD(s).getDay()];
-const longDate = s => { const d = parseD(s); return `${DOW_LONG[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 const dowL = s => (LANG.en ? DOW_EN : DOW)[parseD(s).getDay()];
 const longDateL = s => { const d = parseD(s), en = LANG.en; return `${(en ? DOW_LONG_EN : DOW_LONG)[d.getDay()]} ${d.getDate()} ${(en ? MONTHS_EN : MONTHS)[d.getMonth()]}`; };
+const dow = dowL;
+const longDate = longDateL;
 const hm = s => { try { return new Date(s).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return ''; } };
-const nf1 = new Intl.NumberFormat('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const nf0 = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 });
-const nfm2 = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 2 });
-const nfEn = [0, 1, 2].map(d => new Intl.NumberFormat('en-GB', d ? { minimumFractionDigits: d, maximumFractionDigits: d } : { maximumFractionDigits: 0 }));
-const f0 = v => nf0.format(v);
-const f1 = v => nf1.format(v);
-const f2 = v => nf2.format(v);
-const fL0 = v => (LANG.en ? nfEn[0] : nf0).format(v);
-const fL1 = v => (LANG.en ? nfEn[1] : nf1).format(v);
-const fL2 = v => (LANG.en ? nfEn[2] : nf2).format(v);
+const NF_EL = { 1: new Intl.NumberFormat('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), 2: new Intl.NumberFormat('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  0: new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 }), m2: new Intl.NumberFormat('el-GR', { maximumFractionDigits: 2 }) };
+const NF_EN = { 1: new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), 2: new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  0: new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }), m2: new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }) };
+const nfOf = k => ({ format: v => (LANG.en ? NF_EN : NF_EL)[k].format(v) });
+const nf1 = nfOf(1), nf2 = nfOf(2), nf0 = nfOf(0), nfm2 = nfOf('m2');
+const fL0 = v => nf0.format(v);
+const fL1 = v => nf1.format(v);
+const fL2 = v => nf2.format(v);
+const f0 = fL0;
+const f1 = fL1;
+const f2 = fL2;
 const num = v => { if (v === null || v === undefined || v === '') return null; const x = parseFloat(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : null; };
 const signed = v => (v > 0.04 ? '+' : v < -0.04 ? '−' : '±') + f1(Math.abs(v));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clone = o => JSON.parse(JSON.stringify(o ?? {}));
 const plural = (n, one, many) => `${f0(n)} ${n === 1 ? one : many}`;
-const pluralL = (n, one, many) => `${fL0(n)} ${n === 1 ? one : many}`;
+const pluralL = plural;
 const clip = (s, n) => {
   s = String(s ?? '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s;
   const cut = s.slice(0, n), i = cut.lastIndexOf(' ');
@@ -921,7 +946,8 @@ const LANG = (() => {
     return norm(raw(KEY));
   };
   let who0 = whoNow(), code = read(who0);
-  const cur = () => { const w = whoNow(); if (w !== who0) { who0 = w; code = read(w); } return code; };
+  let forced = null;
+  const cur = () => { if (forced) return forced; const w = whoNow(); if (w !== who0) { who0 = w; code = read(w); } return code; };
   const subs = [], NF = {};
   const isPlain = v => !!v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
   const pick = (el, en, k) => (cur() === 'en' && en && Object.prototype.hasOwnProperty.call(en, k) && en[k] !== undefined ? en[k] : el ? el[k] : undefined);
@@ -964,6 +990,23 @@ const LANG = (() => {
       const o = opts || {}, c = cur(), k = `${c}|${o.minimumFractionDigits}|${o.maximumFractionDigits}|${o.useGrouping}`;
       return NF[k] || (NF[k] = new Intl.NumberFormat(LOCALE[c], o));
     },
+    dict(en) { const m = en || {}; return w => (cur() === 'en' && typeof w === 'string' && Object.prototype.hasOwnProperty.call(m, w) ? m[w] : w); },
+    over(t, en) {
+      if (!t || typeof t !== 'object' || !en || typeof en !== 'object') return t;
+      Object.keys(en).forEach(k => {
+        const v = t[k], e = en[k];
+        if (v && typeof v === 'object' && e && typeof e === 'object') { L.over(v, e); return; }
+        if (typeof v !== 'string' || typeof e !== 'string') return;
+        Object.defineProperty(t, k, { get: () => (cur() === 'en' ? e : v), enumerable: true, configurable: true });
+      });
+      return t;
+    },
+    bind(o, g) {
+      Object.keys(g || {}).forEach(k => { const f = g[k]; if (typeof f === 'function') Object.defineProperty(o, k, { get: f, enumerable: true, configurable: true }); });
+      return o;
+    },
+    dec(s) { const t = String(s); return cur() === 'en' ? t : t.replace('.', ','); },
+    stored(fn) { const f = forced; forced = 'el'; try { return fn(); } finally { forced = f; } },
     on(fn) { if (typeof fn === 'function') subs.push(fn); },
     attr() { try { const c = cur(); if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang !== c) document.documentElement.lang = c; } catch (e) { /* no document */ } },
     set(c) {
@@ -991,13 +1034,7 @@ function langSwitch(cls) {
 if (typeof MOD === 'object' && MOD) {
   Object.assign(MOD.act, { 'lang-set'(el) { LANG.set(el && el.dataset ? el.dataset.v : 'el'); } });
   Object.assign(MOD.expose, { LANG, langSwitch });
-  MOD.rendered.push(() => {
-    LANG.attr();
-    if (!LANG.en || typeof document === 'undefined') return;
-    const bar = document.querySelector('.tabbar[aria-label="Ενότητες"]'); if (bar) bar.setAttribute('aria-label', 'Sections');
-    document.querySelectorAll('.tabbar .tab[aria-label$=", νέο μήνυμα"]').forEach(t => t.setAttribute('aria-label', t.getAttribute('aria-label').replace(', νέο μήνυμα', ', new message')));
-    const net = document.querySelector('.netline'); if (net) net.textContent = 'Offline: what you write is kept here and sent as soon as there is internet.';
-  });
+  MOD.rendered.push(() => { LANG.attr(); });
 }
 
 function lapSec(s) {
@@ -1198,24 +1235,309 @@ function kAskFind(list) {
   cand.forEach(k => { const o = B[k.createdAt], n = kRaw(k); if (o && !out.has(k._id) && n !== o && !said.has(n)) out.set(k._id, { b: k.createdAt, own: o }); });
   return out;
 }
+const T_31t = LANG.live({
+  technique: "Τεχνική",
+  aiEngineerSetup: "AI Μηχανικός: setup",
+  tyrePressures: "Πιέσεις λάστιχων",
+  youReWorkingOn: "Δουλεύεις τώρα",
+  pickOneTopicFor: "Διάλεξε ένα θέμα για την επόμενη πίστα. Ένα κάθε φορά.",
+  yourOwn: "Δική σου",
+  hasYourNotes: "Έχει σημειώσεις σου",
+  newTechniqueInYour: "Νέα τεχνική με δικά σου λόγια",
+  myNotesWhatI: "Οι σημειώσεις μου (τι ένιωσα, σε ποια στροφή)",
+  eGDaytonaT3: "π.χ. Daytona, στροφή 3: φρενάρω 1 μέτρο νωρίτερα και πιάνω το apex",
+  delete: "Σβήσε",
+  keepTheNotes: "Κράτα τις σημειώσεις",
+  stopWorkingOnIt: "Σταμάτα να το δουλεύεις",
+  iMWorkingOn: "Αυτό δουλεύω",
+  newTechnique: "Νέα τεχνική",
+  writeInYourOwn: "Γράψε με δικά σου λόγια τι κράτησες, μία ιδέα ανά γραμμή. Οι τρεις πρώτες γραμμές βγαίνουν στη λίστα πριν την πίστα.",
+  title: "Τίτλος",
+  eGBrakingIn: "π.χ. Φρενάρισμα στη βροχή",
+  whatITookAway: "Τι κράτησα",
+  cancel: "Άκυρο",
+  add: "Πρόσθεσε",
+  todayYouReWorking: "Σήμερα δουλεύεις",
+  theForecastShowsRain: "Η πρόγνωση δείχνει βροχή.",
+  seeWetTrack: "Δες «Βρεγμένη πίστα»",
+  veryConsistentBut: "Πολύ σταθερός, αλλά",
+  sSlowerThanYour: "δευτ. πιο αργός από το ρεκόρ σου εδώ: δούλεψε ταχύτητα (γραμμή, φρένο, setup).",
+  veryConsistentAndClose: "Πολύ σταθερός και κοντά στον καλύτερό σου. Αν οι άλλοι φεύγουν, ψάξε ταχύτητα.",
+  theSpeedIsThere: "Η ταχύτητα υπάρχει (",
+  butItIsnT: "), αλλά δεν επαναλαμβάνεται: σε 20 γύρους χάνεις περίπου",
+  sWorkOnConsistency: "δευτ. Δούλεψε σταθερότητα.",
+  goodConsistencyTheBiggest: "Καλή σταθερότητα. Το μεγαλύτερο κέρδος είναι στην ταχύτητα:",
+  sOffYourRecord: "δευτ. από το ρεκόρ σου εδώ.",
+  aGoodBalanceOver: "Καλή ισορροπία. Σε 20 γύρους ο μέσος σου κοστίζει",
+  sOffTheBest: "δευτ. από τον καλύτερο.",
+  speedOrConsistency: "Ταχύτητα ή σταθερότητα;",
+  youReWorkingOn2: "Αυτό δουλεύεις στην επόμενη πίστα",
+  noTopicForThe: "Κανένα θέμα για την πίστα",
+  deleted: "Σβήστηκε",
+  kept: "Κρατήθηκαν",
+  writeATitleAnd: "Γράψε τίτλο και τι κράτησες",
+}, {
+  technique: "Technique",
+  aiEngineerSetup: "AI Engineer: setup",
+  tyrePressures: "Tyre pressures",
+  youReWorkingOn: "You're working on",
+  pickOneTopicFor: "Pick one topic for the next track day. One at a time.",
+  yourOwn: "Your own",
+  hasYourNotes: "Has your notes",
+  newTechniqueInYour: "New technique in your own words",
+  myNotesWhatI: "My notes (what I felt, in which corner)",
+  eGDaytonaT3: "e.g. Daytona, T3: I brake 1 metre earlier and hit the apex",
+  delete: "Delete",
+  keepTheNotes: "Keep the notes",
+  stopWorkingOnIt: "Stop working on it",
+  iMWorkingOn: "I'm working on this",
+  newTechnique: "New technique",
+  writeInYourOwn: "Write in your own words what you took away, one idea per line. The first three lines go on the pre-track checklist.",
+  title: "Title",
+  eGBrakingIn: "e.g. Braking in the rain",
+  whatITookAway: "What I took away",
+  cancel: "Cancel",
+  add: "Add",
+  todayYouReWorking: "Today you're working on",
+  theForecastShowsRain: "The forecast shows rain.",
+  seeWetTrack: "See \"Wet track\"",
+  veryConsistentBut: "Very consistent, but",
+  sSlowerThanYour: "s slower than your record here: work on speed (line, braking, setup).",
+  veryConsistentAndClose: "Very consistent and close to your best. If the others pull away, look for speed.",
+  theSpeedIsThere: "The speed is there (",
+  butItIsnT: "), but it isn't repeated: over 20 laps you lose about",
+  sWorkOnConsistency: "s. Work on consistency.",
+  goodConsistencyTheBiggest: "Good consistency. The biggest gain is in speed:",
+  sOffYourRecord: "s off your record here.",
+  aGoodBalanceOver: "A good balance. Over 20 laps your average costs",
+  sOffTheBest: "s off the best.",
+  speedOrConsistency: "Speed or consistency?",
+  youReWorkingOn2: "You're working on this on the next track day",
+  noTopicForThe: "No topic for the track",
+  deleted: "Deleted",
+  kept: "Kept",
+  writeATitleAnd: "Write a title and what you took away",
+});
 function techPaceVerdict(a, rec) {
   if (!a || a.clean.length < 5) return null;
   const sd = a.sd, gap = a.gap, cost = gap * 20, slow = rec !== null && rec !== undefined && a.best - rec > 0.3 ? a.best - rec : 0;
   let kind, text;
   if (sd <= 0.06 && gap <= 0.15) {
-    kind = 'good'; text = slow ? `Πολύ σταθερός, αλλά ${slow.toFixed(2).replace('.', ',')} δευτ. πιο αργός από το ρεκόρ σου εδώ: δούλεψε ταχύτητα (γραμμή, φρένο, setup).` : 'Πολύ σταθερός και κοντά στον καλύτερό σου. Αν οι άλλοι φεύγουν, ψάξε ταχύτητα.';
+    kind = 'good'; text = slow ? `${T_31t.veryConsistentBut} ${LANG.dec(slow.toFixed(2))} ${T_31t.sSlowerThanYour}` : T_31t.veryConsistentAndClose;
   } else if (sd > 0.10 || gap > 0.25) {
-    kind = 'warn'; text = `Η ταχύτητα υπάρχει (${lapFmt(a.best)}), αλλά δεν επαναλαμβάνεται: σε 20 γύρους χάνεις περίπου ${cost.toFixed(1).replace('.', ',')} δευτ. Δούλεψε σταθερότητα.`;
+    kind = 'warn'; text = `${T_31t.theSpeedIsThere}${lapFmt(a.best)}${T_31t.butItIsnT} ${LANG.dec(cost.toFixed(1))} ${T_31t.sWorkOnConsistency}`;
   } else {
-    kind = 'ok'; text = slow ? `Καλή σταθερότητα. Το μεγαλύτερο κέρδος είναι στην ταχύτητα: ${slow.toFixed(2).replace('.', ',')} δευτ. από το ρεκόρ σου εδώ.` : `Καλή ισορροπία. Σε 20 γύρους ο μέσος σου κοστίζει ${cost.toFixed(1).replace('.', ',')} δευτ. από τον καλύτερο.`;
+    kind = 'ok'; text = slow ? `${T_31t.goodConsistencyTheBiggest} ${LANG.dec(slow.toFixed(2))} ${T_31t.sOffYourRecord}` : `${T_31t.aGoodBalanceOver} ${LANG.dec(cost.toFixed(1))} ${T_31t.sOffTheBest}`;
   }
   return { kind, text, sd, gap, cost, slow };
 }
+const T_31x = LANG.live({
+  speed: "Ταχύτητα",
+  rpm: "Στροφές",
+  lateralG: "Πλευρικά g",
+  brakeThrottleG: "Φρένο / γκάζι g",
+  water: "Νερό",
+  delta: "Δέλτα",
+  deltaSUpSlower: "Δέλτα (s) · πάνω = πιο αργός",
+  thisFileHasNo: "Αυτό το αρχείο δεν έχει GPS θέσεις (latitude / longitude), οπότε δεν βγαίνει χάρτης.",
+  fasterUp: "πιο γρήγορα πάνω ·",
+  data: "Δεδομένα",
+  allSessionsWithData: "‹ Όλα τα sessions με δεδομένα",
+  thisSessionHasNo: "Αυτό το session δεν έχει ακόμα δεδομένα. Άνοιξε το CSV του από το Race Studio στη λίστα «Δεδομένα».",
+  noSignalTheData: "Χωρίς σήμα: τα δεδομένα θέλουν σύνδεση.",
+  theDataDidnT: "Δεν φόρτωσαν τα δεδομένα. Δοκίμασε ξανά.",
+  loadingTheData: "Φορτώνω τα δεδομένα…",
+  iDidnTFind: "Δεν βρήκα ολόκληρους γύρους σε αυτά τα δεδομένα.",
+  out: "Έξοδος",
+  in: "Είσοδος",
+  l: "Γ",
+  record: "Ρεκόρ",
+  anotherSession: "Άλλο session",
+  pick: "διάλεξε…",
+  close: "κλείσε",
+  referenceLap: "αναφορά γύρος",
+  best: "(καλύτερος)",
+  comparison: "σύγκριση",
+  lap: ", γύρος",
+  lap2: "γύρος",
+  loadingYourBest: "· φορτώνω τον καλύτερό σου…",
+  tapALapTo: ". Πάτα έναν γύρο για σύγκριση, ξανά για να γίνει αναφορά.",
+  zoom: "Ζουμ",
+  all: "Όλος",
+  dragYourFingerOver: "Σύρε το δάχτυλο πάνω στο γράφημα.",
+  distance: "απόσταση",
+  iNeedTheGps: "Χρειάζομαι την ταχύτητα από το GPS για τις στροφές.",
+  lap3: "Γύρος",
+  s: "Σ",
+  otherL: "άλλο Γ",
+  best2: "Καλύτερο",
+  whereYouCanCarry: "Πού μπορείς να κρατήσεις ταχύτητα",
+  cornerInSector: "Στροφή στο sector",
+  lap4: ": ο γύρος",
+  wentThrough: "πέρασε",
+  kmHSlowerThan: "km/h πιο αργά από το καλύτερό σου εκεί",
+  minimumSpeedKmH: "Ελάχιστη ταχύτητα (km/h)",
+  theSlowestSpeedIn: "Η πιο αργή ταχύτητα σε κάθε στροφή. Πιο ψηλή συνήθως σημαίνει πιο γρήγορο πέρασμα, αν η έξοδος δεν χάνει.",
+  exitSpeedKmH: "Ταχύτητα εξόδου (km/h)",
+  theHighestSpeedBefore: "Η πιο ψηλή ταχύτητα πριν το επόμενο φρενάρισμα: δείχνει πόσο καλά βγήκες από τη στροφή.",
+  entrySpeedKmH: "Ταχύτητα εισόδου (km/h)",
+  theHighestSpeedBefore2: "Η πιο ψηλή ταχύτητα πριν φρενάρεις για τη στροφή.",
+  average: "Μέσος",
+  median: "Διάμεσος",
+  theoretical: "Θεωρητικός",
+  worst: "Χειρότερος",
+  spread: "Διασπορά",
+  best3: "Καλύτερος",
+  theBestSectorsTogether: "τα καλύτερα sectors μαζί",
+  fromLap: "από γύρο",
+  left: "Μένουν",
+  withinYourLap: "μέσα στον γύρο σου",
+  whereYouLose: "Πού χάνεις",
+  loses: "χάνει",
+  theBest: "(το καλύτερο",
+  onLap: "στον γύρο",
+  ofTheOtherSession: "του άλλου session",
+  usually: ": συνήθως",
+  slowerThanYourBest: "πιο αργός από το καλύτερό σου, διασπορά",
+  sectorsAreCutAt: "Τα sectors κόβονται στην κορυφή κάθε στροφής και στο τέλος κάθε ευθείας του γύρου αναφοράς, και βρίσκονται σε κάθε γύρο από το GPS. Βιολετί το καλύτερο κάθε sector, κόκκινο το χειρότερο.",
+  time: "Χρόνος",
+  distanceM: "Απόσταση m",
+  maxRpm: "Μέγ. στροφές",
+  maxKmH: "Μέγ. km/h",
+  minKmH: "Ελάχ. km/h",
+  maxLateralG: "Μέγ. πλευρικά g",
+  waterC: "Νερό °C",
+  timePerLap: "Χρόνος ανά γύρο",
+  theColumnSBest: "Βιολετί το καλύτερο της στήλης: ο πιο γρήγορος γύρος, η μεγαλύτερη ταχύτητα, η πιο ψηλή ελάχιστη (τόση ταχύτητα κράτησες στην πιο αργή στροφή).",
+  theReferenceLapS: "Η γραμμή του γύρου αναφοράς, με χρώμα την ταχύτητα: κόκκινο αργά, πράσινο γρήγορα.",
+  theThinLineIs: "Η λεπτή γραμμή είναι ο γύρος σύγκρισης.",
+  asInRaceStudio: "Όπως στο Race Studio",
+  openACsvFrom: "Άνοιξε CSV από το Race Studio",
+  inRaceStudioPick: "Στο Race Studio: διάλεξε το session, Export → CSV, με όλα τα κανάλια. Αν το session υπάρχει ήδη εδώ (ίδια μέρα και ώρα), τα δεδομένα μπαίνουν σε αυτό· αλλιώς γράφεται νέο.",
+  noSessionWithData: "Κανένα session με δεδομένα ακόμα.",
+  sessionsWithData: "Sessions με δεδομένα",
+  n1Lap: "1 γύρος",
+  laps: "γύροι",
+  waitingForSignal: "περιμένει σήμα",
+  iDidnTFind2: "Δεν βρήκα δείγματα σε αυτό το αρχείο. Θέλω το CSV του Race Studio με τη στήλη Time και τα κανάλια (GPS Speed, RPM, GPS Latitude, GPS Longitude).",
+  noSignalTheData2: "Χωρίς σήμα: τα δεδομένα ανεβαίνουν μόλις βρει σύνδεση",
+  theDataWentInto: "Τα δεδομένα μπήκαν στο session",
+  aNewSessionWith: "Νέο session με τα δεδομένα",
+  compareWithAnotherSession: "Σύγκριση με άλλο session",
+  pickASessionAnd: "Διάλεξε session και μετά τον γύρο του.",
+  sameTrackAndKart: "Ίδια πίστα και καρτ",
+  others: "Άλλα",
+  noOtherSessionWith: "Κανένα άλλο session με δεδομένα ακόμα.",
+  close2: "Κλείσε",
+  theFileIsToo: "Το αρχείο είναι πολύ μεγάλο. Κάνε export μόνο ένα session.",
+  theFileDidnT: "Δεν άνοιξε το αρχείο. Δοκίμασε ξανά.",
+}, {
+  speed: "Speed",
+  rpm: "RPM",
+  lateralG: "Lateral g",
+  brakeThrottleG: "Brake / throttle g",
+  water: "Water",
+  delta: "Delta",
+  deltaSUpSlower: "Delta (s) · up = slower",
+  thisFileHasNo: "This file has no GPS positions (latitude / longitude), so no map can be made.",
+  fasterUp: "faster up ·",
+  data: "Data",
+  allSessionsWithData: "‹ All sessions with data",
+  thisSessionHasNo: "This session has no data yet. Open its CSV from Race Studio in the \"Data\" list.",
+  noSignalTheData: "No signal: the data needs a connection.",
+  theDataDidnT: "The data didn't load. Try again.",
+  loadingTheData: "Loading the data…",
+  iDidnTFind: "I didn't find whole laps in this data.",
+  out: "Out",
+  in: "In",
+  l: "L",
+  record: "Record",
+  anotherSession: "Another session",
+  pick: "pick…",
+  close: "close",
+  referenceLap: "reference lap",
+  best: "(best)",
+  comparison: "comparison",
+  lap: ", lap",
+  lap2: "lap",
+  loadingYourBest: "· loading your best…",
+  tapALapTo: ". Tap a lap to compare, again to make it the reference.",
+  zoom: "Zoom",
+  all: "All",
+  dragYourFingerOver: "Drag your finger over the chart.",
+  distance: "distance",
+  iNeedTheGps: "I need the GPS speed for the corners.",
+  lap3: "Lap",
+  s: "S",
+  otherL: "other L",
+  best2: "Best",
+  whereYouCanCarry: "Where you can carry speed",
+  cornerInSector: "Corner in sector",
+  lap4: ": lap",
+  wentThrough: "went through",
+  kmHSlowerThan: "km/h slower than your best there",
+  minimumSpeedKmH: "Minimum speed (km/h)",
+  theSlowestSpeedIn: "The slowest speed in each corner. Higher usually means a faster corner, if the exit doesn't lose out.",
+  exitSpeedKmH: "Exit speed (km/h)",
+  theHighestSpeedBefore: "The highest speed before the next braking: it shows how well you came out of the corner.",
+  entrySpeedKmH: "Entry speed (km/h)",
+  theHighestSpeedBefore2: "The highest speed before you brake for the corner.",
+  average: "Average",
+  median: "Median",
+  theoretical: "Theoretical",
+  worst: "Worst",
+  spread: "Spread",
+  best3: "Best",
+  theBestSectorsTogether: "the best sectors together",
+  fromLap: "from lap",
+  left: "Left",
+  withinYourLap: "within your lap",
+  whereYouLose: "Where you lose",
+  loses: "loses",
+  theBest: "(the best",
+  onLap: "on lap",
+  ofTheOtherSession: "of the other session",
+  usually: ": usually",
+  slowerThanYourBest: "slower than your best, spread",
+  sectorsAreCutAt: "Sectors are cut at the apex of every corner and at the end of every straight of the reference lap, and found on every lap from the GPS. The best of each sector in violet, the worst in red.",
+  time: "Time",
+  distanceM: "Distance m",
+  maxRpm: "Max RPM",
+  maxKmH: "Max km/h",
+  minKmH: "Min km/h",
+  maxLateralG: "Max lateral g",
+  waterC: "Water °C",
+  timePerLap: "Time per lap",
+  theColumnSBest: "The column's best in violet: the fastest lap, the highest speed, the highest minimum (that much speed you kept in the slowest corner).",
+  theReferenceLapS: "The reference lap's line, coloured by speed: red slow, green fast.",
+  theThinLineIs: "The thin line is the comparison lap.",
+  asInRaceStudio: "As in Race Studio",
+  openACsvFrom: "Open a CSV from Race Studio",
+  inRaceStudioPick: "In Race Studio: pick the session, Export → CSV, with all channels. If the session already exists here (same day and time), the data goes into it; otherwise a new one is written.",
+  noSessionWithData: "No session with data yet.",
+  sessionsWithData: "Sessions with data",
+  n1Lap: "1 lap",
+  laps: "laps",
+  waitingForSignal: "waiting for signal",
+  iDidnTFind2: "I didn't find samples in this file. I need the Race Studio CSV with the Time column and the channels (GPS Speed, RPM, GPS Latitude, GPS Longitude).",
+  noSignalTheData2: "No signal: the data goes up as soon as there's a connection",
+  theDataWentInto: "The data went into the session",
+  aNewSessionWith: "A new session with the data",
+  compareWithAnotherSession: "Compare with another session",
+  pickASessionAnd: "Pick a session and then its lap.",
+  sameTrackAndKart: "Same track and kart",
+  others: "Others",
+  noOtherSessionWith: "No other session with data yet.",
+  close2: "Close",
+  theFileIsToo: "The file is too big. Export only one session.",
+  theFileDidnT: "The file didn't open. Try again.",
+});
 const TR = (() => {
   const SC = { d: 10, spd: 10, rpm: 1, lat: 1e6, lon: 1e6, gx: 100, gy: 100, egt: 1, water: 1 };
-  const CH = { spd: ['Ταχύτητα', 'km/h', 0], rpm: ['Στροφές', 'rpm', 0], gy: ['Πλευρικά g', 'g', 2], gx: ['Φρένο / γκάζι g', 'g', 2], egt: ['EGT', '°C', 0], water: ['Νερό', '°C', 0] };
+  const CH = { spd: [T_31x.speed, 'km/h', 0], rpm: [T_31x.rpm, 'rpm', 0], gy: [T_31x.lateralG, 'g', 2], gx: [T_31x.brakeThrottleG, 'g', 2], egt: ['EGT', '°C', 0], water: [T_31x.water, '°C', 0] };
+  LANG.bind(CH.spd, { 0: () => T_31x.speed }); LANG.bind(CH.rpm, { 0: () => T_31x.rpm }); LANG.bind(CH.gy, { 0: () => T_31x.lateralG }); LANG.bind(CH.gx, { 0: () => T_31x.brakeThrottleG }); LANG.bind(CH.water, { 0: () => T_31x.water });
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fx = (v, n) => v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(n).replace('.', ',');
+  const fx = (v, n) => v === null || v === undefined || !Number.isFinite(v) ? '—' : LANG.dec(v.toFixed(n));
   const lapT = s => { if (s === null || s === undefined || !Number.isFinite(s)) return '—'; const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m}:${r.toFixed(3).padStart(6, '0')}` : r.toFixed(3); };
   const secT = s => !Number.isFinite(s) ? '—' : s.toFixed(3);
 
@@ -1410,7 +1732,7 @@ const TR = (() => {
   function tdSvg(r, c, chans, z) {
     z = z || [0, 1];
     const step = z[1] - z[0] < 0.5 ? 1 : Math.max(1, Math.round(r.N / 900)), panels = [];
-    if (c) panels.push({ k: 'delta', name: 'Δέλτα', unit: 's', a: delta(r, c), h: 90 });
+    if (c) panels.push({ k: 'delta', name: T_31x.delta, unit: 's', a: delta(r, c), h: 90 });
     chans.forEach(k => { if (r[k] || (c && c[k])) panels.push({ k, name: CH[k][0], unit: CH[k][1], h: k === 'spd' || k === 'rpm' ? 150 : 110 }); });
     let y = 0, body = '';
     panels.forEach(P => {
@@ -1418,7 +1740,7 @@ const TR = (() => {
       if (P.k === 'delta') {
         const [lo0, hi0] = range([part(r, P.a, z)], 0.1), m = Math.max(Math.abs(lo0), Math.abs(hi0), 0.05), lo = -m, hi = m, zy = top + H - (0 - lo) / (hi - lo) * H;
         body += `<g><rect x="0" y="${y}" width="${W}" height="${P.h}" class="tr-bg"/><line x1="0" x2="${W}" y1="${zy.toFixed(1)}" y2="${zy.toFixed(1)}" class="tr-zero"/>`;
-        body += `<path d="${pathOf(r, P.a, lo, hi, H, top, step, z)}" class="tr-dl"/><text x="8" y="${y + 18}" class="tr-lab">Δέλτα (s) · πάνω = πιο αργός</text><text x="${W - 8}" y="${y + 18}" class="tr-lab end">±${fx(m, 2)}</text></g>`;
+        body += `<path d="${pathOf(r, P.a, lo, hi, H, top, step, z)}" class="tr-dl"/><text x="8" y="${y + 18}" class="tr-lab">${T_31x.deltaSUpSlower}</text><text x="${W - 8}" y="${y + 18}" class="tr-lab end">±${fx(m, 2)}</text></g>`;
       } else {
         const [lo, hi] = range([part(r, r[P.k], z), c && part(c, c[P.k], z)]);
         body += `<g><rect x="0" y="${y}" width="${W}" height="${P.h}" class="tr-bg"/>`;
@@ -1431,7 +1753,7 @@ const TR = (() => {
     return { svg: `<svg class="tr-svg" viewBox="0 0 ${W} ${y}" preserveAspectRatio="none" data-z0="${z[0]}" data-z1="${z[1]}" style="height:${Math.round(y * 0.42)}px">${body}<line class="tr-cur" x1="-10" x2="-10" y1="0" y2="${y}"/></svg>`, panels };
   }
   function mapSvg(r, c, pts, opts = {}) {
-    if (!r.gps) return '<p class="hint">Αυτό το αρχείο δεν έχει GPS θέσεις (latitude / longitude), οπότε δεν βγαίνει χάρτης.</p>';
+    if (!r.gps) return `<p class="hint">${T_31x.thisFileHasNo}</p>`;
     const lat0 = r.lat[0], kx = 111320 * Math.cos(lat0 * Math.PI / 180);
     const X = (L, i) => (L.lon[i] - r.lon[0]) * kx, Y = (L, i) => -(L.lat[i] - lat0) * M_LAT;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -1463,7 +1785,7 @@ const TR = (() => {
     const X = j => pad + j / (L.length - 1) * (W - 2 * pad), Y = v => pad + (v - lo) / span * (H - 2 * pad);
     const d = L.map((x, j) => `${j ? 'L' : 'M'}${X(j).toFixed(1)} ${Y(x.time).toFixed(1)}`).join('');
     const dots = L.map((x, j) => `<circle cx="${X(j).toFixed(1)}" cy="${Y(x.time).toFixed(1)}" r="6" class="${x.time === lo ? 'tr-best' : 'tr-pt'}"/>`).join('');
-    return `<svg class="tr-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:120px"><rect x="0" y="0" width="${W}" height="${H}" class="tr-bg"/><path d="${d}" class="tr-ref"/>${dots}<text x="8" y="16" class="tr-lab">πιο γρήγορα πάνω · ${lapT(lo)} – ${lapT(hi)}</text></svg>`;
+    return `<svg class="tr-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:120px"><rect x="0" y="0" width="${W}" height="${H}" class="tr-bg"/><path d="${d}" class="tr-ref"/>${dots}<text x="8" y="16" class="tr-lab">${T_31x.fasterUp} ${lapT(lo)} – ${lapT(hi)}</text></svg>`;
   }
   return { SC, CH, enc, dec, build, lapsOf, real, bestLap, idxAtFrac, valAt, splits, losses, corners, delta, report, tdSvg, mapSvg, mapPoint, lapsSvg, esc, fx, lapT, secT };
 })();
