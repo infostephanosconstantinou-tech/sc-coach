@@ -147,6 +147,7 @@ input[type="date"]{color-scheme: dark;}
 .timer.done{border-color: var(--pit); background: var(--pit); color: var(--pit-ink);}
 .timer.done .ic, .timer.done small{color: var(--pit-ink);}
 .nw{white-space: nowrap;}
+.pc{margin-top: 14px; background: var(--board); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 14px;}
 .mode{color: var(--ink2); font-weight: 600; margin: 0 4px 12px;}
 .ex.skip{opacity: .55;}
 .sets{display: grid; gap: 8px; margin-top: 10px;}
@@ -229,6 +230,7 @@ input:focus, textarea:focus, select:focus{border-color: #fff;}
 .timer .ic{color: #fff;}
 .timer.run{background: var(--board2); border-color: #fff;}
 .timer.done{background: #fff; border-color: #fff; color: #000;}
+.pc{background: var(--board); border: 0; border-radius: var(--r-lg);}
 #screen{--pit: var(--c-today);}
 #screen[data-view="kitchen"], #screen[data-view="week"], #screen[data-view="shop"], #screen[data-view="recipes"], #screen[data-view="cook"], #screen[data-view="supps"]{--pit: var(--c-kitchen);}
 #screen[data-view="kart"], #screen[data-view="race"]{--pit: var(--c-train);}
@@ -630,18 +632,19 @@ html[data-desk] .krep-one p{flex: 1 1 0; min-width: 0; margin: 0; font-size: 16p
 html[data-desk] .krep-one p.quiet{font-weight: 400; color: var(--ink2);}
 html[data-desk] .krep-notes{display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0 4px; font-size: 13px; color: var(--ink2);}
 html[data-desk] .krep-notes[hidden]{display: none;}
-html[data-desk] .krep-grid{display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "laps map" "sectors hist"; gap: 12px; min-width: 0;}
+html[data-desk] .krep-grid{display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "laps map" "sectors hist" "gear gear"; gap: 12px; min-width: 0;}
 html[data-desk] .krep-grid[hidden]{display: none;}
 html[data-desk] .krep-card{display: flex; flex-direction: column; min-width: 0; height: 320px; border: 1px solid var(--edge); border-radius: 14px; background: var(--panel); overflow: hidden;}
 html[data-desk] .krep-card[data-p="laps"]{grid-area: laps;}
 html[data-desk] .krep-card[data-p="sectors"]{grid-area: sectors;}
 html[data-desk] .krep-card[data-p="map"]{grid-area: map;}
 html[data-desk] .krep-card[data-p="hist"]{grid-area: hist;}
+html[data-desk] .krep-card[data-p="gear"]{grid-area: gear; height: auto; min-height: 320px;}
 html[data-desk] .krep-card h3{flex: 0 0 auto; margin: 0; padding: 10px 14px 4px; font-size: 13px; font-weight: 700; color: var(--ink2);}
 html[data-desk] .krep-host{position: relative; flex: 1 1 0; min-width: 0; min-height: 0;}
 html[data-desk] .krep-host .wsr-tools:not(:has(> :not(.wsr-copy))){position: absolute; top: -32px; right: 8px; z-index: 1; padding: 0; overflow: visible;}
 html[data-desk] .krep-nopanel{display: grid; place-items: center; height: 100%; color: var(--ink3); font-size: 13px;}
-@media (min-width: 1700px){html[data-desk] .krep-grid{grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) minmax(0, 0.9fr); grid-template-areas: "laps sectors map" "laps sectors hist"; grid-template-rows: 300px 300px;}
+@media (min-width: 1700px){html[data-desk] .krep-grid{grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) minmax(0, 0.9fr); grid-template-areas: "laps sectors map" "laps sectors hist" "gear gear gear"; grid-template-rows: 300px 300px auto;}
 html[data-desk] .krep-card{height: auto;}
 html[data-desk] .krep-nums{grid-template-columns: minmax(320px, 1.7fr) minmax(220px, 1.2fr) repeat(4, minmax(0, 1fr));}}
 @media (max-width: 1180px){html[data-desk] .krep-nums{grid-template-columns: minmax(230px, 1.6fr) minmax(160px, 1.1fr) repeat(2, minmax(0, 1fr));}
@@ -753,6 +756,46 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph .wsr-cnt{margin-left: 6px; color: var(--ink2); white-space: nowrap;}
 .kph .wsr-t td.wsr-name > i:not(.wsr-dot){font-size: 12px;}
 .kph .wsr-bars{display: none;}
+html[data-desk] .gear-scroll, .kph .gear-scroll{display: flex; flex-direction: column; gap: 14px; padding: 6px 0 12px;}
+html[data-desk] .gear-s, .kph .gear-s{display: flex; flex-direction: column; gap: 12px; min-width: 0;}
+html[data-desk] .gear-s + .gear-s, .kph .gear-s + .gear-s{border-top: 1px solid var(--edge2); padding-top: 12px;}
+html[data-desk] .gear-sh, .kph .gear-sh{margin: 0; padding: 0 12px; font-size: 13px; font-weight: 700; color: var(--ink);}
+html[data-desk] .gear-part, .kph .gear-part{display: flex; flex-direction: column; gap: 6px; min-width: 0;}
+html[data-desk] .gear-part h5, .kph .gear-part h5{margin: 0; padding: 0 12px; font-size: 12px; font-weight: 700; color: var(--ink3); text-transform: none;}
+html[data-desk] .gear-nums, .kph .gear-nums{display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px;}
+html[data-desk] .gear-nums > div, .kph .gear-nums > div{display: flex; flex-direction: column; gap: 1px; min-width: 150px; flex: 1 1 150px; padding: 8px 10px; border: 1px solid var(--edge); border-radius: 10px; background: var(--board2);}
+html[data-desk] .gear-nums span, .kph .gear-nums span{font-size: 12px; font-weight: 600; color: var(--ink2);}
+html[data-desk] .gear-nums b, .kph .gear-nums b{font-family: var(--f-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15;}
+html[data-desk] .gear-nums i, .kph .gear-nums i{font-style: normal; font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums;}
+html[data-desk] .gear-say, html[data-desk] .gear-adv, html[data-desk] .gear-small, .kph .gear-say, .kph .gear-adv, .kph .gear-small{margin: 0; padding: 0 12px; line-height: 1.4;}
+html[data-desk] .gear-say, .kph .gear-say{font-weight: 600;}
+html[data-desk] .gear-adv, .kph .gear-adv{margin: 0 12px; padding: 8px 10px; border-left: 3px solid var(--pit); border-radius: 6px; background: var(--board2); font-weight: 600;}
+html[data-desk] .gear-small, .kph .gear-small{font-size: 12px; color: var(--ink3);}
+html[data-desk] .gear-lines, .kph .gear-lines{margin: 0; padding: 0 12px 0 28px; display: flex; flex-direction: column; gap: 2px; color: var(--ink2); font-variant-numeric: tabular-nums;}
+html[data-desk] .gear-tyre, .kph .gear-tyre{display: flex; align-items: center; gap: 8px; padding: 0 12px; flex-wrap: wrap;}
+html[data-desk] .gear-tyre label, .kph .gear-tyre label{display: inline-flex; align-items: center; gap: 8px; color: var(--ink2); font-size: 12.5px;}
+html[data-desk] .gear-tyre input, .kph .gear-tyre input{width: 84px; height: 28px; padding: 0 8px; border: 1px solid var(--edge2); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums;}
+html[data-desk] .gear-hist, html[data-desk] .gear-pred, .kph .gear-hist, .kph .gear-pred{min-width: 0; width: 100%;}
+html[data-desk] .gear-bar, .kph .gear-bar{--wsr-c: var(--pit); min-width: 110px;}
+html[data-desk] .gear-pred td i, .kph .gear-pred td i{font-style: normal; color: var(--ink3); margin-left: 4px;}
+html[data-desk] .gear-pred tr.gear-now td, .kph .gear-pred tr.gear-now td{color: var(--ink); font-weight: 700;}
+html[data-desk] .gear-pred tr.gear-pick td, .kph .gear-pred tr.gear-pick td{background: var(--board3); color: var(--ink);}
+html[data-desk] .gear-pred tr.gear-pick td i, .kph .gear-pred tr.gear-pick td i{color: var(--ink2);}
+html[data-desk] .gear-pred td.gear-cut, .kph .gear-pred td.gear-cut{color: var(--warn);}
+html[data-desk] .gear-pred tr td.gear-low, .kph .gear-pred tr td.gear-low{color: var(--bad);}
+.kph .gear-tyre input{height: 40px; width: 96px; font-size: 16px;}
+.kph .gear-tyre .wsr-btn{height: 40px; padding: 0 16px;}
+.kph .gear-root{height: auto;}
+html[data-desk] .krep-card[data-p="gear"] .gear-root{height: auto;}
+html[data-desk] .krep-card[data-p="gear"] .gear-scroll{flex: 0 0 auto; overflow: visible;}
+html[data-desk] .krep-card[data-p="gear"] .krep-host{flex: 0 0 auto;}
+html[data-desk] .gear-s{display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); align-items: start; column-gap: 18px; row-gap: 12px;}
+html[data-desk] .gear-s > .gear-sh, html[data-desk] .gear-s > .gear-small, html[data-desk] .gear-s > .wsr-note{grid-column: 1 / -1;}
+html[data-desk] .gear-tyre input{min-height: 0; height: 30px; font-size: 13px;}
+html[data-desk] .gear-tw, .kph .gear-tw{min-width: 0; max-width: 100%; overflow-x: auto;}
+html[data-desk] .gear-tw .wsr-t thead th, .kph .gear-tw .wsr-t thead th{white-space: normal; line-height: 1.2; position: static;}
+html[data-desk] .gear-pred th, html[data-desk] .gear-pred td, .kph .gear-pred th, .kph .gear-pred td{padding-left: 5px; padding-right: 5px;}
+html[data-desk] .gear-pred th:first-child, html[data-desk] .gear-pred td:first-child, .kph .gear-pred th:first-child, .kph .gear-pred td:first-child{padding-left: 12px;}
 .ct{padding-bottom: calc(var(--sab-v, 0px) + 40px);}
 .ct-top .top-row{grid-template-columns: 1fr auto;}
 .ct-home{min-height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; text-decoration: none;}
@@ -3263,6 +3306,183 @@ const KL = (() => {
 })();
 Object.assign(MOD.expose, { KL });
 
+const GEAR = (() => {
+  const TYRE_MM = 280, TYRE_MIN = 200, TYRE_MAX = 360;
+  const SPD_MIN = 40, RPM_MIN = 6000, GY_MAX = 0.25, ACC_MIN = -0.02, ACC_MAX = 0.45, SLIP_MAX = 0.015, WIN_S = 0.2;
+  const IDLE = 3000, BAND_W = 1000, HYST = 3, LIM_TOL = 200, LIM_S = 0.3, MIN_SAMPLES = 25;
+  const BAND = { lo: 9000, peak0: 11000, peak1: 12500, hi: 13500, limit: 14000 };
+  const CUT_EPS = 0.05;    // km/h: a top speed the new gear's limiter leaves within this is not cut
+  const KMH = 1000 / 60;
+  const G = 9.81;
+  const fin = v => typeof v === 'number' && Number.isFinite(v);
+  const median = a => { const b = a.filter(fin).sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : null; };
+  const quant = (sorted, q) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))] : null);
+  const r1 = v => (fin(v) ? Math.round(v * 10) / 10 : null), r2 = v => (fin(v) ? Math.round(v * 100) / 100 : null), r3 = v => (fin(v) ? Math.round(v * 1000) / 1000 : null), r0 = v => (fin(v) ? Math.round(v) : null);
+
+  function teeth(v) {
+    const m = /^\s*(\d{1,3})\s*[/\-x×:.,]\s*(\d{1,3})\s*$/i.exec(String(v === undefined || v === null ? '' : v));
+    if (!m) return null;
+    const a = +m[1], b = +m[2], f = Math.min(a, b), r = Math.max(a, b);
+    return f >= 8 && f <= 20 && r >= 50 && r <= 110 ? { f, r } : null;
+  }
+  const tyreOf = mm => { const x = Number(mm); return fin(x) && x >= TYRE_MIN && x <= TYRE_MAX ? x : TYRE_MM; };
+  const ratioOf = (kpk, mm) => (fin(kpk) && kpk > 0 ? kpk * Math.PI * tyreOf(mm) / 1000 / KMH : null);
+  const diaOf = (kpk, ratio) => (fin(kpk) && kpk > 0 && fin(ratio) && ratio > 0 ? ratio * KMH / (kpk * Math.PI) * 1000 : null);
+  const kpkOf = (t, mm) => (t && t.f > 0 ? (t.r / t.f) * KMH / (Math.PI * tyreOf(mm) / 1000) : null);
+
+  function lapRanges(sess) {
+    const hz = sess.hz, n = sess.n || 0, out = [];
+    (sess.laps || []).forEach(l => {
+      if (!l || l.k !== 'full' || l.cut) return;
+      const i0 = Math.max(0, Math.ceil(l.t0 / 1000 * hz)), i1 = Math.min(n - 1, Math.ceil(l.t1 / 1000 * hz) - 1);
+      if (i1 - i0 > hz * 5) out.push({ n: l.n, i0, i1, time: (l.t1 - l.t0) / 1000 });
+    });
+    return out;
+  }
+  function gapMask(sess, keys) {
+    const n = sess.n || 0, gap = new Uint8Array(n), miss = sess.miss || {};
+    keys.forEach(k => (Array.isArray(miss[k]) ? miss[k] : []).forEach(r => { if (!Array.isArray(r)) return; const a = Math.max(0, r[0] | 0), b = Math.min(n - 1, r[1] | 0); for (let i = a; i <= b; i++) gap[i] = 1; }));
+    return gap;
+  }
+  function accAt(v, i, w, hz, lo, hi) {
+    const a = Math.max(lo, i - w), b = Math.min(hi, i + w);
+    return b > a ? (v[b] - v[a]) / 3.6 / ((b - a) / hz) / G : 0;
+  }
+  function runsOf(v, i0, i1, hz) {
+    const runs = []; let lowI = i0, highI = i0, rising = true;
+    for (let i = i0 + 1; i <= i1; i++) {
+      if (rising) {
+        if (v[i] >= v[highI]) highI = i;
+        else if (v[highI] - v[i] >= HYST) { runs.push([lowI, highI]); rising = false; lowI = i; }
+      } else {
+        if (v[i] <= v[lowI]) lowI = i;
+        else if (v[i] - v[lowI] >= HYST) { rising = true; highI = i; }
+      }
+    }
+    if (rising && highI > lowI) runs.push([lowI, highI]);
+    return runs.filter(r => r[1] > r[0]).map(([a, b]) => { let m = 0; for (let i = a; i < b; i++) m += (v[i] + v[i + 1]) / 2 / 3.6 / hz; return { a, b, m }; });
+  }
+
+  function bridged(v, gap, i0, i1) {
+    let any = false; for (let i = i0; i <= i1; i++) if (gap[i]) { any = true; break; }
+    if (!any) return v;
+    const out = Float64Array.from(v); let last = -1;
+    for (let i = i0; i <= i1; i++) {
+      if (gap[i]) continue;
+      if (last < 0 && i > i0) for (let j = i0; j < i; j++) out[j] = v[i];
+      else if (last >= 0 && i - last > 1) for (let j = last + 1; j < i; j++) out[j] = v[last] + (v[i] - v[last]) * (j - last) / (i - last);
+      last = i;
+    }
+    if (last < 0) return null;
+    for (let j = last + 1; j <= i1; j++) out[j] = v[last];
+    return out;
+  }
+  function measure(sess, o) {
+    const opt = o || {}, ch = (sess && sess.ch) || {}, rpm = ch.rpm, v = ch.spd, gy = ch.gy || null, hz = sess && sess.hz;
+    if (!rpm || !v || !(hz > 0) || !rpm.length) return null;
+    const limit = fin(opt.limit) ? opt.limit : BAND.limit, limThr = limit - LIM_TOL;
+    const L = lapRanges(sess); if (!L.length) return { v: 1, hz, laps: 0, n: 0, kpk: null };
+    const gap = gapMask(sess, ['rpm', 'spd']), w = Math.max(1, Math.round(WIN_S * hz));
+    const ks = [], kv = [], why = { spd: 0, rpm: 0, gy: 0, acc: 0, slip: 0, gap: 0 }, bins = new Map();
+    let total = 0, onLim = 0, cand = 0;
+    const per = [];
+    L.forEach(R => {
+      const { i0, i1 } = R;
+      for (let i = i0; i <= i1; i++) {
+        const r = rpm[i];
+        if (!gap[i] && r > IDLE) { const b = Math.floor(r / BAND_W); bins.set(b, (bins.get(b) || 0) + 1); total++; if (r >= limThr) onLim++; }
+        cand++;
+        if (gap[i] || gap[Math.max(i0, i - w)] || gap[Math.min(i1, i + w)]) { why.gap++; continue; }
+        if (!(v[i] >= SPD_MIN)) { why.spd++; continue; }
+        if (!(r >= RPM_MIN)) { why.rpm++; continue; }
+        if (gy && Math.abs(gy[i]) > GY_MAX) { why.gy++; continue; }
+        const acc = accAt(v, i, w, hz, i0, i1);
+        if (acc < ACC_MIN || acc > ACC_MAX) { why.acc++; continue; }
+        const a = Math.max(i0, i - w), b = Math.min(i1, i + w);
+        if (!(rpm[a] > 0 && rpm[b] > 0 && v[a] > 0 && v[b] > 0) || Math.abs(Math.log(rpm[b] / rpm[a]) - Math.log(v[b] / v[a])) > SLIP_MAX) { why.slip++; continue; }
+        ks.push(r / v[i]); kv.push(v[i]);
+      }
+      const vv = bridged(v, gap, i0, i1); if (!vv) return;
+      const runs = runsOf(vv, i0, i1, hz); if (!runs.length) return;
+      const top = runs.reduce((x, y) => (y.m > x.m ? y : x));
+      let rTop = 0; for (let i = Math.max(top.a, top.b - Math.round(hz)); i <= Math.min(i1, top.b + Math.round(0.3 * hz)); i++) if (!gap[i] && rpm[i] > rTop) rTop = rpm[i];
+      let lim = 0, firstLim = -1; for (let i = top.a; i <= top.b; i++) if (!gap[i] && rpm[i] >= limThr) { lim++; if (firstLim < 0) firstLim = i; }
+      const e = firstLim >= 0 ? firstLim : top.b, s = Math.max(top.a, e - Math.round(hz));
+      const aEnd = e > s ? (vv[e] - vv[s]) / ((e - s) / hz) : null;
+      let iMin = i0; for (let i = i0; i <= i1; i++) if (vv[i] < vv[iMin]) iMin = i;
+      let rEx = Infinity; for (let i = Math.max(i0, iMin - Math.round(0.5 * hz)); i <= Math.min(i1, iMin + Math.round(hz)); i++) if (!gap[i] && rpm[i] > 0 && rpm[i] < rEx) rEx = rpm[i];
+      per.push({ n: R.n, m: top.m, vTop: vv[top.b], rTop: rTop || null, tLim: lim / hz, aEnd, vMin: vv[iMin], rExit: fin(rEx) ? rEx : null });
+    });
+    const sorted = ks.slice().sort((a, b) => a - b), kpk = median(ks), n = ks.length;
+    let kLo = null, kHi = null, vSplit = null;
+    if (n >= MIN_SAMPLES * 2) {
+      vSplit = median(kv);
+      kLo = median(ks.filter((k, j) => kv[j] < vSplit)); kHi = median(ks.filter((k, j) => kv[j] >= vSplit));
+    }
+    const hist = [];
+    if (total) { const keys = [...bins.keys()].sort((a, b) => a - b); for (let b = keys[0]; b <= keys[keys.length - 1]; b++) { const c = bins.get(b) || 0; hist.push({ lo: b * BAND_W, hi: (b + 1) * BAND_W, s: r1(c / hz), p: r3(c / total) }); } }
+    const pm = k => median(per.map(p => p[k]));
+    return {
+      v: 1, hz, laps: L.length, cand, n, kpk: n >= MIN_SAMPLES ? r3(kpk) : null, k10: n >= MIN_SAMPLES ? r3(quant(sorted, 0.1)) : null, k90: n >= MIN_SAMPLES ? r3(quant(sorted, 0.9)) : null,
+      kLo: r3(kLo), kHi: r3(kHi), vSplit: r1(vSplit), why,
+      hist, sec: r1(total / hz), lim: r1(onLim / hz), limit,
+      top: per.length ? { v: r1(pm('vTop')), rpm: r0(pm('rTop')), m: r0(pm('m')), tLim: r2(pm('tLim')), aEnd: r2(pm('aEnd')), max: r0(Math.max.apply(null, per.map(p => p.rTop || 0))) } : null,
+      exit: per.length ? { v: r1(pm('vMin')), rpm: r0(pm('rExit')) } : null,
+    };
+  }
+
+  function compare(m, t, mm) {
+    const d = tyreOf(mm), kpk = m && fin(m.kpk) ? m.kpk : null;
+    if (kpk === null) return null;
+    const ratio = ratioOf(kpk, d), out = { kpk, ratio: r3(ratio), mm: d, nom: null, diff: null, dia: null, growth: null, say: 'noteeth' };
+    if (fin(m.kLo) && fin(m.kHi) && m.kHi > 0) out.growth = r1((m.kLo / m.kHi - 1) * 100);
+    if (!t) return out;
+    const nom = t.r / t.f;
+    out.nom = r3(nom); out.diff = r1((ratio / nom - 1) * 100); out.dia = r1(diaOf(kpk, nom));
+    out.say = Math.abs(out.diff) <= 1.5 ? 'match' : out.diff > 0 ? 'slip' : 'grow';
+    return out;
+  }
+  const rearOf = (kpk, f, mm) => (fin(kpk) && f > 0 ? Math.round(ratioOf(kpk, mm) * f) : null);
+
+  function predict(m, t, deltas) {
+    if (!m || !t || !m.top || !m.exit) return [];
+    const limit = fin(m.limit) ? m.limit : BAND.limit, lim = fin(m.top.tLim) && m.top.tLim >= LIM_S;
+    return (deltas || [-2, -1, 0, 1, 2]).map(d => {
+      const r = t.r + d, k = r / t.r, vt = m.top.v, rt = m.top.rpm;
+      let top = vt, cut = false;
+      if (fin(vt) && fin(rt) && rt > 0) {
+        const vLim = vt * limit / (rt * k);
+        const free = lim && k < 1 ? vt + (fin(m.top.aEnd) ? Math.max(0, m.top.aEnd) : 0) * k * m.top.tLim : vt;
+        top = Math.min(free, vLim); cut = vLim < free - CUT_EPS;
+      }
+      const end = fin(rt) && fin(vt) && vt > 0 ? Math.min(limit, rt * k * top / vt) : null;
+      return { d, f: t.f, r, k: r3(k), exit: fin(m.exit.rpm) ? r0(m.exit.rpm * k) : null, end: r0(end), top: r1(top), cut, lim };
+    });
+  }
+
+  function advise(m, rows) {
+    const at = d => (rows || []).find(x => x.d === d) || null, now = at(0);
+    if (!m || !m.top || !now || !fin(now.end) || !fin(now.exit)) return { code: 'nodata', d: 0, row: null };
+    const limit = fin(m.limit) ? m.limit : BAND.limit, under = row => row && fin(row.end) && row.end < limit - LIM_TOL;
+    if (now.lim) {
+      const pick = [-1, -2].map(at).find(under) || at(-1) || at(-2);
+      if (!pick) return { code: 'keep', d: 0, row: now };
+      return { code: fin(pick.exit) && pick.exit < BAND.lo ? 'limiterExit' : 'limiter', d: pick.d, row: pick };
+    }
+    if (now.end < BAND.hi - 500) {
+      const two = at(2), one = at(1);
+      const pick = one && under(one) ? (one.end < BAND.hi - 500 && two && under(two) ? two : one) : null;
+      if (pick) return { code: 'shorter', d: pick.d, row: pick };
+    }
+    if (now.exit < BAND.lo) { const one = at(1); if (one && under(one)) return { code: 'exit', d: 1, row: one }; }
+    return { code: 'keep', d: 0, row: now };
+  }
+
+  return { TYRE_MM, TYRE_MIN, TYRE_MAX, SPD_MIN, RPM_MIN, GY_MAX, ACC_MIN, ACC_MAX, SLIP_MAX, WIN_S, IDLE, BAND_W, HYST, LIM_TOL, LIM_S, MIN_SAMPLES, BAND,
+    teeth, tyreOf, ratioOf, diaOf, kpkOf, rearOf, runsOf, measure, compare, predict, advise, median };
+})();
+MOD.expose.GEAR = GEAR;
+
 const WSP = (() => {
   const WSP_TXT = LANG.live({
     title: 'Γραφήματα',
@@ -5188,6 +5408,212 @@ Object.assign(MOD.act, {
 MOD.input.push(el => { if (!DESK.on) return false; if (!el.dataset.wsrc) return false; WSR.typed(el); return true; });
 Object.assign(MOD.expose, { WSR });
 
+const GEARUI = (() => {
+  const GEARUI_TXT = LANG.live({
+    title: 'Γρανάζια',
+    ratioH: 'Σχέση μετάδοσης', real: 'Από τα δεδομένα', perKmh: '{k}\u00a0rpm ανά km/h', teethH: 'Από τα δόντια {t}', tyreOn: 'σε ελαστικό {d}\u00a0mm',
+    noTeeth: 'Γράψε τα γρανάζια στο setup του session (π.χ. 12/78) για να τα συγκρίνω. Με εμπρός 12 τα δεδομένα λένε περίπου {t}.',
+    est: 'εκτ.', diffH: 'Διαφορά',
+    say: {
+      match: 'Ταιριάζουν: τα δόντια και τα δεδομένα συμφωνούν μέσα σε 1,5%.',
+      slip: 'Ο κινητήρας γυρίζει {p}% περισσότερο από όσο λένε τα δόντια: σπινάρισμα του πίσω ελαστικού ή ελαστικό μικρότερο από {d}\u00a0mm (φθαρμένο).',
+      grow: 'Ο κινητήρας γυρίζει {p}% λιγότερο από όσο λένε τα δόντια: το ελαστικό είναι μεγαλύτερο από {d}\u00a0mm όσο τρέχει (μεγαλώνει με την ταχύτητα) ή η διάμετρος που δώσαμε είναι μικρή.',
+    },
+    dia: 'Ενεργή διάμετρος {d}\u00a0mm', growth: 'Από τα αργά στα γρήγορα δείγματα (κάτω και πάνω από {v}\u00a0km/h) το ελαστικό «μεγαλώνει» {p}%.',
+    method: 'Από {n} καθαρά δείγματα των χρονομετρημένων γύρων: ευθεία (πλευρικά ως {gy}\u00a0g), σταθερό γκάζι (χωρίς φρένο), χωρίς σπινάρισμα (rpm και ταχύτητα αλλάζουν μαζί), πάνω από {v}\u00a0km/h και {r}\u00a0rpm. Τα 8 στα 10 πέφτουν ανάμεσα σε {a} και {b}\u00a0rpm ανά km/h.',
+    few: 'Λίγα καθαρά δείγματα ({n}): η σχέση θέλει τουλάχιστον {m} σημεία ευθείας με σταθερό γκάζι.',
+    tyre: 'Πίσω ελαστικό (mm)', tyreA: 'Διάμετρος του πίσω ελαστικού σε mm', save: 'Αποθήκευση', saved: 'Η διάμετρος αποθηκεύτηκε', bad: 'Η διάμετρος θέλει {a}–{b}\u00a0mm',
+    tyreNote: 'Υπόθεση: {d}\u00a0mm (το 11 × 7.10-5 πίσω είναι 11\u00a0ίντσες ≈ 279\u00a0mm καινούριο).',
+    rpmH: 'Στροφές (χρονομετρημένοι γύροι)', band: 'rpm', secs: 's', share: '%',
+    zone: { low: 'κάτω από τη ζώνη', band: 'στη ζώνη', top: 'ψηλά' },
+    topLine: 'Τέλος της μεγαλύτερης ευθείας ({m} m): {v}\u00a0km/h στις {r}\u00a0rpm (το πιο ψηλό {x})',
+    exitLine: 'Πιο αργή στροφή: {v}\u00a0km/h, οι στροφές πέφτουν ως {r}\u00a0rpm',
+    limLine: 'Στον κόφτη ({l}\u00a0rpm και πάνω): {s}\u00a0s σε όλους τους γύρους, {e}\u00a0s στο τέλος της ευθείας',
+    predH: 'Αν αλλάξεις το πίσω γρανάζι', gearCol: 'γρανάζια', topCol: 'τελική km/h', endCol: 'rpm τέλος ευθείας', exitCol: 'rpm έξοδος', now: 'τώρα',
+    cutA: 'ο κόφτης κόβει την τελική', teethW: ['δόντι', 'δόντια'],
+    adv: {
+      limiter: 'Στο τέλος της ευθείας κόβει ο κόφτης: πιο μακρύ γρανάζι, {g} ({d} πίσω). Η τελική ανεβαίνει ως {v}\u00a0km/h, η έξοδος της αργής στροφής πέφτει στις {x}\u00a0rpm.',
+      limiterExit: 'Ο κόφτης κόβει στην ευθεία, αλλά με {g} η αργή στροφή βγαίνει στις {x}\u00a0rpm, κάτω από τη ζώνη: διάλεξε τι μετράει πιο πολύ σε αυτή την πίστα.',
+      shorter: 'Η ευθεία τελειώνει στις {r}\u00a0rpm, κάτω από το πάνω μέρος της ζώνης: πιο κοντό γρανάζι, {g} ({d} πίσω). Τέλος ευθείας {e}\u00a0rpm, έξοδος {x}\u00a0rpm, πιο δυνατή έξοδος από τις στροφές.',
+      exit: 'Η αργή στροφή βγαίνει στις {r}\u00a0rpm, κάτω από τη ζώνη, και πάνω υπάρχει χώρος: {g} ({d} πίσω) τη βγάζει στις {x}\u00a0rpm χωρίς κόφτη.',
+      keep: 'Το γρανάζι ταιριάζει: η ευθεία τελειώνει στις {e}\u00a0rpm χωρίς κόφτη και η έξοδος είναι στις {x}\u00a0rpm.',
+      nodata: 'Δεν βγαίνει πρόταση: λείπουν στροφές ή ταχύτητα στους γύρους.',
+    },
+    exitLow: 'Η έξοδος της αργής στροφής μένει κάτω από τις {lo}\u00a0rpm της ζώνης: εκεί κερδίζεις με τη γραμμή και την ταχύτητα στην κορυφή, όχι με το γρανάζι.',
+    bandLine: 'Ζώνη που χρησιμοποιώ (Rotax 125 Senior Max): τραβά από {lo}, πιο δυνατός {p0}–{p1}, χρήσιμος ως {hi}, κόφτης {lim}\u00a0rpm.',
+    model: 'Η πρόβλεψη κρατά τις ταχύτητες του γύρου ίδιες και αλλάζει τις στροφές με τη σχέση· όπου φτάνει τον κόφτη, η τελική κόβεται εκεί. Ένα δόντι πίσω ≈ {p}%.',
+    noData: 'Αυτό το session δεν έχει στροφές και ταχύτητα μαζί.', noLaps: 'Δεν υπάρχει χρονομετρημένος γύρος.',
+    fromPc: 'Οι αριθμοί είναι του υπολογιστή (όλα τα δείγματα).',
+  }, {
+    title: 'Gearing',
+    ratioH: 'Overall ratio', real: 'From the data', perKmh: '{k}\u00a0rpm per km/h', teethH: 'From the teeth {t}', tyreOn: 'on a {d}\u00a0mm tyre',
+    noTeeth: 'Write the gearing in the session\'s setup (e.g. 12/78) to compare. With a 12 front the data says about {t}.',
+    est: 'est.', diffH: 'Difference',
+    say: {
+      match: 'They match: the teeth and the data agree within 1.5%.',
+      slip: 'The engine turns {p}% more than the teeth say: the rear tyre spins, or it is smaller than {d}\u00a0mm (worn).',
+      grow: 'The engine turns {p}% less than the teeth say: the tyre is bigger than {d}\u00a0mm while running (it grows with speed), or the diameter given is too small.',
+    },
+    dia: 'Effective diameter {d}\u00a0mm', growth: 'From the slower to the faster samples (below and above {v}\u00a0km/h) the tyre "grows" {p}%.',
+    method: 'From {n} clean samples of the timed laps: straight (lateral up to {gy}\u00a0g), steady throttle (no braking), no wheelspin (rpm and speed change together), above {v}\u00a0km/h and {r}\u00a0rpm. 8 in 10 fall between {a} and {b}\u00a0rpm per km/h.',
+    few: 'Few clean samples ({n}): the ratio needs at least {m} points of straight at steady throttle.',
+    tyre: 'Rear tyre (mm)', tyreA: 'Rear tyre diameter in mm', save: 'Save', saved: 'Diameter saved', bad: 'The diameter needs {a}–{b}\u00a0mm',
+    tyreNote: 'Assumed: {d}\u00a0mm (the 11 × 7.10-5 rear is 11\u00a0in ≈ 279\u00a0mm new).',
+    rpmH: 'RPM (timed laps)', band: 'rpm', secs: 's', share: '%',
+    zone: { low: 'under the band', band: 'in the band', top: 'high' },
+    topLine: 'End of the longest straight ({m} m): {v}\u00a0km/h at {r}\u00a0rpm (highest {x})',
+    exitLine: 'Slowest corner: {v}\u00a0km/h, the revs drop to {r}\u00a0rpm',
+    limLine: 'On the limiter ({l}\u00a0rpm and up): {s}\u00a0s over all laps, {e}\u00a0s at the end of the straight',
+    predH: 'If you change the rear sprocket', gearCol: 'gearing', topCol: 'top km/h', endCol: 'rpm end of straight', exitCol: 'rpm exit', now: 'now',
+    cutA: 'the limiter caps the top speed', teethW: ['tooth', 'teeth'],
+    adv: {
+      limiter: 'The limiter cuts at the end of the straight: go longer, {g} ({d} rear). Top speed goes up to {v}\u00a0km/h, the slow corner\'s exit drops to {x}\u00a0rpm.',
+      limiterExit: 'The limiter cuts on the straight, but with {g} the slow corner exits at {x}\u00a0rpm, under the band: choose what matters more on this track.',
+      shorter: 'The straight ends at {r}\u00a0rpm, short of the top of the band: go shorter, {g} ({d} rear). End of straight {e}\u00a0rpm, exit {x}\u00a0rpm, stronger drive out of the corners.',
+      exit: 'The slow corner exits at {r}\u00a0rpm, under the band, and there is room at the top: {g} ({d} rear) takes it to {x}\u00a0rpm without the limiter.',
+      keep: 'The gearing fits: the straight ends at {e}\u00a0rpm off the limiter and the exit is at {x}\u00a0rpm.',
+      nodata: 'No advice: the laps lack rpm or speed.',
+    },
+    exitLow: 'The slow corner\'s exit stays under the band\'s {lo}\u00a0rpm: the gain there is in the line and the speed at the apex, not in the gearing.',
+    bandLine: 'Band used (Rotax 125 Senior Max): pulls from {lo}, strongest {p0}–{p1}, useful up to {hi}, limiter {lim}\u00a0rpm.',
+    model: 'The prediction keeps the lap\'s speeds and moves the revs by the ratio; where they reach the limiter, the top speed is cut there. One rear tooth ≈ {p}%.',
+    noData: 'This session does not have rpm and speed together.', noLaps: 'There is no timed lap.',
+    fromPc: 'The numbers are the computer\'s (every sample).',
+  });
+  const T = GEARUI_TXT;
+  const fin = v => typeof v === 'number' && Number.isFinite(v);
+  const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
+  const NF = {};
+  const num = (v, dec) => (fin(v) ? (NF[LANG.code + dec] || (NF[LANG.code + dec] = new Intl.NumberFormat(LANG.locale, { minimumFractionDigits: dec, maximumFractionDigits: dec }))).format(v) : '—');
+  const signed = (v, dec) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${num(Math.abs(v), dec)}` : '—');
+  const MEAS = new WeakMap();
+
+  const settings = () => { const d = typeof Store !== 'undefined' && Store.get ? Store.get('settings', 'gearing') : null; return isObj(d) ? d : {}; };
+  const tyreMm = () => GEAR.tyreOf(settings().tyre);
+  const docOf = row => (row && row.docId && typeof Store !== 'undefined' && Store.get ? Store.get('kart', row.docId) || null : null);
+  const gearText = row => { const d = docOf(row); return d && isObj(d.setup) && d.setup.gear ? String(d.setup.gear) : ''; };
+  const canEdit = () => typeof Auth !== 'undefined' && Auth.who === 'stefanos' && Auth.coach !== true && typeof Store !== 'undefined' && typeof Store.set === 'function';
+  function measureOf(sess, ctx, i) {
+    if (ctx && isObj(ctx.gear) && ctx.gear.v === 1 && (ctx.sess || []).length === 1 && i === 0) return { m: ctx.gear, pc: true };
+    if (!sess) return { m: null, pc: false };
+    if (!MEAS.has(sess)) { let m = null; try { m = GEAR.measure(sess); } catch (e) { console.error(e); } MEAS.set(sess, m); }
+    return { m: MEAS.get(sess), pc: false };
+  }
+
+  function block(sess, row, ctx, i, many) {
+    const { m, pc } = measureOf(sess, ctx, i), head = many ? `<h4 class="gear-sh">${esc(sessName(row, sess))}</h4>` : '';
+    if (!m) return `<section class="gear-s">${head}<p class="wsr-note">${esc(T.noData)}</p></section>`;
+    if (!m.laps) return `<section class="gear-s">${head}<p class="wsr-note">${esc(T.noLaps)}</p></section>`;
+    const mm = tyreMm(), gt = gearText(row), written = GEAR.teeth(gt), c = GEAR.compare(m, written, mm);
+    const B = GEAR.BAND, out = [head];
+    let ratio = `<h5>${esc(T.ratioH)}</h5>`;
+    if (c) {
+      const estT = { f: 12, r: GEAR.rearOf(c.kpk, 12, mm) };
+      ratio += `<div class="gear-nums"><div><span>${esc(T.real)}</span><b>${num(c.ratio, 2)}</b><i>${esc(fill(T.perKmh, { k: num(c.kpk, 1) }))} · ${esc(fill(T.tyreOn, { d: num(mm, 0) }))}</i></div>`;
+      if (written) ratio += `<div><span>${esc(fill(T.teethH, { t: `${written.f}/${written.r}` }))}</span><b>${num(c.nom, 2)}</b><i>${esc(T.diffH)} ${signed(c.diff, 1)}%</i></div>`;
+      ratio += '</div>';
+      if (written) ratio += `<p class="gear-say gear-${c.say}">${esc(fill(T.say[c.say], { p: num(Math.abs(c.diff), 1), d: num(mm, 0) }))} ${esc(fill(T.dia, { d: num(c.dia, 1) }))}.</p>`;
+      else ratio += `<p class="gear-say">${esc(fill(T.noTeeth, { t: `12/${estT.r}` }))}</p>`;
+      if (fin(c.growth) && fin(m.vSplit)) ratio += `<p class="gear-small">${esc(fill(T.growth, { v: num(m.vSplit, 0), p: signed(c.growth, 1) }))}</p>`;
+      ratio += `<p class="gear-small">${esc(fill(T.method, { n: fL0(m.n), gy: num(GEAR.GY_MAX, 2), v: num(GEAR.SPD_MIN, 0), r: num(GEAR.RPM_MIN, 0), a: num(m.k10, 1), b: num(m.k90, 1) }))}</p>`;
+    } else ratio += `<p class="gear-say">${esc(fill(T.few, { n: fL0(m.n || 0), m: GEAR.MIN_SAMPLES }))}</p>`;
+    if (i === 0) {
+      ratio += canEdit()
+        ? `<div class="gear-tyre"><label><span>${esc(T.tyre)}</span><input id="gear-tyre" type="number" inputmode="numeric" min="${GEAR.TYRE_MIN}" max="${GEAR.TYRE_MAX}" step="1" value="${mm}" aria-label="${esc(T.tyreA)}"></label><button class="wsr-btn" data-act="gear-tyre">${esc(T.save)}</button></div>`
+        : '';
+      if (!isObj(settings()) || !fin(Number(settings().tyre))) ratio += `<p class="gear-small">${esc(fill(T.tyreNote, { d: num(mm, 0) }))}</p>`;
+    }
+    out.push(`<div class="gear-part">${ratio}</div>`);
+    const peak = Math.max(0.0001, ...(m.hist || []).map(b => b.p || 0));
+    const zone = b => (b.hi <= B.lo ? 'low' : b.lo >= B.hi ? 'top' : 'band');
+    let rp = `<h5>${esc(T.rpmH)}</h5>`;
+    rp += `<div class="gear-tw"><table class="wsr-t gear-hist"><thead><tr><th>${esc(T.band)}</th><th>${esc(T.secs)}</th><th>${esc(T.share)}</th></tr></thead><tbody>`
+      + (m.hist || []).filter(b => b.s > 0).map(b => `<tr class="gear-z-${zone(b)}"><td title="${esc(T.zone[zone(b)])}">${num(b.lo, 0)}–${num(b.hi, 0)}</td><td>${num(b.s, 1)}</td>`
+        + `<td class="wsr-share gear-bar"><i class="wsr-fill" style="--w:${(b.p / peak * 100).toFixed(1)}%"></i><span>${num(b.p * 100, 1)}%</span></td></tr>`).join('') + '</tbody></table></div>';
+    const lines = [];
+    if (m.top) lines.push(fill(T.topLine, { m: num(m.top.m, 0), v: num(m.top.v, 1), r: num(m.top.rpm, 0), x: num(m.top.max, 0) }));
+    if (m.exit) lines.push(fill(T.exitLine, { v: num(m.exit.v, 1), r: num(m.exit.rpm, 0) }));
+    lines.push(fill(T.limLine, { l: num((m.limit || B.limit) - GEAR.LIM_TOL, 0), s: num(m.lim || 0, 1), e: num(m.top ? m.top.tLim || 0 : 0, 1) }));
+    rp += `<ul class="gear-lines">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+    out.push(`<div class="gear-part">${rp}</div>`);
+    const teeth = written || (c ? { f: 12, r: GEAR.rearOf(c.kpk, 12, mm), est: true } : null);
+    if (teeth && fin(teeth.r)) {
+      const rows = GEAR.predict(m, teeth), a = GEAR.advise(m, rows), g = r => `${r.f}/${r.r}${teeth.est ? ` (${T.est})` : ''}`;
+      let pr = `<h5>${esc(T.predH)}</h5>`;
+      if (rows.length) {
+        pr += `<div class="gear-tw"><table class="wsr-t gear-pred"><thead><tr><th>${esc(T.gearCol)}</th><th>${esc(T.topCol)}</th><th>${esc(T.endCol)}</th><th>${esc(T.exitCol)}</th></tr></thead><tbody>`
+          + rows.map(r => `<tr class="${r.d === 0 ? 'gear-now' : ''}${r.d === a.d && r.d !== 0 ? ' gear-pick' : ''}"><td>${esc(`${r.f}/${r.r}`)}${r.d ? ` <i>${signed(r.d, 0)}</i>` : ` <i>${esc(T.now)}</i>`}</td>`
+            + `<td${r.cut ? ` class="gear-cut" title="${esc(T.cutA)}"` : ''}>${num(r.top, 1)}</td><td class="${fin(r.end) && r.end >= (m.limit || B.limit) - GEAR.LIM_TOL ? 'gear-cut' : ''}">${num(r.end, 0)}</td>`
+            + `<td class="${fin(r.exit) && r.exit < B.lo ? 'gear-low' : ''}">${num(r.exit, 0)}</td></tr>`).join('') + '</tbody></table></div>';
+      }
+      const now = rows.find(r => r.d === 0) || {}, pick = a.row || now;
+      const adv = fill(T.adv[a.code] || T.adv.nodata, { g: pick.r ? g(pick) : '', d: signed(a.d, 0), v: num(pick.top, 1), x: num(pick.exit, 0), e: num(a.code === 'keep' ? now.end : pick.end, 0), r: num(a.code === 'exit' ? now.exit : now.end, 0) });
+      const low = ['shorter', 'keep', 'limiter'].includes(a.code) && fin(pick.exit) && pick.exit < B.lo ? ` ${fill(T.exitLow, { lo: num(B.lo, 0) })}` : '';
+      pr += `<p class="gear-adv">${esc(adv + low)}</p>`;
+      pr += `<p class="gear-small">${esc(fill(T.bandLine, { lo: num(B.lo, 0), p0: num(B.peak0, 0), p1: num(B.peak1, 0), hi: num(B.hi, 0), lim: num(m.limit || B.limit, 0) }))} ${esc(fill(T.model, { p: num(100 / teeth.r, 1) }))}</p>`;
+      out.push(`<div class="gear-part">${pr}</div>`);
+    }
+    if (pc) out.push(`<p class="gear-small">${esc(T.fromPc)}</p>`);
+    return `<section class="gear-s">${out.join('')}</section>`;
+  }
+  function sessName(row, sess) {
+    const d = (row && row.date) || (sess && sess.meta && sess.meta.date) || '', t = String((row && row.time) || (sess && sess.meta && sess.meta.time) || '').slice(0, 5);
+    const p = d.split('-'); return `${p.length === 3 ? `${+p[2]}/${+p[1]}` : ''} ${t}`.trim();
+  }
+
+  function sigOf(P) {
+    const c = P.ctx || {}, sess = c.sess || [], rows = c.rows || [];
+    return [LANG.code, tyreMm(), canEdit() ? 1 : 0, sess.map(s => (s && s.sid) || '').join(','), rows.map(gearText).join(','), c.gear && c.gear.v === 1 ? 1 : 0, sess.length].join('|');
+  }
+  function paint(P, force) {
+    const sig = sigOf(P); if (!force && sig === P.sig) return;
+    P.sig = sig;
+    const c = P.ctx || {}, sess = c.sess || [], rows = c.rows || [], many = sess.length > 1;
+    const sc = P.root.querySelector('.wsr-scroll'), y = sc ? sc.scrollTop : 0;
+    P.root.innerHTML = `<div class="wsr-scroll gear-scroll">${sess.length ? sess.map((s, i) => block(s, rows[i] || {}, c, i, many)).join('') : `<p class="wsr-note">${esc(T.noLaps)}</p>`}</div>`;
+    const s2 = P.root.querySelector('.wsr-scroll'); if (s2) s2.scrollTop = y;
+    P.draws++;
+  }
+  function mount(host, ctx) {
+    const root = document.createElement('div'); root.className = 'wsr-root gear-root'; root.dataset.gear = '1';
+    const P = { host, ctx, root, sig: null, draws: 0, off: null };
+    root._gear = P; host.appendChild(root);
+    if (typeof Store !== 'undefined' && typeof Store.on === 'function') P.off = Store.on(() => { if (root.isConnected) paint(P); });
+    paint(P);
+    return {
+      update(c) { if (c) P.ctx = c; paint(P); },
+      cursor() {},
+      destroy() { if (P.off) P.off(); root._gear = null; root.remove(); },
+      _p: P,
+    };
+  }
+  function probe(h) {
+    const P = h && h._p; if (!P) return null;
+    const c = P.ctx || {}, mm = tyreMm();
+    return { draws: P.draws, tyre: mm, text: P.root.innerText, sess: (c.sess || []).map((s, i) => {
+      const { m, pc } = measureOf(s, c, i), t = GEAR.teeth(gearText((c.rows || [])[i])), cmp = m ? GEAR.compare(m, t, mm) : null;
+      const teeth = t || (cmp ? { f: 12, r: GEAR.rearOf(cmp.kpk, 12, mm) } : null), rows = m && teeth ? GEAR.predict(m, teeth) : [];
+      return { m, pc, teeth: t, cmp, rows, adv: GEAR.advise(m, rows) };
+    }) };
+  }
+  function saveTyre(el) {
+    const root = el.closest('.gear-root'), inp = root ? root.querySelector('#gear-tyre') : null, v = inp ? Math.round(Number(String(inp.value).replace(',', '.'))) : NaN;
+    if (!(v >= GEAR.TYRE_MIN && v <= GEAR.TYRE_MAX)) { UI.toast(fill(T.bad, { a: GEAR.TYRE_MIN, b: GEAR.TYRE_MAX })); return; }
+    const d = Object.assign({}, settings(), { v: 1, tyre: v, at: new Date().toISOString() });
+    Store.set('settings', 'gearing', d, 300);
+    document.querySelectorAll('.gear-root').forEach(r => { if (r._gear) paint(r._gear, true); });
+    UI.toast(T.saved);
+  }
+  return { TXT: GEARUI_TXT, mount, probe, saveTyre, sigOf };
+})();
+
+DESK.panel('gear', { get title() { return GEARUI.TXT.title; }, mount: (host, ctx) => GEARUI.mount(host, ctx) });
+Object.assign(MOD.act, {
+  'gear-tyre'(el) { if (!DESK.ok(el) || Auth.who !== 'stefanos' || Auth.coach === true) return; GEARUI.saveTyre(el); },
+});
+Object.assign(MOD.expose, { GEARUI });
+
 const KREP = (() => {
   const KREP_TXT = LANG.live({
     title: 'Αναφορά session',
@@ -5217,7 +5643,7 @@ const KREP = (() => {
     oneWait: 'Διαβάζω το session…',
     cutNote: ['γύρος κόπηκε από το beacon και δεν μετράει', 'γύροι κόπηκαν από το beacon και δεν μετράνε'],
     learnt: 'Η διάταξη της πίστας βγήκε από τους γύρους αυτού του session: δεν έχει αποθηκευτεί ακόμα.',
-    panel: { laps: 'Γύροι', sectors: 'Sectors', map: 'Χάρτης (ταχύτητα)', hist: 'RPM' },
+    panel: { laps: 'Γύροι', sectors: 'Sectors', map: 'Χάρτης (ταχύτητα)', hist: 'RPM', gear: 'Γρανάζια' },
     notYet: 'Δεν υπάρχει ακόμα',
     noRec: 'Δεν έχεις άλλο session σε αυτή τη διάταξη με αυτό το καρτ για σύγκριση.',
     recAway: 'Ο καλύτερός σου εδώ είναι {t}, στις {d}. {msg}.',
@@ -5250,7 +5676,7 @@ const KREP = (() => {
     oneWait: 'Reading the session…',
     cutNote: ['lap was cut by the beacon and does not count', 'laps were cut by the beacon and do not count'],
     learnt: 'The track layout was learnt from this session\'s laps: not saved yet.',
-    panel: { laps: 'Laps', sectors: 'Sectors', map: 'Map (speed)', hist: 'RPM' },
+    panel: { laps: 'Laps', sectors: 'Sectors', map: 'Map (speed)', hist: 'RPM', gear: 'Gearing' },
     notYet: 'Not available yet',
     noRec: 'You have no other session on this layout with this kart to compare.',
     recAway: 'Your best here is {t}, on {d}. {msg}.',
@@ -5265,7 +5691,7 @@ const KREP = (() => {
   });
   const T = KREP_TXT;
 
-  const PANELS = ['laps', 'sectors', 'map', 'hist'];
+  const PANELS = ['laps', 'sectors', 'map', 'hist', 'gear'];
   const ONE_MIN = 0.03;
   const REC_EPS = 0.0005;
   const FALL_SPLITS = 8;
@@ -5664,12 +6090,12 @@ const KPH = (() => {
     fastest: 'Here are the {n} fastest laps of {m}: that is how many the phone\'s copy keeps.',
     cached: 'From the phone\'s memory',
   });
-  const PANELS = ['sectors', 'corners', 'hist', 'laps', 'channels', 'vals'];
+  const PANELS = ['sectors', 'corners', 'hist', 'gear', 'laps', 'channels', 'vals'];
   const READ = [['spd', 0], ['rpm', 0]];
   const STRIP_H = 104, PLOT_CHROME = 82;
   const DB = 'sc-ktrace', DB_STORE = 't', KPH_KEEP = 40, NET_MS = 20000, KPH_COACH_DB = 'sc-coach-ktrace';
 
-  const blank = () => ({ id: null, want: null, gen: 0, doc: null, tr: null, src: '', sess: null, row: null, lay: null, learnt: false, v: null, rep: null, laps: [], refShown: null, ctx: null, h: {}, tab: 'sectors', state: '', ms: {}, keep: null });
+  const blank = () => ({ id: null, want: null, gen: 0, doc: null, tr: null, src: '', sess: null, row: null, lay: null, learnt: false, v: null, rep: null, gear: null, laps: [], refShown: null, ctx: null, h: {}, tab: 'sectors', state: '', ms: {}, keep: null });
   const S = Object.assign({ el: null, dom: null }, blank());
   const fin = v => typeof v === 'number' && Number.isFinite(v);
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -5762,7 +6188,7 @@ const KPH = (() => {
   async function open(id) {
     const gen = ++S.gen, t0 = now();
     unmountAll();
-    Object.assign(S, { id, doc: docOf(id), tr: null, src: '', sess: null, row: null, lay: null, v: null, rep: null, laps: [], refShown: null, state: 'load', ms: { open: null, got: null, built: null } });
+    Object.assign(S, { id, doc: docOf(id), tr: null, src: '', sess: null, row: null, lay: null, v: null, rep: null, gear: null, laps: [], refShown: null, state: 'load', ms: { open: null, got: null, built: null } });
     S.dom.body.hidden = true; S.dom.msg.hidden = false; put(S.dom.msg, `<p class="muted">${KPH_TXT.load}</p>`);
     const at = S.doc && S.doc.trace ? String(S.doc.trace.at || '') : '';
     let tr = TRS.cache[id] || null, src = tr ? 'mem' : '';
@@ -5800,7 +6226,8 @@ const KPH = (() => {
     const same = rp && rp.v === 1 && typeof rp.ls === 'string' && rp.ls === KREP.laySig(lay);
     const rep = same ? { best: fin(v.best) ? v.best : null, theo: fin(v.theo) ? v.theo : null, gap: fin(v.gap) ? v.gap : null,
       one: v.one && v.one.corner && fin(v.one.loss) ? { corner: v.one.corner, kind: v.one.kind, loss: v.one.loss, m: fin(v.one.m) ? v.one.m : null, v: fin(v.one.v) ? v.one.v : null } : null } : null;
-    Object.assign(S, { tr, src, sess, row, lay, learnt: !!L.learnt, v, rep, state: 'ok' });
+    const gear = isObj(tr.gear) && tr.gear.v === 1 && typeof tr.gear.ls === 'string' && tr.gear.ls === KREP.laySig(lay) ? tr.gear : null;
+    Object.assign(S, { tr, src, sess, row, lay, learnt: !!L.learnt, v, rep, gear, state: 'ok' });
     S.dom.msg.hidden = true; S.dom.body.hidden = false;
     paintNums(v);
     S.dom.src.hidden = src !== 'cache'; S.dom.src.textContent = KPH_TXT.cached;
@@ -5889,7 +6316,7 @@ const KPH = (() => {
       if (r) { shown = [r].concat(got.filter(l => l !== r)); refK = r; zoom = kp.zoom; }
     }
     S.ctx = DESK.ctx({ sess: [sess], rows: [S.row], laps: shown, ref: refK, layout: line && lay ? lay : null, line, gates, corners, zoom, cur: null,
-      xmode: 'd', chans: ['spd', 'rpm'], mapBy: 'spd', deltaMode: 'pos', compact: false, touch: true, rep: S.rep, opts: { incOutIn: false, clean: false, cut: false },
+      xmode: 'd', chans: ['spd', 'rpm'], mapBy: 'spd', deltaMode: 'pos', compact: false, touch: true, rep: S.rep, gear: S.gear, opts: { incOutIn: false, clean: false, cut: false },
       onSet, cursor, label: k => { const l = S.laps.find(x => x.key === k) || laps.find(x => x.key === k); return `${KPH_TXT.lap}${l ? lapNo(l) : ''}`; } });
     plotSize();
     const timedN = timed.length, allN = fin(S.v.laps) ? S.v.laps : 0;
@@ -5907,6 +6334,7 @@ const KPH = (() => {
   function paintTabs() {
     const ti = id => (DESK.panels[id] && DESK.panels[id].title) || id;
     put(S.dom.tabs, PANELS.map(id => `<button class="kph-tb" data-act="kph-tab" data-v="${id}" aria-pressed="${S.tab === id}">${esc(ti(id))}</button>`).join(''));
+    const hint = S.dom.tab && S.dom.tab.nextElementSibling; if (hint) hint.hidden = S.tab === 'gear' && !!S.gear;
   }
   function paintChips() {
     const c = S.ctx; if (!c) return;
