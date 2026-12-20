@@ -811,6 +811,9 @@ html[data-desk] .gear-tw, .kph .gear-tw{min-width: 0; max-width: 100%; overflow-
 html[data-desk] .gear-tw .wsr-t thead th, .kph .gear-tw .wsr-t thead th{white-space: normal; line-height: 1.2; position: static;}
 html[data-desk] .gear-pred th, html[data-desk] .gear-pred td, .kph .gear-pred th, .kph .gear-pred td{padding-left: 5px; padding-right: 5px;}
 html[data-desk] .gear-pred th:first-child, html[data-desk] .gear-pred td:first-child, .kph .gear-pred th:first-child, .kph .gear-pred td:first-child{padding-left: 12px;}
+.kcsv-row{display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0;}
+.kcsv-btn{min-height: 44px;}
+.kcsv-row[hidden]{display: none;}
 .ct{padding-bottom: calc(var(--sab-v, 0px) + 40px);}
 .ct-top .top-row{grid-template-columns: 1fr auto;}
 .ct-home{min-height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; text-decoration: none;}
@@ -1922,7 +1925,7 @@ const DESK = {
   },
 };
 function isDesk() { return DESK.on; }
-const DESK_ROUTE = /^kart\/(ws|rep|import)(\/|$)/;
+const DESK_ROUTE = /^kart\/(ws|rep|import|dash)(\/|$)/;
 let deskPlat, deskRO = null, deskHashOn = false, deskResT = 0;
 function deskPlatform() {
   if (deskPlat === undefined) { const v = NATIVE ? nat.version() : null; deskPlat = NATIVE ? String((v && v.platform) || '') : 'none'; }
@@ -5949,6 +5952,32 @@ const KREP = (() => {
     REC.key = key; REC.v = b;
     return b;
   }
+  function condRec(row) {
+    if (!row || !row.docId || typeof KCOND === 'undefined' || typeof kartList !== 'function') return '';
+    const K = kartList(), doc = K.find(k => k._id === row.docId);
+    if (!doc || !doc.track) return '';
+    const b = KCOND.best(K.filter(k => kSameRec(k, doc.track, doc.kart)), k => lapSec(k.best));
+    return KCOND.groupsIn(b) >= 2 ? fill(KCOND.TXT.repRec, { list: KCOND.recLine(b, tm) }) : '';
+  }
+  function lapRows(sess, layout) {
+    const lay = layout && layout.len > 0 ? layout : null, laps = KS.lapsOf(sess, lay ? lay.len : 0);
+    const line = lay ? KL.line(lay) : null, gates = line ? (lay.gates || []) : [];
+    const corners = line ? (lay.corners || []).filter(q => q && fin(q.d0) && fin(q.d1) && q.d1 > q.d0).slice().sort((a, b) => a.d0 - b.d0) : [];
+    const top = l => { const a = l.spd || (l.ch && l.ch.spd); let m = null; if (a) for (let i = 0; i < a.length; i++) if (m === null || a[i] > m) m = a[i]; return m; };
+    const rows = laps.map(l => {
+      const clean = l.kind === 'lap' && !l.cut && l.gps;
+      let sec = null, vmin = null;
+      if (clean && gates.length) { try { const t = KM.splits(l, line, gates).t; sec = Array.isArray(t) ? t.map(v => (fin(v) ? v : null)) : null; } catch (e) { sec = null; } }
+      if (clean && corners.length) vmin = corners.map(q => { try { const k = KM.corner(l, line, q); return k && !k.est && fin(k.vMin) ? k.vMin : null; } catch (e) { return null; } });
+      return { no: l.no !== undefined ? l.no : l.n, kind: l.kind === 'lap' ? (l.cut ? 'cut' : 'lap') : l.kind, time: l.time, sec, top: top(l), vmin };
+    });
+    return { laps: rows, corners: corners.map(q => q.name || '') };
+  }
+  function lapsCsv(sess, row, layout) {
+    if (typeof KCSV === 'undefined' || !sess) return null;
+    const R = lapRows(sess, layout), t = KCSV.lapsTable(R.laps, { corners: R.corners });
+    return KCSV.deliver(t, KCSV.fileName('laps', row && row.date, row && row.time));
+  }
   function data(sess, row, layout, o) {
     const opt = o || {}, c = withRep(core(sess, layout), opt.rep, layout);
     const rec = 'rec' in opt ? (fin(opt.rec) ? { t: opt.rec, date: '', time: '', docId: null, sid: null } : null) : recOf(row);
@@ -6075,10 +6104,11 @@ const KREP = (() => {
     const doc = row.docId && typeof kartList === 'function' ? kartList().find(k => k._id === row.docId) || null : null, own = ownerOf(row, doc);
     const track = (lay && lay.name) || (row.venue && typeof trackLabel === 'function' ? trackLabel(row.venue) : row.venue) || '';
     const who = own === 'other' ? (row.racer || T.other) : own === 'unknown' ? (row.racer || T.unknown) : '';
-    const sub = [track, row.vehicle, who, row.stype].filter(Boolean).join(' · ');
+    const KC = typeof KCOND !== 'undefined' ? KCOND : null;
+    const sub = [track, row.vehicle, who, row.stype, KC ? (doc ? KC.label(doc) : KC.TXT.unk) : ''].filter(Boolean).join(' · ');
     put(S.dom.head, `<button class="krep-back" data-act="krep-back" aria-label="${T.backA}" title="${T.backA}">${icon('back')}<span>${T.back}</span></button>`
       + `<div class="krep-what"><h2>${esc(`${longDateL(row.date)} ${String(row.date || '').slice(0, 4)} · ${hhmm(row.time)}`)}</h2><p>${esc(sub)}</p></div>`
-      + `<div class="krep-acts"><button class="krep-btn ghost" data-act="krep-best">${T.bestBtn}</button><button class="krep-btn" data-act="krep-ws">${T.ws}</button></div>`);
+      + `<div class="krep-acts">${doc && typeof KCONDUI !== 'undefined' ? KCONDUI.button(doc._id, 'krep-btn ghost') : ''}${typeof KCSV !== 'undefined' ? `<button class="krep-btn ghost" data-act="krep-csv" title="${esc(KCSV.hint())}" aria-label="${esc(KCSV.hint())}">${esc(KCSV.label())}</button>` : ''}<button class="krep-btn ghost" data-act="krep-best">${T.bestBtn}</button><button class="krep-btn" data-act="krep-ws">${T.ws}</button></div>`);
   }
   function paintNums(v) {
     const d = S.dom, w = !!v.wait, ph = '&nbsp;';
@@ -6101,6 +6131,7 @@ const KREP = (() => {
       if (!v.gps) notes.push(KS.msg('nogps'));
       if (v.cut) notes.push(`${pluralL(v.cut, T.cutNote[0], T.cutNote[1])}`);
       if (S.learnt) notes.push(T.learnt);
+      const cr = condRec(S.row); if (cr) notes.push(cr);
     }
     put(d.notes, notes.map(n => `<span>${esc(n)}</span>`).join(''));
     d.notes.hidden = !notes.length;
@@ -6210,6 +6241,7 @@ const KREP = (() => {
       Route.go(S.sid ? `kart/ws/${S.sid}` : 'kart/ws');
     },
     'krep-best'() { if (mine()) compare(); },
+    'krep-csv'() { if (mine() && S.sess) lapsCsv(S.sess, S.row, S.lay); },
     'krep-back'() { Route.go('kart/ws'); },
   });
 
@@ -6233,7 +6265,7 @@ const KREP = (() => {
   });
 
   return {
-    TXT: KREP_TXT, PANELS, data, recOf, reset, summary, cornersOf, oneText, layoutFor, laySig, fallOf,
+    TXT: KREP_TXT, PANELS, data, recOf, condRec, lapRows, lapsCsv, reset, summary, cornersOf, oneText, layoutFor, laySig, fallOf,
     get el() { return S.st ? S.st.el : null; },
     ctx() { return S.ctx; },
     probe() {
@@ -6348,8 +6380,10 @@ const KPH = (() => {
     return tr || (c && c.data) || null;
   }
 
+  const w3 = () => typeof WNEW !== 'undefined' && WNEW.telNew();
   function view(id) {
-    const d = docOf(id), dsub = d ? [d.date ? `${dowL(d.date)} ${dm(d.date)}` : '', d.time, d.track].filter(Boolean).join(' · ') : KPH_TXT.title;
+    const KC = typeof KCOND !== 'undefined' && w3() ? KCOND : null;   // W3 B4: the session's conditions, «άγνωστο» without a word (once he turned W3 on)
+    const d = docOf(id), dsub = d ? [d.date ? `${dowL(d.date)} ${dm(d.date)}` : '', d.time, d.track, KC ? KC.label(d) : ''].filter(Boolean).join(' · ') : KPH_TXT.title;
     S.want = id;
     return `${kartHead('kart/data', dsub)}<p class="kph-backrow"><button class="btn ghost small" data-act="go" data-v="kart/data">${KPH_TXT.back}</button></p><div id="kph-host" class="kph-host"></div>`;
   }
@@ -6359,7 +6393,8 @@ const KPH = (() => {
     el.className = 'kph';
     el.innerHTML = '<div class="kph-msg" hidden></div><div class="kph-body" hidden>'
       + '<div class="kph-nums"></div><div class="kph-one"></div><p class="kph-notes" hidden></p>'
-      + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.lapsH}</h3><div class="kph-chips"></div><p class="kph-hint">${KPH_TXT.lapsHint}</p><p class="kph-hint kph-fastest" hidden></p></section>`
+      + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.lapsH}</h3><div class="kph-chips"></div><p class="kph-hint">${KPH_TXT.lapsHint}</p><p class="kph-hint kph-fastest" hidden></p>`
+      + `${typeof KCSV !== 'undefined' ? `<div class="kcsv-row" hidden><button class="btn ghost kcsv-btn" data-act="kph-csv" title="${esc(KCSV.TXT.copyA)}">${esc(KCSV.TXT.copyBtn)}</button></div>` : ''}</section>`
       + `<section class="kph-sec kph-plotsec"><div class="kph-read" aria-live="off"></div><div class="kph-zoom"><button class="kph-zb" data-act="kph-zoom" data-v="out" aria-label="${KPH_TXT.zoutA}" title="${KPH_TXT.zoutA}">${KPH_TXT.zout}</button>`
       + `<button class="kph-zb" data-act="kph-zoom" data-v="in" aria-label="${KPH_TXT.zinA}" title="${KPH_TXT.zinA}">${KPH_TXT.zin}</button><button class="kph-zb kph-zall" data-act="kph-zoom" data-v="all">${KPH_TXT.all}</button></div>`
       + `<div class="kph-plot"></div><p class="kph-hint">${KPH_TXT.dragHint}</p></section>`
@@ -6457,6 +6492,8 @@ const KPH = (() => {
     if (!v.gps) notes.push(KS.msg('nogps'));
     if (v.cut) notes.push(pluralL(v.cut, t.cutNote[0], t.cutNote[1]));
     if (S.learnt) notes.push(t.learnt);
+    const on3 = w3(), cr = on3 && typeof KREP.condRec === 'function' ? KREP.condRec(S.row) : ''; if (cr) notes.push(cr);
+    const csvRow = S.el && S.el.querySelector('.kcsv-row'); if (csvRow) csvRow.hidden = !on3;
     S.dom.notes.hidden = !notes.length; put(S.dom.notes, notes.map(n => esc(n)).join(' · '));
   }
 
@@ -6619,6 +6656,7 @@ const KPH = (() => {
       const v = el.dataset.v;
       if (v === 'all') { if (S.ctx.zoom) S.ctx.set({ zoom: null }); } else WSP.zoomBy(S.h.plot, v === 'in' ? 2 : 0.5);
     },
+    'kph-csv'(el) { if (DESK.ok(el) && S.sess && w3()) KREP.lapsCsv(S.sess, S.row, S.lay); },
     'kph-retry'(el) { if (!DESK.ok(el)) return; const id = S.id; S.id = null; if (id) { S.want = id; open(id); } },
   });
 
