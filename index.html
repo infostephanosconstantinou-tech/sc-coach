@@ -110,6 +110,17 @@ nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
 .iq-asked ul { margin: 4px 0 6px; padding-left: 18px; }
 .reply { border-left: 3px solid var(--pit); padding: 4px 0 4px 10px; white-space: pre-wrap; }
 .reply small { display: block; color: var(--ink3); font-size: 12px; }
+/* «Η τελευταία μέρα» and «Η εβδομάδα» (v133): the numbers in tiles, the lines under them; his rating of a session */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.row.acts > * { flex: 1 1 230px; }
+.tile { background: #0f1315; border: 1px solid var(--edge); border-radius: 14px; padding: 9px 11px; display: grid; gap: 2px; min-width: 0; }
+.tile .k { font-size: 12px; color: var(--ink3); font-weight: 600; letter-spacing: .02em; }
+.tile .v { font-size: 20px; font-weight: 800; }
+.tile.best .v { color: var(--best); }
+.tile .s { font-size: 12.5px; color: var(--ink3); }
+.lines { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+.rate { display: grid; gap: 6px; border-top: 1px solid var(--edge); padding-top: 8px; margin-top: 4px; }
+.rate .chip { min-width: 44px; min-height: 44px; font-weight: 700; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 /* TR-CSS:begin */
@@ -202,7 +213,7 @@ const lapFmt = v => { if (v === null || v === undefined || !isFinite(v)) return 
 const f3 = v => v.toFixed(3).replace('.', ',');
 const KART = { iame: 'IAME', rotax: 'Rotax' };
 const SETUP_F = [['gear', 'Γρανάζια'], ['pc', 'Πίεση κρύα'], ['ph', 'Πίεση ζεστή'], ['tyres', 'Λάστιχα'], ['jet', 'Ζιγκλέρ'], ['air', 'Αέρας °C'], ['axle', 'Άξονας'], ['rear', 'Πίσω πλάτος'], ['front', 'Μπροστά πλάτος']];
-const KIND = { setup: 'Setup', pressure: 'Πιέσεις', tech: 'Τεχνική', comment: 'Σχόλιο' };
+const KIND = { setup: 'Setup', pressure: 'Πιέσεις', tech: 'Τεχνική', comment: 'Σχόλιο', rating: 'Βαθμός' };   // rating (v133): made on a session, not in «Νέα σημείωση»
 const trackLabel = t => String(t || 'Πίστα;').replace(/^DaytonaK\s*/i, 'Daytona ').replace(/^DAYTONA$/, 'Daytona').replace(/^Daytona STEF$/i, 'Daytona (STEF)');
 const nowIso = () => { const d = new Date(), o = -d.getTimezoneOffset(), s = o >= 0 ? '+' : '-'; return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${s}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
 const hm = s => { const d = new Date(s); return isNaN(d) ? '' : `${d.getDate()}/${d.getMonth() + 1} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -627,7 +638,7 @@ function kartChips() {
   return `<div class="chips" role="group" aria-label="Καρτ">${ks.map(([k, t]) => `<button class="chip" data-kart="${k}" aria-pressed="${S.kart === k}">${t}</button>`).join('')}</div>`;
 }
 function notesFor(d) { return S.notes.filter(n => n.d === d); }
-function noteHtml(n) { return `<div class="note"><span class="kind">${esc(KIND[n.kind] || 'Σημείωση')}${n.d ? ` · ${esc(dm(n.d))}` : ''}</span><span>${esc(n.text)}</span><small class="muted">${esc(hm(n.at))}</small></div>`; }
+function noteHtml(n) { return `<div class="note"><span class="kind">${esc(KIND[n.kind] || 'Σημείωση')}${n.d ? ` · ${esc(dm(n.d))}` : ''}</span><span>${esc(noteText(n))}</span><small class="muted">${esc(hm(n.at))}</small></div>`; }
 /* v82 (research item 2): the debrief Stefanos writes in SC after a session (kart/<id>.debrief {feel 1–5, good, change, at}),
    in his own words, on the session and to the engineer, as in SC (31-kart.js kDebriefText / kDebriefHtml) */
 const FEEL = ['', 'Χάλια', 'Μέτρια', 'Εντάξει', 'Καλά', 'Τέλεια'];
@@ -640,7 +651,8 @@ function debriefHtml(k) {
 }
 function sessHtml(k) {
   const a = k.a, setup = k.setup ? Object.entries({ gear: 'γρανάζια', jet: 'ζιγκλέρ', pc: 'κρύα', ph: 'ζεστή', tyres: 'λάστιχα', air: 'αέρας °' }).filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '';
-  return `<details class="sess"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${a ? `${a.L.length} γύροι` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) ? ' · debrief' : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
+  const rt = rateOf(k._id);
+  return `<details class="sess"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${a ? `${a.L.length} γύροι` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) ? ' · debrief' : ''}${rt ? ` · βαθμός ${esc(String(rt.rate))}/5` : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
     ${debriefHtml(k)}
     ${a ? `<p class="small">Μέσος καθαρών <span class="t">${lapFmt(a.avg)}</span> · σταθερότητα <span class="t">±${f3(a.sd)}</span></p>
     <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}">${i + 1}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
@@ -651,14 +663,119 @@ function sessHtml(k) {
     <form class="sedit" data-sid="${esc(k._id)}"><div class="row">${SETUP_F.map(([f, t]) => `<label>${t}<input name="${f}" value="${esc((k.setup || {})[f] || '')}"></label>`).join('')}</div>
       <label>Στροφή / τι έγινε<input name="corner" value="${esc(k.corner || '')}"></label>
       <button class="btn ghost" type="submit">Κράτα το setup του session</button><span class="small sedit-msg"></span></form>${k.corner ? `<p class="small">Στροφή: ${esc(k.corner)}</p>` : ''}${k.note && k.note !== 'από Race Studio' ? `<p class="small muted">${esc(k.note)}</p>` : ''}
+    ${rateHtml(k)}
     </details>`;
+}
+/* ---------- «Η τελευταία μέρα» and «Η εβδομάδα» (v133, Dimos 16/12/2026, his answers to «Οι ερωτήσεις σου»: first = the
+   last track day, «and also some notes on the driving, corners to improve»; the numbers that matter to him: the ideal lap,
+   consistency, where time goes per corner, brake / throttle; from Stefanos once a week, «A summary of the week»). From the
+   sessions' lap times and, where the PC put a session's telemetry up, what the PC worked out on all its samples and kept in
+   the kart doc (trace.sum: theo = the ideal lap, one = the corner that costs most and why: brake / minimum speed /
+   throttle, from the long. g). Read only, but «+ Σημείωση οδήγησης», which opens a note for that day. ---------- */
+const todayIso = () => { const t = LS.get('scc-today', null); if (/^\d{4}-\d\d-\d\d$/.test(t || '')) return t; const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };   // scc-today: the tests' clock
+const mondayOf = d => { const [y, m, dd] = d.split('-').map(Number); return addD(d, -((new Date(y, m - 1, dd, 12).getDay() + 6) % 7)); };
+const sumOf = k => (k && k.trace && typeof k.trace === 'object' && k.trace.sum && typeof k.trace.sum === 'object' ? k.trace.sum : null);
+const fin = v => typeof v === 'number' && isFinite(v);
+const ONE_WHY = {
+  brake: m => `φρενάρει ${m} m νωρίτερα από τον πιο γρήγορο γύρο του εκεί`,
+  vmin: (m, v) => `η ελάχιστη ταχύτητά του είναι ${v} km/h χαμηλότερη από τον πιο γρήγορο γύρο του εκεί`,
+  throttle: m => `πατάει γκάζι ${m} m αργότερα από τον πιο γρήγορο γύρο του εκεί`,
+  pace: () => 'ίδια γραμμή με τον πιο γρήγορο γύρο του εκεί, πιο αργά σε όλη τη στροφή',
+};
+const oneName = o => `Σ${(o.i | 0) + 1}${o.name ? ` ${o.name}` : ''}`;
+/** «Το ένα πράγμα» of a session (trace.sum.one), as Stefanos' report says it, about him */
+const oneSay = o => (o && fin(o.loss) ? `${oneName(o)}: χάνει συνήθως ${f3(o.loss)} s τον γύρο· ${(ONE_WHY[o.kind] || ONE_WHY.pace)(fin(o.m) ? Math.round(o.m) : '—', fin(o.v) ? f1(o.v) : '—')}` : '');
+const rateOf = id => S.notes.find(n => n.kind === 'rating' && n.sid === id) || null;
+const noteText = n => (n.kind === 'rating' ? [`${n.rate}/5`, n.time ? `session ${n.time}` : '', n.text || ''].filter(Boolean).join(' · ') : String(n.text || ''));
+/** what a set of sessions (a day, a week) says: the best lap, the steadiest session, the ideal lap and the corners from the telemetry */
+function setInfo(ss) {
+  const as = ss.filter(k => k.a), tele = ss.filter(k => sumOf(k));
+  const best = as.length ? as.reduce((m, k) => (k.a.best < m.a.best ? k : m)) : null;
+  const steady = as.filter(k => k.a.clean.length >= 5).sort((x, y) => x.a.sd - y.a.sd)[0] || null;
+  const theo = tele.filter(k => fin(sumOf(k).theo)).sort((x, y) => sumOf(x).theo - sumOf(y).theo)[0] || null;
+  const by = {}; tele.forEach(k => { const o = sumOf(k).one; if (!o || !fin(o.loss)) return; const key = `${o.i | 0}|${o.name || ''}`; (by[key] = by[key] || []).push({ k, o }); });
+  const corners = Object.values(by).sort((x, y) => y.length - x.length || Math.max(...y.map(z => z.o.loss)) - Math.max(...x.map(z => z.o.loss)));
+  const groups = {}; as.forEach(k => { const key = `${trackLabel(k.track)}|${k.kart || ''}`; (groups[key] = groups[key] || []).push(k); });
+  const dbs = ss.filter(hasDebrief), feel = dbs.filter(k => fin(+k.debrief.feel) && k.debrief.feel >= 1);
+  return { ss, as, tele, best, steady, theo, corners, groups, laps: as.reduce((n, k) => n + k.a.L.length, 0), dbs, feel: feel.length ? feel.reduce((s, k) => s + +k.debrief.feel, 0) / feel.length : null };
+}
+const tile = (k, v, s, cls) => `<div class="tile${cls ? ` ${cls}` : ''}"><span class="k">${esc(k)}</span><span class="v t">${v}</span>${s ? `<span class="s">${esc(s)}</span>` : ''}</div>`;
+/** «Στροφές για δουλειά»: the corner each session's telemetry says costs most, the most frequent first */
+function cornerLines(I, of) {
+  if (!I.tele.length) return '';
+  return I.corners.slice(0, 3).map(g => { const top = g.reduce((m, z) => (z.o.loss > m.o.loss ? z : m)); return `<li>${esc(oneSay(top.o))}${I.tele.length > 1 ? ` <span class="muted small">(σε ${g.length} από ${I.tele.length} ${of})</span>` : ''}</li>`; }).join('') || '<li class="muted">Καμία στροφή δεν ξεχωρίζει: οι γύροι του μοιάζουν μεταξύ τους.</li>';
+}
+function lastDayCard() {
+  const d = S.sessions.length ? S.sessions[0].date : null; if (!d) return '';
+  const I = setInfo(S.sessions.filter(k => k.date === d)), b = I.best, st = I.steady, th = I.theo;
+  const where = Object.keys(I.groups).map(key => { const [t, kt] = key.split('|'); return `${t}${kt ? ` · ${KART[kt] || kt}` : ''}`; }).join(', ');
+  const rec = b ? recordOf(b) : null, recLine = b && rec !== null ? (b.a.best < rec - 0.0005 ? `<p class="small ok"><b>Νέο ρεκόρ</b> σε αυτή τη διάταξη με αυτό το καρτ (πριν ${lapFmt(rec)})</p>` : `<p class="small muted">+${f3(b.a.best - rec)} από το ρεκόρ του εδώ με αυτό το καρτ (${lapFmt(rec)})</p>`) : '';
+  const tiles = [
+    b ? tile('Καλύτερος', lapFmt(b.a.best), b.time || '', 'best') : '',
+    th ? tile('Ιδανικός', lapFmt(sumOf(th).theo), `${th.time ? `${th.time} · ` : ''}από τα sectors`) : tile('Ιδανικός', '—', 'θέλει τηλεμετρία'),
+    st ? tile('Σταθερότητα', `±${f3(st.a.sd)}`, `${st.time ? `${st.time} · ` : ''}${st.a.clean.length} καθαροί`) : tile('Σταθερότητα', '—', 'θέλει 5+ καθαρούς'),
+  ].join('');
+  const marked = I.ss.filter(k => (k.corner || '').trim());
+  const corners = I.tele.length ? `<ul class="lines">${cornerLines(I, 'sessions')}</ul>` : `<p class="small muted">Οι στροφές (πού χάνει, φρένο, γκάζι, ελάχιστη ταχύτητα) βγαίνουν από την τηλεμετρία, όταν ο υπολογιστής του Στέφανου περάσει τα αρχεία του MyChron αυτής της μέρας.</p>${marked.length ? `<ul class="lines">${marked.map(k => `<li>${esc(k.time || '')} ${esc(k.corner)}</li>`).join('')}</ul>` : ''}`;
+  const mine = notesFor(d).concat(S.notes.filter(n => !n.d && n.kind === 'tech').slice(0, 2));
+  const dbs = I.dbs.slice().reverse().map(k => `<li><b>${esc(k.time || '')}</b> ${esc(debriefText(k.debrief))}</li>`).join('');
+  const tele = b && hasTele(b) ? `<a class="btn ghost tele-btn" href="tele.html#kart/data/${encodeURIComponent(b._id)}">Τηλεμετρία του καλύτερου session ›</a>` : '';
+  return `<section class="card" id="last-day"><div class="top"><h2 style="margin:0">Η τελευταία μέρα πίστας</h2><span class="muted small">${esc(dm(d))}</span></div>
+    <p class="small muted">${esc(where || 'Πίστα;')} · ${I.ss.length} ${I.ss.length === 1 ? 'session' : 'sessions'} · ${I.laps} ${I.laps === 1 ? 'γύρος' : 'γύροι'}</p>
+    <div class="tiles">${tiles}</div>${recLine}
+    <h3>Στροφές για δουλειά</h3>${corners}
+    <h3>Οδήγηση</h3>${mine.length ? mine.map(noteHtml).join('') : '<p class="small muted">Καμία σημείωσή σου ακόμα για αυτή τη μέρα.</p>'}
+    ${dbs ? `<p class="small muted" style="margin-top:4px">Ο Στέφανος μετά τα sessions:</p><ul class="lines">${dbs}</ul>` : ''}
+    <div class="row acts"><button class="btn ghost" data-note-day="${esc(d)}" data-note-kind="tech">+ Σημείωση οδήγησης</button>${tele}</div></section>`;
+}
+/** the week to sum up (Monday to Sunday): this one once it has the track, else the latest of the four before with the track */
+function weekOf() {
+  const t = todayIso();
+  for (let w = 0; w < 5; w++) {
+    const a = addD(mondayOf(t), -7 * w), z = addD(a, 6), ss = S.sessions.filter(k => k.date >= a && k.date <= z);
+    if (ss.length) return { a, z, ss, now: w === 0 };
+  }
+  return null;
+}
+function weekCard() {
+  const W = weekOf(); if (!W) return '';
+  const I = setInfo(W.ss), days = [...new Set(W.ss.map(k => k.date))].sort();
+  const lines = [];
+  lines.push(`<li><b>${days.length} ${days.length === 1 ? 'μέρα' : 'μέρες'} πίστας</b>: ${esc(days.map(dm).join(', '))} · ${W.ss.length} ${W.ss.length === 1 ? 'session' : 'sessions'} · ${I.laps} ${I.laps === 1 ? 'γύρος' : 'γύροι'}</li>`);
+  Object.entries(I.groups).forEach(([key, ks]) => {
+    const [t, kt] = key.split('|'), b = ks.reduce((m, k) => (k.a.best < m.a.best ? k : m)), before = bestsBy(layoutKey(b.track), b.kart).filter(x => x.d < W.a).map(x => x.s), rec = before.length ? Math.min(...before) : null;
+    lines.push(`<li>${esc(t)}${kt ? ` · ${esc(KART[kt] || kt)}` : ''}: καλύτερος <b class="t">${lapFmt(b.a.best)}</b> <span class="muted small">${esc(dm(b.date))} ${esc(b.time || '')}</span>${rec === null ? '' : b.a.best < rec - 0.0005 ? ` · <span class="ok">νέο ρεκόρ</span> <span class="muted small">(πριν ${lapFmt(rec)})</span>` : ` · <span class="t">+${f3(b.a.best - rec)}</span> <span class="muted small">από το ρεκόρ του (${lapFmt(rec)})</span>`}</li>`);
+  });
+  if (I.steady) lines.push(`<li>Πιο σταθερό session: <b class="t">±${f3(I.steady.a.sd)}</b> <span class="muted small">${esc(dm(I.steady.date))} ${esc(I.steady.time || '')}, ${I.steady.a.clean.length} καθαροί γύροι</span></li>`);
+  if (I.theo) lines.push(`<li>Ιδανικός γύρος: <b class="t">${lapFmt(sumOf(I.theo).theo)}</b> <span class="muted small">${esc(dm(I.theo.date))} ${esc(I.theo.time || '')}</span></li>`);
+  const set = W.ss.filter(k => k.setup && SETUP_F.some(([f]) => k.setup[f]));
+  const vals = SETUP_F.map(([f, tt]) => { const xs = [...new Set(set.map(k => String(k.setup[f] || '').trim()).filter(Boolean))]; return xs.length ? `${tt} ${xs.slice(0, 3).join(' / ')}` : ''; }).filter(Boolean);
+  const rates = S.notes.filter(n => n.kind === 'rating' && n.d >= W.a && n.d <= W.z && fin(n.rate)), notes = S.notes.filter(n => n.kind !== 'rating' && n.d && n.d >= W.a && n.d <= W.z);
+  const wk = S.weight.filter(x => x.d >= W.a && x.d <= W.z);
+  const stef = [
+    I.dbs.length ? `debrief σε ${I.dbs.length} από ${W.ss.length} ${W.ss.length === 1 ? 'session' : 'sessions'}${I.feel !== null ? `, αίσθηση ${f1(I.feel)}/5 κατά μέσο όρο` : ''}` : 'κανένα debrief',
+    set.length ? `setup σε ${set.length} από ${W.ss.length}${vals.length ? `: ${vals.join(' · ')}` : ''}` : 'κανένα setup γραμμένο',
+  ];
+  const next = I.dbs.filter(k => k.debrief.change).slice(0, 3).map(k => `<li>${esc(dm(k.date))} ${esc(k.time || '')}: ${esc(k.debrief.change)}</li>`).join('');
+  return `<section class="card" id="week-card"><div class="top"><h2 style="margin:0">Η εβδομάδα</h2><span class="muted small">${esc(dm(W.a))} – ${esc(dm(W.z))}</span></div>
+    ${W.now ? '' : '<p class="small muted">Αυτή την εβδομάδα δεν έχει πάει ακόμα πίστα· αυτή είναι η τελευταία εβδομάδα με πίστα.</p>'}
+    <ul class="lines">${lines.join('')}</ul>
+    ${I.tele.length ? `<h3>Πού χάνει</h3><ul class="lines">${cornerLines(I, 'sessions με τηλεμετρία')}</ul>` : ''}
+    <h3>Από τον Στέφανο</h3><p class="small">${esc(stef.join(' · '))}</p>${next ? `<ul class="lines">${next}</ul>` : ''}
+    <p class="small muted">Οι σημειώσεις σου: ${notes.length}${rates.length ? ` · οι βαθμοί σου: ${f1(rates.reduce((s, n) => s + n.rate, 0) / rates.length)}/5 σε ${rates.length} ${rates.length === 1 ? 'session' : 'sessions'}` : ''}${wk.length ? ` · βάρος ${f1(wk[0].kg)}${wk.length > 1 ? ` → ${f1(wk[wk.length - 1].kg)}` : ''} kg` : ''}</p></section>`;
+}
+/** his quick rating of a session (1–5 and one phrase, his answer «Γρήγορος βαθμός»): coach/n-rate-<kart doc id>, one per session */
+function rateHtml(k) {
+  const r = rateOf(k._id), cur = (S.rate && S.rate[k._id]) || (r ? r.rate : 0);
+  return `<div class="rate"><span class="small muted">Ο βαθμός σου για το session</span><div class="chips" role="group" aria-label="Βαθμός από 1 έως 5">${[1, 2, 3, 4, 5].map(v => `<button type="button" class="chip" data-rate="${esc(k._id)}" data-v="${v}" aria-pressed="${cur === v}">${v}</button>`).join('')}</div>
+    <div class="row"><input id="rt-${esc(k._id)}" maxlength="200" placeholder="Μία φράση (αν θες)" aria-label="Μία φράση για το session (αν θες)" value="${esc(r ? r.text || '' : '')}"><button type="button" class="btn ghost" data-rate-save="${esc(k._id)}">Κράτα τον βαθμό</button></div><span class="small rate-msg" id="rm-${esc(k._id)}"></span></div>`;
 }
 function viewDays() {
   const list = S.sessions.filter(k => S.kart === 'all' || k.kart === S.kart);
   const days = []; const seen = {};
   list.forEach(k => { if (!seen[k.date]) { seen[k.date] = { d: k.date, s: [] }; days.push(seen[k.date]); } seen[k.date].s.push(k); });
   const shown = days.slice(0, S.days);
-  return `${introCard()}${racesCard()}${weightCard()}<section class="card" id="days-card"><div class="top"><h2 style="margin:0">Μέρες πίστας</h2><button class="btn ghost" data-tab="notes" id="note-new">+ Σημείωση</button></div>${kartChips()}
+  return `${introCard()}${lastDayCard()}${weekCard()}${racesCard()}${weightCard()}<section class="card" id="days-card"><div class="top"><h2 style="margin:0">Μέρες πίστας</h2><button class="btn ghost" data-tab="notes" id="note-new">+ Σημείωση</button></div>${kartChips()}
     ${shown.map(day => {
       const tracks = [...new Set(day.s.map(k => trackLabel(k.track)))].join(', ');
       const as = day.s.map(k => k.a).filter(Boolean), best = as.length ? Math.min(...as.map(a => a.best)) : null;
@@ -747,7 +864,7 @@ function viewNotes(dayPreset) {
   const opts = [...new Set([...races, ...days])].sort().reverse();
   return `<section class="card"><h2>Νέα σημείωση</h2><p class="muted small">Ο Στέφανος τη βλέπει στο SC, στο Karting, και την παίρνει υπόψη ο AI μηχανικός του.</p>
     <form id="note" class="card" style="padding:0;border:0;background:none">
-      <div class="row"><label>Τι είναι<select id="nkind">${Object.entries(KIND).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
+      <div class="row"><label>Τι είναι<select id="nkind">${Object.entries(KIND).filter(([k]) => k !== 'rating').map(([k, t]) => `<option value="${k}"${k === notePresetKind ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Για ποια μέρα<select id="nday"><option value="">Γενική</option>${opts.map(d => `<option value="${d}"${d === dayPreset ? ' selected' : ''}>${esc(dm(d))}${races.includes(d) ? ' · αγώνας' : ''}</option>`).join('')}</select></label></div>
       <label>Σημείωση<textarea id="ntext" maxlength="2000" placeholder="π.χ. V1 με IAME: πίσω πλάτος 1395, πιέσεις κρύες 0,62 μπρος / 0,60 πίσω. Στη φουρκέτα φρένο νωρίτερα, βγες με γκάζι."></textarea></label>
       <p id="nmsg" class="small" hidden></p>
@@ -1026,7 +1143,23 @@ function trBind() {
   box.addEventListener('pointermove', ev => { if (ev.buttons || ev.pointerType === 'mouse') move(ev); });
 }
 
-let notePreset = '';
+/** «Κράτα τον βαθμό»: one rating per session (coach/n-rate-<kart doc id>, a new one replaces it); said in place, the session stays open */
+async function rateSave(t) {
+  const id = t.dataset.rateSave, k = S.sessions.find(x => x._id === id), msg = document.getElementById(`rm-${id}`), inp = document.getElementById(`rt-${id}`);
+  const rate = (S.rate && S.rate[id]) || (rateOf(id) || {}).rate;
+  const say = (cls, txt) => { if (msg) { msg.className = `small rate-msg ${cls}`; msg.textContent = txt; } };
+  if (!k) return;
+  if (!(rate >= 1 && rate <= 5)) { say('err', 'Διάλεξε πρώτα έναν βαθμό από 1 έως 5.'); return; }
+  const note = { at: nowIso(), by: 'dimos', kind: 'rating', d: k.date, sid: id, time: k.time || '', rate, text: String(inp ? inp.value : '').trim().slice(0, 200) };
+  t.disabled = true;
+  try {
+    await saveCoachDoc(`n-rate-${id}`, note);
+    S.notes = [Object.assign({ _id: `n-rate-${id}` }, note)].concat(S.notes.filter(n => n._id !== `n-rate-${id}`));
+    say('ok', `Κρατήθηκε: ${rate}/5. Ο Στέφανος το βλέπει στο Karting.`);
+  } catch (err) { say('err', 'Δεν κρατήθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε.'); }
+  t.disabled = false;
+}
+let notePreset = '', notePresetKind = '';
 function render() {
   const app = document.getElementById('app'), tabs = document.getElementById('tabs');
   if (!Auth.s) { tabs.hidden = true; app.innerHTML = viewLogin(render.msg || ''); return; }
@@ -1044,9 +1177,11 @@ function render() {
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.gd) { const G = S.guide; if (!G) return; const n = guideSteps().length; if (t.dataset.gd === 'skip') guideEnd('skip'); else if (t.dataset.gd === 'back') { G.i = Math.max(0, G.i - 1); guideShow(); } else if (G.i >= n - 1) guideEnd('done'); else { G.i++; guideShow(); } return; }
-  if (t.dataset.tab) { if (S.tab === 'ask') introRead(); S.introAgain = false; S.tab = t.dataset.tab; LS.set('scc-tab', S.tab); notePreset = ''; render(); window.scrollTo(0, 0); }
+  if (t.dataset.tab) { if (S.tab === 'ask') introRead(); S.introAgain = false; S.tab = t.dataset.tab; LS.set('scc-tab', S.tab); notePreset = ''; notePresetKind = ''; render(); window.scrollTo(0, 0); }
   else if (t.dataset.kart) { S.kart = t.dataset.kart; render(); }
-  else if (t.dataset.noteDay) { notePreset = t.dataset.noteDay; S.tab = 'notes'; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.noteDay) { notePreset = t.dataset.noteDay; notePresetKind = t.dataset.noteKind || ''; S.tab = 'notes'; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.rate) { const id = t.dataset.rate; S.rate = S.rate || {}; S.rate[id] = +t.dataset.v; t.parentElement.querySelectorAll('[data-rate]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); }
+  else if (t.dataset.rateSave) rateSave(t);
   else if (t.dataset.engmode) { engRead(); S.eng.mode = t.dataset.engmode; S.eng.ans = null; S.eng.err = ''; render(); }
   else if (t.dataset.engsym) { engRead(); const i = +t.dataset.engsym; S.eng.sym[i] = !S.eng.sym[i]; t.setAttribute('aria-pressed', String(!!S.eng.sym[i])); }
   else if (t.dataset.engkeep) { const a = S.eng && S.eng.ans; if (a) { const text = [a.diagnosis, a.driving, ...(a.changes || []).map(c => `${c.what}: ${c.why}`), a.pressure && a.pressure.front ? `Πιέσεις κρύες μπρος ${a.pressure.front}, πίσω ${a.pressure.rear}, ζεστές ${a.pressure.hot}` : '', a.watch].filter(Boolean).join('\n'); const note = { at: nowIso(), by: 'dimos', kind: S.eng.mode === 'pressure' ? 'pressure' : 'setup', d: null, text: `AI μηχανικός: ${text}`.slice(0, 2000) }; saveCoachDoc(`n-${Date.now().toString(36)}`, note).then(() => { S.notes.unshift(note); t.textContent = 'Κρατήθηκε στις σημειώσεις'; t.disabled = true; }).catch(() => { t.textContent = 'Δεν κρατήθηκε, ξαναδοκίμασε'; }); } }
@@ -1110,7 +1245,7 @@ document.addEventListener('submit', async e => {
     E.err = ''; E.busy = true; E.ans = null; render();
     const num = x => { const n = parseFloat(String(x || '').replace(',', '.')); return isFinite(n) ? n : null; };
     const w = S.weight.length ? S.weight[S.weight.length - 1].kg : null;
-    const body = { mode: E.mode, date: (S.races[0] || {}).d || '', kart: KART[E.kart], track: E.track, air: num(E.air), trackTemp: num(E.tt), grip: E.grip, tyres: E.tyres, symptoms: sym, where: E.where || '', text: E.text || '', hotMeasured: E.mode === 'pressure' ? E.hot || '' : '', weight: w, sessions: engSessions(E.kart), coachNotes: S.notes.slice(0, 6).map(n => `${KIND[n.kind] || 'Σημείωση'}${n.d ? ` (${n.d})` : ''}: ${String(n.text).slice(0, 300)}`) };
+    const body = { mode: E.mode, date: (S.races[0] || {}).d || '', kart: KART[E.kart], track: E.track, air: num(E.air), trackTemp: num(E.tt), grip: E.grip, tyres: E.tyres, symptoms: sym, where: E.where || '', text: E.text || '', hotMeasured: E.mode === 'pressure' ? E.hot || '' : '', weight: w, sessions: engSessions(E.kart), coachNotes: S.notes.slice(0, 6).map(n => `${KIND[n.kind] || 'Σημείωση'}${n.d ? ` (${n.d})` : ''}: ${noteText(n).slice(0, 300)}`) };
     try { const r = await api('/functions/v1/kart-engineer', { method: 'POST', body }); if (!r || !r.ok) throw new Error('x'); E.ans = r.ans; }
     catch (err) { E.err = 'Δεν βγήκε απάντηση. Δοκίμασε ξανά σε λίγο.'; }
     E.busy = false; render(); return;
