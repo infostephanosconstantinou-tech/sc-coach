@@ -515,7 +515,7 @@ async function api(path, opts = {}) {
   const tok = await Auth.fresh();
   const r = await fetch(SB_URL + path, { method: opts.method || 'GET', headers: Object.assign({ apikey: SB_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' }, opts.prefer ? { Prefer: opts.prefer } : {}), body: opts.body ? JSON.stringify(opts.body) : undefined });
   if (r.status === 401) { Auth.out(); render(); throw new Error('auth'); }
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; e.body = await r.text().catch(() => ''); throw e; }   // status and body: the engineer tells a missing key apart
   const txt = await r.text();
   return txt ? JSON.parse(txt) : null;
 }
@@ -1247,7 +1247,10 @@ document.addEventListener('submit', async e => {
     const w = S.weight.length ? S.weight[S.weight.length - 1].kg : null;
     const body = { mode: E.mode, date: (S.races[0] || {}).d || '', kart: KART[E.kart], track: E.track, air: num(E.air), trackTemp: num(E.tt), grip: E.grip, tyres: E.tyres, symptoms: sym, where: E.where || '', text: E.text || '', hotMeasured: E.mode === 'pressure' ? E.hot || '' : '', weight: w, sessions: engSessions(E.kart), coachNotes: S.notes.slice(0, 6).map(n => `${KIND[n.kind] || 'Σημείωση'}${n.d ? ` (${n.d})` : ''}: ${noteText(n).slice(0, 300)}`) };
     try { const r = await api('/functions/v1/kart-engineer', { method: 'POST', body }); if (!r || !r.ok) throw new Error('x'); E.ans = r.ans; }
-    catch (err) { E.err = 'Δεν βγήκε απάντηση. Δοκίμασε ξανά σε λίγο.'; }
+    catch (err) {   // gap plan A9a: a missing Claude key is said plainly (never the server's text)
+      let code = ''; try { code = (JSON.parse(err.body || '{}') || {}).error || ''; } catch (x) { code = ''; }
+      E.err = err.status === 503 && code === 'nokey' ? 'Λείπει το κλειδί του Claude: ο Στέφανος το βάζει στη Supabase (Edge Functions → Secrets). Μέχρι τότε ο Μηχανικός δεν απαντά.' : 'Δεν βγήκε απάντηση. Δοκίμασε ξανά σε λίγο.';
+    }
     E.busy = false; render(); return;
   }
   if (f.id === 'intro') {

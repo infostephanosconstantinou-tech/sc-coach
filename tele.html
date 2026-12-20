@@ -603,6 +603,10 @@ html[data-desk] .wsr-t td.wsr-high, .kph .wsr-t td.wsr-high{color: var(--ink); f
 html[data-desk] .wsr-t td.wsr-name > i:not(.wsr-dot), .kph .wsr-t td.wsr-name > i:not(.wsr-dot){font-style: normal; font-size: 11px; color: var(--ink3);}
 html[data-desk] .wsr-tools:has(> :not(.wsr-copy)), .kph .wsr-tools:has(> :not(.wsr-copy)){margin-right: 42px; min-height: 36px;}
 html[data-desk] .wsr-tools:has(> :not(.wsr-copy)) > .wsr-copy, .kph .wsr-tools:has(> :not(.wsr-copy)) > .wsr-copy{position: absolute; top: 6px; right: 8px; margin: 0; box-shadow: none;}
+html[data-desk] .wsr-t tr td.lapc-best, .kph .wsr-t tr td.lapc-best{color: var(--best);}
+html[data-desk] .wsr-t tr td.lapc-good, .kph .wsr-t tr td.lapc-good{color: var(--good);}
+html[data-desk] .wsr-t tr td.lapc-warn, .kph .wsr-t tr td.lapc-warn{color: var(--warn);}
+html[data-desk] .wsr-t tr td.lapc-bad, .kph .wsr-t tr td.lapc-bad{color: var(--bad-ink);}
 html[data-desk] .desk-stage[data-stage="krep"]{overflow-x: hidden; overflow-y: auto; outline: 0; scrollbar-gutter: stable;}
 html[data-desk] .krep-root{display: flex; flex-direction: column; min-width: 0; min-height: 100%; font-size: 14px; line-height: 1.35; color: var(--ink);}
 html[data-desk] .krep-root[data-view="msg"] .krep-rep, html[data-desk] .krep-root[data-view="rep"] .krep-msg{display: none;}
@@ -695,6 +699,10 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph-chip span{font-size: 14px; font-variant-numeric: tabular-nums;}
 .kph-chip small{font-size: 12px; font-weight: 600; color: var(--ink2);}
 .kph-chip.best small{color: var(--best);}
+.kph-chip span.lapc-best{color: var(--best);}
+.kph-chip span.lapc-good{color: var(--good);}
+.kph-chip span.lapc-warn{color: var(--warn);}
+.kph-chip span.lapc-bad{color: var(--bad-ink);}
 .kph-chip[aria-pressed="true"]{border-color: var(--kph-c, var(--ink)); box-shadow: inset 0 0 0 1px var(--kph-c, var(--ink)); background: var(--board3);}
 .kph-chip[aria-pressed="true"] small{color: var(--ink);}
 .kph-read{position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: 46px; padding: 9px 12px; border: 1px solid var(--edge2); border-radius: var(--r-md); background: var(--board2); font-size: 15px; line-height: 1.4; font-variant-numeric: tabular-nums;}
@@ -1246,17 +1254,17 @@ function kCleanBest(laps) {
   const f = kFakeFlags(L), ok = L.filter((x, i) => !f[i]);
   return ok.length ? Math.min(...ok) : null;
 }
-function kLapAnalysis(laps) {
+function kLapAnalysis(laps, cutKnown) {
   const L = (laps || []).map(Number).filter(x => Number.isFinite(x) && x > 0);
   if (!L.length) return null;
-  const fake = kFakeFlags(L), ok = L.filter((x, i) => !fake[i]);
+  const fake = cutKnown ? L.map(() => false) : kFakeFlags(L), ok = L.filter((x, i) => !fake[i]);
   if (!ok.length) return null;
   const e = 1e-6, best = Math.min(...ok), bi = L.findIndex((x, i) => !fake[i] && x === best), cut = best * 1.07;
   const clean = ok.filter(x => x <= cut + e);
   const avg = clean.reduce((s, x) => s + x, 0) / clean.length;
   const sd = clean.length > 1 ? Math.sqrt(clean.reduce((s, x) => s + (x - avg) ** 2, 0) / (clean.length - 1)) : 0;
   const cls = L.map((x, i) => i === bi ? 'best' : fake[i] || x > cut + e ? 'out' : x - best <= 0.3 + e ? 'good' : x - best <= 1 + e ? 'warn' : 'slow');
-  return { laps: L, n: L.length, best, bi, cut, clean, avg, sd, near: clean.filter(x => x - best <= 0.3 + e).length, gap: avg - best, cls, fake: fake.filter(Boolean).length };
+  return { laps: L, n: L.length, best, bi, cut, clean, avg, sd, near: clean.filter(x => x - best <= 0.2 + e).length /* LAPC.TH.g: the sheet's «N γύροι ως 0,2» is its green */, gap: avg - best, cls, fake: fake.filter(Boolean).length };
 }
 const KM_FROM = '2026-11-05';
 const kRaw = k => String((k && (k.trackRaw || k.track)) || '').trim();
@@ -1985,6 +1993,41 @@ if (deskOn && !location.hash) {
   const deskLast = LS.get('rc-desk-route');
   if (typeof deskLast === 'string' && DESK_ROUTE.test(deskLast)) history.replaceState(null, '', `#${deskLast}`);
 }
+
+const LAPC = (() => {
+  const TH = Object.freeze({ g: 0.2, a: 0.5 });
+  const CLS = Object.freeze({ best: 'lapc-best', good: 'lapc-good', warn: 'lapc-warn', bad: 'lapc-bad', out: '' });
+  const E = 1e-6;
+  const LAPC_TXT = LANG.live({
+    spread: 'Σταθερότητα', table: 'Στο τραπέζι', tableA: 'Το άθροισμα (γύρος − καλύτερος) των καθαρών γύρων: όσα δευτερόλεπτα έμειναν σε αυτό το session',
+    inClean: 'σε {n} καθαρούς γύρους', inClean1: 'σε 1 καθαρό γύρο',
+    legend: 'Χρώμα κάθε γύρου απέναντι στον καλύτερο: μωβ ο καλύτερος, πράσινο ως 0,2 s, πορτοκαλί ως 0,5 s, κόκκινο πιο αργά, γκρι όσοι δεν μετράνε (έξοδος, είσοδος, κομμένοι, πάνω από 7%).',
+    best: 'καλύτερος', g: 'ως 0,2 s', a: 'ως 0,5 s', r: 'πιο αργά', x: 'δεν μετράει',
+  }, {
+    spread: 'Consistency', table: 'On the table', tableA: 'The sum of (lap − best) over the clean laps: the seconds left in this session',
+    inClean: 'over {n} clean laps', inClean1: 'over 1 clean lap',
+    legend: 'Each lap\'s colour against the best: violet the best, green within 0.2 s, amber within 0.5 s, red slower, grey the laps that do not count (out, in, cut, over 7%).',
+    best: 'best', g: 'within 0.2 s', a: 'within 0.5 s', r: 'slower', x: 'does not count',
+  });
+  const tone = dt => (dt <= TH.g + E ? 'good' : dt <= TH.a + E ? 'warn' : 'bad');
+  function of(a) {
+    if (!a || !Array.isArray(a.laps) || !a.laps.length) return null;
+    const cls = a.laps.map((s, i) => (a.cls[i] === 'out' ? 'out' : i === a.bi ? 'best' : tone(s - a.best)));
+    const n = a.clean.length, table = a.clean.reduce((t, x) => t + Math.max(0, x - a.best), 0);
+    return { n, best: a.best, cls, sd: n > 2 ? a.sd : null, table: n > 1 ? table : null, avg: a.avg };
+  }
+  const ofTimes = (times, cutKnown) => (typeof kLapAnalysis === 'function' ? of(kLapAnalysis(times, !!cutKnown)) : null);
+  const s3 = x => LANG.dec(x.toFixed(3));
+  function line(r) {
+    if (!r || r.table === null) return '';
+    const parts = [];
+    if (r.sd !== null) parts.push(`${LAPC_TXT.spread} ±${s3(r.sd)} s`);
+    parts.push(`${LAPC_TXT.table} ${s3(r.table)} s ${r.n === 1 ? LAPC_TXT.inClean1 : LAPC_TXT.inClean.replace('{n}', String(r.n))}`);
+    return parts.join(' · ');
+  }
+  return { TH, CLS, TXT: LAPC_TXT, tone, of, ofTimes, line };
+})();
+MOD.expose.LAPC = LAPC;
 
 const KS = (() => {
   const KS_TXT = LANG.live({
@@ -5185,10 +5228,11 @@ const WSR = (() => {
     const c = P.ctx, all = lapsAll(c), name = namer(c), shown = new Set(c.laps.map(l => l.key));
     const cnt = all.filter(e => counts(e.lap, c.opts)), best = cnt.reduce((b, e) => (b === null || e.lap.time < b.time ? e.lap : b), null);
     const slow = cnt.reduce((m, e) => Math.max(m, e.lap.time), 0);
+    const lc = lapColours(all);
     const rows = all.map(e => {
-      const l = e.lap, st = statOf(l), r = rowOfLap(c, l, shown.has(l.key)), on = counts(l, c.opts);
+      const l = e.lap, st = statOf(l), r = rowOfLap(c, l, shown.has(l.key)), on = counts(l, c.opts), tone = lc.cls.get(l.key);
       if (best && best.key === l.key) r.cls += 'wsr-isbest ';
-      r.cells = [lapCell(c, l, name(l), shown.has(l.key)), { t: tm(l.time), c: 'wsr-time' }, on && best ? KS.dt(l.time - best.time) : T.none, l.gps ? num(l.len, 0) : T.none,
+      r.cells = [lapCell(c, l, name(l), shown.has(l.key)), { t: tm(l.time), c: `wsr-time${tone && LAPC.CLS[tone] ? ` ${LAPC.CLS[tone]}` : ''}` }, on && best ? KS.dt(l.time - best.time) : T.none, l.gps ? num(l.len, 0) : T.none,
         num(st.spd && st.spd.max, 1), num(st.spd && st.spd.min, 1), num(st.rpm && st.rpm.max, 0), num(st.water && st.water.max, 1)];
       return r;
     });
@@ -5198,7 +5242,21 @@ const WSR = (() => {
       const tip = `${name(l)} · ${tm(l.time)}`;
       return `<button class="wsr-bar${shown.has(l.key) ? ` wsr-on wsr-s${c.slot(l.key) + 1}` : ''}${best && best.key === l.key ? ' wsr-isbest' : ''}${on ? '' : ' wsr-grey'}" data-act="wsr-lap" data-k="${esc(l.key)}" style="--h:${h.toFixed(1)}%" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${shown.has(l.key)}"><i></i></button>`;
     }).join('')}</div>`;
-    return { tools: bars + copyBtn(), head: [T.lapCol, T.time, T.diff, T.len, T.top, T.low, T.rpm, T.water], rows, meta: { timed: cnt.length, best: best ? best.time : null } };
+    return { tools: bars + copyBtn(), line: lc.line, note: lc.per.length && !c.compact ? LAPC.TXT.legend : '',   /* the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, T.top, T.low, T.rpm, T.water], rows,
+      meta: { timed: cnt.length, best: best ? best.time : null, lapc: lc.per } };
+  }
+  function lapColours(all) {
+    const cls = new Map(), by = new Map(), per = [];
+    all.forEach(e => { if (e.lap.kind === 'lap' && !e.lap.cut) { if (!by.has(e.lap.sid)) by.set(e.lap.sid, { row: e.row, laps: [] }); by.get(e.lap.sid).laps.push(e.lap); } });
+    by.forEach(g => {
+      const r = LAPC.ofTimes(g.laps.map(l => l.time), true); if (!r || r.cls.length !== g.laps.length) return;
+      g.laps.forEach((l, i) => cls.set(l.key, r.cls[i]));
+      per.push({ sid: g.laps[0].sid, date: g.row && g.row.date, time: g.row && g.row.time, n: r.n, sd: r.sd, table: r.table, cls: r.cls.slice(), line: LAPC.line(r) });
+    });
+    const said = per.filter(p => p.line);
+    const line = said.length === 1 && per.length === 1 ? said[0].line
+      : said.slice(0, 4).map(p => `${p.date ? dm(p.date) : ''}${p.time ? ' ' + String(p.time).slice(0, 5) : ''}: ${p.line}`).join(' | ');
+    return { cls, per, line };
   }
 
   let viewMode = VIEWS.includes(LS.get(LS_VIEW)) ? LS.get(LS_VIEW) : 'time';
@@ -6477,11 +6535,13 @@ const KPH = (() => {
   function paintChips() {
     const c = S.ctx; if (!c) return;
     const best = S.laps.reduce((b, l) => (l.kind === 'lap' && !l.cut && (!b || l.time < b.time) ? l : b), null);
+    const timed = S.laps.filter(l => l.kind === 'lap' && !l.cut), lr = LAPC.ofTimes(timed.map(l => l.time), true), tone = new Map();
+    if (lr && lr.cls.length === timed.length) timed.forEach((l, i) => tone.set(l, lr.cls[i]));
     put(S.dom.chips, S.laps.map(l => {
       const isRef = c.ref && l.key === c.ref.key, isCmp = !isRef && c.laps.some(x => x.key === l.key), slot = c.slot(l.key);
       const tag = isRef ? KPH_TXT.ref : isCmp ? KPH_TXT.cmp : l === best ? KPH_TXT.best : '';
       return `<button class="kph-chip${isRef ? ' ref' : ''}${isCmp ? ' cmp' : ''}${l === best ? ' best' : ''}" data-act="kph-lap" data-k="${esc(l.key)}" aria-pressed="${isRef || isCmp}"${isRef || isCmp ? ` style="--kph-c:var(--desk-l${slot + 1})"` : ''}>`
-        + `<b>${KPH_TXT.lap}${lapNo(l)}</b><span>${tm(l.time)}</span>${tag ? `<small>${tag}</small>` : ''}</button>`;
+        + `<b>${KPH_TXT.lap}${lapNo(l)}</b><span${tone.has(l) && LAPC.CLS[tone.get(l)] ? ` class="${LAPC.CLS[tone.get(l)]}"` : ''}>${tm(l.time)}</span>${tag ? `<small>${tag}</small>` : ''}</button>`;
     }).join(''));
     if (c.ref && S.refShown !== c.ref.key) { S.refShown = c.ref.key; refInView(); }
   }
