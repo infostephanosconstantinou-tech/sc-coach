@@ -71,6 +71,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .note { border-left: 3px solid var(--warn); padding: 6px 0 6px 10px; display: grid; gap: 2px; }
 .note .kind { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--warn); font-weight: 700; }
 .note.db { border-left-color: var(--pit); margin: 8px 0; } .note.db .kind { color: var(--pit); }
+.rest-line { margin: 6px 0 0; }   /* v142: Stefanos' sleep / recovery on a track day (coach/share) */
 .tbl { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--edge); white-space: nowrap; }
@@ -110,6 +111,19 @@ nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
 .iq-asked ul { margin: 4px 0 6px; padding-left: 18px; }
 .reply { border-left: 3px solid var(--pit); padding: 4px 0 4px 10px; white-space: pre-wrap; }
 .reply small { display: block; color: var(--ink3); font-size: 12px; }
+/* «Ζήτα αλλαγή» (gap plan W7 / A5): his requests and their state; notes on a lap or a corner (B8) */
+.rq-list { display: grid; gap: 10px; }
+.rq { border: 1px solid var(--edge); border-radius: 14px; padding: 10px 12px; display: grid; gap: 6px; min-width: 0; }
+.rq-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.rq-h b { overflow-wrap: anywhere; }
+.rq-st { flex: none; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; white-space: nowrap; }
+.rq-st.sent { color: var(--warn); } .rq-st.seen { color: var(--pit); } .rq-st.done { color: var(--good); }
+.rq p { overflow-wrap: anywhere; }
+.pin-l { color: var(--pit); font-weight: 700; }
+.laps .pin { text-decoration: underline dotted var(--pit); text-underline-offset: 3px; }
+.pinf { border-top: 1px solid var(--edge); padding-top: 8px; }
+.pinf summary { cursor: pointer; color: var(--pit); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.pinf form { display: grid; gap: 8px; }
 /* «Η τελευταία μέρα» and «Η εβδομάδα» (v133): the numbers in tiles, the lines under them; his rating of a session */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 .row.acts > * { flex: 1 1 230px; }
@@ -200,8 +214,9 @@ nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
 'use strict';
 /* SC Coach — Stefanos' karting for his coach (Dimos), 05/11/2026. Source: race-coach/coach/index.html.
    Reads public.docs through Supabase with the coach's own login: the database lets a coach read collection 'kart',
-   settings/kart and collection 'coach' (coach/weight = a trigger's copy of only Stefanos' weigh-ins), add and change
-   'kart' and settings/kart (never delete), and write 'coach' (RLS, public.coaches). */
+   settings/kart and collection 'coach' (coach/weight = a trigger's copy of only Stefanos' weigh-ins; coach/share = his SC's copy
+   of what he shares beyond karting, by his own yes, v142), add and change 'kart' and settings/kart (never delete), and write
+   'coach' (RLS, public.coaches). */
 const SB_URL = 'https://fzmxoduyehcipgkughpn.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ6bXhvZHV5ZWhjaXBna3VnaHBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1MTkxNDgsImV4cCI6MjEwOTA5NTE0OH0.YqlmBIwsucd_EElw-pcrWghf3LzAveIwgn6u4P20BaQ';
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
@@ -548,23 +563,27 @@ function analyse(laps) {
 }
 
 /* ---------- state ---------- */
-const S = { tab: LS.get('scc-tab', 'days'), sessions: [], karts: {}, races: [], notes: [], chat: { sent: [], replies: [] }, weight: [], survey: null, days: 12, kart: 'all', err: '', busy: false };
+const S = { tab: LS.get('scc-tab', 'days'), sessions: [], karts: {}, races: [], notes: [], chat: { sent: [], replies: [] }, weight: [], survey: null, share: null, days: 12, kart: 'all', err: '', busy: false };
 async function load() {
   S.busy = true; S.err = ''; render();
   const gen = surveyGen;   // a write of coach/survey-dimos started or ended while this read was out: keep the page's newer copy
   try {
-    const [kart, coach, settings] = await Promise.all([pageAll('kart'), pageAll('coach'), api('/rest/v1/docs?select=id,data&collection=eq.settings&id=eq.kart')]);
+    const [kart, coach, settings] = await Promise.all([pageAll('kart'), pageAll('coach'), api('/rest/v1/docs?select=id,data&collection=eq.settings&id=in.(kart,klayouts)')]);   // gap plan W7 (B8): klayouts for the corners a note can be pinned to
     const kartIds = new Set(kart.map(r => r.id));   // SC PC release 1: a twin of an imported session (dupOf) is hidden while its keeper exists
     S.sessions = kart.map(r => Object.assign({ _id: r.id }, r.data, { a: analyse(r.data.lapTimes) })).filter(k => k.date && !k.rival && !(k.dupOf && kartIds.has(k.dupOf)))   // SC v83: an opponent's session (rival: true) is never his
       .sort((x, y) => (y.date + (y.time || '')).localeCompare(x.date + (x.time || '')));
-    S.karts = ((settings[0] || {}).data || {}).karts || {};
+    const setK = settings.find(r => r.id === 'kart') || {}, setL = settings.find(r => r.id === 'klayouts') || {};
+    S.karts = (setK.data || {}).karts || {};
+    S.layouts = ((setL.data || {}).layouts) || {};
+    S.layOK = !!setL.data;   // gap plan W7 (B8): the coach's policy reads only settings/kart today, so no klayouts row = no corners on this page yet
     const byId = Object.fromEntries(coach.map(r => [r.id, r.data]));
     S.races = ((byId.races || {}).races || []).filter(r => r.d >= new Date(Date.now() - 864e5).toISOString().slice(0, 10));
     S.chat = Object.assign({ sent: [], replies: [] }, byId['chat-dimos'] || {});
     S.weight = ((byId.weight || {}).series || []).filter(x => x && x.kg);
+    S.share = byId.share && typeof byId.share === 'object' ? byId.share : null;   // v142: what Stefanos shares beyond karting, by his own yes
     const sv = byId['survey-dimos'] || null, n = x => ((x && x.sent) || []).length;
     if (gen === surveyGen && !(S.survey && n(S.survey) > n(sv))) S.survey = sv;
-    S.raw = Object.fromEntries(kart.map(r => [r.id, r.data])); S.settings = ((settings[0] || {}).data) || {};
+    S.raw = Object.fromEntries(kart.map(r => [r.id, r.data])); S.settings = setK.data || {};
     S.notes = coach.filter(r => r.id.startsWith('n-')).map(r => Object.assign({ _id: r.id }, r.data)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
   } catch (e) { if (e.message !== 'auth') S.err = 'Δεν φόρτωσαν τα δεδομένα. Έλεγξε τη σύνδεση και ξαναδοκίμασε.'; }
   S.busy = false; render();
@@ -638,7 +657,7 @@ function kartChips() {
   return `<div class="chips" role="group" aria-label="Καρτ">${ks.map(([k, t]) => `<button class="chip" data-kart="${k}" aria-pressed="${S.kart === k}">${t}</button>`).join('')}</div>`;
 }
 function notesFor(d) { return S.notes.filter(n => n.d === d); }
-function noteHtml(n) { return `<div class="note"><span class="kind">${esc(KIND[n.kind] || 'Σημείωση')}${n.d ? ` · ${esc(dm(n.d))}` : ''}</span><span>${esc(noteText(n))}</span><small class="muted">${esc(hm(n.at))}</small></div>`; }
+function noteHtml(n) { return `<div class="note"><span class="kind">${esc(KIND[n.kind] || 'Σημείωση')}${n.d ? ` · ${esc(dm(n.d))}` : ''}</span><span>${pinHtml(n)}${esc(noteText(n))}</span><small class="muted">${esc(hm(n.at))}</small></div>`; }
 /* v82 (research item 2): the debrief Stefanos writes in SC after a session (kart/<id>.debrief {feel 1–5, good, change, at}),
    in his own words, on the session and to the engineer, as in SC (31-kart.js kDebriefText / kDebriefHtml) */
 const FEEL = ['', 'Χάλια', 'Μέτρια', 'Εντάξει', 'Καλά', 'Τέλεια'];
@@ -655,7 +674,7 @@ function sessHtml(k) {
   return `<details class="sess"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${a ? `${a.L.length} γύροι` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) ? ' · debrief' : ''}${rt ? ` · βαθμός ${esc(String(rt.rate))}/5` : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
     ${debriefHtml(k)}
     ${a ? `<p class="small">Μέσος καθαρών <span class="t">${lapFmt(a.avg)}</span> · σταθερότητα <span class="t">±${f3(a.sd)}</span></p>
-    <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}">${i + 1}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
+    <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}${pinnedLap(k, x) ? ' pin' : ''}">${i + 1}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
     ${verdict(k)}
     ${hasTele(k) ? `<a class="btn tele-btn" href="tele.html#kart/data/${encodeURIComponent(k._id)}">Τηλεμετρία του session</a>` : k.trace ? `<button class="btn" data-trace="${esc(k._id)}">Δεδομένα: γράφημα, sectors, χάρτης</button>` : ''}
     ${a && a.fake.some(Boolean) ? '<p class="muted small">Διαγραμμένος: γύρος που έκοψε το beacon, δεν μετράει.</p>' : ''}
@@ -664,6 +683,7 @@ function sessHtml(k) {
       <label>Στροφή / τι έγινε<input name="corner" value="${esc(k.corner || '')}"></label>
       <button class="btn ghost" type="submit">Κράτα το setup του session</button><span class="small sedit-msg"></span></form>${k.corner ? `<p class="small">Στροφή: ${esc(k.corner)}</p>` : ''}${k.note && k.note !== 'από Race Studio' ? `<p class="small muted">${esc(k.note)}</p>` : ''}
     ${rateHtml(k)}
+    ${pinBlock(k)}
     </details>`;
 }
 /* ---------- «Η τελευταία μέρα» and «Η εβδομάδα» (v133, Dimos 16/12/2026, his answers to «Οι ερωτήσεις σου»: first = the
@@ -705,6 +725,26 @@ function cornerLines(I, of) {
   if (!I.tele.length) return '';
   return I.corners.slice(0, 3).map(g => { const top = g.reduce((m, z) => (z.o.loss > m.o.loss ? z : m)); return `<li>${esc(oneSay(top.o))}${I.tele.length > 1 ? ` <span class="muted small">(σε ${g.length} από ${I.tele.length} ${of})</span>` : ''}</li>`; }).join('') || '<li class="muted">Καμία στροφή δεν ξεχωρίζει: οι γύροι του μοιάζουν μεταξύ τους.</li>';
 }
+/* v142 (Stefanos 20/12/2026, «Κάνε τα όλα», to two of Dimos's answers of 16/12: what he works on each track day, and his rest
+   on the track day): coach/share, kept by Stefanos' SC only while his yes stands. focus {id, title, cues} = his «Αυτό
+   δουλεύω» of Τεχνική; rest [{d, sleep (hours), rec (WHOOP recovery %)}] = his track days, newest first, only the values a
+   day has. A part he turns off comes empty, and then nothing of it shows here. */
+function shareFocus() { const f = S.share && S.share.focus; return f && typeof f.title === 'string' && f.title.trim() ? f : null; }
+function restOf(d) { const R = S.share && Array.isArray(S.share.rest) ? S.share.rest : []; return R.find(r => r && r.d === d) || null; }
+/** «ύπνος 6,2 ώρες · αποκατάσταση 67%»: what the day has, nothing for a day without it */
+function restSay(r, short) {
+  if (!r) return '';
+  const sl = fin(r.sleep) && r.sleep > 0 ? `${f1(r.sleep)} ώρες` : '', rc = fin(r.rec) && r.rec >= 0 && r.rec <= 100 ? `${Math.round(r.rec)}%` : '';
+  if (short) return [sl, rc].filter(Boolean).join(' ');
+  return [sl ? `ύπνος ${sl}` : '', rc ? `αποκατάσταση ${rc}` : ''].filter(Boolean).join(' · ');
+}
+const restLine = d => { const t = restSay(restOf(d)); return t ? `<p class="small rest-line"><b>Ο Στέφανος</b> · ${esc(t)}</p>` : ''; };
+/** his «Αυτό δουλεύω», first under «Οδήγηση» */
+function focusNote() {
+  const f = shareFocus(); if (!f) return '';
+  const cues = (Array.isArray(f.cues) ? f.cues : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 3);
+  return `<div class="note db focus-note"><span class="kind">Δουλεύει τώρα · Τεχνική</span><span><b>${esc(f.title)}</b>${cues.length ? `: ${esc(cues.join(' · '))}` : ''}</span></div>`;
+}
 function lastDayCard() {
   const d = S.sessions.length ? S.sessions[0].date : null; if (!d) return '';
   const I = setInfo(S.sessions.filter(k => k.date === d)), b = I.best, st = I.steady, th = I.theo;
@@ -722,9 +762,9 @@ function lastDayCard() {
   const tele = b && hasTele(b) ? `<a class="btn ghost tele-btn" href="tele.html#kart/data/${encodeURIComponent(b._id)}">Τηλεμετρία του καλύτερου session ›</a>` : '';
   return `<section class="card" id="last-day"><div class="top"><h2 style="margin:0">Η τελευταία μέρα πίστας</h2><span class="muted small">${esc(dm(d))}</span></div>
     <p class="small muted">${esc(where || 'Πίστα;')} · ${I.ss.length} ${I.ss.length === 1 ? 'session' : 'sessions'} · ${I.laps} ${I.laps === 1 ? 'γύρος' : 'γύροι'}</p>
-    <div class="tiles">${tiles}</div>${recLine}
+    <div class="tiles">${tiles}</div>${recLine}${restLine(d)}
     <h3>Στροφές για δουλειά</h3>${corners}
-    <h3>Οδήγηση</h3>${mine.length ? mine.map(noteHtml).join('') : '<p class="small muted">Καμία σημείωσή σου ακόμα για αυτή τη μέρα.</p>'}
+    <h3>Οδήγηση</h3>${focusNote()}${mine.length ? mine.map(noteHtml).join('') : '<p class="small muted">Καμία σημείωσή σου ακόμα για αυτή τη μέρα.</p>'}
     ${dbs ? `<p class="small muted" style="margin-top:4px">Ο Στέφανος μετά τα sessions:</p><ul class="lines">${dbs}</ul>` : ''}
     <div class="row acts"><button class="btn ghost" data-note-day="${esc(d)}" data-note-kind="tech">+ Σημείωση οδήγησης</button>${tele}</div></section>`;
 }
@@ -756,6 +796,9 @@ function weekCard() {
     I.dbs.length ? `debrief σε ${I.dbs.length} από ${W.ss.length} ${W.ss.length === 1 ? 'session' : 'sessions'}${I.feel !== null ? `, αίσθηση ${f1(I.feel)}/5 κατά μέσο όρο` : ''}` : 'κανένα debrief',
     set.length ? `setup σε ${set.length} από ${W.ss.length}${vals.length ? `: ${vals.join(' · ')}` : ''}` : 'κανένα setup γραμμένο',
   ];
+  const rs = days.map(d => [d, restSay(restOf(d), true)]).filter(([, x]) => x), fo = shareFocus();   // v142: coach/share
+  if (rs.length) stef.push(`ύπνος και αποκατάσταση: ${rs.map(([d, x]) => `${dm(d)} ${x}`).join(', ')}`);
+  if (fo) stef.push(`δουλεύει: «${fo.title}»`);
   const next = I.dbs.filter(k => k.debrief.change).slice(0, 3).map(k => `<li>${esc(dm(k.date))} ${esc(k.time || '')}: ${esc(k.debrief.change)}</li>`).join('');
   return `<section class="card" id="week-card"><div class="top"><h2 style="margin:0">Η εβδομάδα</h2><span class="muted small">${esc(dm(W.a))} – ${esc(dm(W.z))}</span></div>
     ${W.now ? '' : '<p class="small muted">Αυτή την εβδομάδα δεν έχει πάει ακόμα πίστα· αυτή είναι η τελευταία εβδομάδα με πίστα.</p>'}
@@ -779,10 +822,10 @@ function viewDays() {
     ${shown.map(day => {
       const tracks = [...new Set(day.s.map(k => trackLabel(k.track)))].join(', ');
       const as = day.s.map(k => k.a).filter(Boolean), best = as.length ? Math.min(...as.map(a => a.best)) : null;
-      return `<div class="day"><div class="dayhead"><span><b>${esc(dm(day.d))}</b> <span class="muted small">${esc(tracks)}</span></span>${best !== null ? `<span class="t">${lapFmt(best)}</span>` : ''}</div>
+      return `<div class="day"><div class="dayhead"><span><b>${esc(dm(day.d))}</b> <span class="muted small">${esc(tracks)}</span></span>${best !== null ? `<span class="t">${lapFmt(best)}</span>` : ''}</div>${restLine(day.d)}
         ${notesFor(day.d).map(noteHtml).join('')}
         ${day.s.slice().reverse().map(sessHtml).join('')}
-        <button class="link" data-note-day="${day.d}">+ Σημείωση για αυτή τη μέρα</button></div>`;
+        <button class="link" data-note-day="${esc(day.d)}">+ Σημείωση για αυτή τη μέρα</button></div>`;
     }).join('') || '<p class="muted">Δεν υπάρχουν sessions.</p>'}
     ${days.length > S.days ? `<button class="btn ghost" id="more">Περισσότερες μέρες (${days.length - S.days})</button>` : ''}</section>`;
 }
@@ -874,13 +917,141 @@ function viewNotes(dayPreset) {
 }
 function viewChat() {
   const msgs = [].concat(S.chat.sent.map(m => ({ at: m.at, text: m.text, me: true })), S.chat.replies.map(m => ({ at: m.at, text: m.text, me: false }))).sort((a, b) => String(a.at).localeCompare(String(b.at)));
-  return `<section class="card"><div class="top"><span class="muted small">Τι θέλεις να αλλάξει, τι χρειάζεσαι από τον Στέφανο</span><button class="btn ghost" data-tab="ask">Οι ερωτήσεις</button></div></section><section class="card"><h2>Chat με τον Coach του app</h2><p class="muted small">Γράψε προτάσεις για το karting του Στέφανου στο app: τι να δείχνει, τι να μετράει, τι να αλλάξει. Ο Coach απαντά εδώ (μέσα σε μία ώρα, 07:40–23:40) και ενημερώνει τον Στέφανο.</p>
+  return `<section class="card"><div class="top"><span class="muted small">Τι θέλεις να αλλάξει, τι χρειάζεσαι από τον Στέφανο</span><span class="row" style="flex:none;gap:8px"><button class="btn ghost" data-tab="req">${esc(RQ.tab)}</button><button class="btn ghost" data-tab="ask">Οι ερωτήσεις</button></span></div></section><section class="card"><h2>Chat με τον Coach του app</h2><p class="muted small">Γράψε προτάσεις για το karting του Στέφανου στο app: τι να δείχνει, τι να μετράει, τι να αλλάξει. Ο Coach απαντά εδώ (μέσα σε μία ώρα, 07:40–23:40) και ενημερώνει τον Στέφανο.</p>
     <div class="msgs" id="msgs">${msgs.map(m => `<div class="msg ${m.me ? 'me' : 'coach'}">${esc(m.text)}<small>${m.me ? 'Εσύ' : 'Coach'} · ${esc(hm(m.at))}</small></div>`).join('') || '<p class="muted">Κανένα μήνυμα ακόμα.</p>'}</div>
     <form id="chat" class="card" style="padding:0;border:0;background:none">
       <label class="sr">Μήνυμα<textarea id="ctext" maxlength="2000" placeholder="π.χ. Θέλω να βλέπω τους τομείς κάθε γύρου στη V1."></textarea></label>
       <p id="cmsg" class="small" hidden></p>
       <button class="btn" type="submit">Αποστολή</button>
     </form></section>`;
+}
+
+/* ---------- «Ζήτα αλλαγή» (gap plan W7 / A5, 21/12/2026; Dimos 14/12 22:06: to ask for app changes himself): one request =
+   what, why, where in the app, how urgent; appended as ONE entry to coach/survey-dimos.sent (the doc the hourly task
+   «Coach — αιτήματα» reads, through surveyWrite: the server's copy now, every earlier entry kept):
+     { at, form: 'change', v: 1, what, why?, where (REQ_WHERE), where_text?, urgency (REQ_URG) }
+   Its state comes from the Coach's replies in coach/chat-dimos.replies with re = its at: none = sent, the newest with
+   st 'seen' = seen, any other = done (contract in race-coach/CLAUDE.md; the app's 31kq-coachreq.js reads it the same
+   way, and its unit test checks these codes and limits against it). Stefanos sees them read-only in SC. Texts: RQ
+   (Greek; English when this device chose it in SC, localStorage rc-lang). ---------- */
+const REQ_WHERE = ['days', 'tele', 'analysis', 'tech', 'eng', 'chat', 'notes', 'sc', 'other'];
+const REQ_URG = ['race', 'week', 'later'];
+const REQ_LIM = { what: 1000, why: 1000, where_text: 200 };
+const EN = (() => { try { const v = localStorage.getItem('rc-lang'); return !!v && v.replace(/"/g, '') === 'en'; } catch (e) { return false; } })();
+const RQ = EN ? {
+  tab: 'Ask for a change', title: 'Ask for a change', lead: 'One change per request: what, why, where in the app and how urgent. The app\'s Coach (07:40–23:40) carries it out and answers here and in the Chat.',
+  what: 'What should change or be added?', whatPh: 'e.g. Show the ideal lap first on the last day', why: 'Why (optional)', whyPh: 'e.g. That is what I look at first after a session',
+  where: 'Where in the app', whereText: 'Where exactly (optional)', whereTextPh: 'e.g. Telemetry → Sectors', urgency: 'How urgent',
+  send: 'Send the request', sending: 'Sending…', needWhat: 'Write what should change.', failed: 'Not sent. Check the connection and try again; what you wrote stayed here.', sent: 'Sent: the Coach carries it out and answers here.',
+  mine: 'Your requests', none: 'No request yet.', reply: 'Coach', noReply: 'No answer yet. Tap «Ανανέωση» (Refresh) at the top for newer ones.',
+  whereL: { days: 'The first page (Days)', tele: 'Telemetry', analysis: 'Analysis', tech: 'Technique', eng: 'Engineer', chat: 'Chat', notes: 'Notes', sc: 'Stefanos\' SC', other: 'Somewhere else' },
+  urgL: { race: 'Before the next track day or race', week: 'This week', later: 'Whenever' },
+  stL: { sent: 'Sent', seen: 'Seen by the Coach', done: 'Done' },
+} : {
+  tab: 'Ζήτα αλλαγή', title: 'Ζήτα αλλαγή', lead: 'Μία αλλαγή σε κάθε αίτημα: τι, γιατί, πού στο πρόγραμμα και πόσο βιάζεσαι. Ο Coach του app (07:40–23:40) την κάνει και σου απαντά εδώ και στο Chat.',
+  what: 'Τι να αλλάξει ή να προστεθεί;', whatPh: 'π.χ. Πρώτα ο ιδανικός γύρος στην τελευταία μέρα', why: 'Γιατί (αν θες)', whyPh: 'π.χ. Αυτό κοιτάζω πρώτο μετά από ένα session',
+  where: 'Πού στο πρόγραμμα', whereText: 'Πού ακριβώς (αν θες)', whereTextPh: 'π.χ. Τηλεμετρία → Sectors', urgency: 'Πόσο βιάζεσαι',
+  send: 'Στείλε το αίτημα', sending: 'Στέλνεται…', needWhat: 'Γράψε τι να αλλάξει.', failed: 'Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε· ό,τι έγραψες έμεινε εδώ.', sent: 'Στάλθηκε: ο Coach το κάνει και σου απαντά εδώ.',
+  mine: 'Τα αιτήματά σου', none: 'Κανένα αίτημα ακόμα.', reply: 'Coach', noReply: 'Καμία απάντηση ακόμα. Πάτα «Ανανέωση» πάνω για τις νεότερες.',
+  whereL: { days: 'Η πρώτη σελίδα (Μέρες)', tele: 'Τηλεμετρία', analysis: 'Ανάλυση', tech: 'Τεχνική', eng: 'Μηχανικός', chat: 'Chat', notes: 'Σημειώσεις', sc: 'Το SC του Στέφανου', other: 'Κάπου αλλού' },
+  urgL: { race: 'Πριν από την επόμενη πίστα ή αγώνα', week: 'Μέσα στην εβδομάδα', later: 'Όποτε γίνει' },
+  stL: { sent: 'Στάλθηκε', seen: 'Το είδε ο Coach', done: 'Έγινε' },
+};
+/* ---------- gap plan W7 (B8): a note on a lap or a corner of a session. One more coach/n-<id> note (never the kart doc) with
+   the pin: sid (the kart doc), lapT (the lap's time as lapTimes holds it) and lap (its number here), corner (an id of the
+   layout's corners in settings/klayouts, the session's fx.lk), cname (its name when written), lk. Stefanos sees it in his
+   telemetry on that lap («Γύροι») and that corner («Πού χάνεις»), and with its label on Πίστα (31kx-cnpin.js). ---------- */
+const PN = EN ? {
+  open: 'Note on a lap or a corner', openLap: 'Note on a lap', lap: 'Lap', corner: 'Corner', none: '—', text: 'The note', ph: 'e.g. Brake 5 m later here', save: 'Keep the note',
+  need: 'Pick a lap or a corner and write the note.', needLap: 'Pick a lap and write the note.', ok: 'Kept. Stefanos sees it on that lap / corner in his telemetry.', failed: 'Not kept. Check the connection and try again.',
+  noCorners: 'This session has no corners yet: Stefanos marks them in SC on the computer.', mine: 'Notes on this session', cs: 'C',
+  noLay: 'Corners can\'t be picked on this page yet: pick the lap and write the corner in the note.',
+} : {
+  open: 'Σημείωση σε γύρο ή στροφή', openLap: 'Σημείωση σε γύρο', lap: 'Γύρος', corner: 'Στροφή', none: '—', text: 'Η σημείωση', ph: 'π.χ. Φρένο 5 m πιο μετά εδώ', save: 'Κράτα τη σημείωση',
+  need: 'Διάλεξε γύρο ή στροφή και γράψε τη σημείωση.', needLap: 'Διάλεξε γύρο και γράψε τη σημείωση.', ok: 'Κρατήθηκε. Ο Στέφανος τη βλέπει σε αυτόν τον γύρο / στροφή στην τηλεμετρία του.', failed: 'Δεν κρατήθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε.',
+  noCorners: 'Αυτό το session δεν έχει ακόμα στροφές: τις σημαδεύει ο Στέφανος στο SC στον υπολογιστή.', mine: 'Σημειώσεις σε αυτό το session', cs: 'Σ',
+  noLay: 'Στροφή δεν διαλέγεται ακόμα σε αυτή τη σελίδα: διάλεξε τον γύρο και γράψε τη στροφή στη σημείωση.',
+};
+const isPin = n => !!(n && n.sid && ((typeof n.lapT === 'number' && n.lapT > 0) || n.corner));
+const pinsOf = k => S.notes.filter(n => isPin(n) && n.sid === k._id);
+const pinnedLap = (k, t) => pinsOf(k).some(n => typeof n.lapT === 'number' && Math.abs(n.lapT - t) <= 0.0015);
+function pinLabel(n) { return isPin(n) ? [typeof n.lapT === 'number' && n.lapT > 0 ? `${PN.lap}${n.lap ? ` ${n.lap}` : ''} ${lapFmt(n.lapT)}` : '', n.corner ? n.cname || PN.corner : ''].filter(Boolean).join(' · ') : ''; }
+function pinHtml(n) { const l = pinLabel(n); return l ? `<b class="pin-l">${esc(l)}</b> ` : ''; }
+/** the session's corners in track order: [{ id, label, cname }] (the layout SC linked the session to, fx.lk); label in this
+    page's language, cname as SC names it («Σ3 Φουρκέτα»), stored with the note */
+function cornersOf(k) {
+  const lk = k.fx && typeof k.fx.lk === 'string' ? k.fx.lk : '', lay = lk && S.layouts ? S.layouts[lk] : null;
+  const cs = lay && Array.isArray(lay.corners) ? lay.corners.filter(c => c && c.id && typeof c.d0 === 'number').slice().sort((a, b) => a.d0 - b.d0) : [];
+  return cs.map((c, i) => ({ id: String(c.id), label: `${PN.cs}${i + 1}${c.name ? ` ${c.name}` : ''}`, cname: `Σ${i + 1}${c.name ? ` ${c.name}` : ''}` }));
+}
+function pinBlock(k) {
+  const a = k.a, cs = cornersOf(k), mine = pinsOf(k), id = esc(k._id);
+  if (!a && !cs.length) return '';
+  const lay = !!S.layOK;   // no klayouts for the coach (today's policy): lap pins only, and it says so
+  return `${mine.length ? `<div class="pins"><span class="small muted">${esc(PN.mine)}</span>${mine.map(noteHtml).join('')}</div>` : ''}<details class="pinf"><summary>${esc(lay ? PN.open : PN.openLap)}</summary>
+    <form class="pinform" data-sid="${id}"><div class="row">
+      <label>${esc(PN.lap)}<select name="lap"><option value="">${PN.none}</option>${a ? a.L.map((x, i) => `<option value="${i + 1}">${i + 1}: ${lapFmt(x)}</option>`).join('') : ''}</select></label>
+      ${lay ? `<label>${esc(PN.corner)}<select name="corner"><option value="">${PN.none}</option>${cs.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select></label>` : ''}</div>
+      ${!lay ? `<p class="small muted pin-nolay">${esc(PN.noLay)}</p>` : cs.length ? '' : `<p class="small muted">${esc(PN.noCorners)}</p>`}
+      <label>${esc(PN.text)}<textarea name="text" rows="2" maxlength="1000" placeholder="${esc(PN.ph)}"></textarea></label>
+      <button class="btn ghost" type="submit">${esc(PN.save)}</button><span class="small pin-msg"></span></form></details>`;
+}
+/** «Κράτα τη σημείωση»: a new coach/n-<id> (merge write of a new doc, as every note) */
+async function pinSave(f) {
+  const id = f.dataset.sid, k = S.sessions.find(x => x._id === id), msg = f.querySelector('.pin-msg');
+  const say = (cls, txt) => { if (msg) { msg.className = `small pin-msg ${cls}`; msg.textContent = ` ${txt}`; } };
+  if (!k) return;
+  const cf = f.querySelector('[name="corner"]'), li = parseInt(f.querySelector('[name="lap"]').value, 10), cid = cf ? cf.value : '', text = f.querySelector('[name="text"]').value.trim().slice(0, 1000);
+  const lapT = k.a && li >= 1 && li <= k.a.L.length ? k.a.L[li - 1] : null, c = cid ? cornersOf(k).find(x => x.id === cid) : null;
+  if (!text || (lapT === null && !c)) { say('err', cf ? PN.need : PN.needLap); return; }
+  const note = { at: nowIso(), by: 'dimos', kind: 'tech', d: k.date || null, text, sid: id };
+  if (lapT !== null) { note.lapT = lapT; note.lap = li; }
+  if (c) { note.corner = c.id; note.cname = c.cname; note.lk = k.fx.lk; }
+  const nid = `n-${Date.now().toString(36)}`, btn = f.querySelector('button'); btn.disabled = true;
+  try { await saveCoachDoc(nid, note); S.notes.unshift(Object.assign({ _id: nid }, note)); render(); const open = document.querySelector(`.pinform[data-sid="${CSS.escape(id)}"]`); if (open) { const d = open.closest('details.sess'); if (d) d.open = true; const m2 = open.querySelector('.pin-msg'); if (m2) { m2.className = 'small pin-msg ok'; m2.textContent = ` ${PN.ok}`; } } }
+  catch (err) { btn.disabled = false; say('err', PN.failed); }
+}
+const reqKey = () => `scc-req-${(Auth.s && Auth.s.email) || ''}`;   // his draft on this device, per account
+function reqDraft() { if (!S.req) S.req = Object.assign({ what: '', why: '', where: 'tele', where_text: '', urgency: 'week' }, LS.get(reqKey(), null) || {}); return S.req; }
+function reqRead() {
+  const f = document.getElementById('req'); if (!f) return;
+  const d = reqDraft(); ['what', 'why', 'where', 'where_text'].forEach(k => { const el = f.querySelector(`[name="${k}"]`); if (el) d[k] = el.value; });
+  LS.set(reqKey(), d);
+}
+/** the entry his page appends (the same rules as SC's KREQ.entry), or { err } */
+function reqEntry(d) {
+  const t = (v, n) => String(v || '').trim().slice(0, n), what = t(d.what, REQ_LIM.what);
+  if (!what) return { err: 'what' };
+  const e = { at: nowIso(), form: 'change', v: 1, what, where: REQ_WHERE.includes(d.where) ? d.where : 'other', urgency: REQ_URG.includes(d.urgency) ? d.urgency : 'later' };
+  const why = t(d.why, REQ_LIM.why); if (why) e.why = why;
+  const wt = t(d.where_text, REQ_LIM.where_text); if (wt) e.where_text = wt;
+  return e;
+}
+/** his requests, newest first, each with its state and the Coach's replies to it */
+function reqList() {
+  const ms = x => { const t = Date.parse(x || ''); return Number.isFinite(t) ? t : 0; }, seen = new Set();
+  return ((S.survey && S.survey.sent) || []).filter(e => e && e.form === 'change' && e.at && String(e.what || '').trim() && !seen.has(e.at) && seen.add(e.at)).map(e => {
+    const rs = (S.chat.replies || []).filter(r => r && r.re === e.at && String(r.text || '').trim()).sort((a, b) => ms(a.at) - ms(b.at)), last = rs[rs.length - 1];
+    return { e, rs, st: !last ? 'sent' : last.st === 'seen' ? 'seen' : 'done' };
+  }).sort((a, b) => ms(b.e.at) - ms(a.e.at));
+}
+function viewReq() {
+  const d = reqDraft(), L = reqList();
+  const opt = (k, lab) => `<option value="${k}"${d.where === k ? ' selected' : ''}>${esc(lab)}</option>`;
+  const item = r => `<div class="rq" data-at="${esc(r.e.at)}"><div class="rq-h"><b>${esc(r.e.what)}</b><span class="rq-st ${r.st}">${esc(RQ.stL[r.st])}</span></div>
+    ${r.e.why ? `<p class="small">${esc(r.e.why)}</p>` : ''}<p class="small muted">${esc(RQ.whereL[r.e.where] || r.e.where)}${r.e.where_text ? ` · ${esc(r.e.where_text)}` : ''} · ${esc(RQ.urgL[r.e.urgency] || '')} · ${esc(hm(r.e.at))}</p>
+    ${r.rs.length ? r.rs.map(x => `<div class="reply">${esc(x.text)}<small>${esc(RQ.reply)} · ${esc(hm(x.at))}</small></div>`).join('') : `<p class="small muted">${esc(RQ.noReply)}</p>`}</div>`;
+  return `<section class="card" id="req-card"><h2>${esc(RQ.title)}</h2><p class="muted small">${esc(RQ.lead)}</p>
+    <form id="req" class="card" style="padding:0;border:0;background:none">
+      <label>${esc(RQ.what)}<textarea id="rq-what" name="what" maxlength="${REQ_LIM.what}" placeholder="${esc(RQ.whatPh)}">${esc(d.what)}</textarea></label>
+      <label>${esc(RQ.why)}<textarea name="why" maxlength="${REQ_LIM.why}" placeholder="${esc(RQ.whyPh)}">${esc(d.why)}</textarea></label>
+      <div class="row"><label>${esc(RQ.where)}<select name="where">${REQ_WHERE.map(k => opt(k, RQ.whereL[k])).join('')}</select></label>
+        <label>${esc(RQ.whereText)}<input name="where_text" maxlength="${REQ_LIM.where_text}" placeholder="${esc(RQ.whereTextPh)}" value="${esc(d.where_text)}"></label></div>
+      <fieldset class="iq"><legend>${esc(RQ.urgency)}</legend><div class="chips">${REQ_URG.map(k => `<button type="button" class="chip" data-rqurg="${k}" aria-pressed="${d.urgency === k}">${esc(RQ.urgL[k])}</button>`).join('')}</div></fieldset>
+      <p id="rqmsg" class="small" hidden></p>
+      <button class="btn" type="submit">${esc(RQ.send)}</button>
+    </form></section>
+    <section class="card" id="req-list"><h2>${esc(RQ.mine)}</h2>${L.length ? `<div class="rq-list">${L.map(item).join('')}</div>` : `<p class="muted">${esc(RQ.none)}</p>`}</section>`;
 }
 
 /* ---------- «Οι ερωτήσεις σου» (14/12/2026, Stefanos: after the guide, ask Dimos what he wants changed and what he needs
@@ -1000,7 +1171,7 @@ const GUIDE = [
   { tab: 'tech', el: '#tabs [data-tab="tech"]', t: 'Τεχνική', p: 'Οι κάρτες τεχνικής που έχει ο Στέφανος στο app. Για σχόλιο σε κάποια, γράψε σημείωση «Τεχνική».' },
   { tab: 'eng', el: '#tabs [data-tab="eng"]', t: 'Μηχανικός', p: 'Ο ίδιος AI μηχανικός με του Στέφανου: πες του τι κάνει το καρτ ή τις ζεστές πιέσεις και σου προτείνει αλλαγές με τη σειρά. «Κράτα το» το κάνει σημείωσή σου.' },
   { tab: 'chat', el: '#tabs [data-tab="chat"]', t: 'Chat: ζήτα αλλαγή', p: 'Εδώ γράφεις στον Coach του app, ένα AI που φτιάχνει το πρόγραμμα: τι να δείχνει, τι να μετράει, τι λείπει, τι βγαίνει λάθος. Οι αλλαγές γίνονται αυτόματα, μέσα σε μία ώρα περίπου (07:40–23:40), σου απαντά εδώ και ενημερώνει τον Στέφανο.' },
-  { tab: 'days', el: '#hd-acts', t: 'Πάντα εδώ', p: '«Ζήτα αλλαγή» σε πάει στο Chat, «Οδηγός» ξαναδείχνει αυτά τα βήματα. Τώρα λίγες ερωτήσεις: τι θέλεις να αλλάξει και τι χρειάζεσαι από τον Στέφανο.', last: 'Στις ερωτήσεις ›' },
+  { tab: 'days', el: '#hd-acts', t: 'Πάντα εδώ', p: '«Ζήτα αλλαγή» ανοίγει τη φόρμα για ένα αίτημα αλλαγής, «Οδηγός» ξαναδείχνει αυτά τα βήματα. Τώρα λίγες ερωτήσεις: τι θέλεις να αλλάξει και τι χρειάζεσαι από τον Στέφανο.', last: 'Στις ερωτήσεις ›' },
 ];
 const guideKey = () => `scc-guide-${(Auth.s && Auth.s.email) || ''}`;
 const guideSeen = () => !!(LS.get(guideKey(), null) || (S.survey && S.survey.guide));
@@ -1164,9 +1335,9 @@ function render() {
   const app = document.getElementById('app'), tabs = document.getElementById('tabs');
   if (!Auth.s) { tabs.hidden = true; app.innerHTML = viewLogin(render.msg || ''); return; }
   tabs.hidden = false;
-  const navTab = { notes: 'days', ask: 'chat', records: 'analysis', data: 'days' }[S.tab] || S.tab;
+  const navTab = { notes: 'days', ask: 'chat', req: 'chat', records: 'analysis', data: 'days' }[S.tab] || S.tab;
   tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === navTab ? 'page' : 'false'));
-  const body = { days: viewDays, analysis: viewAnalysis, records: viewAnalysis, tech: viewTech, eng: viewEng, data: viewData, notes: () => viewNotes(notePreset), chat: viewChat, ask: viewAsk }[S.tab] || viewDays;
+  const body = { days: viewDays, analysis: viewAnalysis, records: viewAnalysis, tech: viewTech, eng: viewEng, data: viewData, notes: () => viewNotes(notePreset), chat: viewChat, ask: viewAsk, req: viewReq }[S.tab] || viewDays;
   app.innerHTML = head() + body() + `<p class="muted small" style="text-align:center"><button class="link" id="logout">Αποσύνδεση</button></p>`;
   const m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight;
   if (S.tab === 'data') trBind();
@@ -1182,6 +1353,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.noteDay) { notePreset = t.dataset.noteDay; notePresetKind = t.dataset.noteKind || ''; S.tab = 'notes'; render(); window.scrollTo(0, 0); }
   else if (t.dataset.rate) { const id = t.dataset.rate; S.rate = S.rate || {}; S.rate[id] = +t.dataset.v; t.parentElement.querySelectorAll('[data-rate]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); }
   else if (t.dataset.rateSave) rateSave(t);
+  else if (t.dataset.rqurg) { reqRead(); reqDraft().urgency = t.dataset.rqurg; LS.set(reqKey(), S.req); t.parentElement.querySelectorAll('[data-rqurg]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); }
   else if (t.dataset.engmode) { engRead(); S.eng.mode = t.dataset.engmode; S.eng.ans = null; S.eng.err = ''; render(); }
   else if (t.dataset.engsym) { engRead(); const i = +t.dataset.engsym; S.eng.sym[i] = !S.eng.sym[i]; t.setAttribute('aria-pressed', String(!!S.eng.sym[i])); }
   else if (t.dataset.engkeep) { const a = S.eng && S.eng.ans; if (a) { const text = [a.diagnosis, a.driving, ...(a.changes || []).map(c => `${c.what}: ${c.why}`), a.pressure && a.pressure.front ? `Πιέσεις κρύες μπρος ${a.pressure.front}, πίσω ${a.pressure.rear}, ζεστές ${a.pressure.hot}` : '', a.watch].filter(Boolean).join('\n'); const note = { at: nowIso(), by: 'dimos', kind: S.eng.mode === 'pressure' ? 'pressure' : 'setup', d: null, text: `AI μηχανικός: ${text}`.slice(0, 2000) }; saveCoachDoc(`n-${Date.now().toString(36)}`, note).then(() => { S.notes.unshift(note); t.textContent = 'Κρατήθηκε στις σημειώσεις'; t.disabled = true; }).catch(() => { t.textContent = 'Δεν κρατήθηκε, ξαναδοκίμασε'; }); } }
@@ -1197,12 +1369,12 @@ document.addEventListener('click', e => {
   else if (t.dataset.trch) { const k = t.dataset.trch, c = trChans(), n = c.includes(k) ? c.filter(x => x !== k) : c.concat(k); LS.set('scc-tr-ch', n.length ? n : ['spd']); render(); }
   else if (t.id === 'more') { S.days += 12; render(); }
   else if (t.id === 'guide-open') guideOpen();
-  else if (t.id === 'ask-change') { S.tab = 'chat'; LS.set('scc-tab', S.tab); render(); const c = document.getElementById('ctext'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); } }
+  else if (t.id === 'ask-change') { S.tab = 'req'; LS.set('scc-tab', S.tab); render(); window.scrollTo(0, 0); const c = document.getElementById('rq-what'); if (c) c.focus({ preventScroll: true }); }   // gap plan W7 / A5: its own form (before: the Chat)
   else if (t.id === 'intro-again') { S.introAgain = true; S.intro = null; render(); window.scrollTo(0, 0); }
   else if (t.id === 'intro-cancel') { introRead(); S.introAgain = false; render(); window.scrollTo(0, 0); }
   else if (t.id === 'intro-more') { introRead(); S.introMore = (S.introMore || 0) + 1; render(); const xs = document.querySelectorAll('[data-iqlist]'); if (xs.length) xs[xs.length - 1].focus(); }
   else if (t.id === 'refresh') load();
-  else if (t.id === 'logout') { if (S.guide) { S.guide = null; const g = document.getElementById('gd'); g.hidden = true; g.innerHTML = ''; } S.intro = null; S.survey = null; Auth.out(); render(); }
+  else if (t.id === 'logout') { if (S.guide) { S.guide = null; const g = document.getElementById('gd'); g.hidden = true; g.innerHTML = ''; } S.intro = null; S.survey = null; S.req = null; Auth.out(); render(); }
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();
@@ -1223,6 +1395,7 @@ document.addEventListener('submit', async e => {
     catch (err) { f.querySelector('button').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = 'Δεν αποθηκεύτηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε.'; }
     return;
   }
+  if (f.classList.contains('pinform')) { await pinSave(f); return; }   // gap plan W7 (B8)
   if (f.classList.contains('sedit')) {
     const id = f.dataset.sid, cur = Object.assign({}, S.raw[id] || {}), su = Object.assign({}, cur.setup || {}), out = f.querySelector('.sedit-msg');
     SETUP_F.forEach(([k]) => { const v = f.elements[k].value.trim(); if (v) su[k] = v; else delete su[k]; });
@@ -1264,6 +1437,16 @@ document.addEventListener('submit', async e => {
     } catch (err) { f.querySelector('button[type=submit]').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = 'Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε· οι απαντήσεις σου έμειναν εδώ.'; }
     return;
   }
+  if (f.id === 'req') {
+    reqRead(); const e = reqEntry(reqDraft()), msg = f.querySelector('#rqmsg'), b = f.querySelector('button[type=submit]');
+    if (e.err) { msg.hidden = false; msg.className = 'err small'; msg.textContent = RQ.needWhat; return; }
+    b.disabled = true; b.textContent = RQ.sending;
+    try {
+      await surveyWrite(data => { data.sent = data.sent.concat([e]); });
+      LS.del(reqKey()); S.req = null; render(); const m2 = document.getElementById('rqmsg'); if (m2) { m2.hidden = false; m2.className = 'ok small'; m2.textContent = RQ.sent; }
+    } catch (err) { b.disabled = false; b.textContent = RQ.send; msg.hidden = false; msg.className = 'err small'; msg.textContent = RQ.failed; }
+    return;
+  }
   if (f.id === 'chat') {
     const text = f.querySelector('#ctext').value.trim(), msg = f.querySelector('#cmsg');
     if (!text) return;
@@ -1276,7 +1459,7 @@ document.addEventListener('submit', async e => {
     } catch (err) { f.querySelector('button').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = 'Δεν στάλθηκε. Ξαναδοκίμασε.'; }
   }
 });
-document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#intro')) introRead(); });
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#intro')) introRead(); if (e.target.closest && e.target.closest('#req')) reqRead(); });
 document.addEventListener('keydown', e => {
   if (!S.guide) return;
   if (e.key === 'Tab') {   // aria-modal: Tab and Shift+Tab stay on the card's buttons
@@ -1287,7 +1470,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') guideEnd('skip'); else if (e.key === 'ArrowRight') document.querySelector('#gd [data-gd="next"]').click(); else if (e.key === 'ArrowLeft' && S.guide.i) document.querySelector('#gd [data-gd="back"]').click(); });
 window.addEventListener('resize', () => requestAnimationFrame(guidePlace));
 window.addEventListener('scroll', () => requestAnimationFrame(guidePlace), { passive: true });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Auth.s && (S.tab === 'chat' || S.tab === 'ask')) load(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Auth.s && (S.tab === 'chat' || S.tab === 'ask' || S.tab === 'req')) load(); });
 render();
 if (Auth.s) load();
 </script>

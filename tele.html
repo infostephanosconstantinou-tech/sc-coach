@@ -5467,7 +5467,8 @@ const WSR = (() => {
       return `<button class="wsr-bar${shown.has(l.key) ? ` wsr-on wsr-s${c.slot(l.key) + 1}` : ''}${best && best.key === l.key ? ' wsr-isbest' : ''}${on ? '' : ' wsr-grey'}" data-act="wsr-lap" data-k="${esc(l.key)}" style="--h:${h.toFixed(1)}%" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${shown.has(l.key)}"><i></i></button>`;
     }).join('')}</div>`;
     const gq = kspl() ? kspl().gpsLine(all.map(e => e.lap)) : '';
-    return { tools: bars + copyBtn(), line: lc.line, note: [lc.per.length && !c.compact ? LAPC.TXT.legend : '', gq].filter(Boolean).join(' '),   /* the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, unT(T.top), unT(T.low), T.rpm, unT(T.water)], rows,
+    const pins = typeof KCNP !== 'undefined' ? KCNP.panel(c, 'laps', all, name) : '';   // gap plan W7 (B8): the coach's notes on these laps (31kx-cnpin.js)
+    return { tools: bars + copyBtn(), top: pins, line: lc.line, note: [lc.per.length && !c.compact ? LAPC.TXT.legend : '', gq].filter(Boolean).join(' '),   /* the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, unT(T.top), unT(T.low), T.rpm, unT(T.water)], rows,
       meta: { timed: cnt.length, best: best ? best.time : null, lapc: lc.per } };
   }
   function lapColours(all) {
@@ -5661,7 +5662,8 @@ const WSR = (() => {
         s1: { title: fill(ku.TXT.segTimeC, { seg: sn }), s: s1, fmt: sec3 }, s2: { title: fill(ku.TXT.segMin, { seg: sn, u }), s: s2, fmt: v => num(v, 1) } });
       segMeta = { lo, hi, curves: sc.curves.map(q => ({ key: q.key, n: q.c.x.length, vmin: Math.min.apply(null, q.c.y), slot: q.slot, ref: q.ref })), time: s1.pts.map(p => [p.key, p.v]), vmin: s2.pts.map(p => [p.key, p.v]) };
     }
-    return { tools, top, note, head, rows, seg, meta: { seg: segMeta, corners: cs.length, ids: cs.map(x => x.id), ok: L.ok, n: L.n, rank } };
+    const pins = typeof KCNP !== 'undefined' ? KCNP.panel(c, 'corners') : '';   // gap plan W7 (B8): the coach's notes on these corners (31kx-cnpin.js)
+    return { tools, top: pins + top, note, head, rows, seg, meta: { seg: segMeta, corners: cs.length, ids: cs.map(x => x.id), ok: L.ok, n: L.n, rank } };
   }
 
   function mHist(P) {
@@ -5722,7 +5724,7 @@ const WSR = (() => {
     const c = P.ctx, L = c.layout;
     return [P.id, c.laps.map(l => l.key).join(','), (c.sess || []).map(s => s.sid).join(','), L ? `${L.lid || ''}@${L.at || ''}` : '-', c.line ? c.line.len : 0, c.gates.map(g => `${g.id}:${g.d}`).join(','),
       c.corners.map(x => `${x.id}:${x.d0}:${x.name || ''}`).join(','), c.split ? `${c.split.by}:${c.split.can ? 1 : 0}` : '-', typeof KSPL !== 'undefined' ? (KSPL.live() ? 1 : 0) : '-', c.ref ? c.ref.key : '', c.opts.incOutIn ? 1 : 0, c.opts.clean ? 1 : 0, c.opts.cut ? 1 : 0, c.compact ? 1 : 0, c.deltaMode, viewMode,
-      P.id === 'channels' ? colsNow().join(',') : '', JSON.stringify(P.st), UN ? UN.sig() : ''].join('|');
+      P.id === 'channels' ? colsNow().join(',') : '', JSON.stringify(P.st), UN ? UN.sig() : '', (P.id === 'laps' || P.id === 'corners') && typeof KCNP !== 'undefined' ? KCNP.sig() : ''].join('|');
   }
   function paint(P) {
     const m = P.model, root = P.root, a = document.activeElement, keep = a && root.contains(a) && a.id ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
