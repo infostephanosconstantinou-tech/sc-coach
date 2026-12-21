@@ -153,6 +153,7 @@ input[type="date"]{color-scheme: dark;}
 .ex.skip{opacity: .55;}
 .sets{display: grid; gap: 8px; margin-top: 10px;}
 .set{display: grid; grid-template-columns: 26px 1fr 1fr; gap: 8px; align-items: center; position: relative;}
+.set .sn{font: 800 19px var(--f-display); color: var(--ink3);}
 .set.pr input{border-color: var(--best);}
 .laps{list-style: none; margin: 14px 0 0; padding: 0;}
 .lap{font: 800 27.5px/1 var(--f-display); font-variant-numeric: tabular-nums;}
@@ -827,6 +828,13 @@ html[data-desk] .gear-pred th:first-child, html[data-desk] .gear-pred td:first-c
 .kcsv-row{display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0;}
 .kcsv-btn{min-height: 44px;}
 .kcsv-row[hidden]{display: none;}
+html[data-desk] .kms-box, .kph .kms-box{flex: 0 0 auto; max-height: 40%; overflow: auto; margin: 0 10px 4px; padding: 6px 8px; border: 1px solid var(--edge2); border-radius: var(--r-sm); background: var(--board2); font-size: 12.5px;}
+html[data-desk] .kms-box[hidden], .kph .kms-box[hidden]{display: none;}
+.kph .kms-box{max-height: none; margin: 8px 0 0; padding: 8px 10px; font-size: 14px;}
+html[data-desk] .kms-refline, .kph .kms-refline{display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 6px 0 0; color: var(--ink2); font-weight: 600;}
+html[data-desk] .kms-refline .kms-cother, .kph .kms-refline .kms-cother{color: var(--warn);}
+.kph .kms-refrow{display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0;}
+.kph .kms-refrow .btn{min-height: 40px;}
 .ct{padding-bottom: calc(var(--sab-v, 0px) + 40px);}
 .ct-top .top-row{grid-template-columns: 1fr auto;}
 .ct-home{min-height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; text-decoration: none;}
@@ -2546,7 +2554,7 @@ const KS = (() => {
     return { v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: {}, warn: gps ? [] : ['nogps'] };
   }
 
-  return { CH, MSG, clean, dt, tAt, xy, msg, sidOf, fromXrk, cutFlags, row, lapsOf, pack, unpack, trace, fromTrace, model };
+  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, fromXrk, cutFlags, row, lapsOf, pack, unpack, trace, fromTrace, model };
 })();
 Object.assign(MOD.expose, { XRK, KS });
 
@@ -3611,6 +3619,7 @@ const WSP = (() => {
   const chOf = key => KS.CH[key] || { label: key, unit: '', dec: 1 };
   const unitOf = cd => (cd.unit && !String(cd.label).endsWith(` ${cd.unit}`) ? cd.unit : '');
   const arrOf = (lap, key) => (lap.ch && lap.ch[key]) || null;
+  const kms = () => typeof KMEAS !== 'undefined' && typeof KMEASUI !== 'undefined' && KMEAS.live();
 
   function refT(ref, x) { const i = KM.idxAtD(ref, x); return i === null ? null : ref.tOff + i / ref.hz; }
   function refD(ref, t) {
@@ -3657,6 +3666,59 @@ const WSP = (() => {
     const k = clamp(lb(dx, 0, n, x), 1, n - 1), w = dx[k] - dx[k - 1];
     return e.D.dt[k - 1] + (w > 0 ? (x - dx[k - 1]) / w : 0) * (e.D.dt[k] - e.D.dt[k - 1]);
   }
+  function tAtE(e, x) {
+    if (e.isRef) return refT(e.lap, x);
+    if (!e.T) { const i = KM.idxAtD(e.lap, x / e.sc); return i === null ? null : e.lap.tOff + i / e.lap.hz; }
+    const dx = e.D.x, n = dx.length;
+    if (n < 2) return null;
+    if (x > dx[n - 1] && x - dx[n - 1] <= 1e-3) x = dx[n - 1];
+    else if (x < 0 && x >= -1e-3) x = 0;
+    if (x < 0 || x > dx[n - 1]) return null;
+    const k = clamp(lb(dx, 0, n, x), 1, n - 1), w = dx[k] - dx[k - 1];
+    return Math.min(e.T[k - 1] + (w > 0 ? (x - dx[k - 1]) / w : 0) * (e.T[k] - e.T[k - 1]), e.lap.time);
+  }
+  function measOf(P) {
+    const M = P.meas, m = P.model; if (!M || !M.on || !m || !m.ref) return null;
+    const stage = M.a === null ? 'a' : M.b === null ? 'b' : 'ab';
+    if (stage !== 'ab') return { stage };
+    const sp = KMEAS.span(M.a, M.b), ref = m.ref, sel = m.laps.find(l => l !== ref) || null;
+    const es = [m.per.get(ref)].concat(sel ? [m.per.get(sel)] : []);
+    const laps = es.map(e => ({ key: e.lap.key, name: P.ctx.label(e.lap.key), slot: clamp(P.ctx.slot(e.lap.key) | 0, 0, SLOTS - 1) }));
+    const tt = es.map(e => [tAtE(e, sp.a), tAtE(e, sp.b)]);
+    const dd = es.map((e, i) => {
+      if (!e.lap.gps) return null;
+      if (e.isRef) return sp.w;
+      const t = tt[i]; if (t[0] === null || t[1] === null) return null;
+      const a = KM.at(e.lap, 'd', t[0], 't'), b = KM.at(e.lap, 'd', t[1], 't');
+      return a === null || b === null ? null : KMEAS.between({ dA: a, dB: b }).dd;
+    });
+    const dt = tt.map(t => KMEAS.between({ tA: t[0], tB: t[1] }).dt);
+    const gain = sel && fin(dt[0]) && fin(dt[1]) ? { name: laps[1].name, v: dt[1] - dt[0] } : null;
+    const rows = chansOf(P).map(k => ({ k, per: es.map(e => { const y = arrOf(e.lap, k); return y ? KMEAS.stats(e.X, y, sp.a, sp.b) : null; }) }));
+    return { stage, a: sp.a, b: sp.b, laps, tt, dd, dt, gain, rows };
+  }
+  function paintMeas(P) {
+    const box = P.dom && P.dom.meas; if (!box) return;
+    const on = !!(P.meas && P.meas.on && P.model && P.model.ref && kms());
+    P.measData = on ? measOf(P) : null;
+    if (P.dom.mb) P.dom.mb.setAttribute('aria-pressed', String(!!(P.meas && P.meas.on)));
+    if (!on) { if (!box.hidden) { box.hidden = true; box.innerHTML = ''; box._h = ''; } return; }
+    const html = KMEASUI.measBox(P.measData);
+    if (box._h !== html) { box.innerHTML = html; box._h = html; }
+    box.hidden = false;
+  }
+  function placeMeas(P, x) {
+    const M = P.meas || (P.meas = { on: true, a: null, b: null });
+    if (M.a === null || M.b !== null) { M.a = x; M.b = null; } else M.b = x;
+    if (P.w) paintCur(P);
+    paintMeas(P);
+  }
+  function setMeas(P, on) {
+    P.meas = on ? { on: true, a: null, b: null } : null;
+    if (P.w && P.model && P.model.ref) paintCur(P);
+    paintMeas(P);
+  }
+
   function segsOf(P, e, key) {
     if (e.segs[key]) return e.segs[key];
     const lap = e.lap, N = lap.N, s = (P.ctx.sess || []).find(q => q && q.sid === lap.sid), miss = (s && s.miss) || {};
@@ -3718,13 +3780,15 @@ const WSP = (() => {
   }
 
   function build(P) {
-    P.host.innerHTML = `<div class="wsp-root"><div class="wsp-head"><button class="wsp-btn" data-act="wsp-chans" aria-expanded="false" title="${WSP_TXT.chansA}">${WSP_TXT.chans}</button>`
+    const km = typeof KMEASUI !== 'undefined' ? KMEASUI.headBtns() : '';
+    P.host.innerHTML = `<div class="wsp-root"><div class="wsp-head"><button class="wsp-btn" data-act="wsp-chans" aria-expanded="false" title="${WSP_TXT.chansA}">${WSP_TXT.chans}</button>${km}`
       + `<span class="wsp-pos"></span><span class="wsp-legend"></span><button class="wsp-btn wsp-more" data-act="wsp-more" title="${WSP_TXT.moreA}" aria-label="${WSP_TXT.moreA}" hidden></button><button class="wsp-btn wsp-all" data-act="wsp-all" title="${WSP_TXT.allA}" hidden>${WSP_TXT.all}</button></div>`
-      + '<div class="wsp-pop" hidden></div><div class="wsp-strips"><canvas class="wsp-over"></canvas></div><canvas class="wsp-axis"></canvas><p class="wsp-empty" hidden></p><i class="wsp-probe"></i></div>';
+      + `${km && !(P.ctx && P.ctx.measHost) ? '<div class="wsp-meas kms-box" hidden></div>' : ''}<div class="wsp-pop" hidden></div><div class="wsp-strips"><canvas class="wsp-over"></canvas></div><canvas class="wsp-axis"></canvas><p class="wsp-empty" hidden></p><i class="wsp-probe"></i></div>`;
     const q = s => P.host.querySelector(s);
     P.root = q('.wsp-root'); P.root._wsp = P;
-    P.dom = { head: q('.wsp-head'), btn: q('[data-act="wsp-chans"]'), pos: q('.wsp-pos'), legend: q('.wsp-legend'), more: q('.wsp-more'), all: q('.wsp-all'), pop: q('.wsp-pop'), strips: q('.wsp-strips'), over: q('.wsp-over'), axis: q('.wsp-axis'), empty: q('.wsp-empty'), probe: q('.wsp-probe') };
+    P.dom = { mb: q('[data-act="wsp-meas"]'), meas: (P.ctx && P.ctx.measHost) || q('.wsp-meas'), head: q('.wsp-head'), btn: q('[data-act="wsp-chans"]'), pos: q('.wsp-pos'), legend: q('.wsp-legend'), more: q('.wsp-more'), all: q('.wsp-all'), pop: q('.wsp-pop'), strips: q('.wsp-strips'), over: q('.wsp-over'), axis: q('.wsp-axis'), empty: q('.wsp-empty'), probe: q('.wsp-probe') };
     P.og = P.dom.over.getContext('2d'); P.ag = P.dom.axis.getContext('2d');
+    if (P.dom.meas) P.dom.meas._wsp = P;
   }
   function legendMore(P) {
     const d = P.dom; if (!d || !d.legend || !d.more) return;
@@ -3805,9 +3869,10 @@ const WSP = (() => {
     if (!(hi >= lo)) { lo = 0; hi = 1; }
     if (s.key === 'delta' || ZERO[s.key]) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
     if (hi - lo < 1e-9) { const pad = Math.max(1e-3, Math.abs(hi) * 0.02); lo -= pad; hi += pad; }
-    const pad = (hi - lo) * HEADROOM, y0 = lo - pad, y1 = hi + pad, ky = s.ph / (y1 - y0), top = s.pt;
+    const fx = P.set && s.key !== 'delta' ? KMEAS.scaleOf(P.set, s.key) : null;
+    const pad = (hi - lo) * HEADROOM, y0 = fx ? fx[0] : lo - pad, y1 = fx ? fx[1] : hi + pad, ky = s.ph / (y1 - y0), top = s.pt;
     const X = v => PAD_L + (v - m0) * kx, Y = v => top + (y1 - v) * ky;
-    s.y0 = y0; s.y1 = y1; s.yMin = lo; s.yMax = hi; s.series = ser.length; s.points = pts; s.peak = null;
+    s.y0 = y0; s.y1 = y1; s.yMin = lo; s.yMax = hi; s.series = ser.length; s.points = pts; s.peak = null; s.mm = null; s.fixed = !!fx;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, s.w, s.h);
     g.font = P.font; g.textBaseline = 'middle'; g.lineWidth = 1; g.setLineDash([]);
@@ -3825,7 +3890,7 @@ const WSP = (() => {
     if (!ser.length && s.key !== 'delta') { g.textAlign = 'center'; g.fillText(WSP_TXT.noChan, PAD_L + W / 2, top + s.ph / 2); }
     g.save();
     g.beginPath(); g.rect(PAD_L, top - 1, W, s.ph + 2); g.clip();
-    g.lineWidth = LINE_W; g.lineJoin = 'round';
+    g.lineWidth = P.set ? KMEAS.LW[P.set.lw] || LINE_W : LINE_W; g.lineJoin = 'round';
     for (let q = ser.length - 1; q >= 0; q--) {
       const r = ser[q], x = r.x, y = r.y;
       g.strokeStyle = col.l[clamp(P.ctx.slot(r.e.lap.key) | 0, 0, SLOTS - 1)];
@@ -3840,6 +3905,7 @@ const WSP = (() => {
       }
     }
     g.restore(); g.setLineDash([]);
+    if (P.set && P.set.mm && s.key !== 'delta') mmTags(P, s, ser, m0, m1, X, Y);   // W6a: the reference lap's lowest and highest in view
     if (s.key === 'spd' && m.marks.tags.length && s.ph >= 60) {
       g.fillStyle = col.tag; g.textAlign = 'center';
       let last = -1e9;
@@ -3862,6 +3928,22 @@ const WSP = (() => {
         g.fillText(t.text, tx, py);
       });
     }
+  }
+  function mmTags(P, s, ser, m0, m1, X, Y) {
+    const r = ser.find(q => q.e.isRef) || ser[0]; if (!r) return;
+    const ex = KMEAS.extremes(r.x, r.y, m0, m1); if (!ex) return;
+    const g = s.g, col = P.col, W = plotW(P), dec = chOf(s.key).dec;
+    g.save(); g.font = P.font; g.lineWidth = 1.5; s.mm = [];
+    [[ex.hi, false], [ex.lo, true]].forEach(([p, lo]) => {
+      const px = X(p.x), py = Y(p.v); if (!(py >= s.pt - 1 && py <= s.pt + s.ph + 1)) return;
+      g.strokeStyle = col.cur; g.beginPath(); g.arc(px, py, 4.5, 0, 6.2832); g.stroke();
+      const text = KMEASUI.tag(lo, num(p.v, dec)), tw = g.measureText(text).width;
+      const tx = clamp(px, PAD_L + tw / 2 + 2, PAD_L + W - tw / 2 - 2), ty = clamp(lo ? py + 12 : py - 11, s.pt + 6, s.pt + s.ph - 5);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = col.bg; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeText(text, tx, ty);
+      g.fillStyle = col.cur; g.fillText(text, tx, ty); g.lineWidth = 1.5;
+      s.mm.push({ lo, x: p.x, v: p.v, text });
+    });
+    g.restore();
   }
   function drawAxis(P, m0, m1) {
     const g = P.ag, m = P.model, ref = m.ref, col = P.col, W = plotW(P), kx = W / (m1 - m0), dpr = P.dpr, byT = P.ctx.xmode === 't' || !ref.gps;
@@ -3908,6 +3990,7 @@ const WSP = (() => {
       g.beginPath(); P.strips.forEach(s => { g.moveTo(Math.round(px) + 0.5, s.top + s.pt); g.lineTo(Math.round(px) + 0.5, s.top + s.pt + s.ph); }); g.stroke();
       g.setLineDash([]); g.lineWidth = 1.5; g.strokeStyle = col.bg;
     }
+    if (P.meas && P.meas.on && ref) measMarks(P, g, v, kx);
     P.strips.forEach(s => {
       const dl = s.key === 'delta', dec = dl ? 3 : chOf(s.key).dec;
       s.vals.forEach(o => {
@@ -3925,6 +4008,25 @@ const WSP = (() => {
     P.ms.cursor = now() - t0;
   }
 
+  function measMarks(P, g, v, kx) {
+    const M = P.meas, xs = [M.a, M.b].filter(fin); if (!xs.length || !P.strips.length) return;
+    const top = P.strips[0].top + P.strips[0].pt, last = P.strips[P.strips.length - 1], bot = last.top + last.pt + last.ph;
+    const px = x => PAD_L + (x - v[0]) * kx, W = plotW(P);
+    g.save();
+    if (xs.length === 2) {
+      const a = clamp(px(Math.min(xs[0], xs[1])), PAD_L, PAD_L + W), b = clamp(px(Math.max(xs[0], xs[1])), PAD_L, PAD_L + W);
+      if (b > a) { g.globalAlpha = 0.1; g.fillStyle = P.col.cur; g.fillRect(a, top, b - a, bot - top); g.globalAlpha = 1; }
+    }
+    g.strokeStyle = P.col.cur; g.lineWidth = 1.5; g.font = `bold ${P.font}`; g.textAlign = 'center'; g.textBaseline = 'top';
+    [[M.a, 'A'], [M.b, 'B']].forEach(([x, t]) => {
+      if (!fin(x) || x < v[0] || x > v[1]) return;
+      const p = Math.round(px(x)) + 0.5;
+      g.beginPath(); g.moveTo(p, top); g.lineTo(p, bot); g.stroke();
+      g.fillStyle = P.col.bg; g.fillRect(p - 7, top, 14, 14); g.fillStyle = P.col.cur; g.fillText(t, p, top + 1);
+    });
+    g.restore();
+  }
+
   function sameList(a, b) { if (!a || !b || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
   function sync(P, force) {
     const c = P.ctx, laps = c.laps || [];
@@ -3933,12 +4035,16 @@ const WSP = (() => {
       P.sigLaps = laps.slice(); P.sigLine = c.line; P.sigMarks = marks;
       buildModel(P);
     }
+    const live = kms(), set = live ? KMEAS.pset() : null, setSig = set ? JSON.stringify(set) : '';   // W6a: this device's plot settings, where they may show
+    if (setSig !== P.setSig) { P.setSig = setSig; P.set = set; P.gen++; }
+    if (P.dom.mb && P.dom.mb.hidden === live) { P.dom.mb.hidden = !live; if (!live) P.meas = null; }
     layoutStrips(P);
     measure(P);
     const z = c.zoom, sig = `${P.gen}|${z ? `${z[0]}:${z[1]}` : ''}|${c.xmode}`;
     if (!P.w || !P.h || !P.model.ref) { P.drawn = ''; if (P.model.ref) return; }
     if (P.drawn !== sig && P.model.ref && P.w) { P.drawn = sig; drawBase(P); paintCur(P); }
     else if (!P.model.ref) { setText(P.dom.pos, ''); P.dom.all.hidden = true; }
+    if (P.meas || (P.dom.meas && !P.dom.meas.hidden)) paintMeas(P);
   }
   function setZoom(P, a, b) {
     const ref = P.model.ref; if (!ref) return;
@@ -3976,6 +4082,7 @@ const WSP = (() => {
     };
     P.onMove = e => {
       const d = P.drag; if (!d) return;
+      if (d.meas) { const cx = e.clientX; d.moved = d.moved || Math.abs(cx - d.x) >= DRAG_PX; if (d.moved) frame(P, 'meas', () => { if (P.meas) { P.meas.b = xAt(P, cx); paintCur(P); paintMeas(P); } }); return; }
       const dx = e.clientX - d.x;
       if (!d.moved && Math.abs(dx) < DRAG_PX) return;
       d.moved = true;
@@ -3986,13 +4093,15 @@ const WSP = (() => {
       flushFrame(P);
       P.drag = null; el.classList.remove('wsp-drag');
       window.removeEventListener('pointermove', P.onMove); window.removeEventListener('pointerup', P.onUp); window.removeEventListener('pointercancel', P.onUp);
-      if (!d.moved && e.type === 'pointerup' && P.model.ref) P.ctx.cursor(xAt(P, e.clientX), true);
+      if (d.meas) { if (P.meas && !d.moved) { P.meas.b = null; paintCur(P); paintMeas(P); } return; }
+      if (!d.moved && e.type === 'pointerup' && P.model.ref) { if (P.meas && P.meas.on && kms()) placeMeas(P, xAt(P, e.clientX)); else P.ctx.cursor(xAt(P, e.clientX), true); }
     };
     P.onDown = e => {
       if (e.button !== 0 || P.drag || !P.model.ref) return;
       flushFrame(P);
       P.drag = { x: e.clientX, z: viewOf(P), moved: false };
-      el.classList.add('wsp-drag');
+      if (e.shiftKey && kms()) { P.drag.meas = true; P.meas = { on: true, a: xAt(P, e.clientX), b: null }; paintCur(P); paintMeas(P); }
+      else el.classList.add('wsp-drag');
       window.addEventListener('pointermove', P.onMove); window.addEventListener('pointerup', P.onUp); window.addEventListener('pointercancel', P.onUp);
     };
     P.onHover = e => {
@@ -4004,7 +4113,11 @@ const WSP = (() => {
     };
     P.onDbl = () => { flushFrame(P); if (P.model.ref) setZoom(P, 0, P.model.ref.len); };
     P.onOut = e => { if (!P.dom.pop.hidden && !(e.target && e.target.closest && e.target.closest('.wsp-pop, [data-act="wsp-chans"]'))) closePop(P); };
-    P.onEsc = e => { if (e.key === 'Escape' && !P.dom.pop.hidden) { e.preventDefault(); e.stopPropagation(); closePop(P); } };
+    P.onEsc = e => {
+      if (e.key !== 'Escape') return;
+      if (!P.dom.pop.hidden) { e.preventDefault(); e.stopPropagation(); closePop(P); }
+      else if (P.meas && P.root && P.root.contains(document.activeElement || null)) { e.preventDefault(); e.stopPropagation(); setMeas(P, false); }
+    };
     if (P.ctx.touch) listenTouch(P);
     else {
       el.addEventListener('wheel', P.onWheel, { passive: false });
@@ -4019,6 +4132,8 @@ const WSP = (() => {
     P.dom.legend.addEventListener('scroll', P.onLg, { passive: true });
     P.onBus = cur => api(P).cursor(cur);
     DESK.bus.on('cur', P.onBus);
+    P.onSet = () => { if (!P.root) return; P.setSig = null; sync(P); if (!P.dom.pop.hidden) paintPop(P); };
+    DESK.bus.on('kplot', P.onSet);
   }
 
   function listenTouch(P) {
@@ -4067,7 +4182,7 @@ const WSP = (() => {
     P.onTUp = e => {
       const had = pts.delete(e.pointerId);
       if (!had || !g) { if (!pts.size) end(); return; }
-      if (g.k === 'wait' && e.type === 'pointerup') { const x = g.x0; flushFrame(P); curAt(x); }
+      if (g.k === 'wait' && e.type === 'pointerup') { const x = g.x0; flushFrame(P); if (P.meas && P.meas.on && kms() && P.model.ref) placeMeas(P, xAt(P, x)); else curAt(x); }
       if (!pts.size) { flushFrame(P); end(); } else if (g.k === 'pinch') g = { k: 'done' };
     };
     P.onTouchMove = e => { if (g && (g.k === 'cur' || g.k === 'pinch' || g.k === 'done') && e.cancelable) e.preventDefault(); };
@@ -4093,12 +4208,27 @@ const WSP = (() => {
   function paintPop(P) {
     const on = chansOf(P), full = on.length >= MAX_CH;
     P.dom.pop.innerHTML = `<div class="wsp-chs">${keysOf(P).map(k => { const cd = chOf(k), p = on.includes(k); return `<button class="wsp-ch" data-act="wsp-chan" data-k="${esc(k)}" aria-pressed="${p}"${!p && full ? ' disabled' : ''}><b>${esc(cd.label)}</b>${unitOf(cd) ? `<i>${esc(unitOf(cd))}</i>` : ''}</button>`; }).join('')}</div>`
-      + (full ? `<p class="wsp-note">${WSP_TXT.chansMax}</p>` : '');
+      + (full ? `<p class="wsp-note">${WSP_TXT.chansMax}</p>` : '')
+      + (P.set && kms() ? KMEASUI.setPop({ chans: on, set: P.set, err: P.setErr || null }) : '');
   }
-  function closePop(P) { P.dom.pop.hidden = true; P.dom.btn.setAttribute('aria-expanded', 'false'); }
+  function closePop(P) { P.dom.pop.hidden = true; P.dom.btn.setAttribute('aria-expanded', 'false'); P.setErr = null; }
   function togglePop(P) {
     if (!P.dom.pop.hidden) { closePop(P); return; }
     paintPop(P); P.dom.pop.hidden = false; P.dom.btn.setAttribute('aria-expanded', 'true');
+  }
+  function setAct(P, el) {
+    const a = el.dataset.act, k = el.dataset.k;
+    if (a === 'wsp-ord') { P.ctx.set({ chans: KMEAS.move(chansOf(P), k, +el.dataset.v) }); sync(P); paintPop(P); return; }
+    if (a === 'wsp-scale') {
+      const box = P.dom.pop, q = w => { const i = Array.prototype.find.call(box.querySelectorAll(`[data-kms="${w}"]`), x => x.dataset.k === k); return i ? i.value : ''; };
+      const r = KMEAS.scaleFrom(q('lo'), q('hi'));
+      if (r.err) { P.setErr = { k, why: r.err }; paintPop(P); return; }
+      P.setErr = null; KMEAS.psetSave({ sc: { [k]: r.sc } });
+    } else if (a === 'wsp-scale-auto') { P.setErr = null; KMEAS.psetSave({ sc: { [k]: null } }); }
+    else if (a === 'wsp-lw') KMEAS.psetSave({ lw: el.dataset.v });
+    else if (a === 'wsp-mm') KMEAS.psetSave({ mm: el.dataset.v === '1' });
+    else return;
+    DESK.bus.emit('kplot');
   }
   function toggleChan(P, key) {
     const on = chansOf(P), i = on.indexOf(key);
@@ -4128,10 +4258,11 @@ const WSP = (() => {
         if (!P.root) return;
         if (P.ro) P.ro.disconnect();
         if (P.roL) P.roL.disconnect();
-        DESK.bus.off('cur', P.onBus);
+        DESK.bus.off('cur', P.onBus); DESK.bus.off('kplot', P.onSet);
         document.removeEventListener('pointerdown', P.onOut, true); document.removeEventListener('keydown', P.onEsc, true);
         if (P.fr) { cancelAnimationFrame(P.fr); P.fr = 0; } P.fq = null;
         window.removeEventListener('pointermove', P.onMove); window.removeEventListener('pointerup', P.onUp); window.removeEventListener('pointercancel', P.onUp);
+        if (P.dom.meas && P.dom.meas._wsp === P) { P.dom.meas._wsp = null; if (!P.root.contains(P.dom.meas)) { P.dom.meas.hidden = true; P.dom.meas.innerHTML = ''; P.dom.meas._h = ''; } }
         P.root._wsp = null; P.root.remove(); P.root = null; P.drag = null;
       },
     });
@@ -4145,6 +4276,7 @@ const WSP = (() => {
     return api(P);
   }
   const ofEl = el => { const r = el && el.closest ? el.closest('.wsp-root') : null; return r && r._wsp ? r._wsp : null; };
+  const ofMeas = el => { const b = el && el.closest ? el.closest('.kms-box') : null; return b && b._wsp && b._wsp.root ? b._wsp : null; };
 
   function probe(h) {
     const P = h && h._p; if (!P || !P.root) return null;
@@ -4154,6 +4286,8 @@ const WSP = (() => {
       strips: P.strips.map(s => ({ key: s.key, series: s.series, points: s.points, yMin: s.yMin, yMax: s.yMax, peak: s.peak ? { px: s.peak.px, py: s.peak.py, x: s.peak.x, v: s.peak.v } : null, w: s.w, h: s.h })),
       x: v, cur: P.cur ? { x: P.cur.x, px: P.curPx, pin: P.cur.pin } : null, draws: { base: P.draws.base, overlay: P.draws.overlay }, ms: { draw: P.ms.draw, cursor: P.ms.cursor },
       axis: P.axis.slice(), shown: P.shown, cols: Math.round(plotW(P)), pad: [PAD_L, PAD_R], chans: chansOf(P),
+      meas: P.meas ? { on: P.meas.on, a: P.meas.a, b: P.meas.b } : null, measData: P.measData || null,
+      set: P.set || null, lw: P.set ? KMEAS.LW[P.set.lw] : LINE_W, mm: P.strips.map(s => s.mm || null), fixed: P.strips.map(s => !!s.fixed), y: P.strips.map(s => [s.y0, s.y1]),
     };
   }
   function pixel(h, i, px, py) {
@@ -4170,15 +4304,24 @@ const WSP = (() => {
   }
   function redraw(h) { const P = h && h._p; if (P && P.root && P.model.ref && P.w) { drawBase(P); paintCur(P); } }
 
-  return { K: { MAX_CH, PAD_L, PAD_R, ZOOM_MIN, WHEEL_X2, DRAG_PX, TOUCH_PX, TOUCH_HOLD }, TXT: WSP_TXT, mount, probe, pixel, rgb, redraw, ofEl, togglePop, toggleChan, setZoom,
+  return { K: { MAX_CH, PAD_L, PAD_R, ZOOM_MIN, WHEEL_X2, DRAG_PX, TOUCH_PX, TOUCH_HOLD }, TXT: WSP_TXT, mount, probe, pixel, rgb, redraw, ofEl, ofMeas, togglePop, toggleChan, setZoom, setAct,
+    meas(h, on) { const P = h && h._p; if (P && P.root) setMeas(P, on === undefined ? !(P.meas && P.meas.on) : !!on); },
+    measAt(h, a, b) { const P = h && h._p; if (!P || !P.root || !kms()) return null; P.meas = { on: true, a, b }; if (P.w) paintCur(P); paintMeas(P); return P.measData; },
     zoomBy(h, k) { const P = h && h._p; if (P && P.root) zoomBy(P, k); } };
 })();
 DESK.panel('plot', { get title() { return WSP.TXT.title; }, mount: (host, ctx) => WSP.mount(host, ctx) });
 Object.assign(MOD.act, {
   'wsp-chans'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.togglePop(P); },
   'wsp-chan'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.toggleChan(P, el.dataset.k); },
-  'wsp-more'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el), lg = P && P.dom && P.dom.legend; if (lg) lg.scrollLeft = lg.scrollLeft + lg.clientWidth >= lg.scrollWidth - 1 ? 0 : lg.scrollLeft + Math.max(60, lg.clientWidth - 60); },
+  'wsp-more'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el), lg = P && P.dom && P.dom.legend; if (lg) lg.scrollLeft = lg.scrollLeft + lg.clientWidth >= lg.scrollWidth - 1 ? 0 : lg.scrollLeft + Math.max(60, lg.clientWidth - 16); },   // W6a: a page less one lap's edge (the head's «Μέτρα» left the legend narrower)
   'wsp-all'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P && P.model && P.model.ref) WSP.setZoom(P, 0, P.model.ref.len); },
+  'wsp-meas'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.meas({ _p: P }); },
+  'wsp-meas-x'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el) || WSP.ofMeas(el); if (P) WSP.meas({ _p: P }, false); },
+  'wsp-ord'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
+  'wsp-scale'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
+  'wsp-scale-auto'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
+  'wsp-lw'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
+  'wsp-mm'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
 });
 Object.assign(MOD.expose, { WSP });
 
@@ -5284,6 +5427,19 @@ const WSR = (() => {
     return m;
   }
   const kspl = () => (typeof KSPLUI !== 'undefined' && KSPL.live() ? KSPLUI : null);
+  const kmsu = () => (typeof KMEASUI !== 'undefined' && typeof KMEAS !== 'undefined' && KMEAS.live() ? KMEASUI : null);
+  function segCurves(c, all, lo, hi, ok) {
+    const shown = new Set(c.laps.map(l => l.key)), out = []; let gps = false;
+    all.forEach(e => {
+      const l = e.lap, spd = l.spd || (l.ch && l.ch.spd); if (!ok(l.key) || !l.gps || !l.N || !spd) return;
+      gps = true;
+      let pos; try { pos = KM.onLine(l, c.line); } catch (err) { console.error(err); return; }
+      const cv = KMEAS.segCurve(pos, spd, lo, hi); if (!cv) return;
+      out.push({ c: cv, slot: shown.has(l.key) ? c.slot(l.key) : -1, ref: !!(c.ref && c.ref.key === l.key), key: l.key });
+    });
+    return { curves: out, gps };
+  }
+  const serPt = (c, name, l, i, v) => ({ n: (c.sess || []).length > 1 ? i + 1 : (l.no !== undefined ? l.no : l.n), v, key: l.key, label: name(l) });
   function mSectors(P) {
     const c = P.ctx, all = lapsAll(c), name = namer(c), o = c.opts, KSP = kspl();
     const tools = (KSP ? KSPLUI.seg(c.split) : '')   // gap plan W5b B3: the layout's borders or one sector per corner, first so it is in sight in a narrow slot
@@ -5329,17 +5485,27 @@ const WSR = (() => {
         fr(T.roll, cells, tm(R.rolling.time), k0 ? fill(T.rollA, { k: k0 + 1, lap: name(byKey.get(a.key)) }) : T.rollNone);
       }
     }
-    let sub = null;
+    let sub = null, seg = '', segMeta = null;
     if (zi !== null && zi !== undefined && zi < S) {
       sub = { head: [T.lapCol, `${T.sec}${zi + 1}`, T.subLen, T.subDiff], rows: vis.map(r => ({ cls: r.on ? '' : 'wsr-grey', cells: [name(byKey.get(r.key)), (r.est[zi] ? T.est : '') + tm(r.t[zi]), r.len[zi] === null ? T.none : num(r.len[zi], 1), R.best[zi] === null ? T.none : KS.dt(r.t[zi] - R.best[zi])] })) };
+      const ku = kmsu(), rg = ku ? KMEAS.sectorRange(c.gates, zi, c.line.len) : null;   // W6a A6c: the sector's charts
+      if (rg) {
+        const on = vis.filter(r => r.on), keys = new Set(on.map(r => r.key)), sc = segCurves(c, all, rg[0], rg[1], k => keys.has(k)), sn = `${T.sec}${zi + 1}`;
+        const s1 = KMEAS.series(on.map((r, i) => (r.est[zi] ? null : serPt(c, name, byKey.get(r.key), i, r.t[zi]))));
+        const s2 = KMEAS.series(on.map((r, i) => (r.len[zi] === null ? null : serPt(c, name, byKey.get(r.key), i, r.len[zi]))));
+        seg = ku.segBlock({ seg: sn, span: rg[1] - rg[0], curves: sc.curves, unit: chOf('spd').unit || 'km/h', gps: sc.gps,
+          s1: { title: fill(ku.TXT.segTime, { seg: sn }), s: s1, fmt: sec3 }, s2: { title: fill(ku.TXT.segLen, { seg: sn }), s: s2, fmt: v => num(v, 1) } });
+        segMeta = { lo: rg[0], hi: rg[1], curves: sc.curves.map(q => ({ key: q.key, n: q.c.x.length, x0: q.c.x[0], x1: q.c.x[q.c.x.length - 1], vmin: Math.min.apply(null, q.c.y), vmax: Math.max.apply(null, q.c.y), slot: q.slot, ref: q.ref })),
+          time: s1.pts.map(p => [p.key, p.v]), len: s2.pts.map(p => [p.key, p.v]), best: s1.best ? s1.best.key : null };
+      }
     }
     const pr = c.rep && fin(c.rep.theo) && fin(c.rep.best) && !o.clean && !o.incOutIn && !o.cut && !(c.split && c.split.by === 'corners') ? c.rep : null;   // the PC's ideal lap is on the layout's borders
     const th = v => (KSP ? KSP.ideal(tm(v), S) : tm(v));
     const line = pr ? fill(T.secLine, { theo: th(pr.theo), best: tm(pr.best), gap: sec3(fin(pr.gap) ? pr.gap : Math.max(0, pr.best - pr.theo)) })
       : R.lap.best === null ? '' : R.theo === null ? fill(T.secLineBest, { best: tm(R.lap.best) }) : fill(T.secLine, { theo: th(R.theo), best: tm(R.lap.best), gap: sec3(R.lap.best - R.theo) });
     const note = [fall ? fill(T.fall, { n: S, m: KM.K.minLaps }) : '', KSP ? KSP.note(c.split) : ''].filter(Boolean).join(' ');
-    return { tools, line, note, head, rows, foot, sub,
-      meta: { S, fall, n: R.n, theo: R.theo, by: c.split ? c.split.by : null, rolling: R.rolling ? R.rolling.time : null, rollingKey: R.rolling ? R.rolling.from.key : null, best: R.lap.best, bestOf: R.bestOf.slice(),
+    return { tools, line, note, head, rows, foot, sub, seg,
+      meta: { seg: segMeta, S, fall, n: R.n, theo: R.theo, by: c.split ? c.split.by : null, rolling: R.rolling ? R.rolling.time : null, rollingKey: R.rolling ? R.rolling.from.key : null, best: R.lap.best, bestOf: R.bestOf.slice(),
         rows: R.rows.map(r => ({ key: r.key, n: r.n, kind: r.kind, cut: r.cut, on: r.on, time: r.time, t: r.t.slice(), est: r.est.slice(), len: r.len.slice(), shown: vis.includes(r) })) } };
   }
 
@@ -5417,7 +5583,20 @@ const WSR = (() => {
     });
     const head = [T.cornerCol, T.lapCol, T.vIn, T.vMin, T.vOut, { t: T.brk, title: T.brkA }, { t: T.thr, title: T.thrA }, T.time];
     const note = kspl() ? kspl().gpsLine(all.map(e => e.lap)) : '';
-    return { tools, top, note, head, rows, meta: { corners: cs.length, ids: cs.map(x => x.id), ok: L.ok, n: L.n, rank } };
+    let seg = '', segMeta = null;
+    const ku = kmsu(), zx = ku && P.st.zc ? cs.find(x => x.id === P.st.zc) : null;
+    if (zx) {
+      const zi2 = idx[zx.id], lo = Math.max(0, zx.d0 - CORNER_PAD), hi = Math.min(c.line.len, zx.d1 + CORNER_PAD), sn = cornerName(zx, zi2);
+      const timed = all.filter(e => e.lap.kind === 'lap' && !e.lap.cut), keys = new Set(timed.map(e => e.lap.key)), sc = segCurves(c, all, lo, hi, k => keys.has(k));
+      const per = timed.map(e => ({ l: e.lap, p: KM.corner(e.lap, c.line, zx) }));
+      const s1 = KMEAS.series(per.map((q, i) => (q.p.est || !(q.p.t > 0) ? null : serPt(c, name, q.l, i, q.p.t))));
+      const s2 = KMEAS.series(per.map((q, i) => (fin(q.p.vMin) ? serPt(c, name, q.l, i, q.p.vMin) : null)));
+      const u = chOf('spd').unit || 'km/h';
+      seg = ku.segBlock({ seg: sn, corner: true, span: hi - lo, curves: sc.curves, unit: u, gps: sc.gps,
+        s1: { title: fill(ku.TXT.segTimeC, { seg: sn }), s: s1, fmt: sec3 }, s2: { title: fill(ku.TXT.segMin, { seg: sn, u }), s: s2, fmt: v => num(v, 1) } });
+      segMeta = { lo, hi, curves: sc.curves.map(q => ({ key: q.key, n: q.c.x.length, vmin: Math.min.apply(null, q.c.y), slot: q.slot, ref: q.ref })), time: s1.pts.map(p => [p.key, p.v]), vmin: s2.pts.map(p => [p.key, p.v]) };
+    }
+    return { tools, top, note, head, rows, seg, meta: { seg: segMeta, corners: cs.length, ids: cs.map(x => x.id), ok: L.ok, n: L.n, rank } };
   }
 
   function mHist(P) {
@@ -5477,7 +5656,7 @@ const WSR = (() => {
   function sigOf(P) {
     const c = P.ctx, L = c.layout;
     return [P.id, c.laps.map(l => l.key).join(','), (c.sess || []).map(s => s.sid).join(','), L ? `${L.lid || ''}@${L.at || ''}` : '-', c.line ? c.line.len : 0, c.gates.map(g => `${g.id}:${g.d}`).join(','),
-      c.corners.map(x => `${x.id}:${x.d0}:${x.name || ''}`).join(','), c.split ? `${c.split.by}:${c.split.can ? 1 : 0}` : '-', typeof KSPL !== 'undefined' ? (KSPL.live() ? 1 : 0) : '-', c.opts.incOutIn ? 1 : 0, c.opts.clean ? 1 : 0, c.opts.cut ? 1 : 0, c.compact ? 1 : 0, c.deltaMode, viewMode,
+      c.corners.map(x => `${x.id}:${x.d0}:${x.name || ''}`).join(','), c.split ? `${c.split.by}:${c.split.can ? 1 : 0}` : '-', typeof KSPL !== 'undefined' ? (KSPL.live() ? 1 : 0) : '-', c.ref ? c.ref.key : '', c.opts.incOutIn ? 1 : 0, c.opts.clean ? 1 : 0, c.opts.cut ? 1 : 0, c.compact ? 1 : 0, c.deltaMode, viewMode,
       P.id === 'channels' ? colsNow().join(',') : '', JSON.stringify(P.st)].join('|');
   }
   function paint(P) {
@@ -5485,7 +5664,7 @@ const WSR = (() => {
     const sc = root.querySelector('.wsr-scroll'), pp = root.querySelector('.wsr-pop'), y = sc ? sc.scrollTop : 0, x = sc ? sc.scrollLeft : 0, py = pp ? pp.scrollTop : 0;
     const line = m.line ? `<p class="wsr-line">${esc(m.line)}</p>` : '';
     root.innerHTML = `<div class="wsr-tools">${m.lineTop ? line : ''}${m.tools || ''}</div><div class="wsr-scroll">${m.lineTop ? '' : line}${m.note ? `<p class="wsr-note">${esc(m.note)}</p>` : ''}${m.top || ''}`
-      + `${tableHtml(m)}${m.sub ? tableHtml(m.sub, ' wsr-sub') : ''}</div>${m.pop !== undefined ? `<div class="wsr-pop"${m.pop ? '' : ' hidden'}>${m.pop}</div>` : ''}`;
+      + `${tableHtml(m)}${m.sub ? tableHtml(m.sub, ' wsr-sub') : ''}${m.seg || ''}</div>${m.pop !== undefined ? `<div class="wsr-pop"${m.pop ? '' : ' hidden'}>${m.pop}</div>` : ''}`;
     const s2 = root.querySelector('.wsr-scroll'), p2 = root.querySelector('.wsr-pop');
     if (s2) { s2.scrollTop = y; s2.scrollLeft = x; } if (p2) p2.scrollTop = py;
     if (keep) { const el = document.getElementById(keep.id); if (el && root.contains(el)) { try { el.focus({ preventScroll: true }); if (keep.s !== null && keep.s !== undefined) el.setSelectionRange(keep.s, keep.e); } catch (e) { /* not a text field */ } } }
@@ -6352,7 +6531,7 @@ const KPH = (() => {
   const STRIP_H = 104, PLOT_CHROME = 82;
   const DB = 'sc-ktrace', DB_STORE = 't', KPH_KEEP = 40, NET_MS = 20000, KPH_COACH_DB = 'sc-coach-ktrace';
 
-  const blank = () => ({ id: null, want: null, gen: 0, doc: null, tr: null, src: '', sess: null, row: null, lay: null, learnt: false, v: null, rep: null, gear: null, laps: [], refShown: null, ctx: null, h: {}, tab: 'sectors', state: '', ms: {}, keep: null });
+  const blank = () => ({ id: null, want: null, gen: 0, doc: null, tr: null, src: '', sess: null, row: null, lay: null, learnt: false, v: null, rep: null, gear: null, laps: [], refShown: null, ctx: null, h: {}, tab: 'sectors', state: '', ms: {}, keep: null, xref: null, xgen: 0 });
   const S = Object.assign({ el: null, dom: null }, blank());
   const fin = v => typeof v === 'number' && Number.isFinite(v);
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -6437,16 +6616,17 @@ const KPH = (() => {
     el.innerHTML = '<div class="kph-msg" hidden></div><div class="kph-body" hidden>'
       + '<div class="kph-nums"></div><div class="kph-one"></div><p class="kph-notes" hidden></p>'
       + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.lapsH}</h3><div class="kph-chips"></div><p class="kph-hint">${KPH_TXT.lapsHint}</p><p class="kph-hint kph-fastest" hidden></p>`
+      + `${typeof KMEASUI !== 'undefined' ? `<div class="kms-refrow" hidden><button class="btn ghost" data-act="kph-refx" title="${esc(KMEASUI.TXT.refxA)}">${esc(KMEASUI.TXT.refx)}</button></div><p class="kms-refline" hidden></p>` : ''}`
       + `${typeof KCSV !== 'undefined' ? `<div class="kcsv-row" hidden><button class="btn ghost kcsv-btn" data-act="kph-csv" title="${esc(KCSV.TXT.copyA)}">${esc(KCSV.TXT.copyBtn)}</button></div>` : ''}</section>`
       + `<section class="kph-sec kph-plotsec"><div class="kph-read" aria-live="off"></div><div class="kph-zoom"><button class="kph-zb" data-act="kph-zoom" data-v="out" aria-label="${KPH_TXT.zoutA}" title="${KPH_TXT.zoutA}">${KPH_TXT.zout}</button>`
       + `<button class="kph-zb" data-act="kph-zoom" data-v="in" aria-label="${KPH_TXT.zinA}" title="${KPH_TXT.zinA}">${KPH_TXT.zin}</button><button class="kph-zb kph-zall" data-act="kph-zoom" data-v="all">${KPH_TXT.all}</button></div>`
-      + `<div class="kph-plot"></div><p class="kph-hint">${KPH_TXT.dragHint}</p></section>`
+      + `<div class="kph-plot"></div>${typeof KMEASUI !== 'undefined' ? '<div class="kms-box" hidden></div>' : ''}<p class="kph-hint">${KPH_TXT.dragHint}</p></section>`
       + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.mapH}</h3><div class="kph-map"></div><p class="kph-hint">${KPH_TXT.mapHint}</p></section>`
       + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.more}</h3><nav class="kph-tabs" aria-label="${KPH_TXT.moreA}"></nav><div class="kph-tab"></div><p class="kph-hint">${KPH_TXT.moreHint}</p></section>`
       + '<p class="kph-src" hidden></p></div>';
     const q = s => el.querySelector(s);
     S.dom = { msg: q('.kph-msg'), body: q('.kph-body'), nums: q('.kph-nums'), one: q('.kph-one'), notes: q('.kph-notes'), chips: q('.kph-chips'), fastest: q('.kph-fastest'), read: q('.kph-read'),
-      plot: q('.kph-plot'), map: q('.kph-map'), tabs: q('.kph-tabs'), tab: q('.kph-tab'), src: q('.kph-src') };
+      plot: q('.kph-plot'), map: q('.kph-map'), tabs: q('.kph-tabs'), tab: q('.kph-tab'), src: q('.kph-src'), meas: q('.kms-box'), refrow: q('.kms-refrow'), refline: q('.kms-refline') };
     S.el = el;
   }
   function put(node, html) { if (node && node._html !== html) { node.innerHTML = html; node._html = html; } }
@@ -6555,10 +6735,18 @@ const KPH = (() => {
   function onSet(patch) {
     const c = S.ctx; if (!c) return;
     if (patch && typeof patch.mapBy === 'string') BY_LAST.v = patch.mapBy;
+    if (patch && Array.isArray(patch.chans) && Auth.coach !== true && typeof KMEAS !== 'undefined' && KMEAS.live()) KMEAS.psetSave({ ch: patch.chans });
     const list = [];
     Object.keys(patch || {}).forEach(k => { const w = WHAT[k]; if (w && !list.includes(w)) list.push(w); });
     if (!c.laps.length) c.laps = [S.laps.find(l => l.key === (S.v && S.v.bestKey)) || S.laps[0]].filter(Boolean);
     if (!c.ref || !c.laps.includes(c.ref)) c.ref = c.laps[0] || null;
+    if (S.xref && (!c.ref || c.ref.key !== S.xref.lap.key)) {
+      const k = S.xref.lap.key; S.xref = null; S.xgen++;
+      c.laps = c.laps.filter(l => l.key !== k); if (!c.ref || !c.laps.includes(c.ref)) c.ref = c.laps[0] || null;
+      c.sess = [S.sess]; c.rows = [S.row]; c.rep = S.rep;
+      if (!list.includes('laps')) list.push('laps');
+      paintXref();
+    }
     if (c.cur && c.ref && c.cur.x > c.ref.len) c.cur = { x: c.ref.len, pin: c.cur.pin };
     if (list.includes('laps') || list.includes('chans')) plotSize();
     if (list.length) tell(list);
@@ -6593,9 +6781,11 @@ const KPH = (() => {
       if (r) { shown = [r].concat(got.filter(l => l !== r)); refK = r; zoom = kp.zoom; }
     }
     const coach = Auth.coach === true, gx = !!(ref.ch && ref.ch.gx);
+    const kms = !coach && typeof KMEAS !== 'undefined' && KMEAS.live(), saved = kms ? (KMEAS.pset().ch || []).filter(k => sess.ch && sess.ch[k]) : [];
+    S.xref = null; S.xgen++; paintXref();
     S.ctx = DESK.ctx({ sess: [sess], rows: [S.row], laps: shown, ref: refK, layout: line && lay ? lay : null, line, gates, corners, split, zoom, cur: null,
-      xmode: 'd', chans: coach && gx ? ['spd', 'gx'] : ['spd', 'rpm'], mapBy: (BY_LAST.v === 'corner' && !corners.length ? '' : BY_LAST.v) || (coach && corners.length ? 'corner' : 'spd'), deltaMode: 'pos', compact: false, touch: true, rep: S.rep, gear: S.gear, opts: { incOutIn: false, clean: false, cut: false },
-      onSet, cursor, label: k => { const l = S.laps.find(x => x.key === k) || laps.find(x => x.key === k); return `${KPH_TXT.lap}${l ? lapNo(l) : ''}`; } });
+      xmode: 'd', chans: saved.length ? saved : coach && gx ? ['spd', 'gx'] : ['spd', 'rpm'], measHost: S.dom.meas || null, mapBy: (BY_LAST.v === 'corner' && !corners.length ? '' : BY_LAST.v) || (coach && corners.length ? 'corner' : 'spd'), deltaMode: 'pos', compact: false, touch: true, rep: S.rep, gear: S.gear, opts: { incOutIn: false, clean: false, cut: false },
+      onSet, cursor, label: k => { const x = S.xref && S.xref.lap.key === k ? S.xref : null; if (x) return `${KPH_TXT.lap}${lapNo(x.lap)} · ${dm(x.doc.date)}`; const l = S.laps.find(q => q.key === k) || laps.find(q => q.key === k); return `${KPH_TXT.lap}${l ? lapNo(l) : ''}`; } });
     plotSize();
     const timedN = timed.length, allN = fin(S.v.laps) ? S.v.laps : 0;
     S.dom.fastest.hidden = !(timedN && allN > timedN); put(S.dom.fastest, S.dom.fastest.hidden ? '' : esc(fill(KPH_TXT.fastest, { n: timedN, m: allN })));
@@ -6668,6 +6858,66 @@ const KPH = (() => {
     put(el, parts.join('<i>·</i>'));
   }
 
+  const xLive = () => Auth.coach !== true && typeof KMEAS !== 'undefined' && typeof KMEASUI !== 'undefined' && KMEAS.live();
+  const condOf = d => (typeof KCOND !== 'undefined' ? { cond: KCOND.kind(d), condLabel: KCOND.label(d) } : { cond: 'unk', condLabel: '' });
+  function layId() { const l = S.lay; return (S.row && S.row.lk) || (l ? l.lid || KL.lid(l) : null); }
+  function docLay(d, cur) {
+    const fx = d.fx || {}; if (fx.lk) return fx.lk;
+    const l = S.lay; if (!l || !(l.len > 0) || !fin(fx.len)) return null;
+    const tk = v => (typeof trackKey === 'function' ? trackKey(v || '') : String(v || ''));
+    return tk(d.track) === tk(S.doc && S.doc.track) && Math.abs(fx.len / l.len - 1) <= 0.03 ? cur : null;
+  }
+  function xCands() {
+    const cur = layId(); if (!cur || !S.lay) return null;
+    const docs = (typeof kartList === 'function' ? kartList() : []).concat(typeof kartRivals === 'function' ? kartRivals() : []);
+    const list = docs.filter(d => d && d._id !== S.id && !d.dupOf && isObj(d.fx) && d.fx.sid && isObj(d.trace)).map(d => Object.assign({
+      id: d._id, date: d.date, time: String(d.time || '').slice(0, 5), best: typeof lapSec === 'function' ? lapSec(d.best) : null, own: d.rival ? 'other' : 'mine',
+      lay: docLay(d, cur), racer: d.racer || d.driver || '' }, condOf(d)));
+    return KMEAS.refCands(list, { id: S.id, date: S.doc && S.doc.date, lay: cur, cond: condOf(S.doc).cond });
+  }
+  function xSheet() {
+    if (!xLive() || !S.ctx) return;
+    const c = xCands();
+    KMEASUI.refSheet({ lay: (S.lay && S.lay.name) || (S.doc && S.doc.track) || '', cands: c, noLay: !c, phone: true, pick: id => xFrom(id) });
+  }
+  async function xFrom(id) {
+    const docs = (typeof kartList === 'function' ? kartList() : []).concat(typeof kartRivals === 'function' ? kartRivals() : []);
+    const d = docs.find(k => k._id === id), gen = S.gen, xg = ++S.xgen;
+    if (!d || !S.ctx || !d.fx || !d.fx.sid) return;
+    UI.toast(KMEASUI.TXT.loading);
+    let tr = null;
+    try { tr = await load(id); } catch (e) { tr = null; }
+    if (gen !== S.gen || xg !== S.xgen || !S.ctx) return;
+    const sess = tr ? KS.fromTrace(tr, { sid: d.fx.sid, date: d.date, time: tr.time || d.time, venue: tr.venue || d.track }) : null;
+    if (!sess || sess.err) { UI.toast(KMEASUI.TXT.loadErr); return; }
+    const lap = KMEAS.fastest(KS.lapsOf(sess, S.lay ? S.lay.len : 0));
+    if (!lap) { UI.toast(KMEASUI.TXT.noLaps); return; }
+    const row = Object.assign(KS.row(sess), { docId: id, lk: d.fx.lk || null, who: d.rival ? 'other' : 'mine' });
+    const own = S.ctx.laps.filter(l => l.sid === S.sess.sid);
+    S.xref = Object.assign({ id, doc: d, sess, row, lap, lapName: `${KPH_TXT.lap}${lapNo(lap)}`, date: d.date, time: String(d.time || '').slice(0, 5), cmp: KMEAS.condCmp(condOf(S.doc).cond, condOf(d).cond) }, condOf(d));
+    S.ctx.sess = [S.sess, sess]; S.ctx.rows = [S.row, row]; S.ctx.rep = null;   // the PC's numbers are this session's alone: the tables count on both copies now
+    S.ctx.set({ laps: [lap].concat(own.length ? own : [S.laps[0]].filter(Boolean)), ref: lap });
+    paintXref();
+    UI.toast(KMEASUI.TXT.said.replace('{lap}', KMEASUI.lapT(`${KPH_TXT.lap}${lapNo(lap)}`, lap.time)).replace('{when}', KMEASUI.when(S.xref)));
+  }
+  function xOff() {
+    if (!S.xref || !S.ctx) return;
+    S.xref = null; S.xgen++;
+    const own = S.ctx.laps.filter(l => l.sid === S.sess.sid), first = own.length ? own : [S.laps.find(l => l.key === (S.v && S.v.bestKey)) || S.laps[0]].filter(Boolean);
+    S.ctx.sess = [S.sess]; S.ctx.rows = [S.row]; S.ctx.rep = S.rep;
+    S.ctx.set({ laps: first, ref: first[0] || null });
+    paintXref();
+  }
+  function paintXref() {
+    const d = S.dom; if (!d || !d.refrow) return;
+    const on = xLive() && !!S.lay;
+    d.refrow.hidden = !on;
+    const x = on ? S.xref : null;
+    d.refline.hidden = !x;
+    put(d.refline, x ? `<span class="${x.cmp === 'other' ? 'kms-cother' : ''}">${esc(KMEASUI.refLine({ lap: x.lapName, lt: x.lap.time, date: x.date, time: x.time, condLabel: x.condLabel, cmp: x.cmp }))}</span>`
+      + `<button class="btn ghost small" data-act="kph-refx-off" title="${esc(KMEASUI.TXT.refOffA)}">${esc(KMEASUI.TXT.refOff)}</button>` : '');
+  }
+
   function leave() {
     if (!S.id && !S.ctx) return;
     S.gen++; unmountAll();
@@ -6708,18 +6958,21 @@ const KPH = (() => {
       if (v === 'all') { if (S.ctx.zoom) S.ctx.set({ zoom: null }); } else WSP.zoomBy(S.h.plot, v === 'in' ? 2 : 0.5);
     },
     'kph-csv'(el) { if (DESK.ok(el) && S.sess && w3()) KREP.lapsCsv(S.sess, S.row, S.lay); },
+    'kph-refx'(el) { if (DESK.ok(el)) xSheet(); },
+    'kph-refx-off'(el) { if (DESK.ok(el)) xOff(); },
     'kph-retry'(el) { if (!DESK.ok(el)) return; const id = S.id; S.id = null; if (id) { S.want = id; open(id); } },
   });
 
   return {
-    TXT: KPH_TXT, PANELS, wants, view, load,
+    TXT: KPH_TXT, PANELS, wants, view, load, xCands, xFrom, xOff,
     get el() { return S.el; },
     ctx() { return S.ctx; },
     handles() { return S.h; },
     probe() {
       return { id: S.id, state: S.state, src: S.src, tab: S.tab, laps: S.ctx ? S.ctx.laps.map(l => l.key) : [], ref: S.ctx && S.ctx.ref ? S.ctx.ref.key : null,
         cur: S.ctx && S.ctx.cur ? Object.assign({}, S.ctx.cur) : null, zoom: S.ctx && S.ctx.zoom ? S.ctx.zoom.slice() : null, layout: !!S.lay, learnt: S.learnt,
-        v: S.v ? JSON.parse(JSON.stringify(S.v)) : null, panels: Object.keys(S.h), ms: Object.assign({}, S.ms) };
+        v: S.v ? JSON.parse(JSON.stringify(S.v)) : null, panels: Object.keys(S.h), ms: Object.assign({}, S.ms),
+        xref: S.xref ? { id: S.xref.id, lap: S.xref.lap.key, time: S.xref.lap.time, cmp: S.xref.cmp, condLabel: S.xref.condLabel } : null, chans: S.ctx ? S.ctx.chans.slice() : [] };
     },
     async forget() { Object.keys(TRS.cache).forEach(k => { delete TRS.cache[k]; }); const d = await db(); if (d) await new Promise(res => { const tx = d.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).clear(); tx.oncomplete = res; tx.onerror = res; }); },
   };
