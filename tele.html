@@ -835,6 +835,22 @@ html[data-desk] .kms-refline, .kph .kms-refline{display: flex; flex-wrap: wrap; 
 html[data-desk] .kms-refline .kms-cother, .kph .kms-refline .kms-cother{color: var(--warn);}
 .kph .kms-refrow{display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0;}
 .kph .kms-refrow .btn{min-height: 40px;}
+html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]){color-scheme: light;
+  --asphalt: #eceef2; --board: #ffffff; --board2: #f3f5f8; --board3: #e6e9ee; --edge: #d3d8df; --edge2: #b3bac5; --panel: #ffffff; --pot-top: #ffffff; --pit-soft: #e6e9ee;
+  --ink: #121418; --ink2: #454b56; --ink3: #575d68; --ctl-edge: #8b929d;
+  --pit: #2b58a8; --pit-ink: #ffffff; --brand: #2b58a8; --c-train: #2b58a8; --toast-act: #ffffff;
+  --seg-off: #0000000d; --press: #0000000f; --pit-line: #0000004d; --pit-glow: #0000001a; --bar-bg: #ffffffef; --scrim: #12141866;
+  --lcd: #ffffff; --lcd-edge: #d3d8df; --lcd-lit: #121418; --warn-panel: #fff4d6;
+  --good: #0d6e3f; --good-bg: #0d6e3f1f; --warn: #7a5200; --warn-bg: #7a52001f; --orange: #a24a0a;
+  --bad: #b3213a; --bad-bg: #b3213a1a; --bad-ink: #a81d34; --best: #6236c0; --best-bg: #6236c01f; --sleep: #0a5f82;
+  --st: #0a5f82; --st-ink: #0a5f82; --so: #a24a0a; --so-ink: #a24a0a; --water: #0a5f8a;
+  --on-color: #ffffff; --on-good: #ffffff; --on-warn: #ffffff; --on-best: #ffffff; --chk-a: #121418; --chk-b: #ffffff;
+  --toast-bg: #121418; --toast-ink: #ffffff;
+  
+  --desk-l1: var(--ink); --desk-l2: var(--st); --desk-l3: var(--warn); --desk-l4: var(--best); --desk-l5: var(--good); --desk-l6: var(--bad); --desk-l7: var(--so); --desk-l8: color-mix(in srgb, var(--water) 60%, var(--best));
+  background: var(--asphalt); color: var(--ink);}
+html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .tab.on{color: var(--ink);}
+html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .chip[aria-pressed="true"], html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .seg button[aria-pressed="true"]{color: var(--pit-ink);}
 .ct{padding-bottom: calc(var(--sab-v, 0px) + 40px);}
 .ct-top .top-row{grid-template-columns: 1fr auto;}
 .ct-home{min-height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; text-decoration: none;}
@@ -2013,6 +2029,7 @@ Object.assign(MOD.act, {
 Object.assign(MOD.expose, { DESK, isDesk });
 deskOn = DESK.want();
 deskAttr(deskOn);
+DESK.bare = !location.hash;
 if (deskOn && !location.hash) {
   const deskLast = LS.get('rc-desk-route');
   if (typeof deskLast === 'string' && DESK_ROUTE.test(deskLast)) history.replaceState(null, '', `#${deskLast}`);
@@ -3616,9 +3633,12 @@ const WSP = (() => {
   }
   const decOf = step => (step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3);
   function setText(node, s) { if (node && node._t !== s) { node.textContent = s; node._t = s; } }
-  const chOf = key => KS.CH[key] || { label: key, unit: '', dec: 1 };
+  const UN = typeof KUNIT !== 'undefined' ? KUNIT : null;
+  const unConv = (key, v) => (UN && fin(v) ? UN.v(key, v) : v);
+  const unSig = () => (UN ? UN.sig() : '');
+  const chOf = key => { const c = KS.CH[key] || { label: key, unit: '', dec: 1 }; return UN && !UN.metric() && c.unit && UN.u(key, c.unit) !== c.unit ? { label: c.label, unit: UN.u(key, c.unit), dec: c.dec, note: c.note } : c; };
   const unitOf = cd => (cd.unit && !String(cd.label).endsWith(` ${cd.unit}`) ? cd.unit : '');
-  const arrOf = (lap, key) => (lap.ch && lap.ch[key]) || null;
+  const arrOf = (lap, key) => { const a = (lap.ch && lap.ch[key]) || null; return a && UN ? UN.arr(key, a) : a; };
   const kms = () => typeof KMEAS !== 'undefined' && typeof KMEASUI !== 'undefined' && KMEAS.live();
 
   function refT(ref, x) { const i = KM.idxAtD(ref, x); return i === null ? null : ref.tOff + i / ref.hz; }
@@ -3754,7 +3774,7 @@ const WSP = (() => {
       const z = p < cs[0].d0 ? 2 * C - 1 : p <= cs[i].d1 && p >= cs[i].d0 ? 2 * i : p > cs[i].d1 ? 2 * i + 1 : 2 * C - 1, v = spd[j], b = best[z];
       if (!b || (z % 2 ? v > b.v : v < b.v)) best[z] = { j, v };
     }
-    best.forEach((b, z) => { if (b) out.tags.push({ x: ref.d[b.j], v: b.v, low: z % 2 === 0, text: z % 2 ? num(b.v, 0) : `${WSP_TXT.corner}${(z >> 1) + 1} ${num(b.v, 0)}` }); });
+    best.forEach((b, z) => { if (b) { const v = unConv('spd', b.v); out.tags.push({ x: ref.d[b.j], v, low: z % 2 === 0, text: z % 2 ? num(v, 0) : `${WSP_TXT.corner}${(z >> 1) + 1} ${num(v, 0)}` }); } });
     out.tags.sort((a, b) => a.x - b.x);
     return out;
   }
@@ -3765,7 +3785,7 @@ const WSP = (() => {
       const o = old && old.ref === ref && old.mode === c.deltaMode ? old.per.get(l) : null;
       per.set(l, o || entryOf(l, ref, c.deltaMode));
     });
-    P.model = { ref, mode: c.deltaMode, laps, per, marks: marksOf(P) };
+    P.model = { ref, mode: c.deltaMode, laps, per, marks: marksOf(P), un: unSig() };
     P.gen++;
   }
 
@@ -3802,7 +3822,7 @@ const WSP = (() => {
   function layoutStrips(P) {
     const c = P.ctx, m = P.model, laps = m.laps, ch = chansOf(P), keys = (laps.length >= 2 ? ['delta'] : []).concat(ch);
     const slotOf = l => clamp(c.slot(l.key) | 0, 0, SLOTS - 1), d = P.dom;
-    const sig = `${keys.join(',')}|${laps.map(l => `${l.key}~${slotOf(l)}~${c.label(l.key)}`).join(',')}|${m.laps.map(l => (m.per.get(l).D ? `${m.per.get(l).D.mode}${m.per.get(l).D.nogps ? 'n' : ''}${m.per.get(l).D.est ? 'e' : ''}` : '')).join('')}`;
+    const sig = `${unSig()}|${keys.join(',')}|${laps.map(l => `${l.key}~${slotOf(l)}~${c.label(l.key)}`).join(',')}|${m.laps.map(l => (m.per.get(l).D ? `${m.per.get(l).D.mode}${m.per.get(l).D.nogps ? 'n' : ''}${m.per.get(l).D.est ? 'e' : ''}` : '')).join('')}`;
     if (P.stripSig === sig) return;
     P.stripSig = sig; P.gen++;
     d.strips.querySelectorAll('.wsp-strip').forEach(el => el.remove());
@@ -3869,7 +3889,8 @@ const WSP = (() => {
     if (!(hi >= lo)) { lo = 0; hi = 1; }
     if (s.key === 'delta' || ZERO[s.key]) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
     if (hi - lo < 1e-9) { const pad = Math.max(1e-3, Math.abs(hi) * 0.02); lo -= pad; hi += pad; }
-    const fx = P.set && s.key !== 'delta' ? KMEAS.scaleOf(P.set, s.key) : null;
+    const fx0 = P.set && s.key !== 'delta' ? KMEAS.scaleOf(P.set, s.key) : null;
+    const fx = fx0 ? [unConv(s.key, fx0[0]), unConv(s.key, fx0[1])] : null;   // W9: kept in km/h / °C, drawn in this device's units
     const pad = (hi - lo) * HEADROOM, y0 = fx ? fx[0] : lo - pad, y1 = fx ? fx[1] : hi + pad, ky = s.ph / (y1 - y0), top = s.pt;
     const X = v => PAD_L + (v - m0) * kx, Y = v => top + (y1 - v) * ky;
     s.y0 = y0; s.y1 = y1; s.yMin = lo; s.yMax = hi; s.series = ser.length; s.points = pts; s.peak = null; s.mm = null; s.fixed = !!fx;
@@ -3994,7 +4015,7 @@ const WSP = (() => {
     P.strips.forEach(s => {
       const dl = s.key === 'delta', dec = dl ? 3 : chOf(s.key).dec;
       s.vals.forEach(o => {
-        const val = !on ? null : dl ? dtAt(o.e, x) : valAt(o.e, s.key, x);
+        const val = !on ? null : dl ? dtAt(o.e, x) : unConv(s.key, valAt(o.e, s.key, x));
         setText(o.node, val === null || !fin(val) ? '' : dl ? KS.dt(val) : num(val, dec));
         if (!inside || val === null || !fin(val) || val < s.y0 || val > s.y1) return;
         g.fillStyle = col.l[clamp(P.ctx.slot(o.e.lap.key) | 0, 0, SLOTS - 1)];
@@ -4031,11 +4052,11 @@ const WSP = (() => {
   function sync(P, force) {
     const c = P.ctx, laps = c.laps || [];
     const marks = `${(c.gates || []).map(g => g && `${g.id}:${g.d}`).join(',')}|${(c.corners || []).map(q => q && `${q.id}:${q.d0}:${q.d1}`).join(',')}`;
-    if (force || !P.model || P.model.ref !== c.ref || P.model.mode !== c.deltaMode || P.sigLine !== c.line || P.sigMarks !== marks || !sameList(P.sigLaps, laps)) {
+    if (force || !P.model || P.model.ref !== c.ref || P.model.mode !== c.deltaMode || P.model.un !== unSig() || P.sigLine !== c.line || P.sigMarks !== marks || !sameList(P.sigLaps, laps)) {
       P.sigLaps = laps.slice(); P.sigLine = c.line; P.sigMarks = marks;
       buildModel(P);
     }
-    const live = kms(), set = live ? KMEAS.pset() : null, setSig = set ? JSON.stringify(set) : '';   // W6a: this device's plot settings, where they may show
+    const live = kms(), set = live ? KMEAS.pset() : null, setSig = (set ? JSON.stringify(set) : '') + unSig();   // W6a: this device's plot settings, where they may show; W9: and its units
     if (setSig !== P.setSig) { P.setSig = setSig; P.set = set; P.gen++; }
     if (P.dom.mb && P.dom.mb.hidden === live) { P.dom.mb.hidden = !live; if (!live) P.meas = null; }
     layoutStrips(P);
@@ -4132,7 +4153,7 @@ const WSP = (() => {
     P.dom.legend.addEventListener('scroll', P.onLg, { passive: true });
     P.onBus = cur => api(P).cursor(cur);
     DESK.bus.on('cur', P.onBus);
-    P.onSet = () => { if (!P.root) return; P.setSig = null; sync(P); if (!P.dom.pop.hidden) paintPop(P); };
+    P.onSet = () => { if (!P.root) return; colours(P); P.setSig = null; sync(P); if (!P.dom.pop.hidden) paintPop(P); };
     DESK.bus.on('kplot', P.onSet);
   }
 
@@ -4209,9 +4230,21 @@ const WSP = (() => {
     const on = chansOf(P), full = on.length >= MAX_CH;
     P.dom.pop.innerHTML = `<div class="wsp-chs">${keysOf(P).map(k => { const cd = chOf(k), p = on.includes(k); return `<button class="wsp-ch" data-act="wsp-chan" data-k="${esc(k)}" aria-pressed="${p}"${!p && full ? ' disabled' : ''}><b>${esc(cd.label)}</b>${unitOf(cd) ? `<i>${esc(unitOf(cd))}</i>` : ''}</button>`; }).join('')}</div>`
       + (full ? `<p class="wsp-note">${WSP_TXT.chansMax}</p>` : '')
-      + (P.set && kms() ? KMEASUI.setPop({ chans: on, set: P.set, err: P.setErr || null }) : '');
+      + (P.set && kms() ? KMEASUI.setPop({ chans: on, set: shownSet(P.set), err: P.setErr || null, cols: typeof KPREF !== 'undefined' ? KPREF.cols() : null, colErr: P.colErr || null, colName: P.colErr ? P.colName || '' : '' }) : '');
   }
-  function closePop(P) { P.dom.pop.hidden = true; P.dom.btn.setAttribute('aria-expanded', 'false'); P.setErr = null; }
+  function shownSet(set) {
+    if (!UN || UN.metric() || !set || !set.sc) return set;
+    const sc = {}, r4 = v => Math.round(v * 1e4) / 1e4;
+    Object.keys(set.sc).forEach(k => { const r = set.sc[k]; sc[k] = [r4(unConv(k, r[0])), r4(unConv(k, r[1]))]; });
+    return Object.assign({}, set, { sc });
+  }
+  function keptScale(P, k, sc) {
+    const kind = typeof KPREF !== 'undefined' ? KPREF.chKind(k) : null;
+    if (!UN || UN.metric() || !kind) return sc;
+    const old = P.set && P.set.sc ? P.set.sc[k] : null, shown = old ? shownSet({ sc: { [k]: old } }).sc[k] : null;
+    return [0, 1].map(i => (old && shown && Math.abs(sc[i] - shown[i]) < 1e-9 ? old[i] : UN.back(kind, sc[i])));
+  }
+  function closePop(P) { P.dom.pop.hidden = true; P.dom.btn.setAttribute('aria-expanded', 'false'); P.setErr = null; P.colErr = null; P.colName = ''; }
   function togglePop(P) {
     if (!P.dom.pop.hidden) { closePop(P); return; }
     paintPop(P); P.dom.pop.hidden = false; P.dom.btn.setAttribute('aria-expanded', 'true');
@@ -4223,12 +4256,33 @@ const WSP = (() => {
       const box = P.dom.pop, q = w => { const i = Array.prototype.find.call(box.querySelectorAll(`[data-kms="${w}"]`), x => x.dataset.k === k); return i ? i.value : ''; };
       const r = KMEAS.scaleFrom(q('lo'), q('hi'));
       if (r.err) { P.setErr = { k, why: r.err }; paintPop(P); return; }
-      P.setErr = null; KMEAS.psetSave({ sc: { [k]: r.sc } });
+      P.setErr = null; KMEAS.psetSave({ sc: { [k]: keptScale(P, k, r.sc) } });   // W9: typed in this device's units, kept metric
     } else if (a === 'wsp-scale-auto') { P.setErr = null; KMEAS.psetSave({ sc: { [k]: null } }); }
     else if (a === 'wsp-lw') KMEAS.psetSave({ lw: el.dataset.v });
     else if (a === 'wsp-mm') KMEAS.psetSave({ mm: el.dataset.v === '1' });
+    else if (a === 'wsp-col-save' || a === 'wsp-col-use') { if (colAct(P, el)) return; }
     else return;
     DESK.bus.emit('kplot');
+  }
+  function colAct(P, el) {
+    if (typeof KPREF === 'undefined') return true;
+    const T = KMEASUI.TXT, fillT = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] !== undefined ? String(o[k]) : m));
+    if (el.dataset.act === 'wsp-col-save') {
+      const box = P.dom.pop.querySelector('[data-kms="col"]'), name = box ? box.value : '', set = KMEAS.pset();
+      const r = KPREF.colSave(KPREF.cols(), name, { ch: chansOf(P), lw: set.lw, mm: set.mm, sc: set.sc });
+      if (r.err) { P.colErr = r.err; P.colName = name; paintPop(P); return true; }
+      P.colErr = null; P.colName = ''; KPREF.lsSet(KPREF.KEYS.col, r.list);
+      UI.toast(fillT(r.replaced ? T.colRepl : T.colSaved, { n: KPREF.colOne({ n: name, ch: ['x'] }).n }));
+      paintPop(P); return true;
+    }
+    const col = KPREF.cols().find(c => c.n === el.dataset.v); if (!col) return true;
+    const a = KPREF.colApply(col, keysOf(P), KMEAS.pset().sc);
+    if (!a.chans.length) { UI.toast(fillT(T.colNoCh, { n: col.n })); return true; }
+    P.colErr = null; P.setErr = null;
+    KMEAS.psetSave(a.pset);
+    P.ctx.set({ chans: a.chans });
+    UI.toast(a.missing.length ? fillT(a.missing.length === 1 ? T.colMiss1 : T.colMiss, { n: col.n, m: a.missing.length }) : fillT(T.colOn, { n: col.n }));
+    return false;   // every plot of this device redraws ('kplot'); this one's channels changed too
   }
   function toggleChan(P, key) {
     const on = chansOf(P), i = on.indexOf(key);
@@ -4322,6 +4376,8 @@ Object.assign(MOD.act, {
   'wsp-scale-auto'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
   'wsp-lw'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
   'wsp-mm'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
+  'wsp-col-save'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
+  'wsp-col-use'(el) { if (!DESK.ok(el)) return; const P = WSP.ofEl(el); if (P) WSP.setAct(P, el); },
 });
 Object.assign(MOD.expose, { WSP });
 
@@ -4333,9 +4389,9 @@ const WSM = (() => {
     cornerNone: 'Οι στροφές θέλουν αποθηκευμένη διάταξη της πίστας με στροφές.',
     cornerOne: 'Διάλεξε και δεύτερο γύρο για να δεις σε ποια στροφή κερδίζει και σε ποια χάνει.',
     cornerVs: '{a} με αναφορά {b}: {t} · ίδιο = ±{s} s',
-    cornerSlow: 'Μαύρο: ελάχιστη ταχύτητα {v} km/h ή πιο κάτω από τη συνηθισμένη σε εκείνη τη στροφή (διάμεσος {n} άλλων sessions με τηλεμετρία).',
+    cornerSlow: 'Μαύρο: ελάχιστη ταχύτητα {v} {u} ή πιο κάτω από τη συνηθισμένη σε εκείνη τη στροφή (διάμεσος {n} άλλων sessions με τηλεμετρία).',
     cornerFew: 'Το μαύρο θέλει τουλάχιστον {m} άλλα sessions με τηλεμετρία σε αυτή τη διάταξη· τώρα: {n}.',
-    cornerSlowAt: '{c}: {v} km/h κάτω από τη συνηθισμένη',
+    cornerSlowAt: '{c}: {v} {u} κάτω από τη συνηθισμένη',
     edit: 'Όρια sectors', editA: 'Άλλαξε τα όρια των sectors αυτής της διάταξης', editDirty: 'έχει αλλαγές που δεν αποθηκεύτηκαν',
     all: 'Όλη η πίστα', allA: 'Δείξε όλη την πίστα (διπλό κλικ)',
     noLap: 'Διάλεξε έναν γύρο για να δεις τον χάρτη του',
@@ -4378,9 +4434,9 @@ const WSM = (() => {
     cornerNone: 'Corners need a saved layout of the track with corners.',
     cornerOne: 'Pick a second lap to see in which corner it gains and in which it loses.',
     cornerVs: '{a} vs ref {b}: {t} · same = ±{s} s',
-    cornerSlow: 'Black: minimum speed {v} km/h or more below the usual in that corner (median of {n} other sessions with telemetry).',
+    cornerSlow: 'Black: minimum speed {v} {u} or more below the usual in that corner (median of {n} other sessions with telemetry).',
     cornerFew: 'Black needs at least {m} other sessions with telemetry on this layout; now: {n}.',
-    cornerSlowAt: '{c}: {v} km/h below usual',
+    cornerSlowAt: '{c}: {v} {u} below usual',
     edit: 'Split lines', editA: 'Change the split lines of this layout', editDirty: 'has unsaved changes',
     all: 'Whole track', allA: 'Show the whole track (double-click)',
     noLap: 'Pick a lap to see its map',
@@ -4450,6 +4506,9 @@ const WSM = (() => {
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const fin = v => typeof v === 'number' && v === v && v !== Infinity && v !== -Infinity;
+  const UN = typeof KUNIT !== 'undefined' ? KUNIT : null;
+  const spdV = v => (UN && fin(v) ? UN.k('spd', v) : v), dspdV = v => (UN && fin(v) ? UN.k('dspd', v) : v);
+  const spdU = () => (UN ? UN.ku('spd') : WSM_TXT.unitSpd);
   const now = () => performance.now();
   function lb(arr, lo, hi, v) { while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < v) lo = m + 1; else hi = m; } return lo; }
   function setText(node, s) { if (node && node._t !== s) { node.textContent = s; node._t = s; } }
@@ -4694,14 +4753,14 @@ const WSM = (() => {
     if (m.ok) {
       const lg = m.lg;
       if (lg.none) html = `<span class="wsm-lg-note">${esc(lg.none)}</span>`;
-      else if (lg.by === 'spd') html = `<b>${fL0(lg.lo)}</b><i class="wsm-ramp wsm-ramp-spd"></i><b>${fL0(lg.hi)} ${T.unitSpd}</b>`;
+      else if (lg.by === 'spd') html = `<b>${fL0(spdV(lg.lo))}</b><i class="wsm-ramp wsm-ramp-spd"></i><b>${fL0(spdV(lg.hi))} ${spdU()}</b>`;
       else if (lg.by === 'gx') html = `<span class="wsm-key"><i class="wsm-sw wsm-sw-brk"></i>${T.gx[0]} <em>${T.gxUnder} −${fL2(-GX_BRK)} ${T.unitG}</em></span><span class="wsm-key"><i class="wsm-sw wsm-sw-cst"></i>${T.gx[1]}</span><span class="wsm-key"><i class="wsm-sw wsm-sw-drv"></i>${T.gx[2]} <em>${T.gxOver} ${fL2(GX_DRV)} ${T.unitG}</em></span>`;
       else if (lg.by === 'corner') {
         const at = k => lg.rows.filter(r => r.cat === k).map(r => r.name), slow = lg.rows.filter(r => r.cat === 'slow');
         html = ['gain', 'same', 'loss', 'slow'].map(k => `<span class="wsm-key"><i class="wsm-sw wsm-sw-${k}"></i>${T.cg[k]}${at(k).length ? ` <b>${esc(at(k).join(', '))}</b>` : ''}</span>`).join('');
         html += `<span class="wsm-lg-note">${lg.other ? fillT(esc(T.cornerVs), { a: esc(P.ctx.label(lg.other.key)), b: esc(P.ctx.label(m.ref.key)), t: `<b>${KS.dt(lg.total)}</b>`, s: KS.dt(SAME_S).slice(1) }) + (lg.est ? ` · ${T.est}` : '') : esc(T.cornerOne)}</span>`;
-        html += `<span class="wsm-lg-note">${esc(lg.hist >= CV_MIN ? fillT(T.cornerSlow, { v: fL1(SLOW_KMH), n: lg.hist }) : fillT(T.cornerFew, { m: CV_MIN, n: lg.hist }))}`
-          + `${slow.length ? ` ${esc(slow.map(r => fillT(T.cornerSlowAt, { c: r.name, v: fL1(r.usual - r.v) })).join(' · '))}` : ''}</span>`;
+        html += `<span class="wsm-lg-note">${esc(lg.hist >= CV_MIN ? fillT(T.cornerSlow, { v: fL1(dspdV(SLOW_KMH)), u: spdU(), n: lg.hist }) : fillT(T.cornerFew, { m: CV_MIN, n: lg.hist }))}`
+          + `${slow.length ? ` ${esc(slow.map(r => fillT(T.cornerSlowAt, { c: r.name, v: fL1(dspdV(r.usual - r.v)), u: spdU() })).join(' · '))}` : ''}</span>`;
       }
       else html = `<span class="wsm-key">${T.gain} <b>${KS.dt(-lg.sc)}</b></span><i class="wsm-ramp wsm-ramp-delta"></i><span class="wsm-key"><b>${KS.dt(lg.sc)} ${T.unitS}</b> ${T.loss} <em>${T.per}</em></span>`
         + `<span class="wsm-lg-note">${esc(P.ctx.label(lg.lap.key))} ${T.vs} ${esc(P.ctx.label(m.ref.key))}: <b>${KS.dt(lg.total)}</b>${lg.est ? ` · ${T.est}` : ''}</span>`;
@@ -4926,7 +4985,7 @@ const WSM = (() => {
     const d = P.dom, m = P.model, T = WSM_TXT, ed = P.ed; if (!d.pos) return;
     let s = '';
     if (ed.drag) s = `${T.gate} ${ed.drag.n}: ${fL0(ed.drag.d)} ${T.unitM}`;
-    else if (x !== null && f !== null && m.ref) s = `${fL0(x)} ${T.unitM}${m.ref.spd ? ` · ${fL0(lerp(m.ref.spd, f))} ${T.unitSpd}` : ''}${P.cur.pin ? ` · ${T.pin}` : ''}`;
+    else if (x !== null && f !== null && m.ref) s = `${fL0(x)} ${T.unitM}${m.ref.spd ? ` · ${fL0(spdV(lerp(m.ref.spd, f)))} ${spdU()}` : ''}${P.cur.pin ? ` · ${T.pin}` : ''}`;
     setText(d.pos, s);
   }
 
@@ -5075,6 +5134,8 @@ const WSM = (() => {
     window.addEventListener('resize', P.onSize);
     P.onBus = cur => api(P).cursor(cur);
     DESK.bus.on('cur', P.onBus);
+    P.onKp = () => { if (!P.root) return; colours(P); P.drawn = ''; P.gen++; sync(P, true); };
+    DESK.bus.on('kplot', P.onKp);
     P.off = off;
   }
 
@@ -5182,7 +5243,7 @@ const WSM = (() => {
       destroy() {
         if (!P.root) return;
         if (P.ro) P.ro.disconnect();
-        DESK.bus.off('cur', P.onBus); window.removeEventListener('resize', P.onSize);
+        DESK.bus.off('cur', P.onBus); DESK.bus.off('kplot', P.onKp); window.removeEventListener('resize', P.onSize);
         if (P.off) P.off();
         P.root._wsm = null; P.root.remove(); P.root = null; P.drag = null;
       },
@@ -5329,7 +5390,11 @@ const WSR = (() => {
   function num(v, dec) { if (!fin(v)) return T.none; const d = clamp(dec | 0, 0, 6); return (NF[LANG.code + d] || (NF[LANG.code + d] = new Intl.NumberFormat(LANG.locale, { minimumFractionDigits: d, maximumFractionDigits: d }))).format(v); }
   const tm = v => (fin(v) ? lapFmt(Math.round(v * 1000) / 1000) : T.none);
   const sec3 = v => (fin(v) ? (Math.round(v * 1000) / 1000).toFixed(3) : T.none);
-  const chOf = k => KS.CH[k] || { label: k, unit: '', dec: 2 };
+  const UN = typeof KUNIT !== 'undefined' ? KUNIT : null;
+  const unC = (k, v) => (UN && fin(v) ? UN.v(k, v) : v);
+  const unK = (kind, v) => (UN && fin(v) ? UN.k(kind, v) : v);
+  const unT = t => (UN && !UN.metric() ? String(t).replace('km/h', UN.ku('spd')).replace('°C', UN.ku('temp')) : t);
+  const chOf = k => { const c = KS.CH[k] || { label: k, unit: '', dec: 2 }; return UN && !UN.metric() && c.unit && UN.u(k, c.unit) !== c.unit ? { label: c.label, unit: UN.u(k, c.unit), dec: c.dec, note: c.note } : c; };
   const cellText = c => (c === null || c === undefined ? '' : typeof c === 'object' ? String(c.t === undefined ? '' : c.t) : String(c));
   function cellHtml(c, tag) {
     if (c && c.skip) return '';
@@ -5392,7 +5457,7 @@ const WSR = (() => {
       const l = e.lap, st = statOf(l), r = rowOfLap(c, l, shown.has(l.key)), on = counts(l, c.opts), tone = lc.cls.get(l.key);
       if (best && best.key === l.key) r.cls += 'wsr-isbest ';
       r.cells = [lapCell(c, l, name(l), shown.has(l.key)), { t: tm(l.time), c: `wsr-time${tone && LAPC.CLS[tone] ? ` ${LAPC.CLS[tone]}` : ''}` }, on && best ? KS.dt(l.time - best.time) : T.none, l.gps ? num(l.len, 0) : T.none,
-        num(st.spd && st.spd.max, 1), num(st.spd && st.spd.min, 1), num(st.rpm && st.rpm.max, 0), num(st.water && st.water.max, 1)];
+        num(unC('spd', st.spd && st.spd.max), 1), num(unC('spd', st.spd && st.spd.min), 1), num(st.rpm && st.rpm.max, 0), num(unC('water', st.water && st.water.max), 1)];
       return r;
     });
     const bars = c.compact ? '' : `<div class="wsr-bars" role="group" aria-label="${esc(T.barsA)}">${all.map(e => {
@@ -5402,7 +5467,7 @@ const WSR = (() => {
       return `<button class="wsr-bar${shown.has(l.key) ? ` wsr-on wsr-s${c.slot(l.key) + 1}` : ''}${best && best.key === l.key ? ' wsr-isbest' : ''}${on ? '' : ' wsr-grey'}" data-act="wsr-lap" data-k="${esc(l.key)}" style="--h:${h.toFixed(1)}%" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${shown.has(l.key)}"><i></i></button>`;
     }).join('')}</div>`;
     const gq = kspl() ? kspl().gpsLine(all.map(e => e.lap)) : '';
-    return { tools: bars + copyBtn(), line: lc.line, note: [lc.per.length && !c.compact ? LAPC.TXT.legend : '', gq].filter(Boolean).join(' '),   /* the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, T.top, T.low, T.rpm, T.water], rows,
+    return { tools: bars + copyBtn(), line: lc.line, note: [lc.per.length && !c.compact ? LAPC.TXT.legend : '', gq].filter(Boolean).join(' '),   /* the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, unT(T.top), unT(T.low), T.rpm, unT(T.water)], rows,
       meta: { timed: cnt.length, best: best ? best.time : null, lapc: lc.per } };
   }
   function lapColours(all) {
@@ -5431,7 +5496,7 @@ const WSR = (() => {
   function segCurves(c, all, lo, hi, ok) {
     const shown = new Set(c.laps.map(l => l.key)), out = []; let gps = false;
     all.forEach(e => {
-      const l = e.lap, spd = l.spd || (l.ch && l.ch.spd); if (!ok(l.key) || !l.gps || !l.N || !spd) return;
+      const l = e.lap, raw = l.spd || (l.ch && l.ch.spd), spd = raw && UN ? UN.arr('spd', raw) : raw; if (!ok(l.key) || !l.gps || !l.N || !spd) return;
       gps = true;
       let pos; try { pos = KM.onLine(l, c.line); } catch (err) { console.error(err); return; }
       const cv = KMEAS.segCurve(pos, spd, lo, hi); if (!cv) return;
@@ -5519,7 +5584,7 @@ const WSR = (() => {
     const p = id.split('.'), key = p[0], st = p[1], ch = chOf(key);
     const val = l => { const s = statOf(l)[key]; return !s ? null : st === 'abs' ? Math.max(Math.abs(s.min), Math.abs(s.max)) : fin(s[st]) ? s[st] : null; };
     const u = unitOf(ch), unit = u && u.toLowerCase() !== String(ch.label).toLowerCase() ? fill(T.colUnit, { u }) : '';
-    return { id, label: fill(T.colLab, { stat: st === 'abs' ? T.stat.max : T.stat[st] || st, ch: st === 'abs' ? `|${ch.label}|` : ch.label, unit }), val, fmt: v => num(v, ch.dec + (st === 'avg' && ch.dec < 1 ? 1 : 0)) };
+    return { id, label: fill(T.colLab, { stat: st === 'abs' ? T.stat.max : T.stat[st] || st, ch: st === 'abs' ? `|${ch.label}|` : ch.label, unit }), val, fmt: v => num(unC(key, v), ch.dec + (st === 'avg' && ch.dec < 1 ? 1 : 0)) };
   }
   function chanKeys(c) {
     const seen = {}; (c.sess || []).forEach(s => Object.keys(s.ch || {}).forEach(k => { seen[k] = 1; }));
@@ -5542,7 +5607,7 @@ const WSR = (() => {
   function say(r, label, lapName) {
     const K = KM.K, why = [];
     if (r.dBrk !== null && r.dBrk >= K.ruleM) why.push(fill(T.sayBrk, { m: num(r.dBrk, 0) }));
-    if (r.dVmin !== null && r.dVmin >= K.ruleV) why.push(fill(T.sayVmin, { v: num(r.dVmin, 1) }));
+    if (r.dVmin !== null && r.dVmin >= K.ruleV) why.push(unT(fill(T.sayVmin, { v: num(unK('dspd', r.dVmin), 1) })));
     if (r.dThr !== null && r.dThr >= K.ruleM) why.push(fill(T.sayThr, { m: num(r.dThr, 0) }));
     const o = { c: label, loss: sec3(r.medLoss), lap: lapName };
     if (!why.length) return fill(T.sayPace, o);
@@ -5577,11 +5642,11 @@ const WSR = (() => {
         rows.push({ cls: first ? 'wsr-first' : '', cells: [
           first ? { t: label, c: 'wsr-corner', a: `rowspan="${c.laps.length}"`, h: `<button class="wsr-hb" data-act="wsr-zoom" data-c="${id}" aria-pressed="${P.st.zc === x.id}" title="${esc(T.cornerZoomA)}">${T.corner}${i + 1}</button>`
             + (c.touch ? (x.name ? `<span class="wsr-cnt">${esc(x.name)}</span>` : '') : `<input class="wsr-cn" id="wsr-cn-${id}" data-wsrc="${id}" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(typed)}" placeholder="${esc(T.cname)}" aria-label="${esc(fill(T.cnameA, { c: `${T.corner}${i + 1}` }))}">`) } : { t: label, skip: true },
-          { t: name(l), c: 'wsr-name', h: `${dot(c.slot(l.key))}${esc(name(l))}` }, num(p.vIn, 1), num(p.vMin, 1), num(p.vOut, 1),
+          { t: name(l), c: 'wsr-name', h: `${dot(c.slot(l.key))}${esc(name(l))}` }, num(unC('spd', p.vIn), 1), num(unC('spd', p.vMin), 1), num(unC('spd', p.vOut), 1),
           p.brk === null ? T.none : num(x.dA - p.brk, 0), p.thr === null ? T.none : num(p.thr - x.dA, 0), { t: (p.est ? T.est : '') + tm(p.t), c: `wsr-time${j === bi ? ' wsr-best' : ''}` }] });
       });
     });
-    const head = [T.cornerCol, T.lapCol, T.vIn, T.vMin, T.vOut, { t: T.brk, title: T.brkA }, { t: T.thr, title: T.thrA }, T.time];
+    const head = [T.cornerCol, T.lapCol, unT(T.vIn), unT(T.vMin), unT(T.vOut), { t: T.brk, title: T.brkA }, { t: T.thr, title: T.thrA }, T.time];
     const note = kspl() ? kspl().gpsLine(all.map(e => e.lap)) : '';
     let seg = '', segMeta = null;
     const ku = kmsu(), zx = ku && P.st.zc ? cs.find(x => x.id === P.st.zc) : null;
@@ -5590,7 +5655,7 @@ const WSR = (() => {
       const timed = all.filter(e => e.lap.kind === 'lap' && !e.lap.cut), keys = new Set(timed.map(e => e.lap.key)), sc = segCurves(c, all, lo, hi, k => keys.has(k));
       const per = timed.map(e => ({ l: e.lap, p: KM.corner(e.lap, c.line, zx) }));
       const s1 = KMEAS.series(per.map((q, i) => (q.p.est || !(q.p.t > 0) ? null : serPt(c, name, q.l, i, q.p.t))));
-      const s2 = KMEAS.series(per.map((q, i) => (fin(q.p.vMin) ? serPt(c, name, q.l, i, q.p.vMin) : null)));
+      const s2 = KMEAS.series(per.map((q, i) => (fin(q.p.vMin) ? serPt(c, name, q.l, i, unC('spd', q.p.vMin)) : null)));
       const u = chOf('spd').unit || 'km/h';
       seg = ku.segBlock({ seg: sn, corner: true, span: hi - lo, curves: sc.curves, unit: u, gps: sc.gps,
         s1: { title: fill(ku.TXT.segTimeC, { seg: sn }), s: s1, fmt: sec3 }, s2: { title: fill(ku.TXT.segMin, { seg: sn, u }), s: s2, fmt: v => num(v, 1) } });
@@ -5639,7 +5704,7 @@ const WSR = (() => {
     for (let r = 0; r < keys.length; r++) {
       const dec = chOf(keys[r]).dec, live = P.live[r], tds = P.cells[r];
       for (let i = 0; i < at.length; i++) {
-        const v = at[i] ? KM.at(c.laps[i], keys[r], at[i].x, at[i].m) : null, s = v === null || v === undefined ? T.none : num(v, dec);
+        const v = at[i] ? unC(keys[r], KM.at(c.laps[i], keys[r], at[i].x, at[i].m)) : null, s = v === null || v === undefined ? T.none : num(v, dec);
         if (live[i + 1] !== s) { live[i + 1] = s; if (tds && tds[i]) tds[i].textContent = s; }
       }
     }
@@ -5657,7 +5722,7 @@ const WSR = (() => {
     const c = P.ctx, L = c.layout;
     return [P.id, c.laps.map(l => l.key).join(','), (c.sess || []).map(s => s.sid).join(','), L ? `${L.lid || ''}@${L.at || ''}` : '-', c.line ? c.line.len : 0, c.gates.map(g => `${g.id}:${g.d}`).join(','),
       c.corners.map(x => `${x.id}:${x.d0}:${x.name || ''}`).join(','), c.split ? `${c.split.by}:${c.split.can ? 1 : 0}` : '-', typeof KSPL !== 'undefined' ? (KSPL.live() ? 1 : 0) : '-', c.ref ? c.ref.key : '', c.opts.incOutIn ? 1 : 0, c.opts.clean ? 1 : 0, c.opts.cut ? 1 : 0, c.compact ? 1 : 0, c.deltaMode, viewMode,
-      P.id === 'channels' ? colsNow().join(',') : '', JSON.stringify(P.st)].join('|');
+      P.id === 'channels' ? colsNow().join(',') : '', JSON.stringify(P.st), UN ? UN.sig() : ''].join('|');
   }
   function paint(P) {
     const m = P.model, root = P.root, a = document.activeElement, keep = a && root.contains(a) && a.id ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
@@ -5689,10 +5754,12 @@ const WSR = (() => {
     P.api = {
       update(c) { if (c) P.ctx = c; sync(P); },
       cursor(cur) { if (P.id === 'vals' && P.model && P.model.meta.keys) valsCursor(P, cur); },
-      destroy() { if (P.onCur) DESK.bus.off('cur', P.onCur); root._wsr = null; root.remove(); },
+      destroy() { if (P.onCur) DESK.bus.off('cur', P.onCur); DESK.bus.off('kplot', P.onKp); root._wsr = null; root.remove(); },
       _p: P,
     };
     if (id === 'vals') { P.onCur = cur => P.api.cursor(cur); DESK.bus.on('cur', P.onCur); }
+    P.onKp = () => { if (P.root && P.root._wsr) { P.curDraw = null; sync(P); } };   // gap plan W9: this device's units changed (the sig holds them)
+    DESK.bus.on('kplot', P.onKp);
     sync(P);
     return P.api;
   }
@@ -6005,7 +6072,7 @@ const KREP = (() => {
     say: 'Στη {c} χάνεις συνήθως {loss} s τον γύρο: {why}.', corner: 'Σ',
     why: {
       brake: 'φρενάρεις {m} m νωρίτερα από τον πιο γρήγορο γύρο σου εκεί',
-      vmin: 'η ελάχιστη ταχύτητά σου είναι {v} km/h χαμηλότερη από τον πιο γρήγορο γύρο σου εκεί',
+      vmin: 'η ελάχιστη ταχύτητά σου είναι {v} {u} χαμηλότερη από τον πιο γρήγορο γύρο σου εκεί',
       throttle: 'πατάς γκάζι {m} m αργότερα από τον πιο γρήγορο γύρο σου εκεί',
       pace: 'ίδια γραμμή με τον πιο γρήγορο γύρο σου εκεί, πιο αργά σε όλη τη στροφή',
     },
@@ -6038,7 +6105,7 @@ const KREP = (() => {
     say: 'In {c} you usually lose {loss} s a lap: {why}.', corner: 'T',
     why: {
       brake: 'you brake {m} m earlier than on your fastest lap there',
-      vmin: 'your minimum speed is {v} km/h lower than on your fastest lap there',
+      vmin: 'your minimum speed is {v} {u} lower than on your fastest lap there',
       throttle: 'you get on the throttle {m} m later than on your fastest lap there',
       pace: 'same line as your fastest lap there, slower through the whole corner',
     },
@@ -6074,6 +6141,8 @@ const KREP = (() => {
   const S = Object.assign({ st: null, dom: null, built: false, on: false, sizeT: 0, soonT: 0 }, blank());
 
   const fin = v => typeof v === 'number' && Number.isFinite(v);
+  const UN = typeof KUNIT !== 'undefined' ? KUNIT : null;
+  const unK = (kind, v) => (UN && fin(v) ? UN.k(kind, v) : v);
   const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined && o[k] !== null ? o[k] : m));
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const mine = () => DESK.on;
@@ -6103,7 +6172,7 @@ const KREP = (() => {
     return Object.assign({ text: oneText(one) }, one);
   }
   function oneText(o) {
-    const why = fill(T.why[o.kind] || T.why.pace, { m: num(o.m, 0), v: num(o.v, 1) });
+    const why = fill(T.why[o.kind] || T.why.pace, { m: num(o.m, 0), v: num(unK('dspd', o.v), 1), u: UN ? UN.ku('spd') : T.uKmh });
     return fill(T.say, { c: `${T.corner}${(o.i | 0) + 1}${o.name ? ` ${o.name}` : ''}`, loss: sec3(o.loss), why });
   }
   function core(sess, layout) {
@@ -6339,10 +6408,10 @@ const KREP = (() => {
     put(d.nums, tile('best', `${T.best}${fin(v.bestN) ? ` · ${T.lap}${fin(v.bestNo) ? v.bestNo : v.bestN}` : ''}`, bestBig, '', bsub)
       + tile('theo', T.theo, w ? ph : tm(v.theo), '', theoSub, T.theoA)
       + tile('', T.laps, fL0(v.laps || 0), '', lapSub)
-      + tile('', T.top, w ? ph : num(v.top, 1), w || !fin(v.top) ? '' : T.uKmh)
+      + tile('', T.top, w ? ph : num(unK('spd', v.top), 1), w || !fin(v.top) ? '' : UN ? UN.ku('spd') : T.uKmh)
       + tile('', T.rpm, w ? ph : num(v.rpm, 0), w || !fin(v.rpm) ? '' : T.uRpm)
-      + tile('', T.water, w ? ph : num(v.water, 0), w || !fin(v.water) ? '' : T.uC));
-    const one = w ? T.oneWait : v.one ? v.one.text : v.few ? fill(T.oneFew, { m: KM.K.minLaps, n: v.laps }) : T.oneFlat;
+      + tile('', T.water, w ? ph : num(unK('temp', v.water), 0), w || !fin(v.water) ? '' : UN ? UN.ku('temp') : T.uC));
+    const one = w ? T.oneWait : v.one ? oneText(v.one) : v.few ? fill(T.oneFew, { m: KM.K.minLaps, n: v.laps }) : T.oneFlat;
     put(d.one, `<b>${T.one}</b><p${v.one ? '' : ' class="quiet"'}>${esc(one)}</p>`);
     const notes = [];
     if (!w) {
@@ -6479,6 +6548,8 @@ const KREP = (() => {
   });
   DESK.bus.on('kdb', () => { if (S.on && S.built) soon(); });
   DESK.bus.on('ksplit', () => { if (S.on && S.built && S.sess && S.row && S.view === 'rep') fillIn(S.sess, S.row); });
+  let unSeen = UN ? UN.sig() : '';
+  DESK.bus.on('kplot', () => { const u = UN ? UN.sig() : ''; if (u === unSeen) return; unSeen = u; if (S.built && S.sess && S.row && S.view === 'rep') fillIn(S.sess, S.row); });
   LANG.on(() => { if (!S.built) return; reset(); if (S.on && DESK.on) show(); });
   MOD.rendered.push(() => {
     if (!DESK.on) { if (S.built && Auth.who !== 'stefanos') reset(); return; }
@@ -6534,6 +6605,8 @@ const KPH = (() => {
   const blank = () => ({ id: null, want: null, gen: 0, doc: null, tr: null, src: '', sess: null, row: null, lay: null, learnt: false, v: null, rep: null, gear: null, laps: [], refShown: null, ctx: null, h: {}, tab: 'sectors', state: '', ms: {}, keep: null, xref: null, xgen: 0 });
   const S = Object.assign({ el: null, dom: null }, blank());
   const fin = v => typeof v === 'number' && Number.isFinite(v);
+  const UN = typeof KUNIT !== 'undefined' ? KUNIT : null;
+  const unK = (kind, v) => (UN && fin(v) ? UN.k(kind, v) : v);
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const T = () => (typeof KREP !== 'undefined' && KREP ? KREP.TXT : {});
@@ -6706,10 +6779,10 @@ const KPH = (() => {
     put(S.dom.nums, tile('best', `${t.best}${fin(v.bestN) ? ` · ${t.lap}${fin(v.bestNo) ? v.bestNo : v.bestN}` : ''}`, `${tm(v.best)}${v.record ? `<em class="kph-rec">${t.record}</em>` : ''}`, '', bsub)
       + tile('theo', t.theo, tm(v.theo), '', esc(theoSub))
       + tile('', t.laps, fL0(v.laps || 0), '', esc(lapSub))
-      + tile('', t.top, num(v.top, 1), fin(v.top) ? t.uKmh : '')
+      + tile('', t.top, num(unK('spd', v.top), 1), fin(v.top) ? (UN ? UN.ku('spd') : t.uKmh) : '')
       + tile('', t.rpm, num(v.rpm, 0), fin(v.rpm) ? t.uRpm : '')
-      + tile('', t.water, num(v.water, 0), fin(v.water) ? t.uC : ''));
-    const one = v.one ? v.one.text : v.few ? fill(t.oneFew, { m: KM.K.minLaps, n: v.laps }) : t.oneFlat;
+      + tile('', t.water, num(unK('temp', v.water), 0), fin(v.water) ? (UN ? UN.ku('temp') : t.uC) : ''));
+    const one = v.one ? (KREP.oneText ? KREP.oneText(v.one) : v.one.text) : v.few ? fill(t.oneFew, { m: KM.K.minLaps, n: v.laps }) : t.oneFlat;
     put(S.dom.one, `<b>${t.one}</b><p${v.one ? '' : ' class="quiet"'}>${esc(one)}</p>`);
     const notes = [];
     if (!v.laps) notes.push(KS.msg('nolaps')); else if (v.laps === 1) notes.push(KS.msg('onelap'));
@@ -6850,8 +6923,8 @@ const KPH = (() => {
     if (!c || !r || !c.cur) { put(el, `<span class="kph-rnone">${KPH_TXT.readNone}</span>`); return; }
     const x = c.cur.x, ref = r.ref, fr = KM.idxAtD(ref, x), tRef = fr === null ? null : ref.tOff + fr / ref.hz;
     const o = r.others[0], dt = o ? dtOf(o.D, x) : null, at = o && dt !== null && tRef !== null ? tRef + dt : null;
-    const ch = k => (KS.CH[k] || { label: k, unit: '' });
-    const val = (l, k, xx, m) => { const v = xx === null ? null : KM.at(l, k, xx, m); return v === null || v === undefined || !fin(v) ? '—' : num(v, READ.find(q => q[0] === k)[1]); };
+    const ch = k => { const c0 = KS.CH[k] || { label: k, unit: '' }; return UN && c0.unit ? { label: c0.label, unit: UN.u(k, c0.unit) } : c0; };   // W9: this device's units
+    const val = (l, k, xx, m) => { const v0 = xx === null ? null : KM.at(l, k, xx, m), v = UN && fin(v0) ? UN.v(k, v0) : v0; return v === null || v === undefined || !fin(v) ? '—' : num(v, READ.find(q => q[0] === k)[1]); };
     const parts = [`<b>${num(x, 0)} ${KPH_TXT.unitM}</b>`];
     if (o) parts.push(`${KPH_TXT.delta} <b class="${dt > 0 ? 'kph-slow' : 'kph-fast'}">${dt === null ? '—' : KS.dt(dt)}</b>`);
     READ.forEach(([k]) => { if (!(ref.ch && ref.ch[k])) return; const u = ch(k).unit; parts.push(`<span class="kph-rv"><b style="color:var(--desk-l1)">${val(ref, k, x, 'd')}</b>${o ? `/<b style="color:var(--desk-l${c.slot(o.l.key) + 1})">${val(o.l, k, at, 't')}</b>` : ''}${u ? ` ${esc(u)}` : ''}</span>`); });
