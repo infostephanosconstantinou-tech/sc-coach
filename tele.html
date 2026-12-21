@@ -179,6 +179,15 @@ input[type="date"]{color-scheme: dark;}
 .chart .hit{fill: transparent;}
 .legend{display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink2); margin-top: 10px;}
 .legend i{display: inline-block; vertical-align: middle; margin-right: 6px;}
+.sw{display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--edge); cursor: pointer;}
+.sw span{display: flex; flex-direction: column;}
+.sw small{color: var(--ink2); font-size: 14px;}
+.sw input{position: absolute; opacity: 0; width: 1px; height: 1px;}
+.sw i{flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--board3); border: 1px solid var(--ctl-edge); position: relative; transition: background .2s;}
+.sw i::after{content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink2); transition: transform .2s, background .2s;}
+.sw input:checked + i{background: var(--pit); border-color: var(--pit);}
+.sw input:checked + i::after{transform: translateX(18px); background: var(--pit-ink);}
+.sw input:focus-visible + i{outline: 2px solid var(--pit); outline-offset: 2px;}
 .rate{width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--ctl-edge); display: grid; place-items: center; font-size: 17px; color: var(--ink2);}
 .is-login{min-height: 100vh; display: flex;}
 .who{display: grid; gap: 12px;}
@@ -210,6 +219,8 @@ input:focus, textarea:focus, select:focus{border-color: #fff;}
 .count{background: var(--board); border: 0; border-radius: 999px; padding: 7px 12px 7px 14px;}
 .count b{font: 700 19px/1 var(--f-display); color: var(--ink);}
 .count.race b{color: var(--best);}
+.sw input:checked + i{background: var(--good); border-color: var(--good);}
+.sw input:checked + i::after{background: #fff;}
 @keyframes ringdraw{ from { stroke-dashoffset: var(--len); } }
 .block{border-radius: 22px;}
 .code{font-family: var(--f-display); font-weight: 700; color: var(--ink2);}
@@ -256,10 +267,12 @@ input:focus, textarea:focus, select:focus{border-color: var(--pit);}
 .timer.run{border-color: var(--pit);}
 .timer.run .ic, .timer.run span{color: var(--pit);}
 .timer.done{background: var(--pit); border-color: var(--pit); color: #050505;}
+.sw input:checked + i{background: var(--pit); border-color: var(--pit);}
 .chart .avg{stroke: var(--c-progress);}
 .chart .cross circle{fill: var(--c-progress);}
 [data-sheet="strength"]{--pit: var(--c-train);}
 .sheet-panel[data-sheet="kday"], .sheet-panel[data-sheet="klap"]{--pit: var(--c-train);}
+.sw input:checked + i{background: var(--good); border-color: var(--good);}
 .sp{display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; margin-top: 8px; min-height: 34px; padding: 4px 12px 4px 9px; border-radius: 17px; border: 1px solid var(--edge2); background: var(--board2); color: var(--ink); font-size: 14.5px; font-weight: 500; line-height: 1.25; text-align: left;}
 .sp .ic{width: 17px; height: 17px; color: var(--ink2);}
 .sp[aria-pressed="true"]{border-color: rgba(110, 231, 168, .45); background: var(--good-bg); color: var(--good);}
@@ -5245,7 +5258,8 @@ const WSR = (() => {
       const tip = `${name(l)} · ${tm(l.time)}`;
       return `<button class="wsr-bar${shown.has(l.key) ? ` wsr-on wsr-s${c.slot(l.key) + 1}` : ''}${best && best.key === l.key ? ' wsr-isbest' : ''}${on ? '' : ' wsr-grey'}" data-act="wsr-lap" data-k="${esc(l.key)}" style="--h:${h.toFixed(1)}%" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${shown.has(l.key)}"><i></i></button>`;
     }).join('')}</div>`;
-    return { tools: bars + copyBtn(), line: lc.line, note: lc.per.length && !c.compact ? LAPC.TXT.legend : '',   /* the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, T.top, T.low, T.rpm, T.water], rows,
+    const gq = kspl() ? kspl().gpsLine(all.map(e => e.lap)) : '';
+    return { tools: bars + copyBtn(), line: lc.line, note: [lc.per.length && !c.compact ? LAPC.TXT.legend : '', gq].filter(Boolean).join(' '),   /* the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, T.top, T.low, T.rpm, T.water], rows,
       meta: { timed: cnt.length, best: best ? best.time : null, lapc: lc.per } };
   }
   function lapColours(all) {
@@ -5269,10 +5283,13 @@ const WSR = (() => {
     by.forEach(list => { const a = kLapAnalysis(list.map(l => l.time)); if (a && a.cls.length === list.length) list.forEach((l, i) => m.set(l.key, a.cls[i] !== 'out')); });
     return m;
   }
+  const kspl = () => (typeof KSPLUI !== 'undefined' && KSPL.live() ? KSPLUI : null);
   function mSectors(P) {
-    const c = P.ctx, all = lapsAll(c), name = namer(c), o = c.opts;
-    const tools = `<span class="wsr-seg" role="group">${VIEWS.map(v => pressed('wsr-view', viewMode === v, T.view[v], T.viewA[v], ` data-v="${v}"`)).join('')}</span>`
-      + `<span class="wsr-grp">${pressed('wsr-clean', o.clean, T.clean, T.cleanA)}${pressed('wsr-outin', o.incOutIn, T.outin, T.outinA)}${pressed('wsr-cut', o.cut, T.cutB, T.cutA)}</span>` + copyBtn();
+    const c = P.ctx, all = lapsAll(c), name = namer(c), o = c.opts, KSP = kspl();
+    const tools = (KSP ? KSPLUI.seg(c.split) : '')   // gap plan W5b B3: the layout's borders or one sector per corner, first so it is in sight in a narrow slot
+      + `<span class="wsr-seg" role="group">${VIEWS.map(v => pressed('wsr-view', viewMode === v, T.view[v], T.viewA[v], ` data-v="${v}"`)).join('')}</span>`
+      + `<span class="wsr-grp">${pressed('wsr-clean', o.clean, T.clean, T.cleanA)}${pressed('wsr-outin', o.incOutIn, T.outin, T.outinA)}${pressed('wsr-cut', o.cut, T.cutB, T.cutA)}</span>`
+      + copyBtn();
     if (!c.line) return { tools, note: KS.msg('nogps'), head: [], rows: [], meta: { S: 0, rows: [], n: 0 } };
     const cm = o.clean ? cleanMap(all) : null, byKey = new Map(); all.forEach(e => byKey.set(e.lap.key, e.lap));
     const R = KM.sectors(all.map(e => e.lap), c.line, c.gates, { incOutIn: o.incOutIn, clean: o.clean, cut: o.cut, cleanOf: l => !cm || cm.get(l.key) !== false });
@@ -5316,11 +5333,13 @@ const WSR = (() => {
     if (zi !== null && zi !== undefined && zi < S) {
       sub = { head: [T.lapCol, `${T.sec}${zi + 1}`, T.subLen, T.subDiff], rows: vis.map(r => ({ cls: r.on ? '' : 'wsr-grey', cells: [name(byKey.get(r.key)), (r.est[zi] ? T.est : '') + tm(r.t[zi]), r.len[zi] === null ? T.none : num(r.len[zi], 1), R.best[zi] === null ? T.none : KS.dt(r.t[zi] - R.best[zi])] })) };
     }
-    const pr = c.rep && fin(c.rep.theo) && fin(c.rep.best) && !o.clean && !o.incOutIn && !o.cut ? c.rep : null;
-    const line = pr ? fill(T.secLine, { theo: tm(pr.theo), best: tm(pr.best), gap: sec3(fin(pr.gap) ? pr.gap : Math.max(0, pr.best - pr.theo)) })
-      : R.lap.best === null ? '' : R.theo === null ? fill(T.secLineBest, { best: tm(R.lap.best) }) : fill(T.secLine, { theo: tm(R.theo), best: tm(R.lap.best), gap: sec3(R.lap.best - R.theo) });
-    return { tools, line, note: fall ? fill(T.fall, { n: S, m: KM.K.minLaps }) : '', head, rows, foot, sub,
-      meta: { S, fall, n: R.n, theo: R.theo, rolling: R.rolling ? R.rolling.time : null, rollingKey: R.rolling ? R.rolling.from.key : null, best: R.lap.best, bestOf: R.bestOf.slice(),
+    const pr = c.rep && fin(c.rep.theo) && fin(c.rep.best) && !o.clean && !o.incOutIn && !o.cut && !(c.split && c.split.by === 'corners') ? c.rep : null;   // the PC's ideal lap is on the layout's borders
+    const th = v => (KSP ? KSP.ideal(tm(v), S) : tm(v));
+    const line = pr ? fill(T.secLine, { theo: th(pr.theo), best: tm(pr.best), gap: sec3(fin(pr.gap) ? pr.gap : Math.max(0, pr.best - pr.theo)) })
+      : R.lap.best === null ? '' : R.theo === null ? fill(T.secLineBest, { best: tm(R.lap.best) }) : fill(T.secLine, { theo: th(R.theo), best: tm(R.lap.best), gap: sec3(R.lap.best - R.theo) });
+    const note = [fall ? fill(T.fall, { n: S, m: KM.K.minLaps }) : '', KSP ? KSP.note(c.split) : ''].filter(Boolean).join(' ');
+    return { tools, line, note, head, rows, foot, sub,
+      meta: { S, fall, n: R.n, theo: R.theo, by: c.split ? c.split.by : null, rolling: R.rolling ? R.rolling.time : null, rollingKey: R.rolling ? R.rolling.from.key : null, best: R.lap.best, bestOf: R.bestOf.slice(),
         rows: R.rows.map(r => ({ key: r.key, n: r.n, kind: r.kind, cut: r.cut, on: r.on, time: r.time, t: r.t.slice(), est: r.est.slice(), len: r.len.slice(), shown: vis.includes(r) })) } };
   }
 
@@ -5397,7 +5416,8 @@ const WSR = (() => {
       });
     });
     const head = [T.cornerCol, T.lapCol, T.vIn, T.vMin, T.vOut, { t: T.brk, title: T.brkA }, { t: T.thr, title: T.thrA }, T.time];
-    return { tools, top, head, rows, meta: { corners: cs.length, ids: cs.map(x => x.id), ok: L.ok, n: L.n, rank } };
+    const note = kspl() ? kspl().gpsLine(all.map(e => e.lap)) : '';
+    return { tools, top, note, head, rows, meta: { corners: cs.length, ids: cs.map(x => x.id), ok: L.ok, n: L.n, rank } };
   }
 
   function mHist(P) {
@@ -5457,7 +5477,7 @@ const WSR = (() => {
   function sigOf(P) {
     const c = P.ctx, L = c.layout;
     return [P.id, c.laps.map(l => l.key).join(','), (c.sess || []).map(s => s.sid).join(','), L ? `${L.lid || ''}@${L.at || ''}` : '-', c.line ? c.line.len : 0, c.gates.map(g => `${g.id}:${g.d}`).join(','),
-      c.corners.map(x => `${x.id}:${x.d0}:${x.name || ''}`).join(','), c.opts.incOutIn ? 1 : 0, c.opts.clean ? 1 : 0, c.opts.cut ? 1 : 0, c.compact ? 1 : 0, c.deltaMode, viewMode,
+      c.corners.map(x => `${x.id}:${x.d0}:${x.name || ''}`).join(','), c.split ? `${c.split.by}:${c.split.can ? 1 : 0}` : '-', typeof KSPL !== 'undefined' ? (KSPL.live() ? 1 : 0) : '-', c.opts.incOutIn ? 1 : 0, c.opts.clean ? 1 : 0, c.opts.cut ? 1 : 0, c.compact ? 1 : 0, c.deltaMode, viewMode,
       P.id === 'channels' ? colsNow().join(',') : '', JSON.stringify(P.st)].join('|');
   }
   function paint(P) {
@@ -5922,7 +5942,7 @@ const KREP = (() => {
       const line = KL.line(lay), gates = lay.gates || [], corners = lay.corners || [];
       if (line && gates.length) {
         const R = KM.sectors(laps, line, gates, { incOutIn: false, clean: false, cut: false });
-        if (fin(R.theo)) { v.theo = Math.min(R.theo, v.best); v.gap = Math.max(0, v.best - v.theo); }
+        if (fin(R.theo)) { v.theo = Math.min(R.theo, v.best); v.gap = Math.max(0, v.best - v.theo); v.theoN = gates.length + 1; }
       }
       if (line && corners.length) v.one = oneOf(KM.losses(laps, line, corners), corners);
     }
@@ -5982,6 +6002,7 @@ const KREP = (() => {
     const opt = o || {}, c = withRep(core(sess, layout), opt.rep, layout);
     const rec = 'rec' in opt ? (fin(opt.rec) ? { t: opt.rec, date: '', time: '', docId: null, sid: null } : null) : recOf(row);
     const v = Object.assign({}, c, { rec, record: fin(c.best) && !!rec && c.best < rec.t - REC_EPS });
+    splitOver(v, sess, layout, !!opt.split);
     if (!v.one && typeof kLapAnalysis === 'function' && typeof techPaceVerdict === 'function') {
       const a = kLapAnalysis(c.times), p = techPaceVerdict(a, rec ? rec.t : null);
       const pk = p ? `${p.kind}${p.slow && p.kind !== 'warn' ? 'Slow' : ''}` : '', pt = T.pace && pk ? T.pace[pk] : null;
@@ -5990,6 +6011,24 @@ const KREP = (() => {
     }
     delete v.times;
     return v;
+  }
+
+  const SPLIT = new WeakMap();
+  function splitOver(v, sess, layout, sw) {
+    const lay = layout && layout.len > 0 ? layout : null;
+    if (fin(v.theo) && !(v.theoN > 0) && lay && Array.isArray(lay.gates) && lay.gates.length) v.theoN = lay.gates.length + 1;
+    if (typeof KSPL === 'undefined') return;
+    v.gpsq = KSPL.gpsSession(KS.lapsOf(sess, lay ? lay.len : 0));
+    const G = lay && sw ? KSPL.pick(lay) : null;
+    if (!G || G.by !== 'corners' || !fin(v.best)) return;
+    const key = `${laySig(lay)}|${G.gates.map(g => g.d).join(',')}`;
+    let t = (SPLIT.get(sess) || {})[key];
+    if (t === undefined) {
+      const line = KL.line(lay); t = null;
+      if (line) { try { const R = KM.sectors(KS.lapsOf(sess, lay.len), line, G.gates, { incOutIn: false, clean: false, cut: false }); t = fin(R.theo) ? R.theo : null; } catch (e) { console.error(e); } }
+      const m = SPLIT.get(sess) || {}; m[key] = t; SPLIT.set(sess, m);
+    }
+    v.theo = fin(t) ? Math.min(t, v.best) : null; v.gap = fin(v.theo) ? Math.max(0, v.best - v.theo) : null; v.theoN = G.n; v.theoBy = 'corners';
   }
 
   const REP_KEYS = ['best', 'bestN', 'bestNo', 'laps', 'cut', 'top', 'rpm', 'water', 'gps', 'few'];
@@ -6069,14 +6108,14 @@ const KREP = (() => {
     PANELS.forEach(id => { const h = S.h[id]; if (h && typeof h.cursor === 'function') { try { h.cursor(cur); } catch (e) { console.error(e); } } });
   }
   function panels(sess, row, lay) {
-    const d = S.dom, laps = KS.lapsOf(sess, lay && lay.len > 0 ? lay.len : 0), sig = laySig(lay);
+    const d = S.dom, laps = KS.lapsOf(sess, lay && lay.len > 0 ? lay.len : 0), sig = `${laySig(lay)}|${typeof KSPL !== 'undefined' ? KSPL.mode() : ''}`;
     if (S.pSess === sess && S.pSig === sig && S.ctx) { S.ctx.rows = [row]; return; }
     const key = S.v && S.v.bestKey, ref = laps.find(l => l.key === key) || null;
     d.grid.hidden = !ref;
     if (!ref) { unmountAll(); return; }
-    let line = lay ? KL.line(lay) : null, gates = [], corners = [];
-    if (line) { gates = (lay.gates || []).slice(); corners = (lay.corners || []).slice(); } else { const f = fallOf(ref); line = f.line; gates = f.gates; }
-    const parts = { sess: [sess], rows: [row], laps: [ref], ref, layout: line && lay ? lay : null, line, gates, corners, zoom: null, cur: null };
+    let line = lay ? KL.line(lay) : null, gates = [], corners = [], split = null;
+    if (line) { split = typeof KSPL !== 'undefined' ? KSPL.pick(lay) : null; gates = split ? split.gates : (lay.gates || []).slice(); corners = (lay.corners || []).slice(); } else { const f = fallOf(ref); line = f.line; gates = f.gates; }
+    const parts = { sess: [sess], rows: [row], laps: [ref], ref, layout: line && lay ? lay : null, line, gates, corners, split, zoom: null, cur: null };
     if (S.pSess === sess && S.ctx) {
       const shown = S.ctx.laps.map(l => laps.find(x => x.key === l.key)).filter(Boolean);
       Object.assign(S.ctx, parts, shown.length ? { laps: shown, ref: shown[0] } : {});
@@ -6115,7 +6154,8 @@ const KREP = (() => {
     let bsub = '';
     if (v.rec && fin(v.best)) { const d = dmy(v.rec.date), o = { dt: KS.dt(v.best - v.rec.t), t: tm(v.rec.t), d }; bsub = esc(fill(v.record ? (d ? T.recBeforeD : T.recBefore) : d ? T.recGapD : T.recGap, o)); }
     const bestBig = `${tm(v.best)}${v.record ? `<em class="krep-rec">${T.record}</em>` : ''}`;
-    const theoSub = w ? ph : fin(v.theo) ? (v.gap >= REC_EPS ? fill(T.gap, { t: sec3(v.gap) }) : T.theoSame) : fin(v.best) ? T.theoNone : '';
+    let theoSub = w ? ph : fin(v.theo) ? (v.gap >= REC_EPS ? fill(T.gap, { t: sec3(v.gap) }) : T.theoSame) : fin(v.best) ? T.theoNone : '';
+    if (!w && fin(v.theo) && v.theoN > 0 && typeof KSPLUI !== 'undefined') theoSub += ` · ${KSPLUI.nSec(v.theoN)}`;
     const lapSub = `${T.lapsSub}${!w && v.cut ? ` · +${pluralL(v.cut, T.cutWord[0], T.cutWord[1])}` : ''}`;
     put(d.nums, tile('best', `${T.best}${fin(v.bestN) ? ` · ${T.lap}${fin(v.bestNo) ? v.bestNo : v.bestN}` : ''}`, bestBig, '', bsub)
       + tile('theo', T.theo, w ? ph : tm(v.theo), '', theoSub, T.theoA)
@@ -6132,6 +6172,7 @@ const KREP = (() => {
       if (v.cut) notes.push(`${pluralL(v.cut, T.cutNote[0], T.cutNote[1])}`);
       if (S.learnt) notes.push(T.learnt);
       const cr = condRec(S.row); if (cr) notes.push(cr);
+      const gq = S.sess && typeof KSPLUI !== 'undefined' ? KSPLUI.gpsLine(KS.lapsOf(S.sess, S.lay && S.lay.len > 0 ? S.lay.len : 0)) : ''; if (gq) notes.push(gq);
     }
     put(d.notes, notes.map(n => `<span>${esc(n)}</span>`).join(''));
     d.notes.hidden = !notes.length;
@@ -6149,7 +6190,7 @@ const KREP = (() => {
     const t0 = now(), L = layoutFor(sess, row);
     S.lay = L.lay; S.learnt = L.learnt;
     let v;
-    try { v = data(sess, row, L.lay); } catch (e) { console.error(e); v = { best: fin(row.best) ? row.best : null, laps: row.nTimed || 0, one: null, few: true, gps: true }; }
+    try { v = data(sess, row, L.lay, { split: true }); } catch (e) { console.error(e); v = { best: fin(row.best) ? row.best : null, laps: row.nTimed || 0, one: null, few: true, gps: true }; }
     S.v = v; S.ms.data = now() - t0;
     paintHead(row, L.lay); paintNums(v);
     const t1 = now();
@@ -6258,6 +6299,7 @@ const KREP = (() => {
     if (m.on) show(); else if (Auth.who !== 'stefanos') reset();
   });
   DESK.bus.on('kdb', () => { if (S.on && S.built) soon(); });
+  DESK.bus.on('ksplit', () => { if (S.on && S.built && S.sess && S.row && S.view === 'rep') fillIn(S.sess, S.row); });
   LANG.on(() => { if (!S.built) return; reset(); if (S.on && DESK.on) show(); });
   MOD.rendered.push(() => {
     if (!DESK.on) { if (S.built && Auth.who !== 'stefanos') reset(); return; }
@@ -6305,6 +6347,7 @@ const KPH = (() => {
     cached: 'From the phone\'s memory',
   });
   const PANELS = ['sectors', 'corners', 'hist', 'gear', 'laps', 'channels', 'vals'];
+  const panelsNow = () => PANELS.concat(w3() && DESK.panels.gg && DESK.panels.chist ? ['gg', 'chist'] : []);
   const READ = [['spd', 0], ['rpm', 0]];
   const STRIP_H = 104, PLOT_CHROME = 82;
   const DB = 'sc-ktrace', DB_STORE = 't', KPH_KEEP = 40, NET_MS = 20000, KPH_COACH_DB = 'sc-coach-ktrace';
@@ -6450,7 +6493,7 @@ const KPH = (() => {
     const L = KREP.layoutFor(sess, row), lay = L.lay && L.lay.len > 0 ? L.lay : null;
     const rp = isObj(tr.rep) ? tr.rep : repOfDoc(d);
     let v;
-    try { v = KREP.data(sess, row, lay, { rep: rp }); } catch (e) { console.error(e); v = { best: null, laps: 0, one: null, few: true, gps: true }; }
+    try { v = KREP.data(sess, row, lay, { rep: rp, split: true }); } catch (e) { console.error(e); v = { best: null, laps: 0, one: null, few: true, gps: true }; }
     const same = rp && rp.v === 1 && typeof rp.ls === 'string' && rp.ls === KREP.laySig(lay);
     const rep = same ? { best: fin(v.best) ? v.best : null, theo: fin(v.theo) ? v.theo : null, gap: fin(v.gap) ? v.gap : null,
       one: v.one && v.one.corner && fin(v.one.loss) ? { corner: v.one.corner, kind: v.one.kind, loss: v.one.loss, m: fin(v.one.m) ? v.one.m : null, v: fin(v.one.v) ? v.one.v : null } : null } : null;
@@ -6477,7 +6520,8 @@ const KPH = (() => {
     const t = T(), dmy = s => { const p = String(s || '').split('-'); return p.length === 3 ? `${+p[2]}/${+p[1]}/${p[0]}` : ''; };
     let bsub = '';
     if (v.rec && fin(v.best)) { const d = dmy(v.rec.date), o = { dt: KS.dt(v.best - v.rec.t), t: tm(v.rec.t), d }; bsub = esc(fill(v.record ? (d ? t.recBeforeD : t.recBefore) : d ? t.recGapD : t.recGap, o)); }
-    const theoSub = fin(v.theo) ? (v.gap >= 0.0005 ? fill(t.gap, { t: sec3(v.gap) }) : t.theoSame) : fin(v.best) ? t.theoNone : '';
+    let theoSub = fin(v.theo) ? (v.gap >= 0.0005 ? fill(t.gap, { t: sec3(v.gap) }) : t.theoSame) : fin(v.best) ? t.theoNone : '';
+    if (fin(v.theo) && v.theoN > 0 && typeof KSPLUI !== 'undefined' && KSPL.live()) theoSub += ` · ${KSPLUI.nSec(v.theoN)}`;   // W5b, with «Δείξ' τα»: the sectors it summed
     const lapSub = `${t.lapsSub}${v.cut ? ` · +${pluralL(v.cut, t.cutWord[0], t.cutWord[1])}` : ''}`;
     put(S.dom.nums, tile('best', `${t.best}${fin(v.bestN) ? ` · ${t.lap}${fin(v.bestNo) ? v.bestNo : v.bestN}` : ''}`, `${tm(v.best)}${v.record ? `<em class="kph-rec">${t.record}</em>` : ''}`, '', bsub)
       + tile('theo', t.theo, tm(v.theo), '', esc(theoSub))
@@ -6493,6 +6537,7 @@ const KPH = (() => {
     if (v.cut) notes.push(pluralL(v.cut, t.cutNote[0], t.cutNote[1]));
     if (S.learnt) notes.push(t.learnt);
     const on3 = w3(), cr = on3 && typeof KREP.condRec === 'function' ? KREP.condRec(S.row) : ''; if (cr) notes.push(cr);
+    const gq = on3 && S.sess && typeof KSPLUI !== 'undefined' ? KSPLUI.gpsLine(KS.lapsOf(S.sess, S.lay ? S.lay.len : 0)) : ''; if (gq) notes.push(gq);   // W5b: a weak GPS fix (the phone's copy carries no such channel today: nothing)
     const csvRow = S.el && S.el.querySelector('.kcsv-row'); if (csvRow) csvRow.hidden = !on3;
     S.dom.notes.hidden = !notes.length; put(S.dom.notes, notes.map(n => esc(n)).join(' · '));
   }
@@ -6538,8 +6583,8 @@ const KPH = (() => {
     const ref = S.laps.find(l => l.key === S.v.bestKey) || S.laps[0] || null;
     if (!ref) { say(KPH_TXT.bad, false); return; }
     const cmp = S.laps.filter(l => l !== ref).sort((a, b) => a.time - b.time)[0] || null;
-    let line = lay ? KL.line(lay) : null, gates = [], corners = [];
-    if (line) { gates = (lay.gates || []).slice(); corners = (lay.corners || []).slice(); } else { const f = KREP.fallOf(ref); line = f.line; gates = f.gates; }
+    let line = lay ? KL.line(lay) : null, gates = [], corners = [], split = null;
+    if (line) { split = typeof KSPL !== 'undefined' ? KSPL.pick(lay) : null; gates = split ? split.gates : (lay.gates || []).slice(); corners = (lay.corners || []).slice(); } else { const f = KREP.fallOf(ref); line = f.line; gates = f.gates; }
     const kp = S.keep && S.keep.id === S.id ? S.keep : null;
     let shown = cmp ? [ref, cmp] : [ref], refK = ref, zoom = null;
     S.keep = null;
@@ -6548,7 +6593,7 @@ const KPH = (() => {
       if (r) { shown = [r].concat(got.filter(l => l !== r)); refK = r; zoom = kp.zoom; }
     }
     const coach = Auth.coach === true, gx = !!(ref.ch && ref.ch.gx);
-    S.ctx = DESK.ctx({ sess: [sess], rows: [S.row], laps: shown, ref: refK, layout: line && lay ? lay : null, line, gates, corners, zoom, cur: null,
+    S.ctx = DESK.ctx({ sess: [sess], rows: [S.row], laps: shown, ref: refK, layout: line && lay ? lay : null, line, gates, corners, split, zoom, cur: null,
       xmode: 'd', chans: coach && gx ? ['spd', 'gx'] : ['spd', 'rpm'], mapBy: (BY_LAST.v === 'corner' && !corners.length ? '' : BY_LAST.v) || (coach && corners.length ? 'corner' : 'spd'), deltaMode: 'pos', compact: false, touch: true, rep: S.rep, gear: S.gear, opts: { incOutIn: false, clean: false, cut: false },
       onSet, cursor, label: k => { const l = S.laps.find(x => x.key === k) || laps.find(x => x.key === k); return `${KPH_TXT.lap}${l ? lapNo(l) : ''}`; } });
     plotSize();
@@ -6566,7 +6611,8 @@ const KPH = (() => {
   }
   function paintTabs() {
     const ti = id => (DESK.panels[id] && DESK.panels[id].title) || id;
-    put(S.dom.tabs, PANELS.map(id => `<button class="kph-tb" data-act="kph-tab" data-v="${id}" aria-pressed="${S.tab === id}">${esc(ti(id))}</button>`).join(''));
+    if (!panelsNow().includes(S.tab)) S.tab = 'sectors';
+    put(S.dom.tabs, panelsNow().map(id => `<button class="kph-tb" data-act="kph-tab" data-v="${id}" aria-pressed="${S.tab === id}">${esc(ti(id))}</button>`).join(''));
     const hint = S.dom.tab && S.dom.tab.nextElementSibling; if (hint) hint.hidden = S.tab === 'gear' && !!S.gear;
   }
   function paintChips() {
@@ -6638,6 +6684,11 @@ const KPH = (() => {
     S.el = null; S.dom = null;
     Object.assign(S, { want: id || null, tab, keep });
   });
+  DESK.bus.on('ksplit', () => {
+    const c = S.ctx; if (!c || S.state !== 'ok' || !S.tr) return;
+    S.keep = { id: S.id, laps: c.laps.map(l => l.key), ref: c.ref ? c.ref.key : null, zoom: c.zoom ? c.zoom.slice() : null };
+    unmountAll(); show(S.tr, S.src);
+  });
   MOD.rendered.push(view => {
     const host = view === 'kart' && DESK.reader() && !DESK.on ? document.getElementById('kph-host') : null;
     if (!host) { if (S.id) leave(); return; }
@@ -6648,7 +6699,7 @@ const KPH = (() => {
   Object.assign(MOD.act, {
     'kph-lap'(el) { if (!DESK.ok(el)) return; tapLap(el.dataset.k); nat.haptic('tick'); },
     'kph-tab'(el) {
-      if (!DESK.ok(el) || !S.ctx || !PANELS.includes(el.dataset.v)) return;
+      if (!DESK.ok(el) || !S.ctx || !panelsNow().includes(el.dataset.v)) return;
       if (S.tab !== el.dataset.v) { S.tab = el.dataset.v; paintTabs(); mountOne('tab', S.tab, S.dom.tab); }
     },
     'kph-zoom'(el) {
