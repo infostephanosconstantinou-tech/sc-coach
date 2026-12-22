@@ -563,7 +563,7 @@ function analyse(laps) {
 }
 
 /* ---------- state ---------- */
-const S = { tab: LS.get('scc-tab', 'days'), sessions: [], karts: {}, races: [], notes: [], chat: { sent: [], replies: [] }, weight: [], survey: null, share: null, days: 12, kart: 'all', err: '', busy: false };
+const S = { tab: LS.get('scc-tab', 'days'), sessions: [], karts: {}, races: [], notes: [], chat: { sent: [], replies: [] }, weight: [], survey: null, share: null, deb: {}, days: 12, kart: 'all', err: '', busy: false };
 async function load() {
   S.busy = true; S.err = ''; render();
   const gen = surveyGen;   // a write of coach/survey-dimos started or ended while this read was out: keep the page's newer copy
@@ -581,6 +581,7 @@ async function load() {
     S.chat = Object.assign({ sent: [], replies: [] }, byId['chat-dimos'] || {});
     S.weight = ((byId.weight || {}).series || []).filter(x => x && x.kg);
     S.share = byId.share && typeof byId.share === 'object' ? byId.share : null;   // v142: what Stefanos shares beyond karting, by his own yes
+    S.deb = byId.debrief && byId.debrief.sess && typeof byId.debrief.sess === 'object' ? byId.debrief.sess : {};   // gap plan W11a-1: Stefanos's debrief, guess first (coach/debrief, his yes per session)
     const sv = byId['survey-dimos'] || null, n = x => ((x && x.sent) || []).length;
     if (gen === surveyGen && !(S.survey && n(S.survey) > n(sv))) S.survey = sv;
     S.raw = Object.fromEntries(kart.map(r => [r.id, r.data])); S.settings = setK.data || {};
@@ -668,11 +669,24 @@ function debriefHtml(k) {
   const db = k.debrief;
   return `<div class="note db"><span class="kind">Debrief του Στέφανου</span>${db.feel ? `<span>Αίσθηση ${esc(String(db.feel))}/5${FEEL[db.feel] ? `, ${esc(FEEL[db.feel])}` : ''}</span>` : ''}${db.good ? `<span>Δούλεψε: ${esc(db.good)}</span>` : ''}${db.change ? `<span>Στο επόμενο: ${esc(db.change)}</span>` : ''}</div>`;
 }
+/* gap plan W11a-1 (B6): his debrief made in SC «guess first»: what he thought before the numbers, what the data said, and
+   his three lines; only an entry he left shared (coach/debrief.sess[<id>], { off } when he switched it off) */
+const DB_PH = { brake: 'στο φρενάρισμα', mid: 'στη μέση της στροφής', exit: 'στην έξοδο', straight: 'στην ευθεία' };
+const DB_KART = { under: 'υποστροφή', over: 'υπερστροφή', grip: 'δεν κρατούσε', bog: 'έπεφτε η μηχανή', top: 'χωρίς τελική', brakes: 'φρένα', bounce: 'χοροπηδούσε' };
+const DB_ST = { 1: 'σταθερός', 2: 'έτσι κι έτσι', 3: 'όχι σταθερός' };
+const dbNew = k => { const e = (S.deb || {})[k._id]; return e && typeof e === 'object' && !e.off ? e : null; };
+function dbNewHtml(k) {
+  const e = dbNew(k); if (!e) return '';
+  const g = e.guess || {}, a = e.ans || {}, nm = e.names || {}, num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+  const thought = [num(g.lap) !== null ? `καλύτερος ${lapFmt(g.lap)}` : '', nm.where ? `έχασε στη ${nm.where}` : '', DB_PH[g.phase] || '', DB_ST[g.steady] || '', Array.isArray(g.kart) && g.kart.length ? `το καρτ: ${g.kart.map(c => DB_KART[c]).filter(Boolean).join(', ')}` : ''].filter(Boolean).join(' · ');
+  const data = [num(a.best) !== null ? `καλύτερος ${lapFmt(a.best)}` : '', nm.data ? `χάνει στη ${nm.data}` : '', DB_PH[a.phase] || '', DB_ST[a.steady] ? `${DB_ST[a.steady]}${num(a.sd) !== null ? ` (±${f3(a.sd)})` : ''}` : '', a.of ? `το βρήκε ${a.hits}/${a.of}` : ''].filter(Boolean).join(' · ');
+  return `<div class="note db kdb-coach"><span class="kind">Πριν από τα νούμερα</span>${thought ? `<span>Νόμιζε: ${esc(thought)}</span>` : ''}${data ? `<span>Τα δεδομένα: ${esc(data)}</span>` : ''}${e.well ? `<span>Πήγε καλά: ${esc(e.well)}</span>` : ''}${e.change ? `<span>Αλλάζει: ${esc(e.change)}</span>` : ''}${e.focus ? `<span>Για το επόμενο: ${esc(e.focus)}</span>` : ''}</div>`;
+}
 function sessHtml(k) {
   const a = k.a, setup = k.setup ? Object.entries({ gear: 'γρανάζια', jet: 'ζιγκλέρ', pc: 'κρύα', ph: 'ζεστή', tyres: 'λάστιχα', air: 'αέρας °' }).filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '';
   const rt = rateOf(k._id);
-  return `<details class="sess"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${a ? `${a.L.length} γύροι` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) ? ' · debrief' : ''}${rt ? ` · βαθμός ${esc(String(rt.rate))}/5` : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
-    ${debriefHtml(k)}
+  return `<details class="sess"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${a ? `${a.L.length} γύροι` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) || dbNew(k) ? ' · debrief' : ''}${rt ? ` · βαθμός ${esc(String(rt.rate))}/5` : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
+    ${debriefHtml(k)}${dbNewHtml(k)}
     ${a ? `<p class="small">Μέσος καθαρών <span class="t">${lapFmt(a.avg)}</span> · σταθερότητα <span class="t">±${f3(a.sd)}</span></p>
     <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}${pinnedLap(k, x) ? ' pin' : ''}">${i + 1}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
     ${verdict(k)}

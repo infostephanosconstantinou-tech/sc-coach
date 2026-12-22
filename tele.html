@@ -189,6 +189,9 @@ input[type="date"]{color-scheme: dark;}
 .sw input:checked + i{background: var(--pit); border-color: var(--pit);}
 .sw input:checked + i::after{transform: translateX(18px); background: var(--pit-ink);}
 .sw input:focus-visible + i{outline: 2px solid var(--pit); outline-offset: 2px;}
+.nudge{display: flex; align-items: center; justify-content: space-between; gap: 14px; border-color: var(--edge2);}
+.nudge h2{margin-bottom: 4px;}
+.nudge p{color: var(--ink2); font-size: 15.5px;}
 .rate{width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--ctl-edge); display: grid; place-items: center; font-size: 17px; color: var(--ink2);}
 .is-login{min-height: 100vh; display: flex;}
 .who{display: grid; gap: 12px;}
@@ -222,6 +225,8 @@ input:focus, textarea:focus, select:focus{border-color: #fff;}
 .count.race b{color: var(--best);}
 .sw input:checked + i{background: var(--good); border-color: var(--good);}
 .sw input:checked + i::after{background: #fff;}
+.ring{display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0; min-width: 0;}
+.ring:disabled{opacity: .5;}
 @keyframes ringdraw{ from { stroke-dashoffset: var(--len); } }
 .block{border-radius: 22px;}
 .code{font-family: var(--f-display); font-weight: 700; color: var(--ink2);}
@@ -851,6 +856,13 @@ html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]){color-s
   background: var(--asphalt); color: var(--ink);}
 html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .tab.on{color: var(--ink);}
 html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .chip[aria-pressed="true"], html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .seg button[aria-pressed="true"]{color: var(--pit-ink);}
+.kdb-nudge{margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--ink2); font-size: 14px;}
+.kdb-kph{margin: 4px 0 8px;}
+.kph .kpl-slot{display: flex; margin-top: 8px;}
+html[data-desk] .wsm-root, .kph .wsm-root{--wsm-surf: var(--ink3);}
+html[data-desk] #kprint{display: none;}
+html[data-desk] #kprint h1{font-size: 18pt; margin: 0 0 2pt;}
+html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom: 1px solid black;}
 .ct{padding-bottom: calc(var(--sab-v, 0px) + 40px);}
 .ct-top .top-row{grid-template-columns: 1fr auto;}
 .ct-home{min-height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; text-decoration: none;}
@@ -4230,6 +4242,7 @@ const WSP = (() => {
     const on = chansOf(P), full = on.length >= MAX_CH;
     P.dom.pop.innerHTML = `<div class="wsp-chs">${keysOf(P).map(k => { const cd = chOf(k), p = on.includes(k); return `<button class="wsp-ch" data-act="wsp-chan" data-k="${esc(k)}" aria-pressed="${p}"${!p && full ? ' disabled' : ''}><b>${esc(cd.label)}</b>${unitOf(cd) ? `<i>${esc(unitOf(cd))}</i>` : ''}</button>`; }).join('')}</div>`
       + (full ? `<p class="wsp-note">${WSP_TXT.chansMax}</p>` : '')
+      + (typeof KMCHUI !== 'undefined' ? KMCHUI.popLink() : '')
       + (P.set && kms() ? KMEASUI.setPop({ chans: on, set: shownSet(P.set), err: P.setErr || null, cols: typeof KPREF !== 'undefined' ? KPREF.cols() : null, colErr: P.colErr || null, colName: P.colErr ? P.colName || '' : '' }) : '');
   }
   function shownSet(set) {
@@ -4496,7 +4509,7 @@ const WSM = (() => {
   const BIG = { w: 620, h: 420, hostW: 760, hostH: 460 };
   const COLS = { ink: '--wsm-ink', dim: '--wsm-dim', bg: '--wsm-bg', gate: '--wsm-gate', acc: '--wsm-acc', flat: '--wsm-flat',
     s0: '--wsm-s0', s1: '--wsm-s1', s2: '--wsm-s2', brk: '--wsm-brk', cst: '--wsm-cst', drv: '--wsm-drv', gain: '--wsm-gain', loss: '--wsm-loss',
-    same: '--wsm-same', slow: '--wsm-slow', edge: '--wsm-edge' };
+    same: '--wsm-same', slow: '--wsm-slow', edge: '--wsm-edge', surf: '--wsm-surf' };
   const BYS = ['spd', 'gx', 'delta', 'corner'];
   const SAME_S = 0.02;
   const SLOW_KMH = 1.5;              // km/h under his usual minimum in that corner = black (KM's «lower minimum» rule)
@@ -4698,11 +4711,31 @@ const WSM = (() => {
         m.ent.push({ lap: l, isRef: l === ref, X, Y, SX: new Float32Array(N), SY: new Float32Array(N), segs: segsOf(P, l), mono: null });
       });
       m.box = { x0, x1, y0, y1, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
+      m.surf = surfOf(P, ref, org, kx, ky, m.ent[0]);
       colour(P, m);
     }
     marksOf(P, m);
     P.model = m; P.gen++;
     P.ms.model = now() - t0;
+  }
+
+  const SURFS = new WeakMap();
+  function surfOf(P, ref, org, kx, ky, e0) {
+    if (typeof KSURF === 'undefined' || !e0 || !(DESK.on || (typeof WNEW !== 'undefined' && WNEW.telNew()))) return null;
+    const s = sessOf(P, ref); if (!s) return null;
+    const lay = P.ctx.layout, len = lay && lay.len > 0 ? lay.len : 0, key = `${ref.key}|${org.lat0}|${org.lon0}|${len}`, c = SURFS.get(s);
+    if (c && c.key === key) return c.v;
+    let v = null;
+    try {
+      const laps = KSURF.clean(KS.lapsOf(s, len)).map(l => {
+        const N = l.N, X = new Float32Array(N), Y = new Float32Array(N);
+        for (let j = 0; j < N; j++) { X[j] = (l.lon[j] - org.lon0) * kx; Y[j] = (l.lat[j] - org.lat0) * ky; }
+        return { X, Y, N };
+      });
+      v = KSURF.build({ X: e0.X, Y: e0.Y }, laps);
+    } catch (err) { console.error(err); v = null; }
+    SURFS.set(s, { key, v });
+    return v;
   }
 
   function colours(P) {
@@ -4864,6 +4897,13 @@ const WSM = (() => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, P.w, P.h);
     g.lineJoin = 'round'; g.lineCap = 'round'; g.setLineDash([]);
     m.ent.forEach(e => { const N = e.lap.N, X = e.X, Y = e.Y, SX = e.SX, SY = e.SY; for (let j = 0; j < N; j++) { SX[j] = T.ox + X[j] * T.s; SY[j] = T.oy - Y[j] * T.s; } });
+    const sf = m.surf;
+    if (sf && sf.n > 3) {
+      const ring = (AX, AY, back) => { for (let q = 0; q < sf.n; q++) { const k = back ? sf.n - 1 - q : q, x = T.ox + AX[k] * T.s, y = T.oy - AY[k] * T.s; if (q) g.lineTo(x, y); else g.moveTo(x, y); } };
+      g.beginPath();
+      if (sf.closed) { ring(sf.LX, sf.LY, false); g.closePath(); ring(sf.RX, sf.RY, true); g.closePath(); } else { ring(sf.LX, sf.LY, false); ring(sf.RX, sf.RY, true); g.closePath(); }
+      g.globalAlpha = 0.28; g.fillStyle = col.css.surf; g.fill('nonzero'); g.globalAlpha = 1;
+    }
     g.lineWidth = THIN_W; g.globalAlpha = 0.8;
     for (let q = m.ent.length - 1; q >= 1; q--) {
       const e = m.ent[q];
@@ -5272,6 +5312,7 @@ const WSM = (() => {
       cur: P.cur ? { x: P.cur.x, pin: P.cur.pin, px: P.curPx ? P.curPx[0] : null, py: P.curPx ? P.curPx[1] : null } : null,
       edit: ed.on, big: !!P.bigCss, dirty: ed.dirty, sel: ed.sel, preset: ed.work ? ed.work.preset : null, msg: ed.msg, bad: ed.bad, hasLayout: !!ed.work, eq: ed.eq,
       draws: { base: P.draws.base, overlay: P.draws.overlay }, ms: { model: P.ms.model, draw: P.ms.draw, cursor: P.ms.cursor },
+      surf: m.surf ? { n: m.surf.n, laps: m.surf.laps, closed: m.surf.closed, w: Math.round(m.surf.W.reduce((a, b) => a + b, 0) / m.surf.n * 10) / 10 } : null,
       view: P.view ? { k: P.view.k, cx: P.view.cx, cy: P.view.cy } : null, scale: P.T ? P.T.s : null, bar: P.bar, w: P.w, h: P.h, len: m.line ? m.line.len : null,
     };
   }
@@ -6397,7 +6438,10 @@ const KREP = (() => {
     const sub = [track, row.vehicle, who, row.stype, KC ? (doc ? KC.label(doc) : KC.TXT.unk) : ''].filter(Boolean).join(' · ');
     put(S.dom.head, `<button class="krep-back" data-act="krep-back" aria-label="${T.backA}" title="${T.backA}">${icon('back')}<span>${T.back}</span></button>`
       + `<div class="krep-what"><h2>${esc(`${longDateL(row.date)} ${String(row.date || '').slice(0, 4)} · ${hhmm(row.time)}`)}</h2><p>${esc(sub)}</p></div>`
-      + `<div class="krep-acts">${doc && typeof KCONDUI !== 'undefined' ? KCONDUI.button(doc._id, 'krep-btn ghost') : ''}${typeof KCSV !== 'undefined' ? `<button class="krep-btn ghost" data-act="krep-csv" title="${esc(KCSV.hint())}" aria-label="${esc(KCSV.hint())}">${esc(KCSV.label())}</button>` : ''}<button class="krep-btn ghost" data-act="krep-best">${T.bestBtn}</button><button class="krep-btn" data-act="krep-ws">${T.ws}</button></div>`);
+      + `<div class="krep-acts">${doc && typeof KCONDUI !== 'undefined' ? KCONDUI.button(doc._id, 'krep-btn ghost') : ''}${typeof KCSV !== 'undefined' ? `<button class="krep-btn ghost" data-act="krep-csv" title="${esc(KCSV.hint())}" aria-label="${esc(KCSV.hint())}">${esc(KCSV.label())}</button>` : ''}<button class="krep-btn ghost" data-act="krep-best">${T.bestBtn}</button>`
+      + `${doc && own !== 'other' && typeof KDEBUI !== 'undefined' ? KDEBUI.headBtn(doc._id, 'krep-btn ghost') : ''}${typeof KPRN !== 'undefined' ? KPRN.button('sess', row.sid, 'krep-btn ghost') : ''}`
+      + `<button class="krep-btn" data-act="krep-ws">${T.ws}</button></div>`
+      + `${doc && own !== 'other' && typeof KDEBUI !== 'undefined' ? KDEBUI.nudge(doc._id) : ''}`);
   }
   function paintNums(v) {
     const d = S.dom, w = !!v.wait, ph = '&nbsp;';
@@ -6562,6 +6606,7 @@ const KREP = (() => {
     TXT: KREP_TXT, PANELS, data, recOf, condRec, lapRows, lapsCsv, reset, summary, cornersOf, oneText, layoutFor, laySig, fallOf,
     get el() { return S.st ? S.st.el : null; },
     ctx() { return S.ctx; },
+    cur() { return S.on && S.sess && S.row ? { sess: S.sess, row: S.row, lay: S.lay || null, v: S.v || null, sid: S.sid } : null; },
     probe() {
       return { on: S.on, view: S.view, sid: S.sid, learnt: S.learnt, layout: !!S.lay, mounts: S.mounts, v: S.v ? JSON.parse(JSON.stringify(S.v)) : null,
         panels: PANELS.reduce((o, id) => { o[id] = !!S.h[id]; return o; }, {}), ms: Object.assign({}, S.ms) };
@@ -6704,6 +6749,24 @@ const KPH = (() => {
       plot: q('.kph-plot'), map: q('.kph-map'), tabs: q('.kph-tabs'), tab: q('.kph-tab'), src: q('.kph-src'), meas: q('.kms-box'), refrow: q('.kms-refrow'), refline: q('.kms-refline') };
     S.el = el;
   }
+  function paintPlay() {
+    const z = S.el ? S.el.querySelector('.kph-zoom') : null; if (!z || !z.parentNode) return;
+    let b = z.parentNode.querySelector(':scope > .kpl-slot');
+    const on = Auth.coach !== true && typeof KPLAYUI !== 'undefined' && typeof KMEAS !== 'undefined' && KMEAS.live() && !!S.ctx;
+    if (!on) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.className = 'kpl-slot'; z.after(b); }
+    if (S.kplEl !== S.el) { S.kplEl = S.el; KPLAYUI.bind('kph', { ref: () => (S.ctx ? S.ctx.ref : null), cur: () => (S.ctx ? S.ctx.cur : null), set: x => cursor(x, true), root: () => S.el }); }
+    const h = KPLAYUI.html('kph'); if (b._html !== h) { b.innerHTML = h; b._html = h; }
+  }
+  function paintDeb() {
+    const one = S.dom ? S.dom.one : null; if (!one || !one.parentNode) return;
+    let b = one.parentNode.querySelector('.kdb-kph');
+    const on = Auth.coach !== true && typeof KDEBUI !== 'undefined' && typeof KMEAS !== 'undefined' && KMEAS.live() && !!S.id;
+    const h = on ? (KDEBUI.nudge(S.id) || (KDEBUI.headBtn(S.id, 'btn ghost small') ? `<p class="kdb-nudge">${KDEBUI.headBtn(S.id, 'btn ghost small')}</p>` : '')) : '';
+    if (!h) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.className = 'kdb-kph'; one.parentNode.insertBefore(b, one.nextSibling); }
+    if (b._html !== h) { b.innerHTML = h; b._html = h; }
+  }
   function put(node, html) { if (node && node._html !== html) { node.innerHTML = html; node._html = html; } }
   function say(text, retry) {
     unmountAll();
@@ -6823,15 +6886,17 @@ const KPH = (() => {
       paintXref();
     }
     if (c.cur && c.ref && c.cur.x > c.ref.len) c.cur = { x: c.ref.len, pin: c.cur.pin };
+    if (list.includes('laps') && Auth.coach !== true && typeof KMCHUI !== 'undefined') KMCHUI.apply(S.laps.concat(c.laps), c.ref);
     if (list.includes('laps') || list.includes('chans')) plotSize();
     if (list.length) tell(list);
-    if (list.includes('laps')) { paintChips(); readPrep(); paintRead(); }
+    if (list.includes('laps')) { paintChips(); readPrep(); paintRead(); paintPlay(); }
     if (list.includes('zoom')) paintZoom();
   }
   function cursor(x, pin) {
     const c = S.ctx; if (!c) return;
     const cur = fin(x) && c.ref ? { x: Math.max(0, Math.min(c.ref.len, x)), pin: !!pin } : null;
     c.cur = cur;
+    if (typeof KPLAYUI !== 'undefined') KPLAYUI.heard('kph', cur);
     Object.keys(S.h).forEach(k => { const h = S.h[k]; if (h && typeof h.cursor === 'function') { try { h.cursor(cur); } catch (e) { console.error(e); } } });
     paintRead();
   }
@@ -6856,12 +6921,13 @@ const KPH = (() => {
       if (r) { shown = [r].concat(got.filter(l => l !== r)); refK = r; zoom = kp.zoom; }
     }
     const coach = Auth.coach === true, gx = !!(ref.ch && ref.ch.gx);
-    const kms = !coach && typeof KMEAS !== 'undefined' && KMEAS.live(), saved = kms ? (KMEAS.pset().ch || []).filter(k => sess.ch && sess.ch[k]) : [];
+    if (!coach && typeof KMCHUI !== 'undefined') KMCHUI.apply(laps, refK);   // gap plan W11a-3: his maths channels, with «Δείξ' τα» (31kmc-kmchui.js)
+    const kms = !coach && typeof KMEAS !== 'undefined' && KMEAS.live(), saved = kms ? (KMEAS.pset().ch || []).filter(k => (sess.ch && sess.ch[k]) || (/^mc[1-8]$/.test(k) && refK.ch && refK.ch[k])) : [];
     S.xref = null; S.xgen++; paintXref();
     S.ctx = DESK.ctx({ sess: [sess], rows: [S.row], laps: shown, ref: refK, layout: line && lay ? lay : null, line, gates, corners, split, zoom, cur: null,
       xmode: 'd', chans: saved.length ? saved : coach && gx ? ['spd', 'gx'] : ['spd', 'rpm'], measHost: S.dom.meas || null, mapBy: (BY_LAST.v === 'corner' && !corners.length ? '' : BY_LAST.v) || (coach && corners.length ? 'corner' : 'spd'), deltaMode: 'pos', compact: false, touch: true, rep: S.rep, gear: S.gear, opts: { incOutIn: false, clean: false, cut: false },
       onSet, cursor, label: k => { const x = S.xref && S.xref.lap.key === k ? S.xref : null; if (x) return `${KPH_TXT.lap}${lapNo(x.lap)} · ${dm(x.doc.date)}`; const l = S.laps.find(q => q.key === k) || laps.find(q => q.key === k); return `${KPH_TXT.lap}${l ? lapNo(l) : ''}`; } });
-    plotSize();
+    plotSize(); paintPlay(); paintDeb();
     const timedN = timed.length, allN = fin(S.v.laps) ? S.v.laps : 0;
     S.dom.fastest.hidden = !(timedN && allN > timedN); put(S.dom.fastest, S.dom.fastest.hidden ? '' : esc(fill(KPH_TXT.fastest, { n: timedN, m: allN })));
     paintChips(); readPrep(); paintRead(); paintZoom();
