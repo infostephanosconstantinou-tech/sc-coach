@@ -740,7 +740,10 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph-tabs{display: flex; flex-wrap: wrap; gap: 6px;}
 .kph-tb{height: 40px; padding: 0 14px; border: 1px solid var(--edge2); border-radius: 19px; color: var(--ink2); font-weight: 600; font-size: 14px; white-space: nowrap;}
 .kph-tb[aria-pressed="true"]{background: var(--ink); border-color: var(--ink); color: var(--pit-ink);}
-.kph-tab{min-width: 0; border: 1px solid var(--edge); border-radius: var(--r-md); background: var(--panel); overflow: hidden;}
+.kph-pans{display: flex; flex-direction: column; gap: 14px; margin-top: 10px;}
+.kph-pan{min-width: 0; scroll-margin-top: 12px; content-visibility: auto; contain-intrinsic-size: auto 360px;}
+.kph-ph{margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink);}
+.kph-pbox{min-width: 0; border: 1px solid var(--edge); border-radius: var(--r-md); background: var(--panel); overflow: hidden;}
 .kph .wsp-root{font-size: 14px;}
 .kph .wsp-head{flex-wrap: wrap; gap: 6px 10px; padding: 6px 8px 4px;}
 .kph .wsp-btn{height: 40px; padding: 0 14px; border-radius: 20px; font-size: 14px;}
@@ -833,6 +836,40 @@ html[data-desk] .gear-pred th:first-child, html[data-desk] .gear-pred td:first-c
 .kcsv-row{display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0;}
 .kcsv-btn{min-height: 44px;}
 .kcsv-row[hidden]{display: none;}
+html[data-desk] .kgg-root, .kph .kgg-root{min-width: 0;}
+html[data-desk] .kgg-scroll, .kph .kgg-scroll{display: flex; flex-direction: column; gap: 8px; padding: 4px 0 12px;}
+html[data-desk] .kgg-chips, html[data-desk] .kgg-chans, .kph .kgg-chips, .kph .kgg-chans{display: flex; flex-wrap: wrap; gap: 5px; min-width: 0;}
+html[data-desk] .kgg-chans, .kph .kgg-chans{padding: 0 12px;}
+html[data-desk] .kgg-gg, .kph .kgg-gg{display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; padding: 0 12px;}
+html[data-desk] .kgg-plot, .kph .kgg-plot{flex: 0 1 340px; min-width: 220px; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 2px;}
+html[data-desk] .kgg-ty, html[data-desk] .kgg-bot, .kph .kgg-ty, .kph .kgg-bot{font-size: 11.5px; font-weight: 600; color: var(--ink2); white-space: nowrap;}
+html[data-desk] .kgg-bot, .kph .kgg-bot{display: flex; justify-content: space-between; gap: 8px; width: 100%;}
+html[data-desk] .kgg-svg, .kph .kgg-svg{flex: 1 1 auto; min-width: 0; width: 100%; aspect-ratio: 1 / 1; background: var(--board2); border: 1px solid var(--edge); border-radius: 10px;}
+html[data-desk] .kgg-ring, .kph .kgg-ring{fill: none; stroke: var(--edge2); stroke-width: 1px; vector-effect: non-scaling-stroke;}
+html[data-desk] .kgg-ax, .kph .kgg-ax{stroke: var(--ink3); stroke-width: 1px; vector-effect: non-scaling-stroke;}
+html[data-desk] .kgg-pts, .kph .kgg-pts{fill: none; stroke: var(--kgg-c, var(--ink)); stroke-width: var(--kgg-w, 0.1); stroke-linecap: round;}
+html[data-desk] .kgg-pts.kgg-under, .kph .kgg-pts.kgg-under{opacity: 0.35;}
+html[data-desk] .kgg-pts.kgg-over, .kph .kgg-pts.kgg-over{opacity: 0.85;}
+html[data-desk] .kgg-side, .kph .kgg-side{flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px;}
+html[data-desk] .kgg-leg, .kph .kgg-leg{margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink2); font-weight: 600;}
+html[data-desk] .kgg-scroll > .kgg-leg, .kph .kgg-scroll > .kgg-leg{padding: 0 12px;}
+html[data-desk] .kgg-peaks, .kph .kgg-peaks{margin: 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums;}
+html[data-desk] .kgg-out, .kph .kgg-out{margin: 0; color: var(--warn); font-weight: 600;}
+html[data-desk] .kgg-side .kgg-note, .kph .kgg-side .kgg-note{position: static; padding: 0;}
+html[data-desk] .kgg-line, .kph .kgg-line{margin: 0; padding: 0 12px; color: var(--ink2); font-variant-numeric: tabular-nums;}
+html[data-desk] .kgg-hist, .kph .kgg-hist{padding: 0 12px;}
+html[data-desk] .kgg-hsvg, .kph .kgg-hsvg{display: block; width: 100%; height: 150px; background: var(--board2); border: 1px solid var(--edge); border-radius: 10px;}
+html[data-desk] .kgg-bar, .kph .kgg-bar{fill: var(--kgg-c, var(--ink));}
+html[data-desk] .kgg-bar.kgg-under, .kph .kgg-bar.kgg-under{opacity: 0.4;}
+html[data-desk] .kgg-hax, .kph .kgg-hax{margin: 2px 0 0; display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--ink2); font-variant-numeric: tabular-nums;}
+html[data-desk] .kgg-t, .kph .kgg-t{min-width: 0;}
+html[data-desk] .kgg-t td, .kph .kgg-t td{font-variant-numeric: tabular-nums;}
+.kph .kgg-chips .wsr-btn, .kph .kgg-chans .wsr-btn{height: 40px;}
+.kph .kgg-plot{flex: 1 1 100%; max-width: none;}
+.kph .kgg-ty, .kph .kgg-bot, .kph .kgg-hax{font-size: 12.5px;}
+html[data-desk] .kgg-root.kgg-gg > .kgg-scroll{container-type: size; width: 100%;}
+html[data-desk] .kgg-root.kgg-gg .kgg-plot{min-width: 160px; max-width: min(420px, max(160px, calc(100cqh - 44px)));}
+html[data-desk] .kgg-root.kgg-gg .kgg-side{flex-basis: 150px;}
 html[data-desk] .kms-box, .kph .kms-box{flex: 0 0 auto; max-height: 40%; overflow: auto; margin: 0 10px 4px; padding: 6px 8px; border: 1px solid var(--edge2); border-radius: var(--r-sm); background: var(--board2); font-size: 12.5px;}
 html[data-desk] .kms-box[hidden], .kph .kms-box[hidden]{display: none;}
 .kph .kms-box{max-height: none; margin: 8px 0 0; padding: 8px 10px; font-size: 14px;}
@@ -1533,6 +1570,8 @@ const T_31x = LANG.live({
   inRaceStudioPick: "Στο Race Studio: διάλεξε το session, Export → CSV, με όλα τα κανάλια. Αν το session υπάρχει ήδη εδώ (ίδια μέρα και ώρα), τα δεδομένα μπαίνουν σε αυτό· αλλιώς γράφεται νέο.",
   noSessionWithData: "Κανένα session με δεδομένα ακόμα.",
   sessionsWithData: "Sessions με δεδομένα",
+  fWho: { mine: "Δικά μου", all: "Όλα", other: "Άλλοι" }, fWhoL: "Ποιανού", fTrack: "Πίστα", fKart: "Όχημα", fYear: "Χρονιά", fAny: "Όλα",
+  fNone: "Κανένα session με αυτά τα φίλτρα.", fOf: "{n} από {all}", fMore: "Δείξε {n} ακόμα", fOther: "άλλος οδηγός",
   n1Lap: "1 γύρος",
   laps: "γύροι",
   waitingForSignal: "περιμένει σήμα",
@@ -1633,6 +1672,8 @@ const T_31x = LANG.live({
   inRaceStudioPick: "In Race Studio: pick the session, Export → CSV, with all channels. If the session already exists here (same day and time), the data goes into it; otherwise a new one is written.",
   noSessionWithData: "No session with data yet.",
   sessionsWithData: "Sessions with data",
+  fWho: { mine: "Mine", all: "All", other: "Others" }, fWhoL: "Whose", fTrack: "Track", fKart: "Kart", fYear: "Year", fAny: "All",
+  fNone: "No session with these filters.", fOf: "{n} of {all}", fMore: "Show {n} more", fOther: "another driver",
   n1Lap: "1 lap",
   laps: "laps",
   waitingForSignal: "waiting for signal",
@@ -1906,7 +1947,7 @@ const TR = (() => {
   }
   return { SC, CH, enc, dec, build, lapsOf, real, bestLap, idxAtFrac, valAt, splits, losses, corners, delta, report, tdSvg, mapSvg, mapPoint, lapsSvg, esc, fx, lapT, secT };
 })();
-const TRS = { cache: {}, busy: {}, err: {}, ui: {} };
+const TRS = { cache: {}, busy: {}, err: {}, ui: {}, f: { who: 'mine', track: '', kart: '', year: '' }, n: 40 };   // f, n: v148, the list's filters and length (per start)
 let deskOn = false;
 const DESK_TXT = LANG.live({
   ws: 'Τηλεμετρία', imp: 'Εισαγωγή', lap: 'Γ', phoneView: 'Προβολή κινητού', deskView: 'Προβολή υπολογιστή',
@@ -6102,6 +6143,241 @@ Object.assign(MOD.act, {
 });
 Object.assign(MOD.expose, { GEARUI });
 
+const KGG = (() => {
+  const GG = {
+    SANE: 3.5,
+    AXIS_MAX: 3.5,
+    AXIS_MIN: 1,
+    AXIS_STEP: 0.5,
+    SPD_MIN: 10,       // km/h: slower samples are not points (as the core's SPD_STILL)
+  };
+  const HIST = {
+    BINS: 20,
+    MAX_BINS: 60,
+    SKIP: ['lat', 'lon', 'd'],
+  };
+  const fin = v => typeof v === 'number' && Number.isFinite(v);
+  const arr = (lap, k) => (lap ? (lap.ch && lap.ch[k]) || lap[k] || null : null);
+
+  function gg(lap) {
+    const gy = arr(lap, 'gy'), gx = arr(lap, 'gx'), sp = arr(lap, 'spd');
+    if (!gy || !gx) return null;
+    const N = Math.min(gy.length, gx.length), xs = new Float32Array(N), ys = new Float32Array(N);
+    let n = 0, out = 0, slow = 0, left = 0, right = 0, brake = 0, accel = 0, comb = 0, max = 0;
+    for (let j = 0; j < N; j++) {
+      const x = gy[j], y = gx[j];
+      if (!fin(x) || !fin(y)) continue;
+      if (sp && j < sp.length && fin(sp[j]) && sp[j] < GG.SPD_MIN) { slow++; continue; }
+      if (Math.abs(x) > GG.SANE || Math.abs(y) > GG.SANE) { out++; continue; }
+      xs[n] = x; ys[n] = y; n++;
+      if (x > left) left = x; if (-x > right) right = -x; if (-y > brake) brake = -y; if (y > accel) accel = y;
+      const c = Math.hypot(x, y); if (c > comb) comb = c;
+      const m = Math.max(Math.abs(x), Math.abs(y)); if (m > max) max = m;
+    }
+    return { x: xs.subarray(0, n), y: ys.subarray(0, n), n, out, slow, peak: { left, right, brake, accel, comb }, max };
+  }
+  function axis() {
+    let m = 0;
+    for (let i = 0; i < arguments.length; i++) { const g = arguments[i]; if (g && g.max > m) m = g.max; }
+    const r = Math.ceil(m / GG.AXIS_STEP - 1e-9) * GG.AXIS_STEP;
+    return Math.min(GG.AXIS_MAX, Math.max(GG.AXIS_MIN, r));
+  }
+  function thin(n, max) {
+    if (!(n > 0)) return [];
+    const k = max > 0 && n > max ? Math.ceil(n / max) : 1, out = [];
+    for (let i = 0; i < n; i += k) out.push(i);
+    return out;
+  }
+
+  function niceStep(raw) {
+    if (!fin(raw) || raw <= 0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    const m = f <= 1 + 1e-9 ? 1 : f <= 2 + 1e-9 ? 2 : f <= 2.5 + 1e-9 ? 2.5 : f <= 5 + 1e-9 ? 5 : 10;
+    return m * p;
+  }
+  function decOf(step) { let d = 0; while (d < 6 && Math.abs(Math.round(step * Math.pow(10, d)) - step * Math.pow(10, d)) > 1e-9) d++; return d; }
+  function hist(laps, key, o) {
+    const opt = o || {}, L = (laps || []).filter(Boolean);
+    let mn = Infinity, mx = -Infinity;
+    L.forEach(l => { const a = arr(l, key); if (!a) return; for (let j = 0; j < a.length; j++) { const v = a[j]; if (!fin(v)) continue; if (v < mn) mn = v; if (v > mx) mx = v; } });
+    if (!(mx >= mn)) return null;
+    let step = opt.step > 0 ? opt.step : niceStep(mx > mn ? (mx - mn) / HIST.BINS : Math.max(Math.abs(mx) / 10, 1));
+    while (Math.floor(mx / step) - Math.floor(mn / step) + 1 > HIST.MAX_BINS) step = niceStep(step * 2 + 1e-12);
+    const dec = decOf(step), b0 = Math.floor(mn / step + 1e-9), b1 = Math.floor(mx / step + 1e-9), nb = b1 - b0 + 1, r = v => +(v).toFixed(dec);
+    const bins = []; for (let b = 0; b < nb; b++) bins.push({ lo: r((b0 + b) * step), hi: r((b0 + b + 1) * step), s: L.map(() => 0), p: L.map(() => 0) });
+    const total = L.map(() => 0), sum = L.map(() => 0), n = L.map(() => 0);
+    L.forEach((l, i) => {
+      const a = arr(l, key), dt = l.hz > 0 ? 1 / l.hz : 0; if (!a || !dt) return;
+      for (let j = 0; j < a.length; j++) {
+        const v = a[j]; if (!fin(v)) continue;
+        const b = Math.min(nb - 1, Math.max(0, Math.floor(v / step + 1e-9) - b0));
+        bins[b].s[i] += dt; total[i] += dt; sum[i] += v; n[i]++;
+      }
+    });
+    bins.forEach(bn => { bn.p = bn.s.map((s, i) => (total[i] > 0 ? s / total[i] : 0)); });
+    return { key, step, dec, bins, total, mean: sum.map((s, i) => (n[i] ? s / n[i] : null)), n };
+  }
+  function channels(laps) {
+    const seen = [];
+    (laps || []).forEach(l => Object.keys((l && l.ch) || {}).forEach(k => { if (!HIST.SKIP.includes(k) && !seen.includes(k) && l.ch[k] && l.ch[k].length) seen.push(k); }));
+    return seen;
+  }
+
+  return { GG, HIST, gg, axis, thin, niceStep, hist, channels };
+})();
+
+Object.assign(MOD.expose, { KGG });
+
+const KGG_TXT = LANG.live({
+  gg: 'g-g', hist: 'Ιστόγραμμα',
+  sel: 'επιλεγμένος', ref: 'αναφορά', pickA: 'Ο γύρος που δείχνεται πάνω από την αναφορά',
+  left: 'αριστερά', right: 'δεξιά', thr: 'γκάζι', brk: 'φρένο',
+  ggA: 'Διάγραμμα g-g: {lap}, {n} σημεία, άξονες ±{r}\u00a0g',
+  peaks: '{lap}: αριστερά {l} · δεξιά {r} · φρένο {b} · γκάζι {a}\u00a0g',
+  out: ['{n} σημείο πάνω από ±{s}\u00a0g δεν μπήκε (θόρυβος του GPS, κράσπεδο ή σβούρα)', '{n} σημεία πάνω από ±{s}\u00a0g δεν μπήκαν (θόρυβος του GPS, κράσπεδο ή σβούρα)'],
+  ggNote: 'Και οι δύο άξονες στην ίδια κλίμακα, ±{r}\u00a0g, ένας κύκλος ανά 1\u00a0g. Αριστερή στροφή αριστερά, γκάζι πάνω, φρένο κάτω· τα δείγματα κάτω από {v}\u00a0{u} δεν μετράνε.',
+  noG: 'Αυτοί οι γύροι δεν έχουν πλευρικά και διαμήκη g.',
+  chanA: 'Κανάλι του ιστογράμματος', band: 'ζώνη', secs: 's', share: '%',
+  mean: '{lap}: μέσος όρος {v}', step: 'ζώνες των {s}',
+  histA: 'Ιστόγραμμα {ch}: χρόνος σε κάθε ζώνη',
+  noCh: 'Αυτοί οι γύροι δεν έχουν κανάλι για ιστόγραμμα.', noLap: 'Διάλεξε έναν γύρο',
+}, {
+  gg: 'g-g', hist: 'Histogram',
+  sel: 'selected', ref: 'reference', pickA: 'The lap drawn over the reference',
+  left: 'left', right: 'right', thr: 'throttle', brk: 'braking',
+  ggA: 'g-g diagram: {lap}, {n} points, axes ±{r}\u00a0g',
+  peaks: '{lap}: left {l} · right {r} · braking {b} · throttle {a}\u00a0g',
+  out: ['{n} point past ±{s}\u00a0g was left out (GPS noise, a kerb or a spin)', '{n} points past ±{s}\u00a0g were left out (GPS noise, a kerb or a spin)'],
+  ggNote: 'Both axes on one scale, ±{r}\u00a0g, one ring per 1\u00a0g. A left-hand corner to the left, throttle up, braking down; samples under {v}\u00a0{u} do not count.',
+  noG: 'These laps have no lateral and longitudinal g.',
+  chanA: 'Channel of the histogram', band: 'band', secs: 's', share: '%',
+  mean: '{lap}: mean {v}', step: 'bands of {s}',
+  histA: 'Histogram of {ch}: time in each band',
+  noCh: 'These laps have no channel for a histogram.', noLap: 'Pick a lap',
+});
+const KGGUI = (() => {
+  const T = KGG_TXT, LS_CH = 'rc-kgg-ch', DRAW_MAX = 1500, PAD = 0.32, BAR_H = 150;
+  const fin = v => typeof v === 'number' && Number.isFinite(v);
+  const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
+  const num = (v, d) => (fin(v) ? LANG.nf({ minimumFractionDigits: d, maximumFractionDigits: d }).format(v) : '—');
+  const UN = typeof KUNIT !== 'undefined' ? KUNIT : null;
+  const chOf = k => { const c = (typeof KS !== 'undefined' && KS.CH[k]) || { label: k, unit: '', dec: 1 }; return UN && !UN.metric() && c.unit && UN.u(k, c.unit) !== c.unit ? { label: c.label, unit: UN.u(k, c.unit), dec: c.dec, note: c.note } : c; };
+  const unitOf = ch => (ch.unit && !String(ch.label).endsWith(' ' + ch.unit) ? ch.unit : '');
+  const nameOf = (c, l) => (typeof c.label === 'function' ? c.label(l.key) : '') || `${l.n}`;
+  const dot = (c, l) => `<i class="wsr-dot wsr-s${Math.max(0, Math.min(7, c.slot(l.key))) + 1}"></i>`;
+  function pair(P) {
+    const c = P.ctx || {}, laps = (c.laps || []).filter(Boolean), ref = c.ref || laps[0] || null;
+    if (!laps.length) return { sel: null, ref: null };
+    if (laps.length === 1) return { sel: laps[0], ref: null };
+    const sel = laps.find(l => l.key === P.sel && l !== ref) || laps.find(l => l !== ref) || laps[0];
+    return { sel, ref: sel === ref ? null : ref };
+  }
+  function chips(P, p) {
+    const c = P.ctx, others = (c.laps || []).filter(l => l !== p.ref);
+    if (others.length < 2) return '';
+    return `<span class="kgg-chips" role="group" aria-label="${esc(T.pickA)}">${others.map(l => `<button class="wsr-btn" data-act="kgg-sel" data-k="${esc(l.key)}" aria-pressed="${l === p.sel}">${dot(c, l)}${esc(nameOf(c, l))}</button>`).join('')}</span>`;
+  }
+  function legend(c, p) {
+    return `<p class="kgg-leg">${p.ref ? `<span>${dot(c, p.ref)}${esc(nameOf(c, p.ref))} · ${esc(T.ref)}</span>` : ''}<span>${dot(c, p.sel)}${esc(nameOf(c, p.sel))}${p.ref ? ` · ${esc(T.sel)}` : ''}</span></p>`;
+  }
+
+  function mGg(P) {
+    const c = P.ctx, p = pair(P);
+    if (!p.sel) return { html: `<p class="wsr-note">${esc(T.noLap)}</p>`, meta: { sel: null } };
+    const gS = KGG.gg(p.sel), gR = p.ref ? KGG.gg(p.ref) : null;
+    if (!gS || !gS.n) return { html: `<div class="wsr-tools">${chips(P, p)}</div><p class="wsr-note">${esc(T.noG)}</p>`, meta: { sel: p.sel.key, ref: p.ref ? p.ref.key : null, n: 0 } };
+    const R = KGG.axis(gS, gR), E = R + PAD, ticks = [];
+    for (let g = 1; g <= R + 1e-9; g++) ticks.push(g);
+    const pts = (g, cls, slot) => {
+      if (!g || !g.n) return '';
+      const d = KGG.thin(g.n, DRAW_MAX).map(i => `M${(-g.x[i]).toFixed(3)} ${(-g.y[i]).toFixed(3)}h0`).join('');
+      return `<path class="kgg-pts ${cls}" style="--kgg-c:var(--desk-l${slot + 1})" d="${d}"/>`;
+    };
+    const sw = (E * 0.018).toFixed(3);
+    const svg = `<svg class="kgg-svg" viewBox="${-E} ${-E} ${2 * E} ${2 * E}" role="img" aria-label="${esc(fill(T.ggA, { lap: nameOf(c, p.sel), n: gS.n, r: num(R, 1) }))}" style="--kgg-w:${sw}">`
+      + ticks.map(g => `<circle class="kgg-ring" cx="0" cy="0" r="${g}"/>`).join('')
+      + `<line class="kgg-ax" x1="${-R}" y1="0" x2="${R}" y2="0"/><line class="kgg-ax" x1="0" y1="${-R}" x2="0" y2="${R}"/>`
+      + pts(gR, 'kgg-under', p.ref ? c.slot(p.ref.key) : 0) + pts(gS, 'kgg-over', c.slot(p.sel.key)) + '</svg>';
+    const plot = `<div class="kgg-plot"><span class="kgg-ty">${esc(T.thr)} ↑</span>${svg}<span class="kgg-bot"><span>← ${esc(T.left)}</span><span>${esc(T.brk)} ↓</span><span>${esc(T.right)} →</span></span></div>`;
+    const pk = (l, g) => (g ? fill(T.peaks, { lap: nameOf(c, l), l: num(g.peak.left, 2), r: num(g.peak.right, 2), b: num(g.peak.brake, 2), a: num(g.peak.accel, 2) }) : '');
+    const out = (gS.out || 0) + (gR ? gR.out || 0 : 0);
+    const lines = [pk(p.sel, gS), p.ref ? pk(p.ref, gR) : ''].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('');
+    const html = `<div class="wsr-tools">${chips(P, p)}</div><div class="wsr-scroll kgg-scroll"><div class="kgg-gg">${plot}<div class="kgg-side">${legend(c, p)}<ul class="kgg-peaks">${lines}</ul>`
+      + `${out ? `<p class="kgg-out">${esc(fill(out === 1 ? T.out[0] : T.out[1], { n: out, s: num(KGG.GG.SANE, 1) }))}</p>` : ''}<p class="wsr-note kgg-note">${esc(fill(T.ggNote, { r: num(R, 1), v: UN ? num(UN.k('spd', KGG.GG.SPD_MIN), 0) : KGG.GG.SPD_MIN, u: UN ? UN.ku('spd') : 'km/h' }))}</p></div></div></div>`;
+    return { html, meta: { sel: p.sel.key, ref: p.ref ? p.ref.key : null, R, n: gS.n, out, sel_g: gS, ref_g: gR, drawn: KGG.thin(gS.n, DRAW_MAX).length } };
+  }
+
+  function shownLaps(laps, key) {
+    if (!UN || UN.metric() || typeof KPREF === 'undefined' || !KPREF.chKind(key)) return laps;
+    return laps.map(l => { const a = l.ch && l.ch[key]; if (!a) return l; const o = Object.create(l); o.ch = Object.assign({}, l.ch); o.ch[key] = UN.arr(key, a); if (key === 'spd' && l.spd) o.spd = o.ch.spd; return o; });
+  }
+  function chanNow(keys) { const v = LS.get(LS_CH); return keys.includes(v) ? v : keys.includes('spd') ? 'spd' : keys[0]; }
+  function mHist(P) {
+    const c = P.ctx, p = pair(P);
+    if (!p.sel) return { html: `<p class="wsr-note">${esc(T.noLap)}</p>`, meta: { sel: null } };
+    const laps = [p.sel].concat(p.ref ? [p.ref] : []), keys = KGG.channels(laps);
+    if (!keys.length) return { html: `<div class="wsr-tools">${chips(P, p)}</div><p class="wsr-note">${esc(T.noCh)}</p>`, meta: { sel: p.sel.key, key: null } };
+    const key = chanNow(keys), ch = chOf(key), u = ch.unit || '', ua = unitOf(ch), H = KGG.hist(shownLaps(laps, key), key);   // W9: the bands in this device's units
+    const cc = `<span class="kgg-chans" role="group" aria-label="${esc(T.chanA)}">${keys.map(k => `<button class="wsr-btn" data-act="kgg-ch" data-k="${esc(k)}" aria-pressed="${k === key}">${esc(chOf(k).label)}</button>`).join('')}</span>`;
+    if (!H) return { html: `<div class="wsr-tools">${chips(P, p)}</div>${cc}<p class="wsr-note">${esc(T.noCh)}</p>`, meta: { sel: p.sel.key, key, bins: [] } };
+    const dec = Math.min(4, Math.max(H.dec, 0)), band = b => `${num(b.lo, dec)}–${num(b.hi, dec)}`;
+    const peak = H.bins.reduce((m, b) => Math.max(m, ...b.p), 0) || 1, n = H.bins.length, W = 100 / n;
+    const bars = H.bins.map((b, i) => laps.map((l, j) => {
+      const h = b.p[j] / peak * BAR_H, w = W / laps.length;
+      return `<rect class="kgg-bar ${j ? 'kgg-under' : 'kgg-over'}" style="--kgg-c:var(--desk-l${c.slot(l.key) + 1})" x="${(i * W + j * w + w * 0.08).toFixed(3)}" y="${(BAR_H - h).toFixed(2)}" width="${(w * 0.84).toFixed(3)}" height="${h.toFixed(2)}"><title>${esc(`${nameOf(c, l)} · ${band(b)}${u ? '\u00a0' + u : ''} · ${num(b.s[j], 1)} s · ${num(b.p[j] * 100, 1)}%`)}</title></rect>`;
+    }).join('')).join('');
+    const svg = `<svg class="kgg-hsvg" viewBox="0 0 100 ${BAR_H}" preserveAspectRatio="none" role="img" aria-label="${esc(fill(T.histA, { ch: ch.label }))}">${bars}</svg>`
+      + `<p class="kgg-hax"><span>${esc(num(H.bins[0].lo, dec))}</span><span>${esc(ch.label)}${ua ? ` (${esc(ua)})` : ''}</span><span>${esc(num(H.bins[n - 1].hi, dec))}</span></p>`;
+    const head = [`${T.band}${u ? ` (${u})` : ''}`].concat(...laps.map(l => [`${nameOf(c, l)} ${T.secs}`, `${nameOf(c, l)} ${T.share}`]));
+    const rows = H.bins.map(b => [band(b)].concat(...laps.map((l, j) => [num(b.s[j], 1), `${num(b.p[j] * 100, 1)}%`])));
+    const table = `<table class="wsr-t kgg-t"><thead><tr>${head.map((h, i) => `<th>${i ? `${dot(c, laps[(i - 1) >> 1])}` : ''}${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const mean = laps.map((l, j) => fill(T.mean, { lap: nameOf(c, l), v: `${num(H.mean[j], ch.dec + 1)}${u ? '\u00a0' + u : ''}` })).join(' · ');
+    const line = `${mean} · ${fill(T.step, { s: `${num(H.step, dec)}${u ? '\u00a0' + u : ''}` })}`;
+    const html = `<div class="wsr-tools">${chips(P, p)}</div><div class="wsr-scroll kgg-scroll">${cc}${legend(c, p)}<p class="wsr-line kgg-line">${esc(line)}</p><div class="kgg-hist">${svg}</div>${table}</div>`;
+    return { html, meta: { sel: p.sel.key, ref: p.ref ? p.ref.key : null, key, unit: u, step: H.step, bins: H.bins.map(b => ({ lo: b.lo, hi: b.hi, s: b.s.slice(), p: b.p.slice() })), mean: H.mean.slice(), total: H.total.slice(), head, rows } };
+  }
+
+  const MAKE = { gg: mGg, chist: mHist };
+  function sigOf(P) {
+    const c = P.ctx || {};
+    return [P.kind, LANG.code, (c.laps || []).map(l => l && l.key).join(','), c.ref ? c.ref.key : '', P.sel || '', P.kind === 'chist' ? LS.get(LS_CH) || '' : '', UN ? UN.sig() : ''].join('|');
+  }
+  function paint(P, force) {
+    const sig = sigOf(P); if (!force && sig === P.sig) return;
+    const t0 = performance.now(), sc = P.root.querySelector('.wsr-scroll'), y = sc ? sc.scrollTop : 0;
+    P.sig = sig; P.model = MAKE[P.kind](P);
+    P.root.innerHTML = P.model.html;
+    const s2 = P.root.querySelector('.wsr-scroll'); if (s2) s2.scrollTop = y;
+    P.draws++; P.ms = performance.now() - t0;
+  }
+  function mount(kind, host, ctx) {
+    const root = document.createElement('div'); root.className = `wsr-root kgg-root kgg-${kind}`; root.dataset.kgg = kind;
+    const P = { kind, host, ctx, root, sel: null, sig: null, model: null, draws: 0, ms: 0 };
+    root._kgg = P; host.appendChild(root);
+    paint(P);
+    P.onKp = () => { if (root._kgg) paint(P); };   // gap plan W9: this device's units changed (the sig holds them)
+    DESK.bus.on('kplot', P.onKp);
+    return { update(c) { if (c) P.ctx = c; paint(P); }, cursor() {}, destroy() { DESK.bus.off('kplot', P.onKp); root._kgg = null; root.remove(); }, _p: P };
+  }
+  const ofEl = el => { const r = el && el.closest ? el.closest('.kgg-root') : null; return (r && r._kgg) || null; };
+  function probe(h) { const P = h && h._p; return P && P.model ? { kind: P.kind, meta: P.model.meta, draws: P.draws, ms: P.ms, text: P.root.innerText } : null; }
+  function pickLap(el) { const P = ofEl(el); if (!P) return; P.sel = el.dataset.k || null; paint(P); }
+  function pickCh(el) {
+    const P = ofEl(el), k = el.dataset.k; if (!P || !k || !/^[\w.]{1,24}$/.test(k)) return;
+    LS.set(LS_CH, k);
+    document.querySelectorAll('.kgg-root.kgg-chist').forEach(r => { if (r._kgg) paint(r._kgg); });
+  }
+  return { TXT: KGG_TXT, mount, probe, ofEl, pickLap, pickCh, LS_CH };
+})();
+
+DESK.panel('gg', { get title() { return KGGUI.TXT.gg; }, mount: (host, ctx) => KGGUI.mount('gg', host, ctx) });
+DESK.panel('chist', { get title() { return KGGUI.TXT.hist; }, mount: (host, ctx) => KGGUI.mount('chist', host, ctx) });
+Object.assign(MOD.act, {
+  'kgg-sel'(el) { if (!DESK.ok(el)) return; KGGUI.pickLap(el); },
+  'kgg-ch'(el) { if (!DESK.ok(el)) return; KGGUI.pickCh(el); },
+});
+Object.assign(MOD.expose, { KGGUI });
+
 const KREP = (() => {
   const KREP_TXT = LANG.live({
     title: 'Αναφορά session',
@@ -6651,7 +6927,7 @@ const KPH = (() => {
     cached: 'From the phone\'s memory',
   });
   const PANELS = ['sectors', 'corners', 'hist', 'gear', 'laps', 'channels', 'vals'];
-  const panelsNow = () => PANELS.concat(w3() && DESK.panels.gg && DESK.panels.chist ? ['gg', 'chist'] : []);
+  const panelsNow = () => PANELS.concat((w3() || Auth.coach === true) && DESK.panels.gg && DESK.panels.chist ? ['gg', 'chist'] : []);
   const READ = [['spd', 0], ['rpm', 0]];
   const STRIP_H = 104, PLOT_CHROME = 82;
   const DB = 'sc-ktrace', DB_STORE = 't', KPH_KEEP = 40, NET_MS = 20000, KPH_COACH_DB = 'sc-coach-ktrace';
@@ -6749,11 +7025,11 @@ const KPH = (() => {
       + `<button class="kph-zb" data-act="kph-zoom" data-v="in" aria-label="${KPH_TXT.zinA}" title="${KPH_TXT.zinA}">${KPH_TXT.zin}</button><button class="kph-zb kph-zall" data-act="kph-zoom" data-v="all">${KPH_TXT.all}</button></div>`
       + `<div class="kph-plot"></div>${typeof KMEASUI !== 'undefined' ? '<div class="kms-box" hidden></div>' : ''}<p class="kph-hint">${KPH_TXT.dragHint}</p></section>`
       + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.mapH}</h3><div class="kph-map"></div><p class="kph-hint">${KPH_TXT.mapHint}</p></section>`
-      + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.more}</h3><nav class="kph-tabs" aria-label="${KPH_TXT.moreA}"></nav><div class="kph-tab"></div><p class="kph-hint">${KPH_TXT.moreHint}</p></section>`
+      + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.more}</h3><nav class="kph-tabs" aria-label="${KPH_TXT.moreA}"></nav><p class="kph-hint">${KPH_TXT.moreHint}</p><div class="kph-pans"></div></section>`
       + '<p class="kph-src" hidden></p></div>';
     const q = s => el.querySelector(s);
     S.dom = { msg: q('.kph-msg'), body: q('.kph-body'), nums: q('.kph-nums'), one: q('.kph-one'), notes: q('.kph-notes'), chips: q('.kph-chips'), fastest: q('.kph-fastest'), read: q('.kph-read'),
-      plot: q('.kph-plot'), map: q('.kph-map'), tabs: q('.kph-tabs'), tab: q('.kph-tab'), src: q('.kph-src'), meas: q('.kms-box'), refrow: q('.kms-refrow'), refline: q('.kms-refline') };
+      plot: q('.kph-plot'), map: q('.kph-map'), tabs: q('.kph-tabs'), pans: q('.kph-pans'), tab: null, src: q('.kph-src'), meas: q('.kms-box'), refrow: q('.kms-refrow'), refline: q('.kms-refline') };
     S.el = el;
   }
   function paintPlay() {
@@ -6870,7 +7146,7 @@ const KPH = (() => {
   function unmountAll() {
     Object.keys(S.h).forEach(k => { const h = S.h[k]; if (h && typeof h.destroy === 'function') { try { h.destroy(); } catch (e) { console.error(e); } } });
     S.h = {}; S.ctx = null;
-    if (S.dom) { ['plot', 'map', 'tab'].forEach(k => { S.dom[k].innerHTML = ''; }); }
+    if (S.dom) { ['plot', 'map', 'pans'].forEach(k => { S.dom[k].innerHTML = ''; }); S.dom.tab = null; }
   }
   const WHAT = { laps: 'laps', ref: 'laps', opts: 'opts', zoom: 'zoom', chans: 'chans', xmode: 'mode', mapBy: 'mode', deltaMode: 'mode', layout: 'layout', corners: 'layout', gates: 'layout' };
   function tell(list, skip) {
@@ -6904,7 +7180,11 @@ const KPH = (() => {
     const cur = fin(x) && c.ref ? { x: Math.max(0, Math.min(c.ref.len, x)), pin: !!pin } : null;
     c.cur = cur;
     if (typeof KPLAYUI !== 'undefined') KPLAYUI.heard('kph', cur);
-    Object.keys(S.h).forEach(k => { const h = S.h[k]; if (h && typeof h.cursor === 'function') { try { h.cursor(cur); } catch (e) { console.error(e); } } });
+    Object.keys(S.h).forEach(k => {
+      const h = S.h[k]; if (!h || typeof h.cursor !== 'function') return;
+      if (k !== 'plot' && k !== 'map' && S.pvis && !S.pvis.has(k === 'tab' ? S.tab : k.slice(2))) { S.pstale.add(k === 'tab' ? S.tab : k.slice(2)); return; }
+      try { h.cursor(cur); } catch (e) { console.error(e); }
+    });
     paintRead();
   }
   function plotSize() {
@@ -6939,7 +7219,7 @@ const KPH = (() => {
     S.dom.fastest.hidden = !(timedN && allN > timedN); put(S.dom.fastest, S.dom.fastest.hidden ? '' : esc(fill(KPH_TXT.fastest, { n: timedN, m: allN })));
     paintChips(); readPrep(); paintRead(); paintZoom();
     mountOne('plot', 'plot', S.dom.plot); mountOne('map', 'map', S.dom.map);
-    paintTabs(); mountOne('tab', S.tab, S.dom.tab);
+    mountPans(); paintTabs();
   }
   function mountOne(slot, id, host) {
     const old = S.h[slot]; if (old && typeof old.destroy === 'function') { try { old.destroy(); } catch (e) { console.error(e); } }
@@ -6947,11 +7227,48 @@ const KPH = (() => {
     const h = DESK.mount(id, host, S.ctx);
     if (h) S.h[slot] = h; else { delete S.h[slot]; host.innerHTML = `<p class="muted">${esc(T().notYet || '')}</p>`; }
   }
+  function mountPans() {
+    const ids = panelsNow(), ti = id => (DESK.panels[id] && DESK.panels[id].title) || id;
+    if (!ids.includes(S.tab)) S.tab = 'sectors';
+    Object.keys(S.h).forEach(k => { if (k === 'tab' || k.startsWith('p:')) { const h = S.h[k]; if (h && typeof h.destroy === 'function') { try { h.destroy(); } catch (e) { console.error(e); } } delete S.h[k]; } });
+    if (S.pio) S.pio.disconnect();
+    S.pvis = typeof IntersectionObserver === 'function' ? new Set() : null; S.pstale = new Set();
+    S.dom.pans.innerHTML = ids.map(id => `<section class="kph-pan" data-p="${id}"><h4 class="kph-ph">${esc(ti(id))}</h4><div class="kph-pbox"></div>${id === 'gear' ? `<p class="kph-hint"${S.gear ? ' hidden' : ''}>${KPH_TXT.moreHint}</p>` : ''}</section>`).join('');
+    ids.forEach(id => {
+      const host = S.dom.pans.querySelector(`.kph-pan[data-p="${id}"] .kph-pbox`), slot = id === S.tab ? 'tab' : `p:${id}`;
+      mountOne(slot, id, host);
+    });
+    if (S.pvis) {
+      S.pio = new IntersectionObserver(es => es.forEach(e => {
+        const id = e.target.dataset.p; if (!e.isIntersecting) { S.pvis.delete(id); return; }
+        S.pvis.add(id);
+        if (S.pstale.delete(id) && S.ctx) { const h = S.h[id === S.tab ? 'tab' : `p:${id}`]; if (h && typeof h.cursor === 'function') { try { h.cursor(S.ctx.cur); } catch (er) { console.error(er); } } }
+      }), { rootMargin: '200px 0px' });
+      S.dom.pans.querySelectorAll('.kph-pan').forEach(el => S.pio.observe(el));
+    }
+    markTab();
+  }
+  function markTab() {
+    const box = id => S.dom.pans.querySelector(`.kph-pan[data-p="${id}"] .kph-pbox`);
+    S.dom.pans.querySelectorAll('.kph-pbox.kph-tab').forEach(b => b.classList.remove('kph-tab'));
+    const b = box(S.tab); if (b) b.classList.add('kph-tab');
+    S.dom.tab = b || null;
+  }
+  function jumpTab(id) {
+    if (S.tab !== id) {
+      const cur = S.h.tab, next = S.h[`p:${id}`];
+      if (cur) S.h[`p:${S.tab}`] = cur; else delete S.h[`p:${S.tab}`];
+      if (next) S.h.tab = next; else delete S.h.tab;
+      delete S.h[`p:${id}`];
+      S.tab = id; markTab(); paintTabs();
+    }
+    const pan = S.dom.pans.querySelector(`.kph-pan[data-p="${id}"]`);
+    if (pan && typeof pan.scrollIntoView === 'function') pan.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }
   function paintTabs() {
     const ti = id => (DESK.panels[id] && DESK.panels[id].title) || id;
     if (!panelsNow().includes(S.tab)) S.tab = 'sectors';
     put(S.dom.tabs, panelsNow().map(id => `<button class="kph-tb" data-act="kph-tab" data-v="${id}" aria-pressed="${S.tab === id}">${esc(ti(id))}</button>`).join(''));
-    const hint = S.dom.tab && S.dom.tab.nextElementSibling; if (hint) hint.hidden = S.tab === 'gear' && !!S.gear;
   }
   function paintChips() {
     const c = S.ctx; if (!c) return;
@@ -7098,7 +7415,7 @@ const KPH = (() => {
     'kph-lap'(el) { if (!DESK.ok(el)) return; tapLap(el.dataset.k); nat.haptic('tick'); },
     'kph-tab'(el) {
       if (!DESK.ok(el) || !S.ctx || !panelsNow().includes(el.dataset.v)) return;
-      if (S.tab !== el.dataset.v) { S.tab = el.dataset.v; paintTabs(); mountOne('tab', S.tab, S.dom.tab); }
+      jumpTab(el.dataset.v);
     },
     'kph-zoom'(el) {
       if (!DESK.ok(el) || !S.ctx || !S.h.plot) return;
@@ -7137,7 +7454,7 @@ const CT_TXT = LANG.live({
   none: 'Δεν υπάρχουν ακόμα sessions με τηλεμετρία.', noneSub: 'Τηλεμετρία έχουν τα sessions που πέρασε ο υπολογιστής του Στέφανου από τα αρχεία του MyChron.',
   count: '{n} sessions με τηλεμετρία', count1: '1 session με τηλεμετρία', more: 'Παλαιότερα', pick: 'Διάλεξε ένα session από αριστερά.',
   laps: 'γύροι', lap1: 'γύρος', readOnly: 'Μόνο για ανάγνωση: εδώ δεν αλλάζει τίποτα.',
-  whoF: { mine: 'Του Στέφανου', all: 'Όλα', other: 'Άλλοι οδηγοί' }, whoL: 'Ποιανού', other: 'Άλλος οδηγός', track: 'Πίστα', year: 'Χρονιά', any: 'Όλες',
+  whoF: { mine: 'Του Στέφανου', all: 'Όλα', other: 'Άλλοι οδηγοί' }, whoL: 'Ποιανού', other: 'Άλλος οδηγός', track: 'Πίστα', kart: 'Όχημα', year: 'Χρονιά', any: 'Όλες',
   noneF: 'Κανένα session με αυτά τα φίλτρα.', countOf: '{n} από {all}',
 }, {
   title: 'Telemetry', who: 'Stefanos · Karting', backA: "Back to the coach's page",
@@ -7148,7 +7465,7 @@ const CT_TXT = LANG.live({
   none: 'No sessions with telemetry yet.', noneSub: "Telemetry comes with the sessions Stefanos' computer read from the MyChron files.",
   count: '{n} sessions with telemetry', count1: '1 session with telemetry', more: 'Older', pick: 'Pick a session on the left.',
   laps: 'laps', lap1: 'lap', readOnly: 'Read only: nothing changes here.',
-  whoF: { mine: "Stefanos'", all: 'All', other: 'Other drivers' }, whoL: 'Whose', other: 'Another driver', track: 'Track', year: 'Year', any: 'All',
+  whoF: { mine: "Stefanos'", all: 'All', other: 'Other drivers' }, whoL: 'Whose', other: 'Another driver', track: 'Track', kart: 'Kart', year: 'Year', any: 'All',
   noneF: 'No session with these filters.', countOf: '{n} of {all}',
 });
 const CT_MOUSE = LANG.live({
@@ -7167,7 +7484,7 @@ function ctHints() {
   set('.kph-plotsec > .kph-hint', CT_MOUSE.drag); set('.kph-map + .kph-hint', CT_MOUSE.map); set('.kph-rnone', CT_MOUSE.none);
 }
 const CT_WIDE = 1024, CT_PAGE = 30;
-const CT = { busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, cachedAt: '', f: { who: 'all', track: '', year: '' } };
+const CT = { busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, cachedAt: '', f: { who: 'all', track: '', kart: '', year: '' } };
 const ctFill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
 const ctWide = () => innerWidth >= CT_WIDE;
 const ctHome = () => location.pathname.replace(/[^/]*$/, '');
@@ -7187,14 +7504,14 @@ const ctYear = k => String(k.date || '').slice(0, 4);
 const ctTrack = k => String(k.track || '');
 function ctFiltered(all) {
   const f = CT.f;
-  return all.filter(k => (f.who === 'all' || (f.who === 'other') === !!k.rival) && (!f.track || ctTrack(k) === f.track) && (!f.year || ctYear(k) === f.year));
+  return all.filter(k => (f.who === 'all' || (f.who === 'other') === !!k.rival) && (!f.track || ctTrack(k) === f.track) && (!f.kart || String(k.kart || '') === f.kart) && (!f.year || ctYear(k) === f.year));
 }
 function ctFilters(all) {
   const f = CT.f, uniq = a => Array.from(new Set(a.filter(Boolean))).sort();
-  const tracks = uniq(all.map(ctTrack)), years = uniq(all.map(ctYear)).reverse();
+  const tracks = uniq(all.map(ctTrack)), karts = uniq(all.map(k => String(k.kart || ''))), years = uniq(all.map(ctYear)).reverse();
   const chips = ['mine', 'all', 'other'].map(w => `<button class="ct-chip" data-act="ct-who" data-v="${w}" aria-pressed="${f.who === w}">${esc(CT_TXT.whoF[w])}</button>`).join('');
-  const sel = (k, label, opts) => `<label class="ct-sel"><span>${esc(label)}</span><select data-ct="${k}"><option value="">${esc(CT_TXT.any)}</option>${opts.map(o => `<option value="${esc(o)}"${f[k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
-  return `<div class="ct-filters"><div class="ct-chips" role="group" aria-label="${esc(CT_TXT.whoL)}">${chips}</div>${tracks.length > 1 ? sel('track', CT_TXT.track, tracks) : ''}${years.length > 1 ? sel('year', CT_TXT.year, years) : ''}</div>`;
+  const sel = (k, label, opts, name) => `<label class="ct-sel"><span>${esc(label)}</span><select data-ct="${k}"><option value="">${esc(CT_TXT.any)}</option>${opts.map(o => `<option value="${esc(o)}"${f[k] === o ? ' selected' : ''}>${esc(name ? name(o) || o : o)}</option>`).join('')}</select></label>`;
+  return `<div class="ct-filters"><div class="ct-chips" role="group" aria-label="${esc(CT_TXT.whoL)}">${chips}</div>${tracks.length > 1 ? sel('track', CT_TXT.track, tracks) : ''}${karts.length > 1 ? sel('kart', CT_TXT.kart, karts, ctKart) : ''}${years.length > 1 ? sel('year', CT_TXT.year, years) : ''}</div>`;
 }
 function ctKart(id) { const ks = ((Store.get('settings', 'kart') || {}).karts) || {}, k = ks[id]; return k && typeof k === 'object' ? String(k.name || k.engine || '') : ''; }
 function ctList(cur) {
@@ -7213,7 +7530,8 @@ function ctList(cur) {
   const head = `<p class="ct-count">${all.length === every.length ? cnt : ctFill(CT_TXT.countOf, { n: fL0(all.length), all: cnt })} <button class="linkbtn ct-ref" data-act="ct-refresh"${CT.busy ? ' disabled' : ''}>${CT.busy ? CT_TXT.load : CT_TXT.refresh}</button></p>`;
   const note = CT.err || (CT.cachedAt ? ctFill(CT_TXT.fromCache, { when: ctWhen(CT.cachedAt) }) : '');
   return `${head}${note ? `<p class="hint ct-err">${esc(note)}</p>` : ''}${ctFilters(every)}${all.length ? '' : `<p class="hint">${CT_TXT.noneF}</p>`}<nav class="ct-list" aria-label="Sessions">${rows}</nav>`
-    + (all.length > L.length ? `<button class="btn ghost ct-more" data-act="ct-more">${CT_TXT.more}</button>` : '') + `<p class="hint">${CT_TXT.readOnly}</p>`;
+    + (all.length > L.length ? `<button class="btn ghost ct-more" data-act="ct-more">${CT_TXT.more}</button>` : '') + `<p class="hint">${CT_TXT.readOnly}</p>`
+    + langSwitch('ct-lang');
 }
 function ctSignin() {
   return `<section class="block ct-signin"><h2>${CT_TXT.signin}</h2><p class="hint">${CT_TXT.signinSub}</p><a class="btn" href="${esc(ctHome())}">${CT_TXT.signinBtn}</a></section>`;
