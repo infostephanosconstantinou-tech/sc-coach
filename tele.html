@@ -881,6 +881,13 @@ html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom:
 .ct-what small, .ct-best small{font-size: 13px; color: var(--ink2);}
 .ct-best{display: flex; flex-direction: column; align-items: flex-end;}
 .ct-best b{font-family: var(--f-display); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums;}
+.ct-filters{display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px;}
+.ct-chips{display: inline-flex; flex-wrap: wrap; gap: 6px;}
+.ct-chip{min-height: 40px; padding: 0 14px; border: 1px solid var(--edge2); border-radius: 20px; background: none; color: var(--ink2); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap;}
+.ct-chip[aria-pressed="true"]{color: var(--ink); border-color: var(--pit); background: var(--board2);}
+.ct-sel{display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink2);}
+.ct-sel select{min-height: 40px; max-width: 180px;}
+.ct-other .ct-what small{font-style: italic;}
 .ct-more{margin: 14px 0 0; width: 100%;}
 .ct-signin{margin-top: 8vh; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;}
 .ct-signin h2{font-size: 20px;}
@@ -6662,7 +6669,7 @@ const KPH = (() => {
   const tm = v => (fin(v) ? lapFmt(Math.round(v * 1000) / 1000) : '—');
   const sec3 = v => (fin(v) ? (Math.round(v * 1000) / 1000).toFixed(3) : '—');
   const lapNo = l => (l.no !== undefined ? l.no : l.n);
-  const docOf = id => (typeof kartList === 'function' ? kartList().find(k => k._id === id) || null : null);
+  const docOf = id => (typeof kartList === 'function' ? kartList().find(k => k._id === id) || (typeof kartRivals === 'function' ? kartRivals().find(k => k._id === id) : null) || null : null);
 
   function wants(id) {
     if (!DESK.reader() || DESK.on || !id) return false;
@@ -7130,6 +7137,8 @@ const CT_TXT = LANG.live({
   none: 'Δεν υπάρχουν ακόμα sessions με τηλεμετρία.', noneSub: 'Τηλεμετρία έχουν τα sessions που πέρασε ο υπολογιστής του Στέφανου από τα αρχεία του MyChron.',
   count: '{n} sessions με τηλεμετρία', count1: '1 session με τηλεμετρία', more: 'Παλαιότερα', pick: 'Διάλεξε ένα session από αριστερά.',
   laps: 'γύροι', lap1: 'γύρος', readOnly: 'Μόνο για ανάγνωση: εδώ δεν αλλάζει τίποτα.',
+  whoF: { mine: 'Του Στέφανου', all: 'Όλα', other: 'Άλλοι οδηγοί' }, whoL: 'Ποιανού', other: 'Άλλος οδηγός', track: 'Πίστα', year: 'Χρονιά', any: 'Όλες',
+  noneF: 'Κανένα session με αυτά τα φίλτρα.', countOf: '{n} από {all}',
 }, {
   title: 'Telemetry', who: 'Stefanos · Karting', backA: "Back to the coach's page",
   load: 'Loading the sessions…', refresh: 'Refresh',
@@ -7139,6 +7148,8 @@ const CT_TXT = LANG.live({
   none: 'No sessions with telemetry yet.', noneSub: "Telemetry comes with the sessions Stefanos' computer read from the MyChron files.",
   count: '{n} sessions with telemetry', count1: '1 session with telemetry', more: 'Older', pick: 'Pick a session on the left.',
   laps: 'laps', lap1: 'lap', readOnly: 'Read only: nothing changes here.',
+  whoF: { mine: "Stefanos'", all: 'All', other: 'Other drivers' }, whoL: 'Whose', other: 'Another driver', track: 'Track', year: 'Year', any: 'All',
+  noneF: 'No session with these filters.', countOf: '{n} of {all}',
 });
 const CT_MOUSE = LANG.live({
   drag: 'Πέρνα το ποντίκι πάνω από το γράφημα: ο δείκτης κινεί την τελεία στον χάρτη. Κλικ ή σύρσιμο τον κρατά εκεί. Στη «Διαφορά», + είναι πιο αργά από τον γύρο αναφοράς.',
@@ -7156,7 +7167,7 @@ function ctHints() {
   set('.kph-plotsec > .kph-hint', CT_MOUSE.drag); set('.kph-map + .kph-hint', CT_MOUSE.map); set('.kph-rnone', CT_MOUSE.none);
 }
 const CT_WIDE = 1024, CT_PAGE = 30;
-const CT = { busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, cachedAt: '' };
+const CT = { busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, cachedAt: '', f: { who: 'all', track: '', year: '' } };
 const ctFill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
 const ctWide = () => innerWidth >= CT_WIDE;
 const ctHome = () => location.pathname.replace(/[^/]*$/, '');
@@ -7167,23 +7178,41 @@ function kartHead(active, sub) {
   return `<header class="top ct-top"><div class="top-row"><div class="top-mid left"><h1 class="dtitle">${CT_TXT.title}</h1><p class="dsub">${esc(sub || CT_TXT.who)}</p></div>`
     + `<a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a></div></header>`;
 }
-function ctSessions() { return kartList().filter(k => k && k.fx && typeof k.fx === 'object' && k.fx.sid && k.trace && typeof k.trace === 'object'); }
+const ctUp = k => k && k.fx && typeof k.fx === 'object' && k.fx.sid && k.trace && typeof k.trace === 'object';
+function ctSessions() {
+  const t = k => `${k.date || ''} ${k.time || ''}`;
+  return kartList().filter(ctUp).concat((typeof kartRivals === 'function' ? kartRivals() : []).filter(ctUp)).sort((a, b) => (t(a) < t(b) ? 1 : t(a) > t(b) ? -1 : 0));
+}
+const ctYear = k => String(k.date || '').slice(0, 4);
+const ctTrack = k => String(k.track || '');
+function ctFiltered(all) {
+  const f = CT.f;
+  return all.filter(k => (f.who === 'all' || (f.who === 'other') === !!k.rival) && (!f.track || ctTrack(k) === f.track) && (!f.year || ctYear(k) === f.year));
+}
+function ctFilters(all) {
+  const f = CT.f, uniq = a => Array.from(new Set(a.filter(Boolean))).sort();
+  const tracks = uniq(all.map(ctTrack)), years = uniq(all.map(ctYear)).reverse();
+  const chips = ['mine', 'all', 'other'].map(w => `<button class="ct-chip" data-act="ct-who" data-v="${w}" aria-pressed="${f.who === w}">${esc(CT_TXT.whoF[w])}</button>`).join('');
+  const sel = (k, label, opts) => `<label class="ct-sel"><span>${esc(label)}</span><select data-ct="${k}"><option value="">${esc(CT_TXT.any)}</option>${opts.map(o => `<option value="${esc(o)}"${f[k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+  return `<div class="ct-filters"><div class="ct-chips" role="group" aria-label="${esc(CT_TXT.whoL)}">${chips}</div>${tracks.length > 1 ? sel('track', CT_TXT.track, tracks) : ''}${years.length > 1 ? sel('year', CT_TXT.year, years) : ''}</div>`;
+}
 function ctKart(id) { const ks = ((Store.get('settings', 'kart') || {}).karts) || {}, k = ks[id]; return k && typeof k === 'object' ? String(k.name || k.engine || '') : ''; }
 function ctList(cur) {
   if (!CT.loaded) return `<section class="block"><p class="muted">${esc(CT.err || CT_TXT.load)}</p>${CT.err ? `<button class="btn" data-act="ct-refresh">${CT_TXT.refresh}</button>` : ''}</section>`;
-  const all = ctSessions();
-  if (!all.length) return `<section class="block"><p>${CT_TXT.none}</p><p class="hint">${CT_TXT.noneSub}</p></section>`;
-  const L = all.slice(0, CT.shown), days = [];
+  const every = ctSessions();
+  if (!every.length) return `<section class="block"><p>${CT_TXT.none}</p><p class="hint">${CT_TXT.noneSub}</p></section>`;
+  const all = ctFiltered(every), L = all.slice(0, CT.shown), days = [];
   L.forEach(k => { const d = days[days.length - 1]; if (d && d.date === k.date) d.L.push(k); else days.push({ date: k.date, L: [k] }); });
   const rows = days.map(d => `<div class="ct-day"><h3 class="ct-dh">${esc(d.date ? `${longDateL(d.date)} ${String(d.date).slice(0, 4)}` : '—')}</h3>${d.L.map(k => {
-    const n = Array.isArray(k.lapTimes) ? k.lapTimes.length : 0, kart = ctKart(k.kart);
-    return `<a class="ct-row" href="#kart/data/${encodeURIComponent(k._id)}"${k._id === cur ? ' aria-current="page"' : ''}>`
+    const n = Array.isArray(k.lapTimes) ? k.lapTimes.length : 0, kart = k.rival ? String(k.racer || CT_TXT.other) : ctKart(k.kart);
+    return `<a class="ct-row${k.rival ? ' ct-other' : ''}" href="#kart/data/${encodeURIComponent(k._id)}"${k._id === cur ? ' aria-current="page"' : ''}>`
       + `<span class="ct-time">${esc(k.time || '—')}</span><span class="ct-what"><b>${esc(k.track || '')}</b>${kart ? `<small>${esc(kart)}</small>` : ''}</span>`
       + `<span class="ct-best"><b>${esc(k.best || '—')}</b><small>${pluralL(n, CT_TXT.lap1, CT_TXT.laps)}</small></span></a>`;
   }).join('')}</div>`).join('');
-  const head = `<p class="ct-count">${all.length === 1 ? CT_TXT.count1 : ctFill(CT_TXT.count, { n: fL0(all.length) })} <button class="linkbtn ct-ref" data-act="ct-refresh"${CT.busy ? ' disabled' : ''}>${CT.busy ? CT_TXT.load : CT_TXT.refresh}</button></p>`;
+  const cnt = every.length === 1 ? CT_TXT.count1 : ctFill(CT_TXT.count, { n: fL0(every.length) });
+  const head = `<p class="ct-count">${all.length === every.length ? cnt : ctFill(CT_TXT.countOf, { n: fL0(all.length), all: cnt })} <button class="linkbtn ct-ref" data-act="ct-refresh"${CT.busy ? ' disabled' : ''}>${CT.busy ? CT_TXT.load : CT_TXT.refresh}</button></p>`;
   const note = CT.err || (CT.cachedAt ? ctFill(CT_TXT.fromCache, { when: ctWhen(CT.cachedAt) }) : '');
-  return `${head}${note ? `<p class="hint ct-err">${esc(note)}</p>` : ''}<nav class="ct-list" aria-label="Sessions">${rows}</nav>`
+  return `${head}${note ? `<p class="hint ct-err">${esc(note)}</p>` : ''}${ctFilters(every)}${all.length ? '' : `<p class="hint">${CT_TXT.noneF}</p>`}<nav class="ct-list" aria-label="Sessions">${rows}</nav>`
     + (all.length > L.length ? `<button class="btn ghost ct-more" data-act="ct-more">${CT_TXT.more}</button>` : '') + `<p class="hint">${CT_TXT.readOnly}</p>`;
 }
 function ctSignin() {
@@ -7280,7 +7309,12 @@ const CT_ACT = {
   'sheet-close'() { UI.closeSheet(); },
   'ct-refresh'() { ctLoad(); },
   'ct-more'() { CT.shown += CT_PAGE; App.render(); },
+  'ct-who'(el) { CT.f.who = el.dataset.v; CT.shown = CT_PAGE; App.render(); },
 };
+document.addEventListener('change', ev => {
+  const el = ev.target && ev.target.closest ? ev.target.closest('select[data-ct]') : null; if (!el) return;
+  CT.f[el.dataset.ct] = el.value; CT.shown = CT_PAGE; App.render();
+});
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, fn = CT_ACT[a] || MOD.act[a];
