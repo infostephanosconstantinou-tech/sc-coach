@@ -330,6 +330,12 @@ input:focus, textarea:focus, select:focus{border-color: var(--pit);}
 .chips.col .chip{text-align: left; white-space: normal; line-height: 1.3; padding-top: 10px; padding-bottom: 10px;}
 .seg.sub{margin-bottom: 16px;}
 .seg.sub button{flex: 1 0 auto; font-size: 14px; padding: 0 9px;}
+.cb{max-width: 86%; padding: 9px 12px; border-radius: 16px; background: var(--board2);}
+.cb p{margin: 0; line-height: 1.45;}
+.cb time{display: block; margin-top: 4px; font-size: 12px; color: var(--ink2);}
+.cb.me{align-self: flex-end; background: var(--pit); color: var(--pit-ink); border-bottom-right-radius: 4px;}
+.cb.me time{color: var(--pit-ink); opacity: .75;}
+.cb.coach{align-self: flex-start; border-bottom-left-radius: 4px;}
 #meal-ask{display: block;}
 .tr-svg{display: block; width: 100%;}
 .tr-bg{fill: rgba(255,255,255,.035);}
@@ -1219,6 +1225,9 @@ html[data-desk] .kms-refbtn:hover{color: var(--ink); border-color: var(--ctl-edg
 .kms-sheet .kms-list{margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px;}
 .kms-sheet .kms-pick{width: 100%; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 6px 12px; border: 1px solid var(--edge2); border-radius: var(--r-sm); background: var(--board2); color: var(--ink); text-align: left; font: inherit;}
 .kms-sheet .kms-pick:hover{border-color: var(--ctl-edge);}
+.kms-sheet .kms-dh{margin: 6px 0 0; color: var(--ink2); font-size: 13px; font-weight: 600;}
+.kms-sheet .kms-dh:first-child{margin-top: 0;}
+.kms-sheet .kms-more{width: 100%; min-height: 44px; margin-top: 6px;}
 .kms-sheet .kms-pick b{font-variant-numeric: tabular-nums; font-size: 15px;}
 .kms-sheet .kms-pick span{color: var(--ink2); font-size: 13px;}
 .kms-sheet .kms-who{color: var(--ink); font-weight: 600;}
@@ -1396,7 +1405,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="151">{}</script>
+<script id="ct-build" type="application/json" data-version="152">{}</script>
 <script>
 (function () {
 'use strict';
@@ -2401,20 +2410,25 @@ const TRF = (() => {
   const uniq = a => Array.from(new Set(a.filter(Boolean))).sort((x, y) => AUTO.test(x) - AUTO.test(y) || (x < y ? -1 : 1));
   const track = t => (AUTO.test(t || '') ? T_31x.trkAuto : t || '');
   const without = (all, f, up) => all.filter(k => chips(k, f, up) && rest(k, f) && onKart(k, NOKART)).length;
-  function opts(all, f, up, name) {
-    const L = all.filter(k => chips(k, f, up)), by = new Map(), tracks = [], n0 = without(all, f, up);
-    uniq(L.map(k => k.track).concat(f.track)).forEach(t => { const b = trackBaseKey(t); by.set(b, (by.get(b) || []).concat(t)); });
+  function tracksOf(names) {
+    const by = new Map(), out = [];
+    uniq(names).forEach(t => { const b = trackBaseKey(t); by.set(b, (by.get(b) || []).concat(t)); });
     by.forEach(g => {
       const base = trackParts(g[0]).base;
-      if (g.length > 1) tracks.push([base, T_31x.trkAll.replace('{t}', base)]);
-      g.forEach(t => { if (g.length === 1 || t !== base) tracks.push([t, track(t)]); });
+      if (g.length > 1) out.push([base, T_31x.trkAll.replace('{t}', base)]);
+      g.forEach(t => { if (g.length === 1 || t !== base) out.push([t, track(t)]); });
     });
+    return out;
+  }
+  function opts(all, f, up, name) {
+    const L = all.filter(k => chips(k, f, up)), n0 = without(all, f, up), tracks = tracksOf(L.map(k => k.track).concat(f.track));
     const karts = uniq(L.filter(his).map(k => k.kart).concat(f.kart === NOKART ? '' : f.kart)).map(o => [o, (name && name(o)) || o]);
     if (n0 || f.kart === NOKART) karts.push([NOKART, T_31x.kNone.replace('{n}', fL0(n0))]);
     return { track: tracks, kart: karts, year: uniq(L.map(year).concat(f.year)).reverse().map(y => [y, y]) };
   }
   return {
-    NOKART, his, track, opts,
+    NOKART, his, track, opts, tracksOf,
+    onTrack: (track, t) => onTrack({ track }, t),
     ok: (k, f, up) => chips(k, f, up) && rest(k, f) && onKart(k, f.kart),
     type: k => (k && k.type && k.type !== 'Προπόνηση' ? KT_W(k.type) : ''),
     html(all, f, up, name, cls, at, id) {
@@ -3169,6 +3183,7 @@ const KS = (() => {
   const CUT_LEN = 0.9;           // M11: a lap shorter than 90% of the layout's length (or of the session's usual lap) = the beacon cut it
   const CUT_V = 2;
   const SPD_STILL = 10, SPD_HOLD = 5;
+  const STOOD = 10;
   const RAD_MAX = 10000, HDG_W = 2, SLOPE_W = 12, GX_W = 2;
   const M_LON = 111320, M_LAT = 110540;
   const NO_TRACK = /^(no gps|nka)?$/i;
@@ -3241,6 +3256,11 @@ const KS = (() => {
     };
   }
   const holesOf = sess => ((sess.miss || {}).spd || []).filter(r => r[1] - r[0] + 1 >= sess.hz * GAP_MS / 1000);
+  const wayIn = (laps, v) => { const l = laps[laps.length - 1]; return !!l && l.k === 'full' && Number.isFinite(v) && v < STOOD; };
+  const endOf = (ch, n) => (ch.spd && n > 0 ? ch.spd[n - 1] : null);
+  const endV = r => (r.end !== undefined ? r.end : ((r.st || {}).min || [])[r.laps.length - 1]);
+  const wayOff = r => { const n = r && Array.isArray(r.laps) ? r.laps.length - 1 : -1, v = n >= 0 ? endV(r) : null; return n >= 0 && r.laps[n].k === 'in' && Number.isFinite(v) && v < STOOD; };
+  const asIn = laps => laps.map((l, i) => (i === laps.length - 1 ? { n: l.n, k: 'in', t0: l.t0, t1: l.t1 } : l));
   function recut(sess, ref) {
     const T = sess.laps.filter(l => l.k === 'full'), at = distAt(sess), holes = holesOf(sess), g = ms => ms * sess.hz / 1000;
     const len = T.map(l => (!at || holes.some(r => r[0] < g(l.t1) && r[1] >= g(l.t0)) ? null : at(l.t1) - at(l.t0))), F = cutFlags(T.map(l => (l.t1 - l.t0) / 1000), len, ref);
@@ -3249,7 +3269,10 @@ const KS = (() => {
     return sess;
   }
   function recutRow(r, ref) {
-    if (!r || !Array.isArray(r.laps) || (r.cv >= CUT_V && !(ref > 0 && !(r.ul >= CUT_LEN * ref)))) return r;
+    if (!r || !Array.isArray(r.laps)) return r;
+    const inn = wayIn(r.laps, endV(r));
+    if (inn) r = Object.assign({}, r, { laps: asIn(r.laps), nTimed: r.laps.filter(l => l.k === 'full').length - 1 });
+    else if (r.cv >= CUT_V && !(ref > 0 && !(r.ul >= CUT_LEN * ref))) return r;
     const ix = r.laps.map((l, i) => i).filter(i => r.laps[i].k === 'full'), T = ix.map(i => (r.laps[i].t1 - r.laps[i].t0) / 1000), all = (r.st || {}).len || [];
     const hole = (r.warn || []).includes('gpsgap') || !((r.gps || {}).ok >= 0.999), m = hole && T.length ? kLowMed(T) : 0;
     const len = ix.map((i, j) => (hole && !(T[j] < m * KFAKE) ? null : all[i])), F = cutFlags(T, len, ref), cut = new Set(ix.filter((i, j) => F[j]));
@@ -3257,6 +3280,7 @@ const KS = (() => {
     return Object.assign({}, r, { cv: CUT_V, ul: T.length && len.every(v => v > 0) ? Math.round(usualLen(len, ref) * 10) / 10 : 0, best, bestN,
       laps: r.laps.map((l, i) => { const o = Object.assign({}, l); if (cut.has(i)) o.cut = true; else delete o.cut; return o; }) });
   }
+  const lapsPart = r => ({ cv: r.cv, ul: r.ul, best: r.best, bestN: r.bestN, laps: r.laps, nTimed: r.nTimed, end: r.end });
   const rowCuts = r => (r && r.ul > 0 && Array.isArray(r.laps) ? r.laps.filter(l => l.k === 'full' && l.cut).map(l => Math.round(l.t1 - l.t0) / 1000) : null);
 
   function nativeOf(c, zero) {
@@ -3404,6 +3428,7 @@ const KS = (() => {
     if (!Object.keys(chO).length) return { err: 'parseerr' };
 
     const laps = laps0.map((l, i) => ({ n: i, k: l.type === 'out' || l.type === 'in' ? l.type : 'full', t0: Math.round(l.start - zero), t1: Math.round(l.end - zero) }));
+    if (wayIn(laps, endOf(ch, n))) laps[laps.length - 1].k = 'in';
     const timed = laps.filter(l => l.k === 'full');
     const lost = noClock(xm.date), gps0 = lost ? gpsStart(C) : null, at = gps0 === null ? null : new Date(gps0), p2 = v => String(v).padStart(2, '0');
     const meta = {
@@ -3493,7 +3518,7 @@ const KS = (() => {
       sid: sess.sid, v: 1, rv: sess.rv, cv: CUT_V, ul: sess.ul > 0 ? sess.ul : 0, who: 'unknown', racer: m.racer || '', vehicle: m.vehicle || '', champ: m.champ || '', stype: m.stype || '', venue: m.venue || '',
       date: m.date, time: m.time, loggerId: m.loggerId === undefined ? null : m.loggerId, model: m.model === undefined ? null : m.model, hz: sess.hz, dur: sess.dur,
       laps: sess.laps.map(l => (l.cut ? { n: l.n, k: l.k, t0: l.t0, t1: l.t1, cut: true } : { n: l.n, k: l.k, t0: l.t0, t1: l.t1 })),
-      nTimed: laps.filter(L => L.kind === 'lap').length, best, bestN, st,
+      nTimed: laps.filter(L => L.kind === 'lap').length, best, bestN, st, end: endOf(sess.ch, sess.n) === null ? null : r1(endOf(sess.ch, sess.n), 10),
       gps: sess.ch.spd ? { hz: sess.hz, ok: sess.n ? r1(1 - lost / sess.n, 1000) : 0 } : { hz: 0, ok: 0 },
       sf: sess.sf || null, chans: Object.keys(sess.ch), lk: null, docId: null, doc: 'none',
       file: { name: clean(f.name, 120), path: clean(f.path, 400), size: Number.isFinite(f.size) ? f.size : 0, mtime: Number.isFinite(f.mtime) ? f.mtime : 0 },
@@ -3544,7 +3569,8 @@ const KS = (() => {
       if (i !== h.n || at !== end) return { err: 'readerr' };
       ch[e.k] = a;
     }
-    const s = { v: 1, sid: h.sid, rv: h.rv, cv: h.cv, ul: h.ul, hz: h.hz, n: h.n, dur: h.dur, meta: h.meta || {}, laps: h.laps || [], sf: h.sf || null, splitPts: h.splitPts || [], lsplits: h.lsplits || [], ch, miss: h.miss || {}, warn: h.warn || [] };
+    const own = h.laps || [], inn = wayIn(own, endOf(ch, h.n));
+    const s = { v: 1, sid: h.sid, rv: h.rv, cv: inn ? 0 : h.cv, ul: h.ul, hz: h.hz, n: h.n, dur: h.dur, meta: h.meta || {}, laps: inn ? asIn(own) : own, sf: h.sf || null, splitPts: h.splitPts || [], lsplits: h.lsplits || [], ch, miss: h.miss || {}, warn: h.warn || [] };
     return s.cv >= CUT_V ? s : recut(s);
   }
   async function pack(sess) {
@@ -3623,7 +3649,7 @@ const KS = (() => {
     return { v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: {}, warn: gps ? [] : ['nogps'] };
   }
 
-  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, rowCuts, row, lapsOf, holesIn, pack, unpack, trace, fromTrace, model };
+  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, wayOff, lapsPart, rowCuts, row, lapsOf, holesIn, pack, unpack, trace, fromTrace, model };
 })();
 Object.assign(MOD.expose, { XRK, KS });
 
@@ -3839,19 +3865,30 @@ const KM = (() => {
     let lb = null; timed.forEach(r => { if (!lb || r.time < lb.time) lb = r; });
     const lap = { best: lb ? lb.time : null, bestKey: lb ? lb.key : null, avg: ls.avg, med: ls.med, max: ls.max, sd: ls.sd, sdPop: ls.sdPop };
     let rolling = null;
-    const offer = (time, key, split) => { if (!rolling || time < rolling.time) rolling = { time, from: { key, split } }; };
+    const offer = (time, r, split, nx, i) => { if (!rolling || time < rolling.time) rolling = { time, r, split, nx, i }; };
+    const driven = r => {
+      const q = r.turn; if (!q) return r.t.map((t, k) => ({ k, t }));
+      const out = [{ k: q.k, t: q.b }]; for (let i = 1; i < S; i++) { const k = (q.k + i) % S; out.push({ k, t: r.t[k] }); }
+      return out.concat({ k: q.k, t: q.a });
+    };
     rows.forEach(r => {
-      if (r.full) offer(r.time, r.key, 0);
+      if (r.full) offer(r.time, r, 0, null, 0);
       if (!(r.on || r.fly)) return;
       const nx = byAfter.get(r.key); if (!nx || !(nx.on || nx.fly)) return;
-      for (let k = 1; k < S; k++) {
-        if (border(r, k) || border(nx, k)) continue;
+      const A = driven(r), B = driven(nx); if (A.length !== B.length || A[0].k !== B[0].k) return;
+      for (let i = 1; i < A.length; i++) {
+        const k = A[i].k; if (k && (border(r, k) || border(nx, k))) continue;
         let ok = true, tot = 0;
-        for (let j = k; j < S && ok; j++) { ok = uses(r, j); tot += r.t[j]; }
-        for (let j = 0; j < k && ok; j++) { ok = uses(nx, j); tot += nx.t[j]; }
-        if (ok) offer(tot, r.key, k);
+        for (let j = i; j < A.length && ok; j++) { ok = uses(r, A[j].k); tot += A[j].t; }
+        for (let j = 0; j < i && ok; j++) { ok = uses(nx, B[j].k); tot += B[j].t; }
+        if (ok) offer(tot, r, k, nx, i);
       }
     });
+    if (rolling) {
+      const { r, nx, i } = rolling, t = nx ? r.t.map(() => 0) : r.t.slice(), of = r.t.map(() => r.key);
+      if (nx) { driven(r).slice(i).forEach(q => { t[q.k] += q.t; }); driven(nx).slice(0, i).forEach(q => { t[q.k] += q.t; of[q.k] = nx.key; }); }
+      rolling = { time: rolling.time, from: { key: r.key, split: rolling.split }, to: nx ? nx.key : null, t, of };
+    }
     let theo = S && best.every(v => v !== null) ? best.reduce((s, v) => s + v, 0) : null;
     if (rolling && (theo === null || theo > rolling.time)) theo = rolling.time;
     if (!rolling) theo = null;
@@ -3859,13 +3896,19 @@ const KM = (() => {
   }
   function sectors(laps, line, gates, o) {
     o = o || {};
-    const list = laps || [], byNum = new Map(), start = l => l.i0 / l.hz - l.tOff;
+    const list = laps || [], byNum = new Map(), start = l => (l.from > 0 ? l.began : l.i0 / l.hz - l.tOff), S = (gates || []).length;
     list.forEach(l => byNum.set(`${l.sid}|${l.n}`, l));
     const rows = list.map(l => {
       const s = splits(l, line, gates), p = byNum.get(`${l.sid}|${l.n - 1}`);
-      const follows = !!p && p !== l && !(l.from > 0) && !(p.from > 0) && (l.next === true || Math.abs(start(p) + p.time - start(l)) <= K.seq);   // from: KL.laps put the start line first, so the file's order is not the lap's; next: KS.fromTrace knows it
+      const both = p ? (l.from > 0 ? p.from > 0 && Math.abs(l.from - p.from) <= K.sf : !(p.from > 0)) : false;
+      const follows = !!p && p !== l && both && (l.next === true || Math.abs(start(p) + p.time - start(l)) <= K.seq);
+      let turn = null;
+      if (l.from > 0 && s.at && s.at.every(Number.isFinite) && l.turn > 0 && l.turn < l.time) {
+        let k = 0; while (k < S && s.at[k] <= l.turn) k++;
+        turn = { k, a: l.turn - (k ? s.at[k - 1] : 0), b: (k < S ? s.at[k] : l.time) - l.turn };
+      }
       return { key: l.key, n: l.n, kind: l.kind, cut: !!l.cut, whole: oneLap(l, line), gps: l.gps !== false, time: l.time, t: s.t, est: s.est, len: s.len, part: s.part, gest: s.gest,
-        after: follows ? p.key : null, clean: o.clean && typeof o.cleanOf === 'function' ? !!o.cleanOf(l) : true };
+        turn, after: follows && !(l.from > 0 && !turn) ? p.key : null, clean: o.clean && typeof o.cleanOf === 'function' ? !!o.cleanOf(l) : true };
     });
     return table(rows, o);
   }
@@ -3935,7 +3978,17 @@ const KM = (() => {
     }
     return null;
   }
-  function corner(lap, line, c) {
+  function reach(c, cs) {
+    let lo = c.d0 - K.back, hi = c.d1 + K.fwd, near = false, close = false;
+    (cs || []).forEach(x => {
+      if (!x || x.id === c.id) return;
+      if (x.dA < c.dA && x.dA > lo) { lo = x.dA; near = close = true; } else if (x.dA > c.dA && x.dA < hi) { hi = x.dA; close = true; }
+    });
+    return { lo, hi, near, close };
+  }
+  const close = (c, cs) => !!(c && reach(c, cs).close);
+  const RULE = 2;
+  function corner(lap, line, c, cs) {
     const N = lap.N | 0, hz = lap.hz, spd = lap.spd || (lap.ch && lap.ch.spd) || null, gx = lap.gx || (lap.ch && lap.ch.gx) || null;
     let a = crossAt(lap, line, c.d0), b = crossAt(lap, line, c.d1);
     if (!(b.t > a.t)) { a = { t: fallT(lap, line, c.d0), est: true }; b = { t: fallT(lap, line, c.d1), est: true }; }
@@ -3944,15 +3997,20 @@ const KM = (() => {
     const f0 = clamp((a.t - lap.tOff) * hz, 0, N - 1), f1 = clamp((b.t - lap.tOff) * hz, 0, N - 1);
     const val = f => { const i = Math.min(Math.max(0, N - 2), Math.floor(f)), j = Math.min(N - 1, i + 1); return spd[i] + (spd[j] - spd[i]) * (f - i); };
     out.vIn = val(f0); out.vOut = val(f1); out.vMin = Math.min(out.vIn, out.vOut);
-    let jm = Math.min(N - 1, Math.ceil(f0));
+    let jm = out.vOut < out.vIn ? Math.max(Math.ceil(f0), Math.floor(f1)) : Math.min(N - 1, Math.ceil(f0));
     for (let j = Math.ceil(f0); j <= Math.floor(f1); j++) if (spd[j] < out.vMin) { out.vMin = spd[j]; jm = j; }
     if (!gx || !ext(lap).pos) return out;
-    const pos = onLine(lap, line);
+    const pos = onLine(lap, line), R = reach(c, cs), need = Math.max(1, Math.round(K.brkS * hz));
     let js = Math.min(N - 1, Math.ceil(f0));
-    for (let lim = Math.round(10 * hz); js > 0 && lim > 0 && pos[js - 1] >= c.d0 - K.back && pos[js - 1] <= pos[js] + 1; lim--) js--;
+    for (let lim = Math.round(10 * hz); js > 0 && lim > 0 && pos[js - 1] >= R.lo && pos[js - 1] <= pos[js] + 1; lim--) js--;
+    if (R.near) {
+      while (js < jm && pos[js] < R.lo) js++;
+      if (js > 0 && gx[js - 1] < K.brkG) for (let off = 0; js < jm; js++) { if (gx[js] < K.brkG) off = 0; else if (++off >= need) break; }
+    }
     let je = Math.min(N - 1, Math.floor(f1));
-    while (je < N - 1 && pos[je + 1] <= c.d1 + K.fwd && pos[je + 1] >= pos[je] - 1) je++;
-    out.brk = runAt(gx, pos, js, jm, Math.max(1, Math.round(K.brkS * hz)), v => v < K.brkG, K.brkG);
+    while (je < N - 1 && pos[je + 1] <= R.hi && pos[je + 1] >= pos[je] - 1) je++;
+    while (je > jm && pos[je] > R.hi) je--;
+    out.brk = runAt(gx, pos, js, jm, need, v => v < K.brkG, K.brkG);
     out.thr = runAt(gx, pos, jm, je, Math.max(1, Math.round(K.thrS * hz)), v => v > K.thrG, K.thrG);
     return out;
   }
@@ -3961,7 +4019,7 @@ const KM = (() => {
     if (n < K.minLaps || !corners || !corners.length) return { ok: false, n, corners: [], total: null };
     const diff = (x, y) => (x === null || y === null ? null : x - y);
     const rows = corners.map(c => {
-      const per = use.map(l => corner(l, line, c)), ok = per.map(p => !p.est && p.t > 0);
+      const per = use.map(l => corner(l, line, c, corners)), ok = per.map(p => !p.est && p.t > 0);
       let bi = -1; per.forEach((p, i) => { if (ok[i] && (bi < 0 || p.t < per[bi].t)) bi = i; });
       if (bi < 0) return { id: c.id, medLoss: null, bestKey: null, why: null, dBrk: null, dVmin: null, dThr: null };
       const b = per[bi], others = per.filter((p, i) => ok[i] && i !== bi), med = f => median(others.map(f).filter(v => v !== null));
@@ -4019,7 +4077,7 @@ const KM = (() => {
     return Int32Array.from(keep);
   }
 
-  return { K, LTTB_PER_COL, at, idxAtD, onLine, project, delta, cross, oneLap, splits, sectors, table, corner, losses, chanStats, hist, lttb };
+  return { K, RULE, LTTB_PER_COL, at, idxAtD, onLine, project, delta, cross, oneLap, splits, sectors, table, corner, close, losses, chanStats, hist, lttb };
 })();
 Object.assign(MOD.expose, { KM });
 
@@ -4028,7 +4086,7 @@ const KL = (() => {
   const NEAR = 25;
   const GAP = 5;
   const GATES_MAX = 24, CORNERS_MAX = 24, NAMES_MAX = 8, NAME_LEN = 30, TAG_LEN = 20;
-  const LAY_CHARS = 6000, LAYS_MAX = 12, DOC_CHARS = 60000;
+  const LAY_CHARS = 6000, LAYS_MAX = 16, DOC_CHARS = 60000;
   const SF_M = 30, LEN_TOL = 0.02;
   const HDG_TOL = 90;
   const FIX_MIN = 0.98, LAPS_MIN = 3;
@@ -4394,6 +4452,12 @@ const KL = (() => {
     if (!isObj(layout) || !isObj(layout.sf) || !fin(layout.sf.lat) || !fin(layout.sf.lon) || !fin(layout.len)) return '';
     return `l${Math.round(layout.sf.lat * 1e4).toString(36)}${Math.round(Math.abs(layout.sf.lon) * 1e4).toString(36)}-${Math.round(layout.len / 10)}`;
   }
+  function newId(l) {
+    const id = lid(l), A = id ? all() : {}, turned = x => A[x].dir !== l.dir && !A[x].dirWeak && !l.dirWeak, free = x => !A[x] || (!turned(x) && (!line(A[x]) || !line(l) || joint(l, A[x]) !== null));
+    if (free(id)) return id;
+    const own = turned(id) ? `${id}r` : id;
+    return [own, `${own}v`, ...[2, 3, 4, 5, 6, 7, 8, 9].map(n => `${own}v${n}`)].find(free) || own;
+  }
   function norm(layout) {
     if (!isObj(layout) || !isObj(layout.line) || typeof layout.line.s !== 'string') return null;
     const o = Object.assign({}, layout), sf = isObj(layout.sf) ? layout.sf : {};
@@ -4441,20 +4505,19 @@ const KL = (() => {
     if (weakTurn(turn, len)) q.dirWeak = true;
     return q;
   }
-  function match(layouts, q) {
-    if (!layouts || !isObj(q) || !isObj(q.sf) || !fin(q.sf.lat) || !fin(q.sf.lon) || !(q.len > 0)) return null;
-    const list = Array.isArray(layouts) ? layouts.map(l => [lid(l), l]) : Object.keys(layouts).map(key => [key, layouts[key]]);
-    let best = null, bd = Infinity;
+  const match = (layouts, q) => matches(layouts, q)[0] || null;
+  function matches(layouts, q) {
+    if (!layouts || !isObj(q) || !isObj(q.sf) || !fin(q.sf.lat) || !fin(q.sf.lon) || !(q.len > 0)) return [];
+    const list = Array.isArray(layouts) ? layouts.map(l => [lid(l), l]) : Object.keys(layouts).map(key => [key, layouts[key]]), out = [];
     list.forEach(([key, l]) => {
       if (!key || !isObj(l) || !isObj(l.sf) || !fin(l.sf.lat) || !fin(l.sf.lon) || !(l.len > 0)) return;
       if (l.dirWeak || q.dirWeak) {
         if (fin(l.sf.hdg) && fin(q.sf.hdg) && Math.abs(((q.sf.hdg - l.sf.hdg) % 360 + 540) % 360 - 180) > HDG_TOL) return;
       } else if (l.dir !== q.dir) return;
       if (Math.abs(q.len - l.len) > LEN_TOL * l.len) return;
-      const m = metres(q.sf, l.sf);
-      if (m <= SF_M && m < bd) { bd = m; best = key; }
+      const m = metres(q.sf, l.sf); if (m <= SF_M) out.push([key, m]);
     });
-    return best;
+    return out.sort((a, b) => a[1] - b[1]).map(x => x[0]);
   }
   function learn(sess, laps) {
     if (!sess || !sess.meta) return null;
@@ -4486,16 +4549,17 @@ const KL = (() => {
       if (g.err) { g = gatesOf(lay, 'equal', EQ_DEF); lay.preset = 'equal'; }
       if (g.err) return null;
       lay.gates = g.gates;
-      if (size(lay) <= LAY_CHARS) return norm(lay);
+      if (size(lay) <= LAY_CHARS) { const o = norm(lay); return withLid(o, newId(o)); }
     }
     return null;
   }
 
   const FROM = { n: 24, win: 0.05, off: 25, fit: 0.8, half: 20 };
-  function placesOf(lap, k) {
-    const N = lap.N, c = kx(k.lat0), out = []; let j = 0;
-    for (let i = 0; i < FROM.n; i++) {
-      const f = (i + 0.5) / FROM.n;
+  const ASIDE = { n: 240, line: 12, lap: 15, run: 25, laps: 3 };   // places looked at; m aside that count, between two stored lines and for a session's laps; m of road in one piece that make it another road; laps that can say so against its start line (another)
+  function placesOf(lap, k, n) {
+    const N = lap.N, c = kx(k.lat0), out = [], many = n || FROM.n; let j = 0;
+    for (let i = 0; i < many; i++) {
+      const f = (i + 0.5) / many;
       while (j < N - 1 && lap.d[j] < f * lap.len) j++;
       const a = Math.max(0, j - 2), b = Math.min(N - 1, j + 2), hx = (lap.lon[b] - lap.lon[a]) * c, hy = (lap.lat[b] - lap.lat[a]) * M_LAT, m = Math.hypot(hx, hy);
       if (m > 0.05) out.push({ f, x: (lap.lon[j] - k.lon0) * c, y: (lap.lat[j] - k.lat0) * M_LAT, hx: hx / m, hy: hy / m });
@@ -4508,19 +4572,26 @@ const KL = (() => {
     const u = Math.max(0, Math.min(1, ((p.x - k.x[i]) * vx + (p.y - k.y[i]) * vy) / vv)), dx = p.x - k.x[i] - vx * u, dy = p.y - k.y[i] - vy * u;
     return { dd: dx * dx + dy * dy, d: k.d[i] + (k.d[i + 1] - k.d[i]) * u };
   }
-  function fitAt(P, k, m0) {
-    const w = FROM.win * k.len; let ok = 0;
-    P.forEach(p => {
+  function onIt(P, k, m0, off) {
+    const w = FROM.win * k.len;
+    return P.map(p => {
       const want = (m0 + p.f * k.len) % k.len;
       for (let i = 0; i + 1 < k.n; i++) {
         const far = Math.abs(k.d[i] - want); if (Math.min(far, k.len - far) > w) continue;
-        const q = onSeg(k, i, p); if (q && q.dd <= FROM.off * FROM.off) { ok++; return; }
+        const q = onSeg(k, i, p); if (q && q.dd <= off * off) return true;
       }
+      return false;
     });
-    return P.length ? ok / P.length : 0;
   }
+  const fitAt = (P, k, m0) => (P.length ? onIt(P, k, m0, FROM.off).filter(Boolean).length / P.length : 0);
+  function strays(lap, k, m0, off) {
+    const on = onIt(placesOf(lap, k, ASIDE.n), k, m0, off), n = on.length; let run = 0, top = 0;
+    for (let i = 0; i < 2 * n && run < n; i++) { run = on[i % n] ? 0 : run + 1; top = Math.max(top, run); }
+    return n ? top * k.len / ASIDE.n : k.len;
+  }
+  const canSay = (lap, k) => lap.kind === 'lap' && !lap.cut && !!lap.gps && !!lap.lat && !!lap.lon && !!lap.d && lap.N >= 40 && lap.time > 0 && Math.abs(lap.len - k.len) <= LIKE * k.len;
   function beganAt(lap, k) {
-    if (lap.kind !== 'lap' || lap.cut || !lap.gps || !lap.lat || !lap.lon || !lap.d || !(lap.N >= 40) || !(lap.time > 0) || Math.abs(lap.len - k.len) > LIKE * k.len) return null;
+    if (!canSay(lap, k)) return null;
     const P = placesOf(lap, k); if (P.length * 2 < FROM.n) return null;
     const own = fitAt(P, k, 0) >= FROM.fit, c = kx(k.lat0), b = Math.min(lap.N - 1, 4), hx = (lap.lon[b] - lap.lon[0]) * c, hy = (lap.lat[b] - lap.lat[0]) * M_LAT, m = Math.hypot(hx, hy);
     if (!(m > 0.05)) return own ? 0 : null;
@@ -4569,29 +4640,43 @@ const KL = (() => {
       return o;
     };
     const ch = {}; Object.keys(lap.ch).forEach(key => { ch[key] = key === 'd' ? Float32Array.from(d) : take(lap.ch[key]); });
-    const o = Object.assign({}, lap, { N: M, tOff, d, ch, from: r1(m0), cutAt, j0 }); delete o._mcs;
+    const o = Object.assign({}, lap, { N: M, tOff, d, ch, from: r1(m0), cutAt, j0, began: lap.i0 / hz - lap.tOff, turn: lap.time - x.t }); delete o._mcs;
     ['spd', 'rpm', 'lat', 'lon', 'gx', 'gy', 'egt', 'water'].forEach(key => { o[key] = ch[key] || (lap[key] ? take(lap[key]) : null); });
     return o;
   }
-  const READ = new WeakMap();   // KSess → Map(the layout's line and length → { laps, fits })
+  const READ = new WeakMap();   // KSess → Map(the layout's line and length → { laps, fits, on (the laps that lie on it, each with the metre it began at), same })
   function readOn(sess, layout) {
     const lay = isObj(layout) && layout.len > 0 ? layout : null, raw = KS.lapsOf(sess, lay ? lay.len : 0);
     if (!raw.length || !lay || !isObj(lay.line) || typeof lay.line.s !== 'string') return { laps: raw, fits: false };
     const key = `${lay.len}|${lay.line.lat0}|${lay.line.lon0}|${lay.line.s}`;
     let per = READ.get(sess); if (!per) { per = new Map(); READ.set(sess, per); }
     const had = per.get(key); if (had) return had;
-    const k = line(lay); let any = false, whole = 0, on = 0;
-    const out = !k ? raw : raw.map(l => {
-      const m0 = beganAt(l, k); if (l.kind === 'lap' && !l.cut) whole++; if (m0 !== null) on++;
+    const k = line(lay), M = k ? raw.map(l => beganAt(l, k)) : [], said = M.filter(m => m !== null), on = said.length; let any = false;
+    const isWhole = l => l.kind === 'lap' && !l.cut, whole = raw.filter(isWhole).length;
+    const m1 = on && said.every(m => m > 0 && Math.abs(m - said[0]) <= NEAR) ? median(said) : 0;
+    const out = !k ? raw : raw.map((l, i) => {
+      const m0 = M[i] !== null ? M[i] : m1 > 0 && isWhole(l) && l.gps && l.lat && l.lon && l.N >= 40 && Math.abs(l.len - k.len) <= LIKE * k.len ? m1 : null;
       if (!(m0 > 0)) return l;
       any = true; return fromStart(l, startIn(l, k, m0), m0);
     });
-    const v = { laps: any ? out : raw, fits: on > 0 && on * 2 > whole }; per.set(key, v);
+    const v = { laps: any ? out : raw, fits: on > 0 && on * 2 > whole, on: raw.map((l, i) => [l, M[i]]).filter(x => x[1] !== null && x[1] !== undefined),
+      can: k ? raw.filter(l => canSay(l, k)).length : 0 }; per.set(key, v);
     return v;
   }
+  function aside(v, layout) {
+    if (v.aside === undefined) { const k = line(layout); v.aside = v.on.length ? median(v.on.map(([l, m0]) => strays(l, k, m0, ASIDE.lap))) : Infinity; }
+    return v.aside;
+  }
   const laps = (sess, layout) => readOn(sess, layout).laps;
-  const fits = (sess, layout) => readOn(sess, layout).fits;
-  const beside = (sess, row, first, layout) => (row && first && ((row.lk && row.lk === first.lk) || fits(sess, layout)) ? layout : of(row));
+  function fits(sess, layout) {
+    const v = readOn(sess, layout);
+    return v.fits && aside(v, layout) <= ASIDE.run;
+  }
+  function another(sess, layout) {
+    const v = readOn(sess, layout);
+    return v.can >= ASIDE.laps && (v.on.length * 2 <= v.can || (v.on.length >= ASIDE.laps && aside(v, layout) > ASIDE.run));
+  }
+  const beside = (sess, row, first, layout) => (row && first && ((row.lk && first.lk && main(row.lk) === main(first.lk)) || fits(sess, layout)) ? layout : of(row));
 
   const mine = () => typeof Auth === 'undefined' || Auth.who === 'stefanos';
   const reads = () => mine() || (typeof Auth !== 'undefined' && Auth.coach === true);
@@ -4629,14 +4714,14 @@ const KL = (() => {
     if (typeof Store === 'undefined' || !mine()) return { err: 'who' };
     const p = pack(layout);
     if (p.err) return p;
-    const key = (layout && layout.lid) || lid(p);
+    const key = (layout && layout.lid) || newId(p);
     if (!key) return { err: 'big' };
     const cur = (Store.get('settings', 'klayouts') || {}).layouts, have = isObj(cur) ? cur : {};
     const gate = !(o && o.force) && typeof KIMP !== 'undefined' && KIMP && typeof KIMP.holdLayout === 'function' && typeof KIMP.whyNot === 'function';
     const why = gate ? KIMP.whyNot() : null, held = gate && HELD[key] && heldWins(HELD[key], have[key]) ? HELD[key] : null, now = held || have[key];
     if (same(now, p)) return held ? { ok: true, lid: key, held: why || 'wait' } : { ok: true, lid: key };
     if (edited(now) && !p.ed) return { ok: true, lid: key, kept: true };
-    if (!have[key] && Object.keys(have).length >= LAYS_MAX) return { err: 'many' };
+    if (!have[key] && Object.keys(have).filter(x => isLay(have[x]) && sound(have[x])).length >= LAYS_MAX) return { err: 'many' };
     const next = Object.assign({}, have, { [key]: p });
     if (JSON.stringify({ v: 1, layouts: next }).length > DOC_CHARS) return { err: 'big' };
     if (why || held) { KIMP.holdLayout(key, p); return { ok: true, lid: key, held: why || 'wait' }; }
@@ -4646,27 +4731,122 @@ const KL = (() => {
   async function mend() {
     if (typeof Store === 'undefined' || typeof Store.swap !== 'function' || !mine()) return 0;
     const doc = Store.get('settings', 'klayouts') || {}, have = doc.layouts; if (!isObj(have)) return 0;
-    const next = Object.assign({}, have); let n = 0;
+    const next = Object.assign({}, have), done = new Set();
     Object.keys(have).forEach(key => {
       const l = have[key]; if (!isLay(l) || !sound(l) || !older(l)) return;
       const p = pack(refit(withLid(Object.assign({}, l), key)));
-      if (!p.err && p.cr >= CR) { next[key] = p; n++; }
+      if (!p.err && p.cr >= CR) { next[key] = p; done.add(key); }
     });
-    if (!n || JSON.stringify({ v: 1, layouts: next }).length > DOC_CHARS) return 0;
+    const t = twins(), ed = key => String((isObj(have[key]) && have[key].ed) || '');
+    Object.keys(have).sort((a, b) => (ed(a) !== ed(b) ? (ed(a) > ed(b) ? -1 : 1) : a < b ? -1 : 1)).forEach(key => {
+      if (!t.all[key] || HELD[key]) return;
+      const say = roadSay(t, key); if (!next[say.to] || HELD[say.to] || same(next[key].road, say)) return;
+      const more = say.to === key || isObj(have[key].road) ? null : brought(t, key, next[say.to]), p = more ? pack(withLid(more, say.to)) : null;
+      if (p && !p.err) next[say.to] = p;
+      next[key] = Object.assign({}, next[key], { road: say }); done.add(key);
+    });
+    const n = done.size; if (!n || JSON.stringify({ v: 1, layouts: next }).length > DOC_CHARS) return 0;
     try { return (await Store.swap('settings', 'klayouts', Object.assign({}, doc, { v: 1, layouts: next }))) ? n : 0; } catch (e) { if (e.kind !== 'network') console.warn('mend', e); return 0; }
   }
   function oneOn(lk, one, id) {
-    const l = lk ? all()[lk] : null; if (!l) return Object.assign({}, one, { own: id });
-    const i = l.corners.findIndex(c => String(c.id) === String(one.corner));
-    return i < 0 ? null : Object.assign({}, one, { i, name: l.corners[i].name || '' });
+    const q = corner(lk, one.corner); if (q === undefined) return Object.assign({}, one, { own: id });
+    return q && Object.assign({}, one, { corner: q.c.id, i: q.i, name: q.c.name || '' });
+  }
+  function oneOld(d) {
+    const t = isObj(d) && isObj(d.trace) ? d.trace : null, o = t && isObj(t.sum) && !(t.v >= 3) ? t.sum.one : null; if (!isObj(o) || typeof KM === 'undefined') return false;
+    const q = corner(isObj(d.fx) ? d.fx.lk : null, o.corner); return !!q && KM.close(q.c, twins().all[q.lk].corners);
   }
   function sumOf(d) {
-    const s = isObj(d) && isObj(d.trace) && isObj(d.trace.sum) ? d.trace.sum : null;
-    return s && isObj(s.one) ? Object.assign({}, s, { one: oneOn(isObj(d.fx) ? d.fx.lk : null, s.one, d._id) }) : s;
+    const s = isObj(d) && isObj(d.trace) && isObj(d.trace.sum) ? d.trace.sum : null; if (!s || !isObj(s.one)) return s;
+    const one = oneOn(isObj(d.fx) ? d.fx.lk : null, s.one, d._id);
+    return Object.assign({}, s, { one: one && oneOld(d) ? Object.assign({}, one, { kind: '' }) : one });
   }
-  function of(row) { return (row && row.lk && all()[row.lk]) || null; }
+  function of(row) { const t = row && row.lk ? twins() : null; return (t && t.all[mainIn(t, row.lk)]) || null; }
 
-  return { learn, match, probe, laps, fits, beside, line, enc, detect, refit, gates, edit, pack, size, lid, all, save, mend, sumOf, of, hold, ver, NEAR, GAP, GATES_MAX, MEASURED };
+  let TW = null;
+  const ON = new Map();
+  function twins() { const v = ver(), A = all(); return TW && TW.v === v && TW.all === A ? TW : (TW = { v, all: A, main: null }); }
+  function lapOn(k) {
+    const n = k.n, lat = new Float64Array(n), lon = new Float64Array(n), c = kx(k.lat0);
+    for (let i = 0; i < n; i++) { lat[i] = k.lat0 + k.y[i] / M_LAT; lon[i] = k.lon0 + k.x[i] / c; }
+    return { kind: 'lap', cut: false, gps: true, lat, lon, d: k.d, N: n, time: 1, len: k.len };
+  }
+  function joint(la, lb) {
+    const ka = line(la), kb = line(lb), turned = la.dir !== lb.dir && !la.dirWeak && !lb.dirWeak;
+    const m0 = ka && kb && !turned ? beganAt(lapOn(ka), kb) : null, m1 = m0 !== null ? beganAt(lapOn(kb), ka) : null;
+    return m1 !== null && strays(lapOn(ka), kb, m0, ASIDE.line) <= ASIDE.run && strays(lapOn(kb), ka, m1, ASIDE.line) <= ASIDE.run ? m0 : null;
+  }
+  function ontoIn(t, a, b) {
+    const A = t.all; if (!A[a] || !A[b]) return null;
+    if (a === b) return d => d;
+    const key = `${a}>${b}`, had = ON.get(key), sig = l => `${l.len}|${l.line.lat0}|${l.line.lon0}|${l.line.s}`, sa = sig(A[a]), sb = sig(A[b]); if (had && had.a === sa && had.b === sb) return had.f;
+    const ka = line(A[a]), kb = line(A[b]), m0 = joint(A[a], A[b]); let f = null;
+    if (m0 !== null) {
+      const w = FROM.win * kb.len, ca = kx(ka.lat0), cb = kx(kb.lat0);
+      f = d => {
+        const x = Math.max(0, Math.min(ka.len, d)), want = (m0 + x * kb.len / ka.len) % kb.len; let j = 0; while (j < ka.n - 2 && ka.d[j + 1] < x) j++;
+        const vx = ka.x[j + 1] - ka.x[j], vy = ka.y[j + 1] - ka.y[j], g = ka.d[j + 1] - ka.d[j], u = g > 0 ? Math.max(0, Math.min(1, (x - ka.d[j]) / g)) : 0, m = Math.hypot(vx, vy) || 1;
+        const p = { x: ((ka.x[j] + vx * u) / ca + ka.lon0 - kb.lon0) * cb, y: ka.y[j] + vy * u + (ka.lat0 - kb.lat0) * M_LAT, hx: vx / m, hy: vy / m }; let best = null;
+        for (let i = 0; i + 1 < kb.n; i++) {
+          const far = Math.abs(kb.d[i] - want); if (Math.min(far, kb.len - far) > w) continue;
+          const q = onSeg(kb, i, p); if (q && q.dd <= FROM.off * FROM.off && (!best || q.dd < best.dd)) best = q;
+        }
+        return best ? best.d : want;
+      };
+    }
+    ON.set(key, { a: sa, b: sb, f });
+    return f;
+  }
+  function mainsOf(t) {
+    const A = t.all, ids = Object.keys(A), goes = x => (isObj(A[x].road) && typeof A[x].road.to === 'string' ? A[x].road.to : ''), said = new Set(ids.map(goes));
+    const rank = x => `${goes(x) === x ? 0 : said.has(x) && !A[goes(x)] ? 1 : 2}${(isObj(A[x].ref) && A[x].ref.date) || '9999-99-99'}|${x}`, L = ids.slice().sort((a, b) => (rank(a) < rank(b) ? -1 : 1)), mains = [], M = {};
+    L.forEach(x => { if (!mains.some(m => ontoIn(t, x, m))) { mains.push(x); M[x] = x; } });
+    L.forEach(x => { if (!M[x]) M[x] = mains.includes(goes(x)) && ontoIn(t, x, goes(x)) ? goes(x) : mains.find(m => ontoIn(t, x, m)); });
+    return M;
+  }
+  function mainIn(t, id) { if (!t.all[id]) return id; if (!t.main) t.main = mainsOf(t); return t.main[id]; }
+  function cornerIn(t, a, id, b) {
+    const A = t.all, c = A[a] ? A[a].corners.find(x => String(x.id) === String(id)) : null; if (!c || !A[b]) return null;
+    if (a === b) return c;
+    const f = ontoIn(t, a, b); if (!f) return null;
+    const mid = x => (fin(x.dA) ? x.dA : (x.d0 + x.d1) / 2), at = f(mid(c)), L = A[b].len; let best = null, bd = Infinity;
+    A[b].corners.forEach(x => { const far = Math.abs(mid(x) - at), m = Math.min(far, L - far); if (m < bd) { bd = m; best = x; } });
+    return bd <= NEAR ? best : null;
+  }
+  const onto = (a, b) => ontoIn(twins(), a, b);
+  const main = id => mainIn(twins(), id);
+  function find(sess, L) {
+    const t = twins(), A = t.all, q = probe(sess, L); if (!q) return null;
+    const own = [...new Set(matches(A, q).map(x => mainIn(t, x)))].filter(x => !another(sess, A[x]));
+    if (own.length) return own.map(x => [x, own.length > 1 ? aside(readOn(sess, A[x]), A[x]) : 0]).sort((a, b) => a[1] - b[1] || 0)[0][0];
+    return [...new Set(Object.keys(A).map(x => mainIn(t, x)))].sort().find(x => (A[x].dirWeak || q.dirWeak || A[x].dir === q.dir) && Math.abs(q.len - A[x].len) <= LIKE * A[x].len && fits(sess, A[x])) || null;
+  }
+  const cornerOn = (a, id, b) => cornerIn(twins(), a, id, b);
+  function corner(lk, id) {
+    const t = twins(); if (!lk || !t.all[lk]) return undefined;
+    const to = mainIn(t, lk), c = cornerIn(t, lk, id, to), i = c ? t.all[to].corners.indexOf(c) : -1;
+    return i < 0 ? null : { lk: to, i, c };
+  }
+  function roadSay(t, id) {
+    const to = mainIn(t, id), c = {}; if (to === id) return { to };
+    t.all[id].corners.forEach(x => { const q = cornerIn(t, id, x.id, to); if (q) c[x.id] = String(q.id); });
+    return { to, c };
+  }
+  function brought(t, id, m) {
+    const from = t.all[id], to = mainIn(t, id), f = ontoIn(t, id, to); if (!f || !edited(from)) return null;
+    const own = l => l.preset === 'custom' || l.preset === 'lens' || (l.preset === 'equal' && !!l.ed) || (l.gates || []).some(g => g.name), later = String(from.ed || '') > String(m.ed || '');
+    const out = Object.assign({}, m), was = m.corners || [], names = {}; let n = 0;
+    from.corners.forEach(x => { const q = x.name ? cornerIn(t, id, x.id, to) : null; if (q && !names[q.id]) names[q.id] = x.name; });
+    out.corners = was.map(c => { const nm = names[c.id]; if (!nm || nm === c.name || (c.name && !later)) return c; n++; return Object.assign({}, c, { name: nm }); });
+    if (own(from) && (!own(m) || later)) {
+      const eq = from.preset === 'equal' ? gatesOf(m, 'equal', from.gates.length + 1) : null;
+      const G = eq ? eq.gates || [] : from.gates.map(g => Object.assign({}, g, { d: r1(f(g.d)) })).filter(g => g.d >= NEAR && g.d <= m.len - NEAR).sort(byD).filter((g, i, a) => !i || g.d - a[i - 1].d >= GAP);
+      if (G.length) { out.gates = G; out.preset = eq ? 'equal' : 'custom'; n++; }
+    }
+    return n ? Object.assign(out, { ed: later ? from.ed : m.ed || new Date().toISOString() }) : null;
+  }
+
+  return { learn, match, probe, laps, fits, beside, line, enc, detect, refit, gates, edit, pack, size, lid, all, save, mend, oneOld, sumOf, of, main, find, onto, cornerOn, corner, hold, ver, NEAR, GAP, GATES_MAX, MEASURED };
 })();
 Object.assign(MOD.expose, { KL });
 
@@ -5129,10 +5309,9 @@ const KMEAS = (() => {
       (it.own === 'other' ? out.other : it.own === 'mine' ? out.mine : out.unk).push(o);
     });
     const key = o => `${o.date || ''} ${o.time || ''}`;
-    const by = (p, q) => (p.best !== q.best ? p.best - q.best : key(p) < key(q) ? 1 : key(p) > key(q) ? -1 : 0);
+    const by = (p, q) => (p.day !== q.day ? (p.day ? 1 : -1) : p.best !== q.best ? p.best - q.best : key(p) < key(q) ? 1 : key(p) > key(q) ? -1 : 0);
     out.mine.sort(by); out.other.sort(by); out.unk.sort(by);
     out.nMine = out.mine.length; out.nOther = out.other.length; out.nUnk = out.unk.length;
-    out.mine = out.mine.slice(0, REF_MAX); out.other = out.other.slice(0, REF_MAX); out.unk = out.unk.slice(0, REF_MAX);
     return out;
   }
   function fastest(laps) {
@@ -5591,12 +5770,12 @@ const WS = (() => {
     const L = rows.filter(r => {
       const i = infoOf(r);
       if (f.who === 'mine' ? i.own === 'other' || (r.cloudy && i.own === 'unknown') : f.who === 'other' ? i.own !== 'other' : false) return false;
-      return !((f.fav && !r.fav) || (f.kart && i.kart !== f.kart) || (f.year && i.year !== f.year) || (f.track && i.track !== f.track) || (f.cond && i.cond !== f.cond) || !hit(i.hay));
+      return !((f.fav && !r.fav) || (f.kart && i.kart !== f.kart) || (f.year && i.year !== f.year) || !TRF.onTrack(i.track, f.track) || (f.cond && i.cond !== f.cond) || !hit(i.hay));
     });
     const lone = f.fav || (one && f.tele) ? [] : docsOnly.filter(k => {
       if (f.who === 'mine' ? !!k.rival || WSRC.asked(k._id) : f.who === 'other' ? !k.rival : false) return false;
       if (f.kart && WSRC.kartName(k.kart) !== f.kart) return false;
-      return !((f.year && String(k.date || '').slice(0, 4) !== f.year) || (f.track && trackName(k.track) !== f.track && k.track !== f.track) || (f.cond && KCOND.grp(k) !== f.cond) || !hit(docHay(k)));
+      return !((f.year && String(k.date || '').slice(0, 4) !== f.year) || (k.track !== f.track && !TRF.onTrack(trackName(k.track), f.track)) || (f.cond && KCOND.grp(k) !== f.cond) || !hit(docHay(k)));
     });
     let head = null;
     const put = (x, it) => { if (!head || head.date !== x.date) { head = { t: 'day', date: x.date, n: 0 }; out.push(head); } head.n++; out.push(it); };
@@ -5650,7 +5829,8 @@ const WS = (() => {
     rows.forEach(r => { const i = infoOf(r); if (i.track) tr.add(i.track); if (i.kart) ka.add(i.kart); if (i.year) ye.add(i.year); });
     if (flat(rows)) loneDocs(rows).forEach(k => { const t = trackName(k.track), n = WSRC.kartName(k.kart), y = String(k.date || '').slice(0, 4); if (t) tr.add(t); if (n) ka.add(n); if (y) ye.add(y); });
     const sel = (key, any, set, lab, desc) => { const vals = [...set].sort(); if (desc) vals.reverse(); if (f[key] && !set.has(f[key])) vals.unshift(f[key]);
-      return `<select class="ws-sel" data-wsf="${key}" aria-label="${lab}"><option value="">${any}</option>${vals.map(v => `<option value="${esc(v)}"${f[key] === v ? ' selected' : ''}>${esc(key === 'track' ? trkShort(v) : v)}</option>`).join('')}</select>`; };
+      const O = key === 'track' ? TRF.tracksOf(vals).map(([v, t]) => [v, trkShort(t)]) : vals.map(v => [v, v]);
+      return `<select class="ws-sel" data-wsf="${key}" aria-label="${lab}"><option value="">${any}</option>${O.map(([v, t]) => `<option value="${esc(v)}"${f[key] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`; };
     const only = flat(rows) && (S.nDoc > 0 || f.tele), dirty = !!(f.q || f.track || f.kart || f.year || f.fav || f.cond || (only && f.tele));
     const ct = KCOND.TXT.f, csel = `<select class="ws-sel" data-wsf="cond" aria-label="${esc(KCOND.TXT.fA)}" title="${esc(KCOND.TXT.fA)}">${[['', ct.all], ['dry', ct.dry], ['wet', ct.wet], ['unk', ct.unk]].map(([v, t]) => `<option value="${v}"${(f.cond || '') === v ? ' selected' : ''}>${esc(v ? t : `${KCOND.TXT.col}: ${t}`)}</option>`).join('')}</select>`;
     const html = `<span class="ws-chips">${['mine', 'all', 'other'].map(w => `<button class="ws-chip" data-act="ws-filter" data-k="who" data-v="${w}" aria-pressed="${f.who === w}">${esc(W[w])}</button>`).join('')}`
@@ -5709,12 +5889,12 @@ const WS = (() => {
     const ver = KL.ver(), had = S.found.get(sess);
     if (had && had.ver === ver) return (had.lid && all[had.lid]) || null;
     let lid = null;
-    try { const q = KL.probe(sess); lid = q ? KL.match(all, q) : null; } catch (e) { console.error(e); lid = null; }
+    try { lid = KL.find(sess); } catch (e) { console.error(e); lid = null; }
     S.found.set(sess, { ver, lid });
     if (lid && all[lid]) { linkRow(row, lid); return all[lid]; }
     return null;
   }
-  function linkRow(row, lid) { if (row.lk !== lid && KDB.get(row.sid)) KDB.patchRow(row.sid, { lk: lid }).catch(() => {}); }
+  function linkRow(row, lid) { if ((!row.lk || KL.main(row.lk) !== KL.main(lid)) && KDB.get(row.sid)) KDB.patchRow(row.sid, { lk: lid }).catch(() => {}); }
   function fallOf(ref) {
     let v = S.lines.get(ref); if (v) return v;
     let line = null;
@@ -5866,7 +6046,7 @@ const WS = (() => {
     }, 30);
   }
   function rowLay(r, cur) {
-    if (r.lk) return r.lk;
+    if (r.lk) return KL.main(r.lk);
     const lay = cur && cur.layout; if (!lay || !(lay.len > 0)) return null;
     if (trackCircuit(infoOf(r).track) !== trackCircuit(cur.track)) return null;   // v151: his loggers' five names for Daytona are one circuit
     const lens = ((r.st && r.st.len) || []).filter((v, i) => v > 0 && r.laps && r.laps[i] && r.laps[i].k === 'full').sort((a, b) => a - b);
@@ -5891,7 +6071,7 @@ const WS = (() => {
   function refCands() {
     const first = WSRC.get(S.s.open[0]), lay = S.ctx.layout;
     if (!first || !lay) return { cur: null, cands: null };
-    const lid = first.lk || lay.lid || KL.lid(lay), cur = { id: first.sid, date: first.date, lay: lid, cond: condOfRow(first).cond, layout: lay, lid, track: infoOf(first).track };
+    const lid = KL.main(first.lk || lay.lid || KL.lid(lay)), cur = { id: first.sid, date: first.date, lay: lid, cond: condOfRow(first).cond, layout: lay, lid, track: infoOf(first).track };
     const list = WSRC.all().map(r => Object.assign({ id: r.sid, date: r.date, time: hhmm(r.time), best: refBest(r, lay), own: infoOf(r).own, lay: rowLay(r, cur), racer: r.racer || '', track: trkSay(infoOf(r).track) }, condOfRow(r)));
     return { cur, cands: KMEAS.refCands(list, cur) };
   }
@@ -7247,7 +7427,7 @@ const WSM = (() => {
       saved: 'Αποθηκεύτηκε για τη διάταξη', kept: 'Υπάρχει ήδη αποθηκευμένη διάταξη με δικά σου όρια: έμεινε εκείνη',
       near: 'Πολύ κοντά στη γραμμή εκκίνησης (25 m) ή σε άλλο όριο (5 m): το όριο έμεινε όπου ήταν',
       few: 'Μένει τουλάχιστον ένα όριο', many: 'Έως 24 όρια', big: 'Η διάταξη δεν χωρά: βάλε λιγότερα όρια',
-      lays: 'Έως 12 διατάξεις: δεν χωρά άλλη', who: 'Τις διατάξεις τις αλλάζει μόνο ο λογαριασμός του Στέφανου',
+      lays: 'Έως 16 διατάξεις: δεν χωρά άλλη', who: 'Τις διατάξεις τις αλλάζει μόνο ο λογαριασμός του Στέφανου',
       noCur: 'Κάνε πρώτα κλικ στον χάρτη, στο σημείο που θες το όριο', noSel: 'Διάλεξε πρώτα ένα όριο με κλικ πάνω του',
       noLogger: 'Το αρχείο δεν έχει δικά του σημεία split πάνω σε αυτή τη γραμμή',
       noCorners: 'Αυτή η διάταξη δεν έχει στροφές για να κοπεί εκεί',
@@ -7292,7 +7472,7 @@ const WSM = (() => {
       saved: 'Saved for this layout', kept: 'A saved layout with your own splits already exists: it was kept',
       near: 'Too close to the start/finish line (25 m) or another split (5 m): the split stayed where it was',
       few: 'At least one split stays', many: 'Up to 24 splits', big: 'The layout does not fit: use fewer splits',
-      lays: 'Up to 12 layouts: no room for another', who: 'Only Stefanos\' account changes layouts',
+      lays: 'Up to 16 layouts: no room for another', who: 'Only Stefanos\' account changes layouts',
       noCur: 'First click the map where you want the split', noSel: 'First select a split by clicking it',
       noLogger: 'The file has no split points of its own on this line',
       noCorners: 'This layout has no corners to split at',
@@ -7410,7 +7590,10 @@ const WSM = (() => {
     return D;
   }
   const UQ = { key: '', v: null };
-  const cvOf = (cs, e) => { const q = cs.filter(x => x.dA >= e[1] && x.dA <= e[2]); return q.length === 1 && String(q[0].id) === String(e[0]) ? q[0] : null; };
+  const cvOf = (cs, e, f) => {   // f (v152): the entry was measured on another stored layout of the road, whose metres it turns into this one's
+    const a = f ? f(e[1]) : e[1], b = f ? f(e[2]) : e[2], q = cs.filter(x => (a <= b ? x.dA >= a && x.dA <= b : x.dA >= a || x.dA <= b));
+    return q.length === 1 && (f || String(q[0].id) === String(e[0])) ? q[0] : null;
+  };
   function usualOf(P, lap, cs) {
     const none = { c: {}, n: 0 }, lay = P.ctx.layout, lid = lay ? String(lay.lid || (typeof KL !== 'undefined' ? KL.lid(lay) : '') || '') : '';
     if (!lid || !lap || typeof kartList !== 'function' || typeof Store === 'undefined') return none;
@@ -7421,13 +7604,14 @@ const WSM = (() => {
     const per = {}; let n = 0;
     list.forEach(k => {
       const sum = k && isObj(k.trace) && isObj(k.trace.sum) ? k.trace.sum : null, cv = sum && isObj(sum.cv) ? sum.cv : null;
-      if (!cv || String(cv.lid || '') !== lid || !Array.isArray(cv.c)) return;
+      if (!cv || !Array.isArray(cv.c)) return;
+      const own = String(cv.lid || ''), f = own === lid ? null : own && KL.main(own) === lid ? KL.onto(own, lid) : undefined; if (f === undefined) return;
       if ((docId && k._id === docId) || (isObj(k.fx) && lap.sid && k.fx.sid === lap.sid)) return;
       if (kart && k.kart && k.kart !== kart) return;
       let any = false;
       cv.c.forEach(e => {
         if (!Array.isArray(e) || e.length < 4 || !fin(e[1]) || !fin(e[2]) || !fin(e[3])) return;
-        const q = cvOf(cs, e);
+        const q = cvOf(cs, e, f);
         if (!q) return;
         (per[q.id] = per[q.id] || []).push(e[3]); any = true;
       });
@@ -7448,7 +7632,7 @@ const WSM = (() => {
     out.hist = U.n;
     cs.forEach((q, i) => {
       let a = null, b = null;
-      try { a = KM.corner(ref, line, q); if (other) b = KM.corner(other, line, q); } catch (err) { console.error(err); }
+      try { a = KM.corner(ref, line, q, cs); if (other) b = KM.corner(other, line, q, cs); } catch (err) { console.error(err); }
       const dt = a && b && a.t > 0 && b.t > 0 ? b.t - a.t : null, s = other ? b : a, v = s && fin(s.vMin) ? s.vMin : null, u = U.c[q.id] || null;
       const slow = !!(u && u.n >= CV_MIN && v !== null && v < u.med - SLOW_KMH);
       if ((a && a.est) || (b && b.est)) out.est = true;
@@ -8055,7 +8239,7 @@ const WSM = (() => {
   function learn(P) {
     const ed = P.ed, s = sessOf(P, P.ctx.ref), M = WSM_TXT.msg;
     if (!s) { ed.msg = M.learnNo; ed.bad = true; paintEd(P); return; }
-    const laps = KS.lapsOf(s), q = KL.probe(s, laps), lid = q ? KL.match(KL.all(), q) : null, stored = lid ? KL.all()[lid] : null;
+    const laps = KS.lapsOf(s), lid = KL.find(s, laps), stored = lid ? KL.all()[lid] : null;
     if (stored) { ed.work = stored; ed.from = stored; ed.dirty = false; ed.msg = M.found; ed.bad = false; P.ctx.set({ layout: stored }); sync(P, true); return; }
     const lay = KL.learn(s, laps);
     if (!lay) { ed.msg = M.learnNo; ed.bad = true; paintEd(P); return; }
@@ -8448,9 +8632,8 @@ const WSR = (() => {
       fr(T.worst, col(R.max, tm), tm(R.lap.max));
       fr(T.sd, col(R.sd, sec3), sec3(R.lap.sd));
       if (R.rolling) {
-        const a = R.rows.find(r => r.key === R.rolling.from.key), k0 = R.rolling.from.split, b = k0 ? R.rows.find(r => r.after === a.key) : null, cells = [];
-        for (let k = 0; k < S; k++) { const src = k >= k0 ? a : b; cells.push(src ? { t: tm(src.t[k]), c: src === b ? 'wsr-next' : '' } : T.none); }
-        fr(T.roll, cells, tm(R.rolling.time), k0 ? fill(T.rollA, { k: k0 + 1, lap: name(byKey.get(a.key)) }) : T.rollNone);
+        const q = R.rolling, cells = q.t.map((t, k) => ({ t: tm(t), c: q.to && q.of[k] === q.to ? 'wsr-next' : '' }));
+        fr(T.roll, cells, tm(q.time), q.to ? fill(T.rollA, { k: q.from.split + 1, lap: name(byKey.get(q.from.key)) }) : T.rollNone);
       }
     }
     let sub = null, seg = '', segMeta = null;
@@ -8537,7 +8720,7 @@ const WSR = (() => {
       : `<div class="wsr-rank"><h3>${esc(T.rankHead)}</h3><ol>${rank.map(r => `<li><button class="wsr-rk" data-act="wsr-zoom" data-c="${esc(r.id)}" aria-pressed="${P.st.zc === r.id}" title="${esc(T.cornerZoomA)}">${esc(r.text)}</button></li>`).join('')}</ol></div>`;
     const rows = [];
     cs.forEach((x, i) => {
-      const per = c.laps.map(l => KM.corner(l, c.line, x)); let bi = -1;
+      const per = c.laps.map(l => KM.corner(l, c.line, x, cs)); let bi = -1;
       if (per.length > 1) per.forEach((p, j) => { if (!p.est && p.t > 0 && (bi < 0 || p.t < per[bi].t)) bi = j; });
       const label = cornerName(x, i), id = esc(x.id), typed = P.names[x.id] !== undefined ? P.names[x.id] : (x.name || '');
       c.laps.forEach((l, j) => {
@@ -8556,7 +8739,7 @@ const WSR = (() => {
     if (zx) {
       const zi2 = idx[zx.id], lo = Math.max(0, zx.d0 - CORNER_PAD), hi = Math.min(c.line.len, zx.d1 + CORNER_PAD), sn = cornerName(zx, zi2);
       const timed = all.filter(e => e.lap.kind === 'lap' && !e.lap.cut), keys = new Set(timed.map(e => e.lap.key)), sc = segCurves(c, all, lo, hi, k => keys.has(k));
-      const per = timed.map(e => ({ l: e.lap, p: KM.corner(e.lap, c.line, zx) }));
+      const per = timed.map(e => ({ l: e.lap, p: KM.corner(e.lap, c.line, zx, cs) }));
       const s1 = KMEAS.series(per.map((q, i) => (q.p.est || !(q.p.t > 0) ? null : serPt(c, name, q.l, i, q.p.t))));
       const s2 = KMEAS.series(per.map((q, i) => (fin(q.p.vMin) ? serPt(c, name, q.l, i, unC('spd', q.p.vMin)) : null)));
       const u = chOf('spd').unit || 'km/h';
@@ -8973,7 +9156,7 @@ const KREP = (() => {
     top: 'Τελική ταχύτητα', rpm: 'Μέγιστες στροφές', water: 'Μέγιστο νερό',
     uKmh: 'km/h', uRpm: 'rpm', uC: '°C', none: '—',
     one: 'Το ένα πράγμα',
-    say: 'Στη {c} χάνεις συνήθως {loss} s τον γύρο: {why}.', corner: 'Σ',
+    say: 'Στη {c} χάνεις συνήθως {loss} s τον γύρο: {why}.', sayNo: 'Στη {c} χάνεις συνήθως {loss} s τον γύρο.', corner: 'Σ',
     why: {
       brake: 'φρενάρεις {m} m νωρίτερα από τον πιο γρήγορο γύρο σου εκεί',
       vmin: 'η ελάχιστη ταχύτητά σου είναι {v} {u} χαμηλότερη από τον πιο γρήγορο γύρο σου εκεί',
@@ -9007,7 +9190,7 @@ const KREP = (() => {
     top: 'Top speed', rpm: 'Max RPM', water: 'Max water temp',
     uKmh: 'km/h', uRpm: 'rpm', uC: '°C', none: '—',
     one: 'Focus',
-    say: 'In {c} you usually lose {loss} s a lap: {why}.', corner: 'T',
+    say: 'In {c} you usually lose {loss} s a lap: {why}.', sayNo: 'In {c} you usually lose {loss} s a lap.', corner: 'T',
     why: {
       brake: 'you brake {m} m earlier than on your fastest lap there',
       vmin: 'your minimum speed is {v} {u} lower than on your fastest lap there',
@@ -9079,7 +9262,7 @@ const KREP = (() => {
   }
   function oneText(o) {
     const why = fill(T.why[o.kind] || T.why.pace, { m: num(o.m, 0), v: num(unK('dspd', o.v), 1), u: UN ? UN.ku('spd') : T.uKmh });
-    return fill(T.say, { c: `${T.corner}${(o.i | 0) + 1}${o.name ? ` ${o.name}` : ''}`, loss: sec3(o.loss), why });
+    return fill(o.kind === '' ? T.sayNo : T.say, { c: `${T.corner}${(o.i | 0) + 1}${o.name ? ` ${o.name}` : ''}`, loss: sec3(o.loss), why });
   }
   function core(sess, layout) {
     const lay = layout && layout.len > 0 ? layout : null, sig = laySig(lay), had = CORE.get(sess);
@@ -9105,13 +9288,14 @@ const KREP = (() => {
     return v;
   }
   function turnNote(laps) {
-    const a = (laps || []).filter(l => l.from > 0).map(l => l.from).sort((x, y) => x - y);
-    return a.length ? fill(T.turnNote[a.length > 1 ? 1 : 0], { n: a.length, m: num(Math.round(a[a.length >> 1] / 10) * 10, 0) }) : '';
+    const a = (laps || []).filter(l => l.from > 0).map(l => l.from).sort((x, y) => x - y), at = [];
+    a.forEach(m => { const g = at[at.length - 1]; if (g && m - g[g.length - 1] <= KL.NEAR) g.push(m); else at.push([m]); });
+    return a.length ? fill(T.turnNote[a.length > 1 ? 1 : 0], { n: a.length, m: at.map(g => num(Math.round(g[g.length >> 1] / 10) * 10, 0)).join(' / ') }) : '';
   }
   const REC = { key: '', v: null };
   function recOf(row) {
     if (!row || typeof kartList !== 'function' || typeof Store === 'undefined' || typeof KDB === 'undefined') return null;
-    const rows = KDB.all(), key = `${row.sid}|${row.docId || ''}|${row.lk || ''}|${Store.cr('kart')}|${rows.length}`;
+    const rows = KDB.all(), key = `${row.sid}|${row.docId || ''}|${row.lk || ''}|${KL.ver()}|${Store.cr('kart')}|${rows.length}`;
     if (REC.key === key) return REC.v;
     let b = null;
     const doc = row.docId ? kartList().find(k => k._id === row.docId) : null;
@@ -9123,8 +9307,9 @@ const KREP = (() => {
       });
       if (b) { const loc = rows.find(r => r.docId === b.docId); b.sid = loc ? loc.sid : null; }
     } else if (!row.docId && row.lk && ownerOf(row, null) !== 'other') {
+      const lk = KL.main(row.lk);
       rows.forEach(r => {
-        if (r.sid === row.sid || r.lk !== row.lk || (r.vehicle || '') !== (row.vehicle || '') || !fin(r.best) || ownerOf(r, null) === 'other') return;
+        if (r.sid === row.sid || !r.lk || KL.main(r.lk) !== lk || (r.vehicle || '') !== (row.vehicle || '') || !fin(r.best) || ownerOf(r, null) === 'other') return;
         if (!b || r.best < b.t) b = { t: r.best, date: r.date || '', time: r.time || '', docId: r.docId || null, sid: r.sid };
       });
     }
@@ -9148,7 +9333,7 @@ const KREP = (() => {
       const clean = l.kind === 'lap' && !l.cut && l.gps;
       let sec = null, vmin = null;
       if (clean && gates.length) { try { const t = KM.splits(l, line, gates).t; sec = Array.isArray(t) ? t.map(v => (fin(v) ? v : null)) : null; } catch (e) { sec = null; } }
-      if (clean && corners.length) vmin = corners.map(q => { try { const k = KM.corner(l, line, q); return k && !k.est && fin(k.vMin) ? k.vMin : null; } catch (e) { return null; } });
+      if (clean && corners.length) vmin = corners.map(q => { try { const k = KM.corner(l, line, q, corners); return k && !k.est && fin(k.vMin) ? k.vMin : null; } catch (e) { return null; } });
       return { no: l.no !== undefined ? l.no : l.n, kind: l.kind === 'lap' ? (l.cut ? 'cut' : 'lap') : l.kind, time: l.time, sec, top: top(l), vmin };
     });
     return { laps: rows, corners: corners.map(q => q.name || '') };
@@ -9197,17 +9382,17 @@ const KREP = (() => {
     REP_KEYS.forEach(k => { out[k] = c[k] === undefined ? null : c[k]; });
     out.theo = fin(c.theo) ? c.theo : null; out.gap = fin(c.gap) ? c.gap : null;
     out.one = c.one ? { corner: c.one.corner, kind: c.one.kind, loss: c.one.loss, i: c.one.i, name: c.one.name, m: fin(c.one.m) ? c.one.m : null, v: fin(c.one.v) ? c.one.v : null } : null;
-    out.cv = L.learnt ? null : cornersOf(sess, L.lay);
+    out.rule = KM.RULE; out.cv = L.learnt ? null : cornersOf(sess, L.lay);
     if (c.turn) out.turn = c.turn;
     if (typeof KSPL !== 'undefined') { const g = KSPL.gpsKeep(KL.laps(sess, L.lay)); if (g && g.poor.length) out.gq = g; }
     return out;
   }
   const SIG = { ver: null, m: {} };
   function sumOld(d) {
-    const t = d && d.trace, lk = d && d.fx ? d.fx.lk : null;
+    const t = d && d.trace, own = d && d.fx ? d.fx.lk : null;
     if (!t || !t.sum || typeof t.sum !== 'object') return false;
-    if (!(t.v >= 2)) return true;
-    const ver = KL.ver(), l = lk ? KL.all()[lk] : null; if (SIG.ver !== ver) { SIG.ver = ver; SIG.m = {}; }
+    if (!(t.v >= 2) || KL.oneOld(d)) return true;
+    const ver = KL.ver(), lk = own ? KL.main(own) : null, l = lk ? KL.all()[lk] : null; if (SIG.ver !== ver) { SIG.ver = ver; SIG.m = {}; }
     return !!l && t.sum.ls !== (SIG.m[lk] || (SIG.m[lk] = laySig(l)));
   }
   function cornersOf(sess, lay) {
@@ -9217,7 +9402,7 @@ const KREP = (() => {
     if (!laps.length) return null;
     lay.corners.filter(q => q && fin(q.d0) && fin(q.d1) && q.d1 > q.d0).slice().sort((a, b) => a.d0 - b.d0).forEach(q => {
       let v = null, t = null;
-      laps.forEach(l => { let k = null; try { k = KM.corner(l, line, q); } catch (e) { k = null; } if (!k || k.est) return; if (fin(k.vMin) && (v === null || k.vMin > v)) v = k.vMin; if (k.t > 0 && (t === null || k.t < t)) t = k.t; });
+      laps.forEach(l => { let k = null; try { k = KM.corner(l, line, q, lay.corners); } catch (e) { k = null; } if (!k || k.est) return; if (fin(k.vMin) && (v === null || k.vMin > v)) v = k.vMin; if (k.t > 0 && (t === null || k.t < t)) t = k.t; });
       if (v !== null) c.push([String(q.id), r(q.d0, 10), r(q.d1, 10), r(v, 10), t === null ? null : r(t, 1000)]);
     });
     return c.length ? { lid, c } : null;
@@ -9228,7 +9413,8 @@ const KREP = (() => {
     REP_KEYS.forEach(k => { if (k in rep && (fin(rep[k]) || typeof rep[k] === 'boolean')) v[k] = rep[k]; });
     if (typeof rep.ls === 'string' && rep.ls === laySig(lay) && !(c.turn > 0 && !(rep.turn > 0))) {
       v.theo = fin(rep.theo) ? rep.theo : null; v.gap = fin(rep.gap) ? rep.gap : null;
-      v.one = rep.one && typeof rep.one.kind === 'string' && fin(rep.one.loss) ? Object.assign({ text: oneText(rep.one) }, rep.one) : null;
+      const q = lay && rep.one && !(rep.rule >= KM.RULE) ? (lay.corners || []).find(x => x && x.id === rep.one.corner) : null;
+      if (!KM.close(q, lay && lay.corners)) v.one = rep.one && typeof rep.one.kind === 'string' && fin(rep.one.loss) ? Object.assign({ text: oneText(rep.one) }, rep.one) : null;
     }
     return v;
   }
@@ -9240,7 +9426,7 @@ const KREP = (() => {
     if (had && had.ver === ver) return had.v;
     let v = { lay: null, learnt: false };
     try {
-      const all = KL.all(), q = KL.probe(sess), lid = q ? KL.match(all, q) : null;
+      const all = KL.all(), lid = KL.find(sess);
       if (lid && all[lid]) v = { lay: all[lid], learnt: false };
       else { const l = (had && had.made) || KL.learn(sess); if (l) v = { lay: l, learnt: true, made: l }; }
     } catch (e) { console.error(e); }
@@ -9753,7 +9939,7 @@ const KPH = (() => {
   async function numbers(id) {
     const d = docOf(id), tr = d ? await load(id) : null, w = tr ? read(id, d, tr) : null; if (!w) return null;
     const v = KREP.data(w.sess, w.row, w.lay, { rep: w.rp }), o = v.one;
-    return { theo: fin(v.theo) ? v.theo : null, gap: fin(v.gap) ? v.gap : null,
+    return { theo: fin(v.theo) ? v.theo : null, gap: fin(v.gap) ? v.gap : null, lk: (w.lay && w.lay.lid) || '', learnt: !!w.L.learnt,
       one: o && o.corner !== null && o.corner !== undefined && fin(o.loss) ? { corner: o.corner, kind: o.kind, loss: o.loss, i: o.i, name: o.name || '', m: fin(o.m) ? o.m : null, v: fin(o.v) ? o.v : null } : null };
   }
   function show(tr, src) {
@@ -9993,9 +10179,9 @@ const KPH = (() => {
 
   const xLive = () => typeof KMEAS !== 'undefined' && typeof KMEASUI !== 'undefined' && KMEAS.live();
   const condOf = d => (typeof KCOND !== 'undefined' ? { cond: KCOND.kind(d), condLabel: KCOND.label(d) } : { cond: 'unk', condLabel: '' });
-  function layId() { const l = S.lay; return (S.row && S.row.lk) || (l ? l.lid || KL.lid(l) : null); }
+  function layId() { const l = S.lay, id = (S.row && S.row.lk) || (l ? l.lid || KL.lid(l) : null); return id ? KL.main(id) : null; }
   function docLay(d, cur) {
-    const fx = d.fx || {}; if (fx.lk) return fx.lk;
+    const fx = d.fx || {}; if (fx.lk) return KL.main(fx.lk);
     const l = S.lay; if (!l || !(l.len > 0) || !fin(fx.len)) return null;
     const tk = v => (typeof trackKey === 'function' ? trackKey(v || '') : String(v || ''));
     return tk(d.track) === tk(S.doc && S.doc.track) && Math.abs(fx.len / l.len - 1) <= 0.03 ? cur : null;
@@ -10356,7 +10542,7 @@ const KMEAS_TXT = LANG.live({
   noneOtherPh: 'Κανένα αρχείο άλλου οδηγού με τηλεμετρία στο cloud σε αυτή τη διάταξη.',
   noLay: 'Χωρίς διάταξη οι γύροι δεν μπαίνουν στις ίδιες στροφές: διάλεξε πρώτα διάταξη (Τηλεμετρία → Χάρτης).',
   co: { mineH: 'Sessions του Στέφανου', noneMine: 'Κανένα άλλο session του Στέφανου με τηλεμετρία σε αυτή τη διάταξη.', otherH: 'Άλλων οδηγών', noLay: 'Αυτό το session δεν έχει ακόμα διάταξη: χωρίς αυτήν οι γύροι άλλου session δεν μπαίνουν στις ίδιες στροφές.' },
-  more: '+{n} ακόμα, πιο αργά', cmp: { same: 'ίδιες συνθήκες', other: 'άλλες συνθήκες', unk: 'συνθήκες άγνωστες', unkHere: 'εδώ άγνωστες' },
+  more: '+{n} ακόμα, πιο αργά', dayH: 'Ίδια μέρα', daysH: 'Άλλες μέρες, τα πιο γρήγορα πρώτα', cmp: { same: 'ίδιες συνθήκες', other: 'άλλες συνθήκες', unk: 'συνθήκες άγνωστες', unkHere: 'εδώ άγνωστες' },
   sameDay: 'ίδια μέρα', other: 'άλλος οδηγός', names: 'Όπου γράφει άλλο όνομα πίστας, το GPS δείχνει την ίδια διαδρομή: μόνο το όνομα στο MyChron διαφέρει.',
   refLine: 'Αναφορά από άλλο session: {lap} · {when} · {cond}', refOff: 'Βγάλ\' την', refOffA: 'Η αναφορά γυρίζει σε γύρο αυτού του session',
   loading: 'Φορτώνω τον γύρο…', loadErr: 'Ο γύρος δεν φόρτωσε. Δοκίμασε ξανά.', noLaps: 'Αυτό το session δεν έχει μετρημένο γύρο.',
@@ -10395,7 +10581,7 @@ const KMEAS_TXT = LANG.live({
   noneOtherPh: 'No other driver\'s file with telemetry in the cloud on this layout.',
   noLay: 'Without a layout the laps do not line up corner by corner: pick a layout first (Telemetry → Map).',
   co: { mineH: 'Stefanos\' sessions', noneMine: 'No other session of Stefanos with telemetry on this layout.', otherH: 'Other drivers', noLay: 'This session has no layout yet: without one, laps of another session do not line up corner by corner.' },
-  more: '+{n} more, slower', cmp: { same: 'same conditions', other: 'other conditions', unk: 'conditions unknown', unkHere: 'unknown here' },
+  more: '+{n} more, slower', dayH: 'Same day', daysH: 'Other days, fastest first', cmp: { same: 'same conditions', other: 'other conditions', unk: 'conditions unknown', unkHere: 'unknown here' },
   sameDay: 'same day', other: 'another driver', names: 'Where another track name stands, the GPS shows the same line: only the name on the MyChron differs.',
   refLine: 'Reference from another session: {lap} · {when} · {cond}', refOff: 'Remove it', refOffA: 'The reference goes back to a lap of this session',
   loading: 'Loading the lap…', loadErr: 'The lap did not load. Try again.', noLaps: 'This session has no timed lap.',
@@ -10497,12 +10683,21 @@ const KMEASUI = (() => {
     return `<section class="kms-seg" aria-label="${esc(fill(T.segA, { seg: o.seg }))}">${parts.join('')}<p class="wsr-note">${esc(T.segNote)}</p></section>`;
   }
 
-  let onPick = null;
+  let onPick = null, refG = null;   // refG: the open sheet's groups { mine, other, unk: { list, n (rows on screen) } } and how a row is drawn
+  const REF_STEP = 60;
   const cmpWord = c => T.cmp[c] || T.cmp.unk;
   const condParts = o => {
     const known = o.cond === 'dry' || o.cond === 'wet' || o.cond === 'mixed', lab = String(o.condLabel || '');
     return { lab: known ? lab : lab.split(' · ').slice(1).join(' · '), cmp: o.cmp === 'same' || o.cmp === 'other' ? cmpWord(o.cmp) : known ? T.cmp.unkHere : T.cmp.unk };
   };
+  const refRows = (G, from, to) => { const L = G.list, both = L.some(x => x.day) && L.some(x => !x.day); return L.slice(from, to).map((it, i) => (both && (from + i === 0 || (it.day && !L[from + i - 1].day)) ? `<li class="kms-dh">${esc(it.day ? T.daysH : T.dayH)}</li>` : '') + refG.item(it)).join(''); };
+  const refLeft = G => (G.list.length > G.n ? fill(T.more, { n: G.list.length - G.n }) : '');
+  function refMore(b) {
+    const G = refG && refG[b.dataset.v], ul = b.parentNode.querySelector(`.kms-list[data-g="${b.dataset.v}"]`); if (!G || !ul) return;
+    const at = ul.querySelectorAll('.kms-pick').length; ul.insertAdjacentHTML('beforeend', refRows(G, G.n, G.n + REF_STEP)); G.n = Math.min(G.list.length, G.n + REF_STEP);
+    const first = ul.querySelectorAll('.kms-pick')[at]; if (first) first.focus({ preventScroll: true });
+    if (refLeft(G)) b.textContent = refLeft(G); else b.remove();
+  }
   function refSheet(o) {
     onPick = typeof o.pick === 'function' ? o.pick : null;
     const alias = it => !!it.track && !!o.lay && it.track !== o.lay;   // v151: the same layout under another of the logger's names («Daytona Raceway V1» on a session of V2)
@@ -10512,23 +10707,28 @@ const KMEASUI = (() => {
       return `<li><button class="kms-pick" data-act="kms-ref" data-v="${esc(it.id)}"><b>${esc(lapFmt(Math.round(it.best * 1000) / 1000))}</b><span>${esc(when(it))}${it.day ? '' : ` · ${esc(T.sameDay)}`}</span>${who}`
         + `${cp.lab ? `<span class="kms-cond">${esc(cp.lab)}</span>` : ''}<span class="kms-cmp ${cls}">${esc(cp.cmp)}</span></button></li>`;
     };
-    const grp = (h, list, n, none, note) => `<h3 class="kms-gh">${esc(h)}</h3>${note ? `<p class="hint">${esc(note)}</p>` : ''}`
-      + (list.length ? `<ul class="kms-list">${list.map(item).join('')}</ul>${n > list.length ? `<p class="hint">${esc(fill(T.more, { n: n - list.length }))}</p>` : ''}` : `<p class="hint">${esc(none)}</p>`);
-    const c = o.cands || { mine: [], other: [], unk: [], nMine: 0, nOther: 0, nUnk: 0 }, unk = c.unk || [], co = typeof Auth !== 'undefined' && Auth.coach === true, W = co ? Object.assign({}, T, T.co) : T;
+    refG = { item };
+    const grp = (h, k, none, note) => {
+      const L = c[k] || [], G = refG[k] = { list: L, n: Math.min(L.length, L.filter(x => !x.day).length + KMEAS.REF_MAX) }, left = refLeft(G);
+      return `<h3 class="kms-gh">${esc(h)}</h3>${note ? `<p class="hint">${esc(note)}</p>` : ''}`
+        + (L.length ? `<ul class="kms-list" data-g="${k}">${refRows(G, 0, G.n)}</ul>${left ? `<button type="button" class="btn ghost kms-more" data-act="kms-more" data-v="${k}">${esc(left)}</button>` : ''}` : `<p class="hint">${esc(none)}</p>`);
+    };
+    const c = o.cands || { mine: [], other: [], unk: [] }, unk = c.unk || [], co = typeof Auth !== 'undefined' && Auth.coach === true, W = co ? Object.assign({}, T, T.co) : T;
     const body = o.noLay ? `<p class="hint">${esc(W.noLay)}</p>`
-      : grp(W.mineH, c.mine, c.nMine || 0, W.noneMine, '') + grp(W.otherH, c.other, c.nOther || 0, o.phone ? T.noneOtherPh : T.noneOther, co ? '' : T.otherNote)
-        + (unk.length ? grp(T.unkH, unk, c.nUnk || 0, '', co ? '' : T.unkNote) : '') + (c.mine.concat(c.other, unk).some(alias) ? `<p class="hint kms-names">${esc(T.names)}</p>` : '') + (co ? '' : `<p class="hint kms-coach">${esc(T.coachNote)}</p>`);
+      : grp(W.mineH, 'mine', W.noneMine, '') + grp(W.otherH, 'other', o.phone ? T.noneOtherPh : T.noneOther, co ? '' : T.otherNote)
+        + (unk.length ? grp(T.unkH, 'unk', '', co ? '' : T.unkNote) : '') + (c.mine.concat(c.other, unk).some(alias) ? `<p class="hint kms-names">${esc(T.names)}</p>` : '') + (co ? '' : `<p class="hint kms-coach">${esc(T.coachNote)}</p>`);
     UI.sheet(`<div class="kms-sheet"><h2 class="sh-title">${esc(T.refH)}</h2>${o.noLay ? '' : `<p class="sh-sub">${esc(fill(T.refSub, { lay: o.lay || '' }))}</p>`}${body}</div>`, { id: 'kms-ref' });
     if (!o.phone) { const b = document.querySelector('#sheet .kms-pick'); if (b) b.focus({ preventScroll: true }); }
   }
-  function picked(id) { const f = onPick; onPick = null; UI.closeSheet(); if (f && id) f(id); }
+  function picked(id) { const f = onPick; onPick = null; refG = null; UI.closeSheet(); if (f && id) f(id); }
   const lapT = (name, t) => [name, fin(t) && t > 0 ? lapFmt(Math.round(t * 1000) / 1000) : ''].filter(Boolean).join(' · ');
   const refLine = o => { const cp = condParts(o); return fill(T.refLine, { lap: lapT(o.lap, o.lt), when: when(o), cond: [cp.lab, cp.cmp].filter(Boolean).join(' · ') }); };
 
-  return { TXT: T, headBtns, measBox, setPop, tag, segBlock, refSheet, picked, refLine, lapT, cmpWord, when };
+  return { TXT: T, headBtns, measBox, setPop, tag, segBlock, refSheet, refMore, picked, refLine, lapT, cmpWord, when };
 })();
 Object.assign(MOD.act, {
   'kms-ref'(el) { KMEASUI.picked(el.dataset.v); },
+  'kms-more'(el) { KMEASUI.refMore(el); },
 });
 Object.assign(MOD.expose, { KMEASUI });
 
@@ -10901,7 +11101,7 @@ function ctBack() {
 document.addEventListener('visibilitychange', ctBack);
 window.addEventListener('pageshow', ev => { if (ev.persisted) ctBack(); });
 window.addEventListener('online', () => { if (!CT.loaded || CT.off) ctLoad(); });
-window.__ct = { App, CT, Store, KPH, LAPV, KREP, WS, WSRC, WSP, WSM, WSR, KS, KM, KL, DESK, sessions: ctSessions, load: ctLoad };
+window.__ct = { App, CT, Store, KPH, LAPV, KREP, KMEAS, KMEASUI, WS, WSRC, WSP, WSM, WSR, KS, KM, KL, DESK, sessions: ctSessions, load: ctLoad };
 
 if (!location.hash) history.replaceState(null, '', `#${App.home()}`);
 if (Auth.session) ctGoAfter();
