@@ -904,7 +904,7 @@ async function load() {
     const setK = settings.find(r => r.id === 'kart') || {}, setL = settings.find(r => r.id === 'klayouts') || {};
     S.karts = (setK.data || {}).karts || {};
     S.layouts = ((setL.data || {}).layouts) || {};
-    S.layOK = !!setL.data;   // gap plan W7 (B8): the coach's policy reads only settings/kart today, so no klayouts row = no corners on this page yet
+    S.layOK = !!setL.data;   // gap plan W7 (B8): no klayouts row (none learnt yet, or a policy without it) = no corners on this page
     const byId = Object.fromEntries(coach.map(r => [r.id, r.data]));
     S.races = ((byId.races || {}).races || []).filter(r => r.d >= new Date(Date.now() - 864e5).toISOString().slice(0, 10));
     S.chat = Object.assign({ sent: [], replies: [] }, byId['chat-dimos'] || {});
@@ -1093,8 +1093,10 @@ function viewLogin(msg) {
       <button class="btn" type="submit">${Lg('Σύνδεση', 'Sign in')}</button>
     </form>${langSw()}</section>`;
 }
+/** «1 session», «1.824 sessions» */
+const sessN = n => `${n.toLocaleString(EN ? 'en-GB' : 'el-GR')} ${n === 1 ? 'session' : 'sessions'}`;
 function head() {
-  return `<div class="top"><div><h1>${Lg('Στέφανος · Karting', 'Stefanos · Karting')}</h1><p class="muted small">${S.sessions.length.toLocaleString(EN ? 'en-GB' : 'el-GR')} ${Lg('sessions από το Race Studio', 'sessions from Race Studio')}</p></div><button class="link" id="refresh" aria-label="${Lg('Ανανέωση', 'Refresh')}">${Lg('Ανανέωση', 'Refresh')}</button></div>
+  return `<div class="top"><div><h1>${Lg('Στέφανος · Karting', 'Stefanos · Karting')}</h1><p class="muted small">${sessN(S.sessions.length)}${S.sessions.length ? ` ${Lg('από το', 'since')} ${esc(S.sessions[S.sessions.length - 1].date.slice(0, 4))}` : ''}</p></div><button class="link" id="refresh" aria-label="${Lg('Ανανέωση', 'Refresh')}">${Lg('Ανανέωση', 'Refresh')}</button></div>
     ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}<div class="left" id="left" hidden></div>
     <a class="btn ghost tele-btn" href="tele.html#kart/data">${Lg('Όλα τα sessions: χρόνοι και τηλεμετρία ›', 'All sessions: times and telemetry ›')}</a>
     <div class="hd-acts" id="hd-acts"><button class="btn ghost" id="guide-open">${Lg('Οδηγός', 'Guide')}</button><button class="btn ghost" id="ask-change">${Lg('Ζήτα αλλαγή', 'Ask for a change')}</button></div>${langSw()}`;
@@ -1135,8 +1137,8 @@ function racePrep(r) {
   [...new Set(S.sessions.map(k => layoutKey(k.track)))].forEach(L => { const a = bestsBy(L, r.kart), b = bestsBy(L, other); if (a.length >= 5 && b.length >= 5) { ratios.push(median(a.map(x => x.s)) / median(b.map(x => x.s))); at.push(trackLabel(S.sessions.find(k => layoutKey(k.track) === L).track)); } });
   const ratio = ratios.length ? median(ratios) : null, est = ratio && xb ? xb.s * ratio : null;
   const ref = [ob && ob.s, est].filter(Boolean), target = ref.length ? Math.min(...ref) : null;
-  const rows = [`<li>${Lg('Με το', 'With the')} ${esc(KART[r.kart])} ${Lg('εδώ:', 'here:')} <b class="t">${ob ? lapFmt(ob.s) : '—'}</b> <span class="muted small">${ob ? `${esc(dm(ob.d))}, ${own.length} sessions` : Lg('δεν έχει τρέξει ακόμα', 'not driven yet')}</span></li>`];
-  if (xb) rows.push(`<li>${Lg('Με το', 'With the')} ${esc(KART[other])} ${Lg('εδώ:', 'here:')} <b class="t">${lapFmt(xb.s)}</b> <span class="muted small">${esc(dm(xb.d))}, ${oth.length} sessions</span></li>`);
+  const rows = [`<li>${Lg('Με το', 'With the')} ${esc(KART[r.kart])} ${Lg('εδώ:', 'here:')} <b class="t">${ob ? lapFmt(ob.s) : '—'}</b> <span class="muted small">${ob ? `${esc(dm(ob.d))}, ${sessN(own.length)}` : Lg('δεν έχει τρέξει ακόμα', 'not driven yet')}</span></li>`];
+  if (xb) rows.push(`<li>${Lg('Με το', 'With the')} ${esc(KART[other])} ${Lg('εδώ:', 'here:')} <b class="t">${lapFmt(xb.s)}</b> <span class="muted small">${esc(dm(xb.d))}, ${sessN(oth.length)}</span></li>`);
   if (est) rows.push(`<li>${Lg('Το', 'The')} ${esc(KART[r.kart])} ${Lg('με τον ρυθμό του', 'at the pace of the')} ${esc(KART[other])}: <b class="t">${lapFmt(est)}</b> <span class="muted small">${ratio < 1 ? `${f1((1 - ratio) * 100)}${Lg('% πιο γρήγορο', '% faster')}` : `${f1((ratio - 1) * 100)}${Lg('% πιο αργό', '% slower')}`} ${Lg('στις', 'on')} ${esc(at.join(', '))}</span></li>`);
   return `<ul class="notes" style="padding-left:18px;margin:6px 0 0;display:grid;gap:4px">${rows.join('')}</ul>${target ? `<p class="small"><b>${Lg('Στόχος:', 'Target:')} <span class="t">${lapFmt(target)}–${lapFmt(target + 0.3)}</span></b> ${Lg('στον καλύτερο γύρο, και οι υπόλοιποι ως 0,3 πιο αργοί.', 'for the best lap, and the rest within 0.3 slower.')}</p>` : ''}`;
 }
@@ -1175,11 +1177,27 @@ function dbNewHtml(k) {
   const data = [num(a.best) !== null ? `${Lg('καλύτερος', 'best')} ${lapFmt(a.best)}` : '', nm.data ? `${Lg('χάνει στη', 'loses most at')} ${nm.data}` : '', DB_PH[a.phase] || '', DB_ST[a.steady] ? `${DB_ST[a.steady]}${num(a.sd) !== null ? ` (±${f3(a.sd)})` : ''}` : '', a.of ? `${Lg('το βρήκε', 'found it')} ${a.hits}/${a.of}` : ''].filter(Boolean).join(' · ');
   return `<div class="note db kdb-coach"><span class="kind">${Lg('Πριν από τα νούμερα', 'Before the numbers')}</span>${thought ? `<span>${Lg('Νόμιζε:', 'He thought:')} ${esc(thought)}</span>` : ''}${data ? `<span>${Lg('Τα δεδομένα:', 'The data:')} ${esc(data)}</span>` : ''}${e.well ? `<span>${Lg('Πήγε καλά:', 'Went well:')} ${esc(e.well)}</span>` : ''}${e.change ? `<span>${Lg('Αλλάζει:', 'Changing:')} ${esc(e.change)}</span>` : ''}${e.focus ? `<span>${Lg('Για το επόμενο:', 'For next time:')} ${esc(e.focus)}</span>` : ''}</div>`;
 }
+/* v150: what somebody said of a session, by SC's own rules, so that Dimos and his engineer read what Stefanos and his read.
+   ownNote (31-kart.js kOwnNote): his words without the tag an importer starts a note with. condSaid (31kc-cond.js KCOND.said): the
+   conditions as Stefanos set them on the session (condOwn), else the form's word; the «Στεγνή» an importer writes on every session is nobody's. */
+const ownNote = n => String(n || '').replace(/^\s*(?:από (?:CSV του )?Race Studio|Race Studio \(αρχείο MyChron\))\.?\s*/i, '').trim();
+const COND_OWN = { dry: 'Στεγνή', wet: 'Βρεγμένη', mixed: 'Μικτή' }, COND_S = { 'Στεγνή': Lg('Στεγνή', 'Dry'), 'Βρεγμένη': Lg('Βρεγμένη', 'Wet'), 'Μικτή': Lg('Μικτή', 'Mixed') };
+function condSaid(k) {
+  const o = k.condOwn && typeof k.condOwn === 'object' && ['dry', 'wet', 'mixed'].includes(k.condOwn.c) ? COND_OWN[k.condOwn.c] : '', c = String(k.cond || '').trim();
+  if (o) return o;
+  const byFile = ['xrk', 'aim'].includes(k.src) || (!k.src && /Race Studio/i.test(String(k.note || '')));
+  return ['Στεγνή', 'Βρεγμένη', 'Μικτή'].includes(c) && !(c === 'Στεγνή' && byFile) ? c : '';
+}
+/** «Συνθήκες: Βρεγμένη · «στέγνωνε από τον 5ο γύρο»», '' where nobody said */
+function condHtml(k) {
+  const c = condSaid(k), note = c && k.condOwn && COND_OWN[k.condOwn.c] === c ? String(k.condOwn.note || '').trim() : '';
+  return c ? `<p class="small cond-l">${Lg('Συνθήκες:', 'Conditions:')} <b>${esc(COND_S[c])}</b>${note ? ` · ${Lg('«', '"')}${esc(note)}${Lg('»', '"')}` : ''}</p>` : '';
+}
 function sessHtml(k) {
   const a = k.a, setup = k.setup ? Object.entries({ gear: Lg('γρανάζια', 'gearing'), jet: Lg('ζιγκλέρ', 'jet'), pc: Lg('κρύα', 'cold'), ph: Lg('ζεστή', 'hot'), tyres: Lg('λάστιχα', 'tyres'), air: Lg('αέρας °', 'air °') }).filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '';
   const rt = rateOf(k._id);
   return `<details class="sess" data-d="s:${esc(k._id)}"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${k.n ? `${k.n} ${k.n === 1 ? Lg('γύρος', 'lap') : Lg('γύροι', 'laps')}` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) || dbNew(k) ? ' · debrief' : ''}${rt ? ` ${Lg('· βαθμός', '· rating')} ${esc(String(rt.rate))}/5` : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
-    ${debriefHtml(k)}${dbNewHtml(k)}
+    ${condHtml(k)}${debriefHtml(k)}${dbNewHtml(k)}
     ${a ? `<p class="small">${Lg('Μέσος καθαρών', 'Clean average')} <span class="t">${lapFmt(a.avg)}</span> ${Lg('· σταθερότητα', '· consistency')} <span class="t">±${f3(a.sd)}</span></p>
     <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}${pinnedLap(k, x) ? ' pin' : ''}">${i + 1}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
     ${verdict(k)}
@@ -1188,7 +1206,7 @@ function sessHtml(k) {
     ${setup ? `<p class="small muted">Setup: ${esc(setup)}</p>` : ''}
     <form class="sedit" data-sid="${esc(k._id)}" data-k="sedit:${esc(k._id)}"><div class="row">${SETUP_S.map(([f, t]) => `<label>${t}<input name="${f}" value="${esc((k.setup || {})[f] || '')}"></label>`).join('')}</div>
       <label>${Lg('Στροφή / τι έγινε', 'Corner / what happened')}<input name="corner" value="${esc(k.corner || '')}"></label>
-      <button class="btn ghost" type="submit">${Lg('Κράτα το setup του session', 'Keep the session\'s setup')}</button><span class="small sedit-msg" data-m="sedit:${esc(k._id)}"></span></form>${k.corner ? `<p class="small">${Lg('Στροφή:', 'Corner:')} ${esc(k.corner)}</p>` : ''}${k.note && k.note !== 'από Race Studio' ? `<p class="small muted">${esc(k.note)}</p>` : ''}
+      <button class="btn ghost" type="submit">${Lg('Κράτα το setup του session', 'Keep the session\'s setup')}</button><span class="small sedit-msg" data-m="sedit:${esc(k._id)}"></span></form>${k.corner ? `<p class="small">${Lg('Στροφή:', 'Corner:')} ${esc(k.corner)}</p>` : ''}${ownNote(k.note) ? `<p class="small muted">${esc(ownNote(k.note))}</p>` : ''}
     ${rateHtml(k)}
     ${pinBlock(k)}
     </details>`;
@@ -1201,7 +1219,15 @@ function sessHtml(k) {
    throttle, from the long. g). Read only, but «+ Σημείωση οδήγησης», which opens a note for that day. ---------- */
 const todayIso = () => { const t = LS.get('scc-today', null); if (/^\d{4}-\d\d-\d\d$/.test(t || '')) return t; const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };   // scc-today: the tests' clock
 const mondayOf = d => { const [y, m, dd] = d.split('-').map(Number); return addD(d, -((new Date(y, m - 1, dd, 12).getDay() + 6) % 7)); };
-const sumOf = k => (k && k.trace && typeof k.trace === 'object' && k.trace.sum && typeof k.trace.sum === 'object' ? k.trace.sum : null);
+/** trace.sum of a session, the corner that costs most with its number of today: v150 found the circuit's corners again by the shape of
+    the road (settings/klayouts), and a summary put up before that knows the corner's id and its old number. A corner that is none any
+    more (two of them lay on the straight) is not said. */
+const sumOf = k => {
+  const s = k && k.trace && typeof k.trace === 'object' && k.trace.sum && typeof k.trace.sum === 'object' ? k.trace.sum : null, o = s && s.one, cs = o ? layCorners(k) : [];
+  if (!cs.length) return s;
+  const i = cs.findIndex(c => String(c.id) === String(o.corner));
+  return Object.assign({}, s, { one: i < 0 ? null : Object.assign({}, o, { i, name: cs[i].name || '' }) });
+};
 const fin = v => typeof v === 'number' && isFinite(v);
 const ONE_WHY = {
   brake: m => `${Lg('φρενάρει', 'brakes')} ${m} ${Lg('m νωρίτερα από τον πιο γρήγορο γύρο του εκεί', 'm earlier than his fastest lap there')}`,
@@ -1268,7 +1294,7 @@ function lastDayCard() {
   const dbs = I.dbs.slice().reverse().map(k => `<li><b>${esc(k.time || '')}</b> ${esc(debriefText(k.debrief))}</li>`).join('');
   const tele = b && hasTele(b) ? `<a class="btn ghost tele-btn" href="tele.html#kart/data/${encodeURIComponent(b._id)}">${Lg('Τηλεμετρία του καλύτερου session ›', 'Telemetry of the best session ›')}</a>` : '';
   return `<section class="card" id="last-day"><div class="top"><h2 style="margin:0">${Lg('Η τελευταία μέρα πίστας', 'The last track day')}</h2><span class="muted small">${esc(dm(d))}</span></div>
-    <p class="small muted">${esc(where || Lg('Πίστα;', 'Track?'))} · ${I.ss.length} ${I.ss.length === 1 ? 'session' : 'sessions'} · ${I.laps} ${I.laps === 1 ? Lg('γύρος', 'lap') : Lg('γύροι', 'laps')}</p>
+    <p class="small muted">${esc(where || Lg('Πίστα;', 'Track?'))} · ${sessN(I.ss.length)} · ${I.laps} ${I.laps === 1 ? Lg('γύρος', 'lap') : Lg('γύροι', 'laps')}</p>
     <div class="tiles">${tiles}</div>${recLine}${restLine(d)}
     <h3>${Lg('Στροφές για δουλειά', 'Corners to work on')}</h3>${corners}
     <h3>${Lg('Οδήγηση', 'Driving')}</h3>${focusNote()}${mine.length ? mine.map(noteHtml).join('') : '<p class="small muted">' + Lg('Καμία σημείωσή σου ακόμα για αυτή τη μέρα.', 'No note of yours for this day yet.') + '</p>'}
@@ -1410,7 +1436,7 @@ function engAns(a) {
     ${a.watch ? `<h3>${Lg('Στο επόμενο session', 'Next session')}</h3><p>${esc(a.watch)}</p>` : ''}<button class="btn ghost" data-engkeep="1"${a.keep && a.keep.st !== 'err' ? ' disabled' : ''}>${{ busy: Lg('Αποθηκεύεται…', 'Saving…'), ok: Lg('Κρατήθηκε στις σημειώσεις', 'Kept in the notes'), err: Lg('Δεν κρατήθηκε, ξαναδοκίμασε', 'Not kept, try again') }[(a.keep || {}).st] || Lg('Κράτα το ως σημείωση', 'Keep it as a note')}</button></div>`;
 }
 function engSessions(kart) {
-  return S.sessions.filter(k => k.kart === kart && k.a).slice(0, 6).map(k => ({ date: k.date, track: trackLabel(k.track), kart: KART[k.kart], cond: k.cond || '', air: k.setup && k.setup.air, best: +k.a.best.toFixed(3), avg: k.a.clean.length > 1 ? +k.a.avg.toFixed(3) : null, sd: k.a.clean.length > 2 ? +k.a.sd.toFixed(3) : null, laps: k.a.L.length, setup: k.setup ? SETUP_F.filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '', corner: k.corner || '', note: [debriefText(k.debrief) ? `debrief: ${debriefText(k.debrief)}` : '', k.note && k.note !== 'από Race Studio' ? k.note : ''].filter(Boolean).join(' · ') }));
+  return S.sessions.filter(k => k.kart === kart && k.a).slice(0, 6).map(k => ({ date: k.date, track: trackLabel(k.track), kart: KART[k.kart], cond: condSaid(k), air: k.setup && k.setup.air, best: +k.a.best.toFixed(3), avg: k.a.clean.length > 1 ? +k.a.avg.toFixed(3) : null, sd: k.a.clean.length > 2 ? +k.a.sd.toFixed(3) : null, laps: k.a.L.length, setup: k.setup ? SETUP_F.filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '', corner: k.corner || '', note: [debriefText(k.debrief) ? `debrief: ${debriefText(k.debrief)}` : '', ownNote(k.note)].filter(Boolean).join(' · ') }));
 }
 function viewNotes(dayPreset) {
   const days = [...new Set(S.sessions.map(k => k.date))].slice(0, 30), races = S.races.map(r => r.d);
@@ -1486,17 +1512,20 @@ const pinsOf = k => S.notes.filter(n => isPin(n) && n.sid === k._id);
 const pinnedLap = (k, t) => pinsOf(k).some(n => typeof n.lapT === 'number' && Math.abs(n.lapT - t) <= 0.0015);
 function pinLabel(n) { return isPin(n) ? [typeof n.lapT === 'number' && n.lapT > 0 ? `${PN.lap}${n.lap ? ` ${n.lap}` : ''} ${lapFmt(n.lapT)}` : '', n.corner ? n.cname || PN.corner : ''].filter(Boolean).join(' · ') : ''; }
 function pinHtml(n) { const l = pinLabel(n); return l ? `<b class="pin-l">${esc(l)}</b> ` : ''; }
+/** the corners of the layout a session is on (settings/klayouts, fx.lk), in track order, as they stand there; [] when it is not known here */
+function layCorners(k) {
+  const lk = k && k.fx && typeof k.fx.lk === 'string' ? k.fx.lk : '', lay = lk && S.layouts ? S.layouts[lk] : null;
+  return lay && Array.isArray(lay.corners) ? lay.corners.filter(c => c && c.id && typeof c.d0 === 'number').slice().sort((a, b) => a.d0 - b.d0) : [];
+}
 /** the session's corners in track order: [{ id, label, cname }] (the layout SC linked the session to, fx.lk); label in this
     page's language, cname as SC names it («Σ3 Φουρκέτα»), stored with the note */
 function cornersOf(k) {
-  const lk = k.fx && typeof k.fx.lk === 'string' ? k.fx.lk : '', lay = lk && S.layouts ? S.layouts[lk] : null;
-  const cs = lay && Array.isArray(lay.corners) ? lay.corners.filter(c => c && c.id && typeof c.d0 === 'number').slice().sort((a, b) => a.d0 - b.d0) : [];
-  return cs.map((c, i) => ({ id: String(c.id), label: `${PN.cs}${i + 1}${c.name ? ` ${c.name}` : ''}`, cname: `Σ${i + 1}${c.name ? ` ${c.name}` : ''}` }));
+  return layCorners(k).map((c, i) => ({ id: String(c.id), label: `${PN.cs}${i + 1}${c.name ? ` ${c.name}` : ''}`, cname: `Σ${i + 1}${c.name ? ` ${c.name}` : ''}` }));
 }
 function pinBlock(k) {
   const a = k.a, cs = cornersOf(k), mine = pinsOf(k), id = esc(k._id);
   if (!a && !cs.length) return '';
-  const lay = !!S.layOK;   // no klayouts for the coach (today's policy): lap pins only, and it says so
+  const lay = !!S.layOK;   // no klayouts here: lap pins only, and it says so
   return `${mine.length ? `<div class="pins"><span class="small muted">${esc(PN.mine)}</span>${mine.map(noteHtml).join('')}</div>` : ''}<details class="pinf" data-d="p:${id}"><summary>${esc(lay ? PN.open : PN.openLap)}</summary>
     <form class="pinform" data-sid="${id}" data-k="pin:${id}"><div class="row">
       <label>${esc(PN.lap)}<select name="lap"><option value="">${PN.none}</option>${a ? a.L.map((x, i) => `<option value="${i + 1}">${i + 1}: ${lapFmt(x)}</option>`).join('') : ''}</select></label>
@@ -1660,11 +1689,11 @@ const GUIDE = [
   { tab: 'days', el: '#note-new', t: Lg('Οι σημειώσεις σου', 'Your notes'), p: Lg('Με «+ Σημείωση» (ή κάτω από κάθε μέρα) γράφεις setup, πιέσεις, τεχνική ή σχόλιο, για μία μέρα ή γενικά. Ο Στέφανος τις βλέπει στο SC, στο Karting, και τις διαβάζει ο AI μηχανικός του.', 'With "+ Note" (or under each day) you write setup, pressures, technique or a comment, for one day or in general. Stefanos sees them in SC, in Karting, and his AI engineer reads them.') },
   { tab: 'days', el: '#wcard', opt: true, t: Lg('Το βάρος του', 'His weight'), p: Lg('Τα κιλά του από τα ζυγίσματά του (μόνο τα κιλά), ενημερώνονται μόνα τους. Με το βάρος κάθε καρτ βγαίνει το μολύβι για τον αγώνα. Τα βάρη των καρτ τα γράφεις εδώ.', 'His kilos from his weigh-ins (only the kilos), updated by themselves. With each kart\'s weight comes the ballast for the race. You write the kart weights here.') },
   { tab: 'days', el: '#races-card', opt: true, t: Lg('Οι αγώνες', 'The races'), p: Lg('Οι επόμενοι αγώνες από το πλάνο του, με τους χρόνους του σε εκείνη τη διάταξη και έναν στόχο για τον καλύτερο γύρο.', 'The next races from his plan, with his times on that layout and a target for the best lap.') },
-  { tab: 'days', el: '#app > .tele-btn', t: Lg('Τηλεμετρία', 'Telemetry'), p: Lg('Όλα τα sessions, σε δική τους σελίδα. Όσα έχει ανεβάσει ο υπολογιστής του Στέφανου έχουν τηλεμετρία, τα υπόλοιπα τους χρόνους κάθε γύρου. Μέσα σε κάθε session, ένα κουμπί το ανοίγει εκεί. Η τηλεμετρία έχει αναφορά (καλύτερος και ιδανικός γύρος, τελική, στροφές κινητήρα (RPM), νερό, «Το ένα πράγμα»: η στροφή της πίστας όπου χάνει τα περισσότερα), γραφήματα με δείκτη που κινεί την τελεία στον χάρτη (σύρε το δάχτυλο, ή πέρασε το ποντίκι από πάνω), σύγκριση γύρων, Sectors και «Πού χάνεις». Μόνο διαβάζεται. Άνοιξέ τη μετά τον οδηγό.', 'Every session, on a page of its own. Those Stefanos\' computer has put up have telemetry, the rest their lap times. A button inside each session opens it there. The telemetry has a report (best and ideal lap, top speed, engine revs (RPM), water, "The one thing": the corner of the track where he loses most), plots with a cursor that moves the dot on the map (drag a finger, or move the mouse over it), lap comparison, Sectors and "Where you lose time". Read only. Open it after the guide.') },
+  { tab: 'days', el: '#app > .tele-btn', t: Lg('Τηλεμετρία', 'Telemetry'), p: Lg('Όλα τα sessions, σε δική τους σελίδα. Όσα έχει ανεβάσει ο υπολογιστής του Στέφανου έχουν τηλεμετρία, τα υπόλοιπα τους χρόνους κάθε γύρου. Μέσα σε κάθε session, ένα κουμπί το ανοίγει εκεί. Η τηλεμετρία έχει αναφορά (καλύτερος και ιδανικός γύρος, τελική, στροφές κινητήρα (RPM), νερό, «Το ένα πράγμα»: η στροφή της πίστας όπου χάνει τα περισσότερα), γραφήματα με δείκτη που κινεί την τελεία στον χάρτη (σύρε το δάχτυλο, ή πέρασε το ποντίκι από πάνω), μέτρηση ανάμεσα σε δύο σημεία («Μέτρα»), σύγκριση γύρων και με γύρο άλλου session, Sectors, «Πού χάνεις» και CSV. Μόνο διαβάζεται. Άνοιξέ τη μετά τον οδηγό.', 'Every session, on a page of its own. Those Stefanos\' computer has put up have telemetry, the rest their lap times. A button inside each session opens it there. The telemetry has a report (best and ideal lap, top speed, engine revs (RPM), water, "Focus": the corner of the track where he loses most), plots with a cursor that moves the dot on the map (drag a finger, or move the mouse over it), measuring between two points ("Measure"), lap comparison, also with a lap of another session, Sectors, "Time loss" and CSV. Read only. Open it after the guide.') },
   { tab: 'analysis', el: '#tabs [data-tab="analysis"]', t: Lg('Ανάλυση', 'Analysis'), p: Lg('Ρεκόρ ανά διάταξη και καρτ, η πρόοδος σε κάθε πίστα, ποιο setup δούλεψε με ποιον καιρό, και η στροφή που δουλεύει.', 'Records by layout and kart, the progress at each track, which setup worked in which weather, and the corner he is working on.') },
   { tab: 'tech', el: '#tabs [data-tab="tech"]', t: Lg('Τεχνική', 'Technique'), p: Lg('Οι κάρτες τεχνικής που έχει ο Στέφανος στο app. Για σχόλιο σε κάποια, γράψε σημείωση «Τεχνική».', 'The technique cards Stefanos has in the app. To comment on one, write a "Technique" note.') },
   { tab: 'eng', el: '#tabs [data-tab="eng"]', t: Lg('Μηχανικός', 'Engineer'), p: Lg('Ο ίδιος AI μηχανικός με του Στέφανου: πες του τι κάνει το καρτ ή τις ζεστές πιέσεις και σου προτείνει αλλαγές με τη σειρά. «Κράτα το» το κάνει σημείωσή σου.', 'The same AI engineer as Stefanos\': tell it what the kart does or the hot pressures and it suggests changes in order. "Keep it" makes it a note of yours.') },
-  { tab: 'chat', el: '#tabs [data-tab="chat"]', t: Lg('Chat: ζήτα αλλαγή', 'Chat: ask for a change'), p: Lg('Εδώ γράφεις στον Coach του app, ένα AI που φτιάχνει το πρόγραμμα: τι να δείχνει, τι να μετράει, τι λείπει, τι βγαίνει λάθος. Οι αλλαγές γίνονται αυτόματα, μέσα σε μία ώρα περίπου (07:40–23:40), σου απαντά εδώ και ενημερώνει τον Στέφανο.', 'Here you write to the app\'s Coach, an AI that builds the app: what to show, what to measure, what is missing, what comes out wrong. Changes are made automatically, within about an hour (07:40–23:40); it answers here and tells Stefanos.') },
+  { tab: 'chat', el: '#tabs [data-tab="chat"]', t: Lg('Chat με τον Coach', 'Chat with the Coach'), p: Lg('Εδώ γράφεις στον Coach του app, ένα AI που φτιάχνει το πρόγραμμα: τι να δείχνει, τι να μετράει, τι λείπει, τι βγαίνει λάθος. Οι αλλαγές γίνονται αυτόματα, μέσα σε μία ώρα περίπου (07:40–23:40), σου απαντά εδώ και ενημερώνει τον Στέφανο.', 'Here you write to the app\'s Coach, an AI that builds the app: what to show, what to measure, what is missing, what comes out wrong. Changes are made automatically, within about an hour (07:40–23:40); it answers here and tells Stefanos.') },
   { tab: 'days', el: '#hd-acts', t: Lg('Πάντα εδώ', 'Always here'), p: Lg('«Ζήτα αλλαγή» ανοίγει τη φόρμα για ένα αίτημα αλλαγής, «Οδηγός» ξαναδείχνει αυτά τα βήματα. Τώρα λίγες ερωτήσεις: τι θέλεις να αλλάξει και τι χρειάζεσαι από τον Στέφανο.', '"Ask for a change" opens the form for a change request, "Guide" shows these steps again. Now a few questions: what you want changed and what you need from Stefanos.'), last: Lg('Στις ερωτήσεις ›', 'To the questions ›') },
 ];
 const guideKey = () => `scc-guide-${(Auth.s && Auth.s.email) || ''}`;

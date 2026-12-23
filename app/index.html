@@ -209,7 +209,7 @@ a { color: var(--mut); }
   var COACH_PAGE = '../';          /* where the coach's page is, from this folder (mirror.sh can change it) */
   var SHELL = 999;                    /* above every min_shell in use: only a row that asks for more shows «νέο APK» */
   var MIN_HTML = 2000;
-  var DB = 'sc-loader', STORE = 'bundle', CUR = 'cur', KART_DB = 'sc-kart';
+  var DB = 'sc-loader', STORE = 'bundle', CUR = 'cur', KART_DB = 'sc-kart', TRACE_DB = 'sc-ktrace';   /* TRACE_DB: the telemetry read from the cloud (v150), kept to open again without a network */
   var ROLE_KEY = 'sc-loader-role';
 
   var Q = new URLSearchParams(location.search);
@@ -506,7 +506,7 @@ a { color: var(--mut); }
       }).then(function () {
         LS.keys().forEach(function (k) { if (k && (k.indexOf('rc-') === 0 || (coach && k.indexOf('scc-') === 0))) LS.del(k); });
         LS.del(ROLE_KEY);
-        return Promise.all([dropDb(DB), dropDb(KART_DB)].concat(coach ? [dropDb('sc-coach-list'), dropDb('sc-coach-ktrace')] : []));   /* the coach's Τηλεμετρία copy (coach/tele.html) */
+        return Promise.all([dropDb(DB), dropDb(KART_DB), dropDb(TRACE_DB)].concat(coach ? [dropDb('sc-coach-list'), dropDb('sc-coach-ktrace')] : []));   /* the coach's Τηλεμετρία copy (coach/tele.html) */
       }).then(function (ok) {
         if (ok.every(Boolean)) message('done', 'resetDone', 'resetDoneSub', { back: true });
         else message('err', 'resetHalf', 'resetHalfSub', { retry: true });
@@ -526,10 +526,10 @@ a { color: var(--mut); }
       var kart = $('ld-out-kart').checked, cache = $('ld-out-cache').checked;
       freshToken(s).then(function (t) { return serverOut([t]); }).then(function () {
         LS.del('rc-session');
-        /* a shared PC: the copy of the data the app keeps for starting without a network (rc-cache-<who>…) goes too;
+        /* a shared PC: the copy of the data the app keeps for starting without a network (rc-cache-<who>…, the telemetry of the cloud) goes too;
            changes not sent yet (rc-queue-…) stay, they are sent at the next sign-in */
         if (cache) LS.keys().forEach(function (k) { if (k && k.indexOf('rc-cache-') === 0) LS.del(k); });
-        return kart ? dropDb(KART_DB) : true;
+        return Promise.all([kart ? dropDb(KART_DB) : true, cache ? dropDb(TRACE_DB) : true]);
       }).then(function () { message('done', 'outDone', 'outDoneSub', { back: true }); });
     });
   }
