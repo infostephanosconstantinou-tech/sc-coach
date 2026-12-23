@@ -94,6 +94,7 @@ b, strong{font-weight: 600;}
 .btn{display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; background: var(--board3); color: var(--ink); font-weight: 600; font-size: 16.5px; border: 1px solid var(--edge2);}
 .btn:active{transform: translateY(1px);}
 .btn.ghost{background: transparent;}
+.btn.sm{min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 10px;}
 .btn.block{width: 100%;}
 .btn .ic{width: 20px; height: 20px;}
 .chips{display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;}
@@ -212,6 +213,7 @@ h1, h2, h3{font-family: var(--f-body); font-weight: 700; letter-spacing: -.01em;
 .note{background: var(--board2); border-left: 2px solid #fff;}
 .btn{border: 0; border-radius: 999px; background: var(--board3); min-height: 46px; padding: 0 20px; font-weight: 600;}
 .btn.ghost{background: transparent; box-shadow: inset 0 0 0 1px var(--edge2);}
+.btn.sm{min-height: 38px; padding: 0 16px; border-radius: 999px;}
 .linkbtn{color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink3); text-underline-offset: 3px;}
 .chip{border-color: var(--edge2);}
 .chip[aria-pressed="true"]{background: #fff; border-color: #fff; color: #000;}
@@ -278,6 +280,16 @@ input:focus, textarea:focus, select:focus{border-color: var(--pit);}
 .chart .cross circle{fill: var(--c-progress);}
 [data-sheet="strength"]{--pit: var(--c-train);}
 .sheet-panel[data-sheet="kday"], .sheet-panel[data-sheet="klap"]{--pit: var(--c-train);}
+.kc{width: 100%; max-width: 42px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 600 16px/1 var(--f-display); font-variant-numeric: tabular-nums; color: var(--ink); text-align: center;}
+.kc.past{color: var(--ink3);}
+.kc.on{background: #fff; color: #050505; font-weight: 700;}
+.kc.on.past{background: var(--board3); color: var(--ink2);}
+.kc.today{box-shadow: inset 0 0 0 2px var(--pit);}
+.kc.on.today{box-shadow: inset 0 0 0 2px var(--pit), inset 0 0 0 4px #fff;}
+.kc.race .ic{width: 20px; height: 20px;}
+.kc.on.race .ic{color: #050505;}
+.kc:not(.past):active{background-color: var(--press);}
+.kc.on:not(.past):active{background: #e4e4e7;}
 .sw input:checked + i{background: var(--good); border-color: var(--good);}
 .sp{display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; margin-top: 8px; min-height: 34px; padding: 4px 12px 4px 9px; border-radius: 17px; border: 1px solid var(--edge2); background: var(--board2); color: var(--ink); font-size: 14.5px; font-weight: 500; line-height: 1.25; text-align: left;}
 .sp .ic{width: 17px; height: 17px; color: var(--ink2);}
@@ -305,12 +317,6 @@ input:focus, textarea:focus, select:focus{border-color: var(--pit);}
 .chips.col .chip{text-align: left; white-space: normal; line-height: 1.3; padding-top: 10px; padding-bottom: 10px;}
 .seg.sub{margin-bottom: 16px;}
 .seg.sub button{flex: 1 0 auto; font-size: 14px; padding: 0 9px;}
-.cb{max-width: 86%; padding: 9px 12px; border-radius: 16px; background: var(--board2);}
-.cb p{margin: 0; line-height: 1.45;}
-.cb time{display: block; margin-top: 4px; font-size: 12px; color: var(--ink2);}
-.cb.me{align-self: flex-end; background: var(--pit); color: var(--pit-ink); border-bottom-right-radius: 4px;}
-.cb.me time{color: var(--pit-ink); opacity: .75;}
-.cb.coach{align-self: flex-start; border-bottom-left-radius: 4px;}
 #meal-ask{display: block;}
 .tr-svg{display: block; width: 100%;}
 .tr-bg{fill: rgba(255,255,255,.035);}
@@ -520,6 +526,7 @@ html[data-desk] .wsm-tall .wsm-now, .kph .wsm-tall .wsm-now{-webkit-line-clamp: 
 html[data-desk] .wsm-tall.wsm-editing .wsm-map, .kph .wsm-tall.wsm-editing .wsm-map{min-height: 120px;}
 html[data-desk] .wsm-legend, .kph .wsm-legend{flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 26px; padding: 4px 10px; border-top: 1px solid var(--edge); font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums;}
 html[data-desk] .wsm-legend[hidden], .kph .wsm-legend[hidden]{display: none;}
+html[data-desk] .wsm-legend{max-height: 40%; overflow-y: auto;}
 html[data-desk] .wsm-legend b, .kph .wsm-legend b{font-weight: 600; color: var(--ink); white-space: nowrap;}
 html[data-desk] .wsm-legend em, .kph .wsm-legend em{font-style: normal; color: var(--ink3);}
 html[data-desk] .wsm-key, .kph .wsm-key{display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;}
@@ -530,6 +537,10 @@ html[data-desk] .wsm-sw, .kph .wsm-sw{width: 12px; height: 4px; border-radius: 2
 html[data-desk] .wsm-sw-brk, .kph .wsm-sw-brk{background: var(--wsm-brk);}
 html[data-desk] .wsm-sw-cst, .kph .wsm-sw-cst{background: var(--wsm-cst);}
 html[data-desk] .wsm-sw-drv, .kph .wsm-sw-drv{background: var(--wsm-drv);}
+html[data-desk] .wsm-sw-gain, .kph .wsm-sw-gain{background: var(--wsm-gain);}
+html[data-desk] .wsm-sw-same, .kph .wsm-sw-same{background: var(--wsm-same);}
+html[data-desk] .wsm-sw-loss, .kph .wsm-sw-loss{background: var(--wsm-loss);}
+html[data-desk] .wsm-sw-slow, .kph .wsm-sw-slow{background: var(--wsm-slow); box-shadow: 0 0 0 1px var(--wsm-edge);}
 @container (max-width: 470px){html[data-desk] .wsm-root .wsm-seg button, .kph .wsm-root .wsm-seg button{padding: 0 6px; font-size: 12px;}
 html[data-desk] .wsm-root .wsm-head, .kph .wsm-root .wsm-head{gap: 6px; padding-left: 6px; padding-right: 6px;}}
 html[data-desk] .wsm-lg-note, .kph .wsm-lg-note{flex: 1 1 100%; min-width: 0; color: var(--ink3);}
@@ -547,6 +558,8 @@ html[data-desk] .wsr-btn[hidden], .kph .wsr-btn[hidden]{display: none;}
 html[data-desk] .wsr-copy, .kph .wsr-copy{position: sticky; right: 0; margin-left: auto; flex: 0 0 30px; width: 30px; padding: 0; box-shadow: -10px 0 0 var(--panel), 8px 0 0 var(--panel); display: inline-flex; align-items: center; justify-content: center; background: var(--panel);}
 html[data-desk] .wsr-copy svg, .kph .wsr-copy svg{width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
 html[data-desk] .wsr-grp, .kph .wsr-grp{flex: 0 0 auto; display: inline-flex; flex-wrap: nowrap; gap: 5px;}
+html[data-desk] .wsr-channels thead th, .kph .wsr-channels thead th{white-space: normal; max-width: 92px;}
+html[data-desk] .wsr-channels .wsr-hb, .kph .wsr-channels .wsr-hb{white-space: normal; text-align: right;}
 html[data-desk] .wsr-save, .kph .wsr-save{border-color: var(--pit); color: var(--pit);}
 html[data-desk] .wsr-seg, .kph .wsr-seg{flex: 0 0 auto; display: inline-flex; border: 1px solid var(--edge2); border-radius: 13px; overflow: hidden;}
 html[data-desk] .wsr-seg .wsr-btn, .kph .wsr-seg .wsr-btn{border: 0; border-radius: 0; height: 24px; padding: 0 8px;}
@@ -577,6 +590,14 @@ html[data-desk] .wsr-t tfoot th:first-child, .kph .wsr-t tfoot th:first-child{wh
 html[data-desk] .wsr-t tfoot td.wsr-who, .kph .wsr-t tfoot td.wsr-who{font-size: 11px; font-weight: 400; color: var(--ink3);}
 html[data-desk] .wsr-sub, .kph .wsr-sub{margin-top: 12px; min-width: 0;}
 html[data-desk] .wsr-dot, .kph .wsr-dot{display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--wsr-c, transparent); vertical-align: -1px;}
+html[data-desk] .wsr-s1, .kph .wsr-s1{--wsr-c: var(--desk-l1);}
+html[data-desk] .wsr-s2, .kph .wsr-s2{--wsr-c: var(--desk-l2);}
+html[data-desk] .wsr-s3, .kph .wsr-s3{--wsr-c: var(--desk-l3);}
+html[data-desk] .wsr-s4, .kph .wsr-s4{--wsr-c: var(--desk-l4);}
+html[data-desk] .wsr-s5, .kph .wsr-s5{--wsr-c: var(--desk-l5);}
+html[data-desk] .wsr-s6, .kph .wsr-s6{--wsr-c: var(--desk-l6);}
+html[data-desk] .wsr-s7, .kph .wsr-s7{--wsr-c: var(--desk-l7);}
+html[data-desk] .wsr-s8, .kph .wsr-s8{--wsr-c: var(--desk-l8);}
 html[data-desk] .wsr-lapb, .kph .wsr-lapb{font: inherit; color: inherit; font-weight: 600; text-align: left;}
 html[data-desk] .wsr-lapb:hover, .kph .wsr-lapb:hover{text-decoration: underline;}
 html[data-desk] .wsr-refb, html[data-desk] .wsr-ref, .kph .wsr-refb, .kph .wsr-ref{margin-left: 8px; padding: 1px 7px; border: 1px solid var(--edge2); border-radius: 9px; font-size: 10.5px; font-weight: 600; color: var(--ink3);}
@@ -620,6 +641,7 @@ html[data-desk] .wsr-fill, .kph .wsr-fill{position: absolute; left: 4px; top: 5p
 html[data-desk] .wsr-share > span, .kph .wsr-share > span{position: relative;}
 html[data-desk] .wsr-t td.wsr-high, .kph .wsr-t td.wsr-high{color: var(--ink); font-weight: 600;}
 html[data-desk] .wsr-t td.wsr-name > i:not(.wsr-dot), .kph .wsr-t td.wsr-name > i:not(.wsr-dot){font-style: normal; font-size: 11px; color: var(--ink3);}
+html[data-desk] .wsr-vals .wsr-t td.wsr-v, .kph .wsr-vals .wsr-t td.wsr-v{min-width: 64px; color: var(--ink);}
 html[data-desk] .wsr-tools:has(> :not(.wsr-copy)), .kph .wsr-tools:has(> :not(.wsr-copy)){margin-right: 42px; min-height: 36px;}
 html[data-desk] .wsr-tools:has(> :not(.wsr-copy)) > .wsr-copy, .kph .wsr-tools:has(> :not(.wsr-copy)) > .wsr-copy{position: absolute; top: 6px; right: 8px; margin: 0; box-shadow: none;}
 html[data-desk] .wsr-t tr td.lapc-best, .kph .wsr-t tr td.lapc-best{color: var(--best);}
@@ -736,7 +758,7 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph-zb.kph-zall{margin-left: auto; font-size: 14px; font-weight: 600; white-space: nowrap;}
 .kph-zb:disabled{color: var(--ink2); border-color: var(--edge);}
 .kph-plot{position: relative; height: 284px; min-width: 0; border: 1px solid var(--edge); border-radius: var(--r-md); background: var(--panel); overflow: hidden;}
-.kph-map{position: relative; height: 330px; min-width: 0; border: 1px solid var(--edge); border-radius: var(--r-md); background: var(--panel); overflow: hidden;}
+.kph-map{position: relative; min-width: 0; border: 1px solid var(--edge); border-radius: var(--r-md); background: var(--panel); overflow: hidden;}
 .kph-tabs{display: flex; flex-wrap: wrap; gap: 6px;}
 .kph-tb{height: 40px; padding: 0 14px; border: 1px solid var(--edge2); border-radius: 19px; color: var(--ink2); font-weight: 600; font-size: 14px; white-space: nowrap;}
 .kph-tb[aria-pressed="true"]{background: var(--ink); border-color: var(--ink); color: var(--pit-ink);}
@@ -761,6 +783,11 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph .wsm-seg{height: 42px; border-radius: 21px;}
 .kph .wsm-seg button{height: 40px; padding: 0 11px; font-size: 13px;}
 .kph .wsm-map{cursor: default; touch-action: pan-y;}
+.kph .wsm-root{height: auto;}
+.kph .wsm-body{flex: 0 0 auto;}
+.kph .wsm-map{height: 340px;}
+.kph .wsm-tall .wsm-map{flex: 0 0 auto;}
+.kph .wsm-empty{min-height: 120px;}
 .kph .wsm-legend{font-size: 13px;}
 .kph .wsm-pos{font-size: 13px;}
 .kph .wsr-root{height: auto; font-size: 14px;}
@@ -806,6 +833,8 @@ html[data-desk] .gear-nums b, .kph .gear-nums b{font-family: var(--f-display); f
 html[data-desk] .gear-nums i, .kph .gear-nums i{font-style: normal; font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums;}
 html[data-desk] .gear-say, html[data-desk] .gear-adv, html[data-desk] .gear-small, .kph .gear-say, .kph .gear-adv, .kph .gear-small{margin: 0; padding: 0 12px; line-height: 1.4;}
 html[data-desk] .gear-say, .kph .gear-say{font-weight: 600;}
+html[data-desk] .gear-say.gear-match, .kph .gear-say.gear-match{color: var(--good);}
+html[data-desk] .gear-say.gear-slip, html[data-desk] .gear-say.gear-grow, .kph .gear-say.gear-slip, .kph .gear-say.gear-grow{color: var(--warn);}
 html[data-desk] .gear-adv, .kph .gear-adv{margin: 0 12px; padding: 8px 10px; border-left: 3px solid var(--pit); border-radius: 6px; background: var(--board2); font-weight: 600;}
 html[data-desk] .gear-small, .kph .gear-small{font-size: 12px; color: var(--ink3);}
 html[data-desk] .gear-lines, .kph .gear-lines{margin: 0; padding: 0 12px 0 28px; display: flex; flex-direction: column; gap: 2px; color: var(--ink2); font-variant-numeric: tabular-nums;}
@@ -813,6 +842,9 @@ html[data-desk] .gear-tyre, .kph .gear-tyre{display: flex; align-items: center; 
 html[data-desk] .gear-tyre label, .kph .gear-tyre label{display: inline-flex; align-items: center; gap: 8px; color: var(--ink2); font-size: 12.5px;}
 html[data-desk] .gear-tyre input, .kph .gear-tyre input{width: 84px; height: 28px; padding: 0 8px; border: 1px solid var(--edge2); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums;}
 html[data-desk] .gear-hist, html[data-desk] .gear-pred, .kph .gear-hist, .kph .gear-pred{min-width: 0; width: 100%;}
+html[data-desk] .gear-hist tr.gear-z-band td:first-child, .kph .gear-hist tr.gear-z-band td:first-child{color: var(--ink); font-weight: 600;}
+html[data-desk] .gear-hist tr.gear-z-low td:first-child, .kph .gear-hist tr.gear-z-low td:first-child{color: var(--ink3);}
+html[data-desk] .gear-hist tr.gear-z-top td:first-child, .kph .gear-hist tr.gear-z-top td:first-child{color: var(--warn);}
 html[data-desk] .gear-bar, .kph .gear-bar{--wsr-c: var(--pit); min-width: 110px;}
 html[data-desk] .gear-pred td i, .kph .gear-pred td i{font-style: normal; color: var(--ink3); margin-left: 4px;}
 html[data-desk] .gear-pred tr.gear-now td, .kph .gear-pred tr.gear-now td{color: var(--ink); font-weight: 700;}
@@ -893,6 +925,8 @@ html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]){color-s
   background: var(--asphalt); color: var(--ink);}
 html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .tab.on{color: var(--ink);}
 html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .chip[aria-pressed="true"], html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .seg button[aria-pressed="true"]{color: var(--pit-ink);}
+html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .kc.on:not(.past){background: var(--ink); color: var(--board);}
+html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .kc.on.race:not(.past) .ic{color: var(--board);}
 .kdb-nudge{margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--ink2); font-size: 14px;}
 .kdb-kph{margin: 4px 0 8px;}
 .kph .kpl-slot{display: flex; margin-top: 8px;}
@@ -900,11 +934,72 @@ html[data-desk] .wsm-root, .kph .wsm-root{--wsm-surf: var(--ink3);}
 html[data-desk] #kprint{display: none;}
 html[data-desk] #kprint h1{font-size: 18pt; margin: 0 0 2pt;}
 html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom: 1px solid black;}
+.lpv-backrow{margin: 0 0 10px;}
+.lpv-title{margin: 0 0 4px; font-size: 20px;}
+.lpv-note{margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-md); background: var(--board2); color: var(--ink); font-size: 15px; line-height: 1.4;}
+.lpv-note span{color: var(--ink2);}
+.lpv-nums{display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0 0 14px;}
+.lpv-tile{display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: var(--r-md); background: var(--board);}
+.lpv-k{font-size: 13px; color: var(--ink2);}
+.lpv-v{font-family: var(--f-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums;}
+.lpv-tile small{font-size: 12px; color: var(--ink2); overflow-wrap: anywhere;}
+.lpv-tile.best .lpv-v{color: var(--best);}
+.lpv-sec{margin: 0 0 16px; min-width: 0;}
+.lpv-h{margin: 0 0 8px; font-size: 16px;}
+.lpv-chart{display: block; width: 100%; max-width: 760px; height: auto;}
+.lpv-grid{stroke: var(--edge2); stroke-width: 1;}
+.lpv-ax{fill: var(--ink2); font-size: 10px; font-variant-numeric: tabular-nums;}
+.lpv-line{fill: none; stroke-width: 1.6; stroke-linejoin: round;}
+.lpv-line.lpv-a{stroke: var(--ink2);}
+.lpv-line.lpv-b{stroke: var(--water); stroke-dasharray: 5 4;}
+.lpv-pt{stroke: none; fill: var(--ink2);}
+.lpv-pt.lpv-b{fill: var(--water);}
+.lpv-pt.good{fill: var(--good);}
+.lpv-pt.warn{fill: var(--warn);}
+.lpv-pt.bad{fill: var(--bad);}
+.lpv-pt.lpv-best.lpv-a{fill: var(--best);}
+.lpv-pt.lpv-out{fill: none; stroke: var(--ink2); stroke-width: 1.2;}
+.lpv-ring{fill: none; stroke-width: 1.6;}
+.lpv-ring.lpv-a{stroke: var(--best);}
+.lpv-ring.lpv-b{stroke: var(--water);}
+.lpv-legend{display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink2);}
+.lpv-legend span{display: inline-flex; align-items: center; gap: 5px;}
+.lpv-sq{display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ink2);}
+.lpv-sq.best{background: var(--best);}
+.lpv-sq.good{background: var(--good);}
+.lpv-sq.warn{background: var(--warn);}
+.lpv-sq.bad{background: var(--bad);}
+.lpv-sq.out{background: none; border: 1.2px solid var(--ink2);}
+.lpv-sel{display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink2);}
+.lpv-sel select{min-height: 44px; width: 100%; max-width: 100%;}
+.lpv-ct{width: 100%; margin: 10px 0 0; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; table-layout: fixed;}
+.lpv-ct th, .lpv-ct td{padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--edge2);}
+.lpv-ct thead th:first-child{width: 34%;}
+.lpv-ct th[scope="row"], .lpv-ct thead th:first-child{text-align: left; font-weight: 600; color: var(--ink2);}
+.lpv-ct thead th{font-size: 12px; font-weight: 600; color: var(--ink2);}
+.lpv-tw{overflow-x: auto; max-width: 100%;}
+.lpv-t{width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums;}
+.lpv-t th, .lpv-t td{padding: 6px 2px; text-align: right; border-bottom: 1px solid var(--edge2); white-space: nowrap;}
+.lpv-t th:first-child, .lpv-t td:first-child{text-align: left; color: var(--ink2);}
+.lpv-t thead th{font-size: 12px; font-weight: 600; color: var(--ink2); white-space: normal;}
+.lpv-t th small, .lpv-t td.lpv-time small{display: block; font-size: 12px; font-weight: 400; color: var(--ink2);}
+.lpv-t td.lpv-time b{font-weight: 700;}
+.lpv-t td.lpv-time b.lapc-best{color: var(--best);}
+.lpv-t td.lpv-time b.lapc-good{color: var(--good);}
+.lpv-t td.lpv-time b.lapc-warn{color: var(--warn);}
+.lpv-t td.lpv-time b.lapc-bad{color: var(--bad-ink);}
+.lpv-t tr.lpv-isout td, .lpv-t tr.lpv-isout td.lpv-time b{color: var(--ink2);}
+.lpv-t tr.lpv-isbest{background: var(--best-bg);}
+.lpv-warn{margin: 10px 0 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn); font-size: 14px;}
 .ct{padding-bottom: calc(var(--sab-v, 0px) + 40px);}
-.ct-top .top-row{grid-template-columns: 1fr auto;}
+.ct-top .top-row{grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px;}
+.ct-tools{display: flex; flex-direction: column; align-items: flex-end; gap: 6px;}
+.ct-lang{margin: 0; gap: 6px;}
+.ct-lang .lang-b{min-width: 44px; min-height: 40px; padding: 0 10px; font-size: 14px;}
 .ct-home{min-height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; text-decoration: none;}
 .ct-count{display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 10px; color: var(--ink2); font-size: 15px;}
-.ct-ref{min-height: 40px;}
+.ct-count > span > span{white-space: nowrap;}
+.ct-ref{flex: none; min-width: 88px; min-height: 40px; text-align: right;}
 .ct-err{margin: 0 0 10px;}
 .ct-list{display: flex; flex-direction: column; gap: 14px;}
 .ct-day{display: flex; flex-direction: column; gap: 6px;}
@@ -914,7 +1009,7 @@ html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom:
 .ct-row[aria-current="page"]{border-color: var(--pit); background: var(--board2);}
 .ct-time{font-variant-numeric: tabular-nums; color: var(--ink2); font-size: 15px;}
 .ct-what{display: flex; flex-direction: column; min-width: 0;}
-.ct-what b{font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.ct-what b{font-weight: 600; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere;}
 .ct-what small, .ct-best small{font-size: 13px; color: var(--ink2);}
 .ct-best{display: flex; flex-direction: column; align-items: flex-end;}
 .ct-best b{font-family: var(--f-display); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums;}
@@ -922,8 +1017,11 @@ html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom:
 .ct-chips{display: inline-flex; flex-wrap: wrap; gap: 6px;}
 .ct-chip{min-height: 40px; padding: 0 14px; border: 1px solid var(--edge2); border-radius: 20px; background: none; color: var(--ink2); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap;}
 .ct-chip[aria-pressed="true"]{color: var(--ink); border-color: var(--pit); background: var(--board2);}
-.ct-sel{display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink2);}
-.ct-sel select{min-height: 40px; max-width: 180px;}
+.ct-sel{display: flex; flex: 1 1 auto; align-items: center; gap: 6px; max-width: 100%; font-size: 14px; color: var(--ink2);}
+.ct-sel:has([data-ct="track"]){flex-basis: 100%;}
+.ct-sel > span{min-width: 52px;}
+.ct-sel select{flex: 1 1 auto; min-width: 0; min-height: 40px; field-sizing: content;}
+.ct-nokart{margin: -4px 0 12px;}
 .ct-other .ct-what small{font-style: italic;}
 .ct-more{margin: 14px 0 0; width: 100%;}
 .ct-signin{margin-top: 8vh; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;}
@@ -935,25 +1033,27 @@ html.ct-wide body{overflow-y: scroll;}
 .ct-side{position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; padding: 0 4px 16px 0; scrollbar-width: thin;}
 .ct-main{min-width: 0;}
 .ct-pick{margin-top: 64px; text-align: center;}
-.ct-wide .kph-backrow{display: none;}
+.ct-wide .kph-backrow, .ct-wide .lpv-backrow{display: none;}
+.ct-tele{font-style: normal; color: var(--good);}
 .ct-wide .ct-main .ct-home{display: none;}
-.ct-wide .kph-body{display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 14px 18px; align-items: start;}
+.ct-wide .kph-body:not([hidden]){display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 14px 18px; align-items: start;}
 .ct-wide .kph-body > *{grid-column: 1 / -1; min-width: 0;}
 .ct-wide .kph-body > .kph-plotsec{grid-column: 1; grid-row: span 2;}
 .ct-wide .kph-body > .kph-plotsec + .kph-sec{grid-column: 2;}
-.ct-wide .kph-nums{grid-template-columns: repeat(3, minmax(0, 1fr));}
+.ct-wide .kph .wsm-map{height: 400px;}
+.ct-wide .kph-nums, .ct-wide .lpv-nums{grid-template-columns: repeat(3, minmax(0, 1fr));}
 .ct-wide .kph-tile.best{grid-column: auto;}
 .ct-wide .kph-tile.best .kph-v b{font-size: 32px;}
 .ct-wide .kph-k{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .ct-wide .kph-s{overflow-wrap: anywhere;}
 @media (min-width: 1500px){.ct-grid{grid-template-columns: 360px minmax(0, 1fr);}
-.ct-wide .kph-nums{grid-template-columns: repeat(6, minmax(0, 1fr));}}</style>
+.ct-wide .kph-nums, .ct-wide .lpv-nums{grid-template-columns: repeat(6, minmax(0, 1fr));}}</style>
 </head>
 <body>
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="0">{}</script>
+<script id="ct-build" type="application/json" data-version="149">{}</script>
 <script>
 (function () {
 'use strict';
@@ -1196,7 +1296,7 @@ function lapSec(s) {
   const m = t.match(/^(?:(\d+):)?(\d{1,2}(?:\.\d{1,3})?)$/); if (!m) return null;
   return (m[1] ? +m[1] * 60 : 0) + parseFloat(m[2]);
 }
-function lapFmt(sec) { if (sec === null || sec === undefined) return '—'; const m = Math.floor(sec / 60), s = sec - m * 60; return m ? `${m}:${s.toFixed(3).padStart(6, '0')}` : s.toFixed(3); }
+function lapFmt(sec) { if (sec === null || sec === undefined) return '—'; sec = +Number(sec).toFixed(3); const m = Math.floor(sec / 60), s = sec - m * 60; return m ? `${m}:${s.toFixed(3).padStart(6, '0')}` : s.toFixed(3); }
 const TRK = new Map();
 const TRK_DAYTONA = /^(?:daytona(?:k|\s+raceway|\s+kart(?:ing)?)?(?:\s+(.+))?|(ecars))$/i;
 function trackOf(t) {
@@ -1213,6 +1313,8 @@ function trackParts(t) { return trackOf(t).parts; }
 const trackLabel = t => trackOf(t).label;
 const trackKey = t => trackOf(t).key;
 const trackBaseKey = t => trackOf(t).base;
+const TRK_ONE = new Set(['', 'V1', 'V2', 'V3', 'STEF', 'ECARS']);
+const trackCircuit = t => { const v = trackOf(t); return v.base === 'daytona raceway' && TRK_ONE.has(v.parts.layout) ? v.base : v.key; };
 const ICON = {
   day: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/>',
   wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 10.5c2.6-.8 5.4-1.1 8.2-1.1s5.6.3 8.2 1.1M10.3 13.8l-3.6 6.2M13.7 13.8l3.6 6.2"/>',
@@ -1297,35 +1399,33 @@ const Route = {
     if (replace) App.render();
   },
 };
-const KLIST = { rev: -1, list: [], rivals: [], asked: [], askOf: new Map() };
+const KLIST = { rev: -1, list: [], rivals: [], asked: [], askOf: new Map(), pace: {} };
 const kRival = k => !!(k && k.rival);
 function kartList() {
   if (KLIST.rev === Store.cr('kart') && KLIST.who === Auth.who) return KLIST.list;
   const kt = k => `${k.date || ''} ${k.time || ''} ${k.createdAt || ''}`;
   const all = Object.entries(Store.list('kart')).filter(([, v]) => !(v && v.dupOf && Store.get('kart', v.dupOf)));
-  KLIST.rivals = all.filter(([, v]) => kRival(v)).map(([id, v]) => Object.assign({ _id: id }, v, v.track ? { track: trackLabel(v.track), trackRaw: v.track } : {}));
-  KLIST.list = all.filter(([, v]) => !kRival(v)).map(([id, v]) => {
-    const o = Object.assign({ _id: id }, v, v && v.track ? { track: trackLabel(v.track), trackRaw: v.track } : {});
-    if (v && Array.isArray(v.lapTimes) && v.lapTimes.length >= 3) { const cb = kCleanBest(v.lapTimes); if (cb !== null) { o.bestRaw = v.best; o.best = lapFmt(cb); } }
+  const C = kCutsAll(all.map(([, v]) => v), v => trackKey(v.track)), at = new Map(all.map(([id], i) => [id, i]));
+  KLIST.pace = C.pace;
+  const row = ([id, v]) => {
+    const o = Object.assign({ _id: id }, v, v && v.track ? { track: trackLabel(v.track), trackRaw: v.track } : {}), A = kLapNums(o.lapTimes), n = A.filter(x => x !== null).length;
+    if (!n) { const sec = lapSec(o.best), f = C.floor[trackKey(o.track)] || 0; if (sec !== null && sec < f) { o.bestRaw = v.best; o.best = ''; } return o; }
+    o.cuts = C.cuts[at.get(id)];
+    if (n >= 3 || o.cuts.some(Boolean)) { const ok = A.filter((x, i) => x !== null && !o.cuts[i]); o.bestRaw = v.best; o.best = ok.length ? lapFmt(Math.min(...ok)) : ''; }
     return o;
-  }).sort((a, b) => kt(a) < kt(b) ? 1 : kt(a) > kt(b) ? -1 : 0);
+  };
+  KLIST.rivals = all.filter(([, v]) => kRival(v)).map(row);
+  KLIST.list = all.filter(([, v]) => !kRival(v)).map(row).sort((a, b) => kt(a) < kt(b) ? 1 : kt(a) > kt(b) ? -1 : 0);
   const ask = typeof kAskFind === 'function' ? kAskFind(KLIST.list) : new Map();
   KLIST.askOf = ask; KLIST.asked = ask.size ? KLIST.list.filter(k => ask.has(k._id)) : [];
   if (ask.size) KLIST.list = KLIST.list.filter(k => !ask.has(k._id));
-  const refs = {};
-  KLIST.list.forEach(k => { if (Array.isArray(k.lapTimes) && k.lapTimes.length >= 3) { const sec = lapSec(k.best); if (sec !== null) (refs[trackKey(k.track)] = refs[trackKey(k.track)] || []).push(sec); } });
-  Object.keys(refs).forEach(x => { const a = refs[x].sort((p, q) => p - q); refs[x] = a.length >= 5 ? a[Math.floor((a.length - 1) / 2)] : null; });
-  KLIST.list.forEach(k => {
-    if (Array.isArray(k.lapTimes) && k.lapTimes.length >= 3) return;
-    const ref = refs[trackKey(k.track)], sec = lapSec(k.best); if (!ref || sec === null || sec >= ref * KFAKE) return;
-    const ok = (k.lapTimes || []).map(Number).filter(x => Number.isFinite(x) && x >= ref * KFAKE);
-    k.bestRaw = k.best; k.best = ok.length ? lapFmt(Math.min(...ok)) : '';
-    if (Array.isArray(k.lapTimes)) k.lapCut = k.lapTimes.filter(x => +x < ref * KFAKE).length;
-  });
   KLIST.rev = Store.cr('kart'); KLIST.who = Auth.who;
   return KLIST.list;
 }
 function kartRivals() { kartList(); return KLIST.rivals; }
+function kPace(track) { kartList(); return KLIST.pace[trackKey(track)] || 0; }
+const KT_W = LANG.dict({ 'Καινούργια': 'New', 'Μεταχειρισμένα': 'Used', 'Βρόχινα': 'Wets', 'Προπόνηση': 'Practice', 'Ελεύθερες': 'Free practice', 'Κατατακτήριες': 'Qualifying',
+  'Προκριματικός': 'Heat', 'Τελικός': 'Final', 'Στεγνή': 'Dry', 'Βρεγμένη': 'Wet', 'Μικτή': 'Mixed', 'Προτελικός': 'Pre-final', 'Αγώνας': 'Race' });
 const mean = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const KLAY = { rev: -1, m: {} };
 function kLayoutOf(track) {
@@ -1339,29 +1439,6 @@ function kLayoutFind(track) {
   return k ? trackKey(k.track) : trackKey(track);
 }
 const kSameRec = (k, track, kart) => trackKey(k.track) === kLayoutOf(track) && (k.kart || '') === (kart || '');
-const KFAKE = 0.97;
-function kFakeFlags(L) {
-  if (L.length < 3) return L.map(() => false);
-  const S = L.slice().sort((a, b) => a - b), med = S[Math.floor((S.length + 1) / 2) - 1];
-  return L.map(x => x < med * KFAKE);
-}
-function kCleanBest(laps) {
-  const L = (laps || []).map(Number).filter(x => Number.isFinite(x) && x > 0); if (!L.length) return null;
-  const f = kFakeFlags(L), ok = L.filter((x, i) => !f[i]);
-  return ok.length ? Math.min(...ok) : null;
-}
-function kLapAnalysis(laps, cutKnown) {
-  const L = (laps || []).map(Number).filter(x => Number.isFinite(x) && x > 0);
-  if (!L.length) return null;
-  const fake = cutKnown ? L.map(() => false) : kFakeFlags(L), ok = L.filter((x, i) => !fake[i]);
-  if (!ok.length) return null;
-  const e = 1e-6, best = Math.min(...ok), bi = L.findIndex((x, i) => !fake[i] && x === best), cut = best * 1.07;
-  const clean = ok.filter(x => x <= cut + e);
-  const avg = clean.reduce((s, x) => s + x, 0) / clean.length;
-  const sd = clean.length > 1 ? Math.sqrt(clean.reduce((s, x) => s + (x - avg) ** 2, 0) / (clean.length - 1)) : 0;
-  const cls = L.map((x, i) => i === bi ? 'best' : fake[i] || x > cut + e ? 'out' : x - best <= 0.3 + e ? 'good' : x - best <= 1 + e ? 'warn' : 'slow');
-  return { laps: L, n: L.length, best, bi, cut, clean, avg, sd, near: clean.filter(x => x - best <= 0.2 + e).length /* LAPC.TH.g: the sheet's «N γύροι ως 0,2» is its green */, gap: avg - best, cls, fake: fake.filter(Boolean).length };
-}
 const KM_FROM = '2026-11-05';
 const kRaw = k => String((k && (k.trackRaw || k.track)) || '').trim();
 const kAutoName = n => !n || /^auto_?track$/i.test(n);   // a MyChron's name for a track it does not know yet: nobody's
@@ -1496,7 +1573,7 @@ const T_31x = LANG.live({
   thisFileHasNo: "Αυτό το αρχείο δεν έχει GPS θέσεις (latitude / longitude), οπότε δεν βγαίνει χάρτης.",
   fasterUp: "πιο γρήγορα πάνω ·",
   data: "Δεδομένα",
-  allSessionsWithData: "‹ Όλα τα sessions με δεδομένα",
+  allSessionsWithData: "‹ Όλα τα sessions",
   thisSessionHasNo: "Αυτό το session δεν έχει ακόμα δεδομένα. Άνοιξε το CSV του από το Race Studio στη λίστα «Δεδομένα».",
   noSignalTheData: "Χωρίς σήμα: τα δεδομένα θέλουν σύνδεση.",
   theDataDidnT: "Δεν φόρτωσαν τα δεδομένα. Δοκίμασε ξανά.",
@@ -1570,7 +1647,10 @@ const T_31x = LANG.live({
   inRaceStudioPick: "Στο Race Studio: διάλεξε το session, Export → CSV, με όλα τα κανάλια. Αν το session υπάρχει ήδη εδώ (ίδια μέρα και ώρα), τα δεδομένα μπαίνουν σε αυτό· αλλιώς γράφεται νέο.",
   noSessionWithData: "Κανένα session με δεδομένα ακόμα.",
   sessionsWithData: "Sessions με δεδομένα",
-  fWho: { mine: "Δικά μου", all: "Όλα", other: "Άλλοι" }, fWhoL: "Ποιανού", fTrack: "Πίστα", fKart: "Όχημα", fYear: "Χρονιά", fAny: "Όλα",
+  sessionsAll: "Sessions", teleTag: "τηλεμετρία",
+  fWho: { mine: "Δικά μου", all: "Όλα", other: "Άλλοι" }, fWhoL: "Ποιανού", fTrack: "Πίστα", fKart: "Όχημα", fYear: "Χρονιά", fAny: "Όλες", fAnyK: "Όλα",
+  fTele: "Με τηλεμετρία", fTeleA: "Μόνο τα sessions με πλήρη τηλεμετρία", trkAuto: "Άγνωστη πίστα", trkAll: "{t} (όλες)",
+  kNone: "Δεν γράφτηκε ({n})", kNoneN: "Σε {n} sessions δεν γράφτηκε όχημα.", kNone1: "Σε 1 session δεν γράφτηκε όχημα.",
   fNone: "Κανένα session με αυτά τα φίλτρα.", fOf: "{n} από {all}", fMore: "Δείξε {n} ακόμα", fOther: "άλλος οδηγός",
   n1Lap: "1 γύρος",
   laps: "γύροι",
@@ -1598,7 +1678,7 @@ const T_31x = LANG.live({
   thisFileHasNo: "This file has no GPS positions (latitude / longitude), so no map can be made.",
   fasterUp: "faster up ·",
   data: "Data",
-  allSessionsWithData: "‹ All sessions with data",
+  allSessionsWithData: "‹ All sessions",
   thisSessionHasNo: "This session has no data yet. Open its CSV from Race Studio in the \"Data\" list.",
   noSignalTheData: "No signal: the data needs a connection.",
   theDataDidnT: "The data didn't load. Try again.",
@@ -1672,7 +1752,10 @@ const T_31x = LANG.live({
   inRaceStudioPick: "In Race Studio: pick the session, Export → CSV, with all channels. If the session already exists here (same day and time), the data goes into it; otherwise a new one is written.",
   noSessionWithData: "No session with data yet.",
   sessionsWithData: "Sessions with data",
-  fWho: { mine: "Mine", all: "All", other: "Others" }, fWhoL: "Whose", fTrack: "Track", fKart: "Kart", fYear: "Year", fAny: "All",
+  sessionsAll: "Sessions", teleTag: "telemetry",
+  fWho: { mine: "Mine", all: "All", other: "Others" }, fWhoL: "Whose", fTrack: "Track", fKart: "Kart", fYear: "Year", fAny: "All", fAnyK: "All",
+  fTele: "With telemetry", fTeleA: "Only the sessions with full telemetry", trkAuto: "Unknown track", trkAll: "{t} (all)",
+  kNone: "Not recorded ({n})", kNoneN: "{n} sessions have no kart recorded.", kNone1: "1 session has no kart recorded.",
   fNone: "No session with these filters.", fOf: "{n} of {all}", fMore: "Show {n} more", fOther: "another driver",
   n1Lap: "1 lap",
   laps: "laps",
@@ -1748,7 +1831,7 @@ const TR = (() => {
     if (DEC.has(tr)) return DEC.get(tr);
     const hz = tr.hz || 10;
     const out = tr.laps.map(L => {
-      const o = { n: L.n, kind: L.kind || 'lap', time: L.time, hz };
+      const o = { n: L.n, kind: L.kind || 'lap', time: L.time, hz }; if (L.cut) o.cut = true;
       Object.keys(SC).forEach(k => { o[k] = dec(L.c && L.c[k], SC[k]); });
       const N = o.spd ? o.spd.length : o.d ? o.d.length : Math.round(L.time * hz) + 1;
       o.N = N;
@@ -1947,7 +2030,90 @@ const TR = (() => {
   }
   return { SC, CH, enc, dec, build, lapsOf, real, bestLap, idxAtFrac, valAt, splits, losses, corners, delta, report, tdSvg, mapSvg, mapPoint, lapsSvg, esc, fx, lapT, secT };
 })();
-const TRS = { cache: {}, busy: {}, err: {}, ui: {}, f: { who: 'mine', track: '', kart: '', year: '' }, n: 40 };   // f, n: v148, the list's filters and length (per start)
+const TRS = { cache: {}, busy: {}, err: {}, ui: {}, f: { who: 'mine', track: '', kart: '', year: '', tele: false }, n: 40 };   // f, n: v148, the list's filters and length (per start)
+const TRF = (() => {
+  const NOKART = '-', AUTO = /^auto_?track$/i;
+  const his = k => !k.rival && !KLIST.askOf.has(k._id), year = k => String(k.date || '').slice(0, 4);
+  const chips = (k, f, up) => (f.who === 'all' || (f.who === 'other' ? !!k.rival : his(k))) && (!f.tele || !!up(k));
+  const onTrack = (k, t) => !t || k.track === t || (trackKey(t) === trackBaseKey(t) && trackBaseKey(k.track) === trackKey(t));
+  const onKart = (k, v) => !v || (his(k) && (v === NOKART ? !k.kart : k.kart === v));
+  const rest = (k, f) => onTrack(k, f.track) && (!f.year || year(k) === f.year);
+  const uniq = a => Array.from(new Set(a.filter(Boolean))).sort((x, y) => AUTO.test(x) - AUTO.test(y) || (x < y ? -1 : 1));
+  const track = t => (AUTO.test(t || '') ? T_31x.trkAuto : t || '');
+  const without = (all, f, up) => all.filter(k => chips(k, f, up) && rest(k, f) && onKart(k, NOKART)).length;
+  function opts(all, f, up, name) {
+    const L = all.filter(k => chips(k, f, up)), by = new Map(), tracks = [], n0 = without(all, f, up);
+    uniq(L.map(k => k.track).concat(f.track)).forEach(t => { const b = trackBaseKey(t); by.set(b, (by.get(b) || []).concat(t)); });
+    by.forEach(g => {
+      const base = trackParts(g[0]).base;
+      if (g.length > 1) tracks.push([base, T_31x.trkAll.replace('{t}', base)]);
+      g.forEach(t => { if (g.length === 1 || t !== base) tracks.push([t, track(t)]); });
+    });
+    const karts = uniq(L.filter(his).map(k => k.kart).concat(f.kart === NOKART ? '' : f.kart)).map(o => [o, (name && name(o)) || o]);
+    if (n0 || f.kart === NOKART) karts.push([NOKART, T_31x.kNone.replace('{n}', fL0(n0))]);
+    return { track: tracks, kart: karts, year: uniq(L.map(year).concat(f.year)).reverse().map(y => [y, y]) };
+  }
+  return {
+    NOKART, his, track, opts,
+    ok: (k, f, up) => chips(k, f, up) && rest(k, f) && onKart(k, f.kart),
+    type: k => (k && k.type && k.type !== 'Προπόνηση' ? KT_W(k.type) : ''),
+    html(all, f, up, name, cls, at, id) {
+      const O = opts(all, f, up, name), sel = (k, label, any) => (O[k].length < 2 && !f[k] ? '' : `<label class="${cls}"><span>${esc(label)}</span><select id="${id}-${k}" data-${at}="${k}"><option value="">${esc(any)}</option>${O[k].map(([v, t]) => `<option value="${esc(v)}"${f[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`);
+      return sel('track', T_31x.fTrack, T_31x.fAny) + sel('kart', T_31x.fKart, T_31x.fAnyK) + sel('year', T_31x.fYear, T_31x.fAny);
+    },
+    noKart(all, f, up) { const n = f.kart && f.kart !== NOKART ? without(all, f, up) : 0; return !n ? '' : n === 1 ? T_31x.kNone1 : T_31x.kNoneN.replace('{n}', fL0(n)); },
+  };
+})();
+const KFAKE = 0.97, KPACE = 0.995, KPACE_MIN = 5, KLONE = 1.03;
+const kLowMed = L => { const S = L.slice().sort((a, b) => a - b); return S[Math.floor((S.length + 1) / 2) - 1]; };
+function kFakeFlags(L, pace) {
+  const p = pace > 0 ? pace : 0, n = L.length;
+  if (n < 3) return L.map(x => p > 0 && x < p * KPACE);
+  const med = kLowMed(L);
+  return L.map((x, i) => {
+    if (!(x < med * KFAKE)) return false;
+    let near = Infinity, steady = 0;
+    L.forEach((y, j) => { if (j === i) return; near = Math.min(near, Math.abs(y - x) / x); if (Math.abs(y - med) <= med * 0.03) steady++; });
+    if (p && near <= 0.01 && x >= p * KFAKE) return false;
+    if (p) return x < p * KPACE || (x < p * KLONE && near > 0.03 && steady >= 5);
+    return x < med * 0.6 || (near > 0.03 && ((steady >= 3 && steady * 2 >= n) || (steady >= 2 && x < med * 0.8)));
+  });
+}
+const kLapNums = laps => (Array.isArray(laps) ? laps : []).map(x => { const v = Number(x); return Number.isFinite(v) && v > 0 ? v : null; });
+function kCuts(laps, pace) { const A = kLapNums(laps), F = kFakeFlags(A.filter(x => x !== null), pace); let j = 0; return A.map(x => (x === null ? false : F[j++])); }
+function kGpsCuts(d) {
+  const c = d && d.fx && Array.isArray(d.fx.cut) ? d.fx.cut : null;
+  return c ? kLapNums(d.lapTimes).map(x => x !== null && c.some(t => Math.abs(t - x) < 0.0025)) : null;
+}
+function kProven(L) {
+  if (L.length < 5) return null;
+  const med = kLowMed(L), ok = L.filter(x => x >= med * KFAKE), b = ok.filter((x, i) => ok.some((y, j) => j !== i && Math.abs(y - x) <= x * 0.01));
+  return b.length ? Math.min(...b) : null;
+}
+function kCutsAll(docs, keyOf) {
+  const pv = {}, pace = {}, floor = {}, ref = {}, T = docs.map(d => kLapNums(d && d.lapTimes)), K = docs.map(d => (d && d.track ? keyOf(d) : '')), G = docs.map(kGpsCuts);
+  T.forEach((A, i) => { const p = K[i] ? kProven(A.filter((x, j) => x !== null && !(G[i] && G[i][j]))) : null; if (p === null) return; const q = pv[K[i]] || (pv[K[i]] = { n: 0, t: Infinity }); q.n++; q.t = Math.min(q.t, p); });
+  Object.keys(pv).forEach(k => { if (pv[k].n >= KPACE_MIN) { pace[k] = pv[k].t; floor[k] = pv[k].t * KFAKE; } });
+  const cuts = T.map((A, i) => G[i] || kCuts(A, pace[K[i]]));
+  T.forEach((A, i) => { if (!K[i] || pace[K[i]] || A.filter(x => x !== null).length < 3) return; const ok = A.filter((x, j) => x !== null && !cuts[i][j]); if (ok.length) (ref[K[i]] = ref[K[i]] || []).push(Math.min(...ok)); });
+  Object.keys(ref).forEach(k => { if (ref[k].length >= 5) floor[k] = kLowMed(ref[k]) * KFAKE; });
+  T.forEach((A, i) => { if (G[i] || pace[K[i]] || !floor[K[i]] || A.filter(x => x !== null).length >= 3) return; cuts[i] = A.map(x => x !== null && x < floor[K[i]]); });
+  return { cuts, pace, floor };
+}
+function kLapAnalysis(laps, cut) {
+  const A = kLapNums(laps), at = A.map((x, i) => i).filter(i => A[i] !== null), L = at.map(i => A[i]);
+  if (!L.length) return null;
+  const fake = cut === true ? L.map(() => false) : Array.isArray(cut) ? at.map(i => !!cut[i]) : kFakeFlags(L, cut), ok = L.filter((x, i) => !fake[i]);
+  if (!ok.length) return null;
+  const e = 1e-6, best = Math.min(...ok), bi = L.findIndex((x, i) => !fake[i] && x === best), lim = best * 1.07;
+  const clean = ok.filter(x => x <= lim + e);
+  const avg = clean.reduce((s, x) => s + x, 0) / clean.length;
+  const sd = clean.length > 1 ? Math.sqrt(clean.reduce((s, x) => s + (x - avg) ** 2, 0) / (clean.length - 1)) : 0;
+  const cls = L.map((x, i) => i === bi ? 'best' : fake[i] || x > lim + e ? 'out' : x - best <= 0.3 + e ? 'good' : x - best <= 1 + e ? 'warn' : 'slow');
+  return { laps: L, n: L.length, best, bi, cut: lim, clean, avg, sd, near: clean.filter(x => x - best <= 0.2 + e).length /* LAPC.TH.g: the sheet's «N γύροι ως 0,2» is its green */, gap: avg - best, cls, fake: fake.filter(Boolean).length };
+}
+const kDocLaps = k => (k && Array.isArray(k.lapTimes) && k.lapTimes.length ? kLapAnalysis(k.lapTimes, k.cuts || kGpsCuts(k) || kPace(k.track)) : null);
+
 let deskOn = false;
 const DESK_TXT = LANG.live({
   ws: 'Τηλεμετρία', imp: 'Εισαγωγή', lap: 'Γ', phoneView: 'Προβολή κινητού', deskView: 'Προβολή υπολογιστή',
@@ -2117,7 +2283,7 @@ const LAPC = (() => {
     const n = a.clean.length, table = a.clean.reduce((t, x) => t + Math.max(0, x - a.best), 0);
     return { n, best: a.best, cls, sd: n > 2 ? a.sd : null, table: n > 1 ? table : null, avg: a.avg };
   }
-  const ofTimes = (times, cutKnown) => (typeof kLapAnalysis === 'function' ? of(kLapAnalysis(times, !!cutKnown)) : null);
+  const ofTimes = (times, cut) => (typeof kLapAnalysis === 'function' ? of(kLapAnalysis(times, cut)) : null);
   const s3 = x => LANG.dec(x.toFixed(3));
   function line(r) {
     if (!r || r.table === null) return '';
@@ -2129,6 +2295,222 @@ const LAPC = (() => {
   return { TH, CLS, TXT: LAPC_TXT, tone, of, ofTimes, line };
 })();
 MOD.expose.LAPC = LAPC;
+
+const LAPV = (() => {
+  const TXT = LANG.live({
+    title: 'Χρόνοι γύρων', back: '‹ Όλα τα sessions',
+    note: 'Η τηλεμετρία αυτού του session ανεβαίνει όταν ανοίξει το SC στο PC.',
+    noteA: 'Μέχρι τότε εδώ είναι οι χρόνοι και ό,τι κράτησε το αρχείο για κάθε γύρο.',
+    onPc: 'Η τηλεμετρία αυτού του session είναι σε αυτόν τον υπολογιστή.', onPcB: 'Άνοιξε την αναφορά ›',
+    notPc: 'Η τηλεμετρία αυτού του session δεν είναι σε αυτόν τον υπολογιστή. Μπαίνει από την Εισαγωγή.', notPcB: 'Εισαγωγή ›',
+    twoLog: 'Την ίδια ώρα έγραφε κι άλλο MyChron ({s}): ίσως δεν οδηγούσε ο Στέφανος.', twoLogMe: 'Την ίδια ώρα έγραφε κι άλλο MyChron ({s}): ίσως δεν οδηγούσες εσύ.',
+    best: 'Καλύτερος', onLap: 'γύρος {n}', median: 'Διάμεσος', medianS: 'των καθαρών γύρων', spread: 'Σταθερότητα', spreadS: 'τυπική απόκλιση',
+    within: 'Εντός 1%', withinS: 'του καλύτερου, από {n} καθαρούς', withinS1: 'του καλύτερου, από 1 καθαρό', table: 'Στο τραπέζι', tableS: 'σύνολο πάνω από τον καλύτερο, σε {n} γύρους',
+    laps: 'Γύροι', lapsS: '{n} καθαροί', lapsS1: '1 καθαρός', cutS: '{n} κομμένοι', cutS1: '1 κομμένος',
+    chartH: 'Χρόνος ανά γύρο', chartA: 'Χρόνος κάθε γύρου', chartHint: 'Κάτω = πιο γρήγορα. Η τελεία με κύκλο είναι ο καλύτερος. Γύροι πάνω από 7% πιο αργοί μένουν στην κορυφή.',
+    cutHint: 'Όσους έκοψε το beacon είναι κάτω κάτω και δεν μετράνε.',
+    tableH: 'Κάθε γύρος', lap: 'Γύρος', time: 'Χρόνος', delta: 'Δ καλύτερο', top: 'Τελ. {spd}', min: 'Ελάχ. {spd}', rpm: 'Max rpm', water: 'Νερό {temp}', egt: 'EGT {temp}',
+    dead: '— = ο αισθητήρας δεν έγραφε', cut: 'κομμένος',
+    cmpH: 'Σύγκριση με άλλο session', cmpL: 'Δεύτερο session', cmpNone: 'Κανένα', topG: 'Τα {n} πιο γρήγορα εδώ', dayG: 'Την ίδια μέρα', same: 'Ίδια πίστα', sameN: 'Ίδια πίστα (τα {n} νεότερα)', others: 'Άλλες διατάξεις και πίστες', othersN: 'Άλλες διατάξεις και πίστες (τα {n} νεότερα και όσα έγιναν την ίδια μέρα)',
+    fastest: 'το πιο γρήγορο από τα άλλα', otherTrack: 'Άλλη πίστα: {t}. Οι χρόνοι δεν συγκρίνονται ευθέως.', otherLay: 'Άλλη διάταξη: {t}. Οι χρόνοι δεν συγκρίνονται ευθέως.',
+    noLay: 'Το αρχείο δεν λέει σε ποια πίστα ήταν: {t}. Οι χρόνοι ίσως δεν συγκρίνονται ευθέως.', oneTrack: '{a} και {b}: η ίδια πίστα με άλλο όνομα στο MyChron (το GPS δίνει την ίδια γραμμή).', otherKart: 'Άλλο καρτ: {k}. Οι χρόνοι δεν συγκρίνονται ευθέως.',
+    thisOne: 'Αυτό', thatOne: 'Το άλλο', diff: 'Διαφορά', cmpHint: 'Η δεύτερη γραμμή (διακεκομμένη) είναι το άλλο session. − στους χρόνους σημαίνει ότι αυτό είναι πιο γρήγορο. Το αρχείο δεν λέει αν η πίστα ήταν βρεγμένη.',
+    noLaps: 'Αυτό το session δεν έχει χρόνους ανά γύρο.', noLapsBest: 'Καλύτερος γύρος: {best}.', noDoc: 'Δεν βρέθηκε αυτό το session.',
+    allCut1: 'Τον μόνο γύρο ({t}) τον έκοψε το beacon και δεν μετράει.', allCut: 'Κανένας γύρος δεν μετράει, τους έκοψε το beacon: {t}.',
+    other: 'Άλλος οδηγός', nLaps: '{n} γύροι', n1Lap: '1 γύρος',
+  }, {
+    title: 'Lap times', back: '‹ All sessions',
+    note: "This session's telemetry goes up when SC is opened on the PC.",
+    noteA: 'Until then, here are the times and what the file kept for each lap.',
+    onPc: 'The telemetry of this session is on this computer.', onPcB: 'Open the report ›',
+    notPc: 'The telemetry of this session is not on this computer. It comes in through Import.', notPcB: 'Import ›',
+    twoLog: 'Another MyChron was recording at the same time ({s}): it may not be Stefanos driving.', twoLogMe: 'Another MyChron was recording at the same time ({s}): it may not be you driving.',
+    best: 'Best', onLap: 'lap {n}', median: 'Median', medianS: 'of the clean laps', spread: 'Consistency', spreadS: 'standard deviation',
+    within: 'Within 1%', withinS: 'of the best, of {n} clean', withinS1: 'of the best, of 1 clean', table: 'On the table', tableS: 'total over the best, in {n} laps',
+    laps: 'Laps', lapsS: '{n} clean', lapsS1: '1 clean', cutS: '{n} cut', cutS1: '1 cut',
+    chartH: 'Time per lap', chartA: 'Time of each lap', chartHint: 'Lower = faster. The ringed dot is the best. Laps over 7% slower stay at the top.',
+    cutHint: 'Laps the beacon cut sit at the very bottom and do not count.',
+    tableH: 'Every lap', lap: 'Lap', time: 'Time', delta: '+ to best', top: 'Top {spd}', min: 'Min {spd}', rpm: 'Max rpm', water: 'Water {temp}', egt: 'EGT {temp}',
+    dead: '— = the sensor was not recording', cut: 'cut',
+    cmpH: 'Compare with another session', cmpL: 'Second session', cmpNone: 'None', topG: 'The {n} fastest here', dayG: 'That day', same: 'Same track', sameN: 'Same track (the newest {n})', others: 'Other layouts and tracks', othersN: 'Other layouts and tracks (the newest {n} and that day\'s)',
+    fastest: 'the fastest of the others', otherTrack: 'Another track: {t}. The times do not compare directly.', otherLay: 'Another layout: {t}. The times do not compare directly.',
+    noLay: 'The file does not say which track it was: {t}. The times may not compare directly.', oneTrack: '{a} and {b}: the same track under another name in the MyChron (the GPS gives the same line).', otherKart: 'Another kart: {k}. The times do not compare directly.',
+    thisOne: 'This one', thatOne: 'The other', diff: 'Difference', cmpHint: 'The second (dashed) line is the other session. − on the times means this one is faster. The file does not say whether the track was wet.',
+    noLaps: 'This session has no times per lap.', noLapsBest: 'Best lap: {best}.', noDoc: 'This session was not found.',
+    allCut1: 'The beacon cut its only lap ({t}), so it does not count.', allCut: 'No lap counts, the beacon cut them: {t}.',
+    other: 'Another driver', nLaps: '{n} laps', n1Lap: '1 lap',
+  });
+  const E = 1e-6, fin = x => typeof x === 'number' && Number.isFinite(x);
+  const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
+  const d3 = x => LANG.dec(x.toFixed(3)), sgn = x => `${x > E ? '+' : x < -E ? '−' : ''}${d3(Math.abs(x))}`;
+
+  function lapsOf(d) {
+    const L = d && Array.isArray(d.lapTimes) ? d.lapTimes : [];
+    const out = [];
+    L.forEach((v, i) => { const t = typeof v === 'string' ? lapSec(v) : Number(v); if (fin(t) && t > 0) out.push({ n: i + 1, t, i }); });
+    return out;
+  }
+  function stats(times, cut) {
+    const a = typeof kLapAnalysis === 'function' ? kLapAnalysis(times, cut) : null;
+    if (!a || !a.clean.length) return null;
+    const c = a.clean.slice().sort((x, y) => x - y), m = c.length, lc = LAPC.of(a);
+    const median = m % 2 ? c[(m - 1) / 2] : (c[m / 2 - 1] + c[m / 2]) / 2;
+    return { n: a.n, clean: m, best: a.best, bi: a.bi, median, avg: a.avg, sd: m > 2 ? a.sd : null, range: m > 1 ? c[m - 1] - c[0] : null,
+      within: a.clean.filter(x => x <= a.best * 1.01 + E).length, table: lc ? lc.table : null, cls: lc ? lc.cls : a.laps.map(() => ''), cut: a.fake };
+  }
+  const cutsOf = (d, L) => (d && Array.isArray(d.cuts) ? L.map(x => !!d.cuts[x.i]) : undefined);
+  const statsOf = d => { const L = lapsOf(d); return stats(L.map(x => x.t), cutsOf(d, L)); };
+  const COLS = ['top', 'min', 'rpm', 'water', 'egt'], EGT_MIN = 100, SPD_MIN = 5;
+  const val = (S, k, x, best) => { const v = Array.isArray(S[k]) ? S[k][x.i] : null; return !fin(v) || (k === 'egt' && v < EGT_MIN) || (k === 'min' && v < SPD_MIN && x.t <= best * 1.03) ? null : v; };
+  const statsObj = d => (d && d.lapStats && typeof d.lapStats === 'object' ? d.lapStats : {});
+  function cols(d) {
+    const S = statsObj(d), L = lapsOf(d), st = statsOf(d), b = st ? st.best : 0;
+    return COLS.filter(k => L.some(x => val(S, k, x, b) !== null));
+  }
+  function rows(d) {
+    const L = lapsOf(d), st = statsOf(d); if (!st) return [];
+    const S = statsObj(d), C = cols(d), F = cutsOf(d, L);
+    const R = L.map((x, j) => {
+      const r = { n: x.n, t: x.t, d: x.t - st.best, cls: st.cls[j] || '', cut: F ? F[j] : x.t < st.best - E };
+      C.forEach(k => { r[k] = val(S, k, x, st.best); });
+      return r;
+    });
+    R.dead = C.some(k => L.some(x => fin((S[k] || [])[x.i]) && val(S, k, x, st.best) === null));
+    return R;
+  }
+  const layoutOf = x => { const t = String((x && (x.trackRaw || x.track)) || '').trim(); if (!t || /^auto[ _]?track$/i.test(t)) return ''; try { return typeof trackCircuit === 'function' ? String(trackCircuit(t)) : t.toLowerCase(); } catch (e) { return t.toLowerCase(); } };
+  const bestOf = x => { const st = statsOf(x); return st ? st.best : null; };
+  const kartOf = x => { const k = x && !x.rival && x.kart && typeof Store !== 'undefined' ? ((Store.get('settings', 'kart') || {}).karts || {})[x.kart] : null; return k ? String(k.name || k.engine || '') : ''; };
+  const secsOf = x => { const m = /^(\d{1,2}):(\d{2})/.exec(String((x && x.time) || '')); return m ? m[1] * 3600 + m[2] * 60 : null; };
+  function beside(d, all) {
+    const a0 = secsOf(d), sum = x => lapsOf(x).reduce((t, y) => t + y.t, 0); if (a0 === null || !d.date || d.rival) return [];
+    const a1 = a0 + sum(d);
+    return (all || []).filter(x => { if (!x || x === d || x._id === d._id || x.date !== d.date || x.rival) return false; const b0 = secsOf(x); return b0 !== null && Math.min(a1, b0 + sum(x)) - Math.max(a0, b0) > 90; });
+  }
+  const TOP = 10, FEW = 12, SAME = 500, LIM = 200;
+  function cands(d, all, keep) {
+    const t0 = layoutOf(d), when = x => `${x.date || ''} ${x.time || ''}`;
+    const L = (all || []).filter(x => x && x !== d && x._id !== (d && d._id) && lapsOf(x).length).sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
+    const here = [], O = []; L.forEach(x => (t0 && layoutOf(x) === t0 ? here : O).push(x));
+    const few = here.length <= FEW, top = here.map(x => [bestOf(x), x]).filter(x => fin(x[0])).sort((a, b) => a[0] - b[0]).slice(0, few ? 1 : TOP).map(x => x[1]);
+    const rest = here.filter(x => !top.includes(x)), day = few ? [] : rest.filter(x => x.date === d.date), R = few ? rest : rest.filter(x => x.date !== d.date);
+    const cut = (A, n) => A.filter((x, i) => i < n || x._id === keep || x.date === d.date), same = cut(R, SAME), others = cut(O, LIM);
+    return { few, top, day, same, others, fastest: top[0] || null, more: { same: same.length < R.length, others: others.length < O.length } };
+  }
+
+  const SER = Object.freeze({ a: 'lpv-a', b: 'lpv-b' });
+  function chart(A, B) {
+    const ser = [A, B].filter(s => s && s.L.length && s.st);
+    if (!ser.length) return '';
+    const W = 340, H = 168, L0 = 56, R = 10, T = 12, Bt = 22, n = Math.max(...ser.map(s => s.L.length));
+    const lo = Math.min(...ser.map(s => s.st.best)), hiC = Math.max(...ser.map(s => Math.max(...s.L.filter(x => x <= s.st.best * 1.07 + E))));
+    const span = Math.max(0.5, hiC - lo), top = lo + span * 1.08, bot = lo - span * 0.06;
+    const X0 = L0 + 8, xs = i => (n === 1 ? (L0 + W - R) / 2 : X0 + i * (W - X0 - R) / (n - 1)), ys = t => T + (H - T - Bt) * (top - Math.max(bot, Math.min(t, top))) / (top - bot);
+    const slow = ser.some(s => s.L.some(x => x > top + E));
+    let g = '';
+    [lo, (lo + top) / 2, top].forEach((v, k) => { const y = ys(v).toFixed(1); g += `<line class="lpv-grid" x1="${L0}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="lpv-ax" x="${L0 - 4}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${k === 2 && slow ? `${lapFmt(v)}+` : lapFmt(v)}</text>`; });
+    const step = n <= 12 ? 1 : n <= 30 ? 5 : 10;
+    for (let i = 0; i < n; i++) if (i === 0 || (i + 1) % step === 0) g += `<text class="lpv-ax" x="${xs(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${i + 1}</text>`;
+    const pts = [];
+    ser.slice().reverse().forEach(s => {
+      const k = s === A ? 'a' : 'b', kc = SER[k];
+      const P = s.L.map((t, i) => [xs(i), ys(t), t > s.st.best * 1.07 + E || s.st.cls[i] === 'out']);
+      g += `<polyline class="lpv-line ${kc}" points="${P.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}"/>`;
+      P.forEach((p, i) => {
+        const best = i === s.st.bi, cls = k === 'a' ? (s.st.cls[i] || '') : '';
+        g += `<circle class="lpv-pt ${kc}${p[2] ? ' lpv-out' : ''}${best ? ' lpv-best' : ''}${cls ? ` ${cls}` : ''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${best ? 4.5 : 3}"><title>${TXT.lap} ${i + 1}: ${lapFmt(s.L[i])}</title></circle>`;
+        if (best) g += `<circle class="lpv-ring ${kc}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8"/>`;
+        pts.push({ s: k, lap: i + 1, t: s.L[i], best, out: p[2] });
+      });
+    });
+    chart.last = pts;
+    return `<svg class="lpv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${TXT.chartA}: ${TXT.best} ${lapFmt(A.st.best)} (${fill(TXT.onLap, { n: A.st.bi + 1 })})`)}">${g}</svg>`;
+  }
+
+  const S = { cmp: {} };
+  const docsAll = () => (typeof kartList === 'function' ? kartList() : []).concat(typeof KLIST === 'object' && KLIST && Array.isArray(KLIST.asked) ? KLIST.asked : [], typeof kartRivals === 'function' ? kartRivals() : []);
+  const findDoc = id => docsAll().find(x => x && x._id === id) || null;
+  const trackTxt = x => (typeof TRF === 'object' && TRF && typeof TRF.track === 'function' ? TRF.track(x.track) : x.track) || '';
+  const label = (x, track) => [x.date ? `${dm(x.date)} ${String(x.date).slice(0, 4)}` : '', x.time || '', track ? trackTxt(x) : '', kartOf(x), x.rival ? (x.racer || TXT.other) : '', fin(bestOf(x)) ? lapFmt(bestOf(x)) : ''].filter(Boolean).join(' · ');
+  const legend = () => `<div class="legend lpv-legend"><span><i class="lpv-sq best"></i>${esc(LAPC.TXT.best)}</span><span><i class="lpv-sq good"></i>${esc(LAPC.TXT.g)}</span><span><i class="lpv-sq warn"></i>${esc(LAPC.TXT.a)}</span><span><i class="lpv-sq bad"></i>${esc(LAPC.TXT.r)}</span><span><i class="lpv-sq out"></i>${esc(LAPC.TXT.x)}</span></div>`;
+  const tile = (k, v, s, cls) => `<div class="lpv-tile${cls ? ` ${cls}` : ''}"><span class="lpv-k">${esc(k)}</span><b class="lpv-v">${esc(v)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>`;
+  const num0 = v => (fin(v) ? fL0(Math.round(v)) : '—');
+  const UN = () => (typeof KUNIT !== 'undefined' && KUNIT ? KUNIT : null), UK = { top: 'spd', min: 'spd', water: 'temp', egt: 'temp' };
+  const headTxt = k => { const u = UN(); return fill(TXT[k], { spd: u ? u.ku('spd') : 'km/h', temp: u ? u.ku('temp') : '°C' }); };
+  const cell = (k, v) => { const u = UN(); return num0(u && UK[k] && fin(v) ? u.k(UK[k], v) : v); };
+  const n1 = (n, one, many) => (n === 1 ? TXT[one] : fill(TXT[many], { n: fL0(n) }));
+  function noteOf(d, o) {
+    const btn = (v, t) => ` <button class="btn ghost small" data-act="go" data-v="${esc(v)}">${t}</button>`;
+    if (o.rep) return `<p class="lpv-note">${TXT.onPc}${btn(`kart/rep/${o.rep}`, TXT.onPcB)}</p>`;
+    if (!((typeof kRs === 'function' && kRs(d)) || d.src === 'xrk')) return '';
+    if (o.desk) return `<p class="lpv-note">${TXT.notPc}${btn('kart/import', TXT.notPcB)}</p>`;
+    return `<p class="lpv-note">${o.note || TXT.note} <span>${TXT.noteA}</span></p>`;
+  }
+  function view(id, opts) {
+    const o = opts || {}, d = findDoc(id), head = o.head || (sub => `<h2>${esc(sub)}</h2>`);
+    if (!d) return `${head(TXT.title)}<section class="block"><p class="muted">${TXT.noDoc}</p></section>`;
+    const type = typeof TRF === 'object' && TRF && typeof TRF.type === 'function' ? TRF.type(d) : '';
+    const sub = [d.date ? `${dowL(d.date)} ${dm(d.date)} ${String(d.date).slice(0, 4)}` : '', d.time, trackTxt(d), type, kartOf(d), d.rival ? d.racer || TXT.other : ''].filter(Boolean).join(' · ');
+    let h = head(sub);
+    if (o.back) h += `<p class="lpv-backrow"><button class="btn ghost small" data-act="go" data-v="${esc(o.back)}">${TXT.back}</button></p>`;
+    h += `<section class="block lpv" data-lpv-id="${esc(id)}"><h2 class="lpv-title">${TXT.title}</h2>${noteOf(d, o)}`;
+    const all = docsAll(), L = lapsOf(d), st = statsOf(d), bs = beside(d, all);
+    if (bs.length) h += `<p class="lpv-warn lpv-two">${esc(fill(o.note ? TXT.twoLog : TXT.twoLogMe, { s: bs.slice(0, 2).map(x => [String(x.time || '').slice(0, 5), trackTxt(x)].filter(Boolean).join(', ')).join(' · ') }))}</p>`;
+    if (!st && L.length) return `${h}<p class="muted">${esc(fill(L.length === 1 ? TXT.allCut1 : TXT.allCut, { t: L.map(x => lapFmt(x.t)).join(', ') }))}</p></section>`;
+    if (!st) return `${h}<p class="muted">${TXT.noLaps}${lapSec(d.best) ? ` ${fill(TXT.noLapsBest, { best: lapFmt(lapSec(d.best)) })}` : ''}</p></section>`;
+    h += `<div class="lpv-nums">${tile(TXT.best, lapFmt(st.best), fill(TXT.onLap, { n: L[st.bi].n }), 'best')}${tile(TXT.median, lapFmt(st.median), TXT.medianS)}`
+      + `${tile(TXT.spread, st.sd !== null ? `±${d3(st.sd)} s` : '—', TXT.spreadS)}${tile(TXT.within, `${fL0(st.within)}`, n1(st.clean, 'withinS1', 'withinS'))}`
+      + `${tile(TXT.table, st.table !== null ? `${d3(st.table)} s` : '—', st.table !== null ? fill(TXT.tableS, { n: fL0(st.clean) }) : '')}${tile(TXT.laps, fL0(st.n), [n1(st.clean, 'lapsS1', 'lapsS'), st.cut ? n1(st.cut, 'cutS1', 'cutS') : ''].filter(Boolean).join(' · '))}</div>`;
+    const cid = S.cmp[id], C = cands(d, all, cid), cd = cid ? findDoc(cid) : null, cL = cd ? lapsOf(cd) : [], cst = cL.length ? statsOf(cd) : null;
+    const A = { L: L.map(x => x.t), st }, B = cst ? { L: cL.map(x => x.t), st: cst } : null;
+    h += `<div class="lpv-sec"><h3 class="lpv-h">${TXT.chartH}</h3>${chart(A, B)}<p class="hint">${TXT.chartHint}${st.cut || (B && cst.cut) ? ` ${TXT.cutHint}` : ''}${B ? ` ${TXT.cmpHint}` : ''}</p>${legend()}</div>`;
+    const nameOf = x => (typeof trackKey === 'function' ? trackKey(x.track) : x.track), mine = nameOf(d);   // the track's name only where it is another one
+    const opt = x => `<option value="${esc(x._id)}"${x._id === cid ? ' selected' : ''}>${x === C.fastest ? '★ ' : ''}${esc(label(x, nameOf(x) !== mine))}${x === C.fastest ? ` (${esc(TXT.fastest)})` : ''}</option>`;
+    const group = (t, A) => (A.length ? `<optgroup label="${esc(t)}">${A.map(opt).join('')}</optgroup>` : '');
+    h += `<div class="lpv-sec lpv-cmp"><h3 class="lpv-h">${TXT.cmpH}</h3><label class="lpv-sel"><span>${TXT.cmpL}</span><select id="lpv-cmp" data-lpv="cmp" data-id="${esc(id)}"><option value="">${TXT.cmpNone}</option>`
+      + (C.few ? group(TXT.same, C.top.concat(C.same)) : group(fill(TXT.topG, { n: C.top.length }), C.top) + group(TXT.dayG, C.day) + group(C.more.same ? fill(TXT.sameN, { n: SAME }) : TXT.same, C.same))
+      + `${group(C.more.others ? fill(TXT.othersN, { n: LIM }) : TXT.others, C.others)}</select></label>`;
+    if (B) {
+      const la = layoutOf(d), lb = layoutOf(cd), base = x => (typeof trackBaseKey === 'function' ? trackBaseKey(x.track) : layoutOf(x)), ka = kartOf(d), kb = kartOf(cd);
+      const w = !la || !lb ? fill(TXT.noLay, { t: (!la ? d : cd).track || '—' }) : la !== lb ? fill(base(cd) === base(d) ? TXT.otherLay : TXT.otherTrack, { t: trackTxt(cd) || '—' }) : '';
+      if (w) h += `<p class="lpv-warn">${esc(w)}</p>`;
+      else if (nameOf(cd) !== mine) h += `<p class="hint lpv-one">${esc(fill(TXT.oneTrack, { a: trackTxt(d), b: trackTxt(cd) }))}</p>`;
+      if (ka && kb && ka !== kb) h += `<p class="lpv-warn">${esc(fill(TXT.otherKart, { k: kb }))}</p>`;
+    }
+    if (B) {
+      const row = (k, a, b, dif) => `<tr><th scope="row">${esc(k)}</th><td>${a}</td><td>${b}</td><td class="lpv-d">${dif}</td></tr>`;
+      const r3 = x => +x.toFixed(3), dd = (a, b) => (fin(a) && fin(b) ? sgn(r3(a) - r3(b)) : '—');
+      h += `<p class="hint lpv-who">${TXT.thatOne}: ${esc(label(cd, true))}</p><table class="lpv-ct"><thead><tr><th></th><th scope="col">${TXT.thisOne}</th><th scope="col">${TXT.thatOne}</th><th scope="col">${TXT.diff}</th></tr></thead><tbody>`
+        + row(TXT.best, lapFmt(st.best), lapFmt(cst.best), dd(st.best, cst.best))
+        + row(TXT.median, lapFmt(st.median), lapFmt(cst.median), dd(st.median, cst.median))
+        + row(TXT.spread, st.sd !== null ? `±${d3(st.sd)}` : '—', cst.sd !== null ? `±${d3(cst.sd)}` : '—', dd(st.sd, cst.sd))
+        + row(TXT.within, `${fL0(st.within)} / ${fL0(st.clean)}`, `${fL0(cst.within)} / ${fL0(cst.clean)}`, '')
+        + row(TXT.laps, fL0(st.n), fL0(cst.n), '') + '</tbody></table>';
+    }
+    h += '</div>';
+    const R = rows(d), K = cols(d);
+    h += `<div class="lpv-sec"><h3 class="lpv-h">${TXT.tableH}</h3><div class="lpv-tw"><table class="lpv-t"><thead><tr><th scope="col" title="${TXT.lap}" aria-label="${TXT.lap}">#</th><th scope="col"><span>${TXT.time}</span><small>${TXT.delta}</small></th>${K.map(k => `<th scope="col">${headTxt(k)}</th>`).join('')}</tr></thead><tbody>`
+      + R.map(r => `<tr class="${r.cls === 'best' ? 'lpv-isbest' : r.cls === 'out' ? 'lpv-isout' : ''}"><td>${r.n}</td><td class="lpv-time"><b class="${LAPC.CLS[r.cls] || ''}">${lapFmt(r.t)}</b><small>${r.cls === 'best' ? '—' : r.cut ? TXT.cut : sgn(r.d)}</small></td>${K.map(k => `<td>${cell(k, r[k])}</td>`).join('')}</tr>`).join('')
+      + `</tbody></table></div>${R.dead ? `<p class="hint">${TXT.dead}</p>` : ''}</div>`;
+    return `${h}</section>`;
+  }
+  function onChange(el) {
+    if (!el || !el.dataset || el.dataset.lpv !== 'cmp') return false;
+    if (el.value) S.cmp[el.dataset.id] = el.value; else delete S.cmp[el.dataset.id];
+    if (typeof App === 'object' && App && typeof App.render === 'function') App.render();
+    return true;
+  }
+  function probe() {
+    const el = typeof document !== 'undefined' ? document.querySelector('.lpv') : null; if (!el) return null;
+    const id = el.dataset.lpvId;
+    const parts = c => [...c.childNodes].map(n => n.textContent.trim()).filter(Boolean);
+    return { id, cmp: S.cmp[id] || null, pts: chart.last || [], rows: [...el.querySelectorAll('.lpv-t tbody tr')].map(tr => [].concat(...[...tr.children].map(parts))),
+      head: [...el.querySelectorAll('.lpv-t thead th')].map(th => parts(th).join(' / ')),
+      nums: [...el.querySelectorAll('.lpv-tile')].map(t => [t.querySelector('.lpv-k').textContent, t.querySelector('.lpv-v').textContent]) };
+  }
+  return { TXT, lapsOf, stats, statsOf, bestOf, cols, rows, cands, beside, chart, view, onChange, probe, S };
+})();
+if (typeof MOD === 'object' && MOD) { MOD.change.push(el => LAPV.onChange(el)); MOD.expose.LAPV = LAPV; }
 
 const KS = (() => {
   const KS_TXT = LANG.live({
@@ -2146,6 +2528,8 @@ const KS = (() => {
       nogps: { text: 'Χωρίς GPS: μόνο χρόνοι και κανάλια με τον χρόνο' },
       gpsgap: { text: 'Το GPS χάθηκε για λίγο: το κενό δεν ζωγραφίζεται' },
       cut: { text: 'Το αρχείο είναι κομμένο: κρατήθηκε ό,τι διαβάστηκε' },
+      gpsclock: { text: 'Το MyChron είχε χάσει την ώρα του: μέρα και ώρα από το GPS' },
+      noclock: { text: 'Το MyChron είχε χάσει την ώρα του: το αρχείο δεν λέει ποια μέρα γράφτηκε' },
       badbytes: { text: 'Το αρχείο είναι κομμένο: κρατήθηκε ό,τι διαβάστηκε' },
       nometa: { text: 'Δεν διαβάστηκε: {name}', act: 'Έλεγχος αρχείων' },
       parseerr: { text: 'Δεν διαβάστηκε: {name}', act: 'Έλεγχος αρχείων' },
@@ -2184,6 +2568,8 @@ const KS = (() => {
       nogps: { text: 'No GPS: lap times and channels over time only' },
       gpsgap: { text: 'GPS dropped out for a moment: the gap is not drawn' },
       cut: { text: 'The file is cut short: everything read so far was kept' },
+      gpsclock: { text: 'The MyChron had lost its clock: day and time from the GPS' },
+      noclock: { text: 'The MyChron had lost its clock: the file does not say which day it was recorded' },
       badbytes: { text: 'The file is cut short: everything read so far was kept' },
       nometa: { text: 'Could not read: {name}', act: 'File check' },
       parseerr: { text: 'Could not read: {name}', act: 'File check' },
@@ -2230,8 +2616,8 @@ const KS = (() => {
   const GAP_STEPS = 2.5;         // …or longer than this many of the channel's usual steps (a 1 Hz channel has no hole every second)
   const BIG = 1e30;
   const DUR_MAX = 6 * 3600;
-  const KCUT = 0.97;
-  const CUT_LEN = 0.9;
+  const CUT_LEN = 0.9;           // M11: a lap shorter than 90% of the layout's length (or of the session's usual lap) = the beacon cut it
+  const CUT_V = 2;
   const SPD_STILL = 10, SPD_HOLD = 5;
   const RAD_MAX = 10000, HDG_W = 2, SLOPE_W = 12, GX_W = 2;
   const M_LON = 111320, M_LAT = 110540;
@@ -2268,12 +2654,60 @@ const KS = (() => {
     const first = id !== null && id !== undefined && id !== '' && id !== 0 ? String(id).replace(/[^0-9A-Za-z]/g, '') : `h${fnv6((laps || []).map(l => l.t1 - l.t0).join(','))}`;
     return `${first}-${String(m.date || '').replace(/-/g, '')}-${String(m.time || '').replace(/:/g, '')}`;
   }
-  function cutFlags(times) {
-    const L = times || [];
-    if (L.length < 3) return L.map(() => false);
-    const S = L.slice().sort((a, b) => a - b), med = S[Math.floor((S.length + 1) / 2) - 1];
-    return L.map(x => x < med * KCUT);
+  const CLOCK_MIN = '2015-01-01', GPS_ZERO = Date.UTC(1980, 0, 6), WEEK_MS = 604800000, LEAP_MS = 18000, WEEK_MIN = 1826, CLOCK_N = 10;
+  function noClock(v) {
+    const m = /-(\d{4})(\d\d)(\d\d)-\d{6}$/.exec(String(v || '')), d = m ? `${m[1]}-${m[2]}-${m[3]}` : String(v || '');
+    return /^\d{4}-\d\d-\d\d$/.test(d) && d < CLOCK_MIN;
   }
+  function gpsStart(C) {
+    const W = C.GPS_Week, I = C.GPS_ITOW; if (!W || !I || !W.v || !I.v || !I.t) return null;
+    const a = [], n = Math.min(W.v.length, I.v.length, I.t.length);
+    for (let i = 0; i < n; i++) { const w = W.v[i], ms = I.v[i]; if (w >= WEEK_MIN && w < 5000 && ms >= 0 && ms < WEEK_MS && Number.isFinite(I.t[i])) a.push(GPS_ZERO + w * WEEK_MS + ms - LEAP_MS - I.t[i]); }
+    if (a.length < CLOCK_N) return null;
+    a.sort((x, y) => x - y);
+    const m = a[a.length >> 1];
+    return a.filter(x => Math.abs(x - m) <= 1500).length * 2 >= a.length ? Math.round(m / 1000) * 1000 : null;
+  }
+  function usualLen(lens, ref) {
+    const g = (lens || []).filter(v => v > 0).sort((a, b) => a - b), n = g.length, r = ref > 0 ? +ref : 0;
+    if (n < 3) return r;
+    const m = g[Math.floor((n + 1) / 2) - 1];
+    return r && m < CUT_LEN * r && g.some(v => Math.abs(v - r) <= 0.05 * r) ? r : m;
+  }
+  function cutFlags(times, lens, ref) {
+    const T = times || [], byTime = kFakeFlags(T), G = T.map((x, i) => (lens && lens[i] > 0 ? lens[i] : null)), g = G.filter(v => v !== null).sort((a, b) => a - b);
+    const usual = usualLen(g, ref) || (g.length === 2 && g[1] < g[0] * 1.8 ? g[1] : 0);
+    return T.map((x, i) => (G[i] !== null && usual ? G[i] < CUT_LEN * usual : byTime[i]));
+  }
+  function distAt(sess) {
+    const D = sess.ch.d, S = sess.ch.spd, hz = sess.hz, n = sess.n; if (!D || !S || !sess.ch.lat || !sess.ch.lon || !n) return null;
+    const tail = !((sess.miss || {}).spd || []).some(r => r[1] === n - 1);
+    return ms => {
+      const xr = ms * hz / 1000, xq = clamp(xr, 0, n - 1), i = Math.min(n - 1, Math.floor(xq)), f = xq - i;
+      if (xr > n - 1) return D[n - 1] + (tail ? S[n - 1] / 3.6 * (xr - (n - 1)) / hz : 0);
+      if (!f) return D[i];
+      const v0 = S[i], vT = v0 + (S[i + 1] - v0) * f;
+      return Math.min(D[i + 1], D[i] + (v0 + vT) / 2 / 3.6 * f / hz);
+    };
+  }
+  const holesOf = sess => ((sess.miss || {}).spd || []).filter(r => r[1] - r[0] + 1 >= sess.hz * GAP_MS / 1000);
+  function recut(sess, ref) {
+    const T = sess.laps.filter(l => l.k === 'full'), at = distAt(sess), holes = holesOf(sess), g = ms => ms * sess.hz / 1000;
+    const len = T.map(l => (!at || holes.some(r => r[0] < g(l.t1) && r[1] >= g(l.t0)) ? null : at(l.t1) - at(l.t0))), F = cutFlags(T.map(l => (l.t1 - l.t0) / 1000), len, ref);
+    T.forEach((l, i) => { if (F[i]) l.cut = true; else delete l.cut; });
+    sess.cv = CUT_V; sess.ul = T.length && len.every(v => v > 0) ? Math.round(usualLen(len, ref) * 10) / 10 : 0;
+    return sess;
+  }
+  function recutRow(r, ref) {
+    if (!r || !Array.isArray(r.laps) || (r.cv >= CUT_V && !(ref > 0 && !(r.ul >= CUT_LEN * ref)))) return r;
+    const ix = r.laps.map((l, i) => i).filter(i => r.laps[i].k === 'full'), T = ix.map(i => (r.laps[i].t1 - r.laps[i].t0) / 1000), all = (r.st || {}).len || [];
+    const hole = (r.warn || []).includes('gpsgap') || !((r.gps || {}).ok >= 0.999), m = hole && T.length ? kLowMed(T) : 0;
+    const len = ix.map((i, j) => (hole && !(T[j] < m * KFAKE) ? null : all[i])), F = cutFlags(T, len, ref), cut = new Set(ix.filter((i, j) => F[j]));
+    let best = null, bestN = null; ix.forEach((i, j) => { if (!cut.has(i) && (best === null || Math.round(T[j] * 1000) / 1000 < best)) { best = Math.round(T[j] * 1000) / 1000; bestN = r.laps[i].n; } });
+    return Object.assign({}, r, { cv: CUT_V, ul: T.length && len.every(v => v > 0) ? Math.round(usualLen(len, ref) * 10) / 10 : 0, best, bestN,
+      laps: r.laps.map((l, i) => { const o = Object.assign({}, l); if (cut.has(i)) o.cut = true; else delete o.cut; return o; }) });
+  }
+  const rowCuts = r => (r && r.ul > 0 && Array.isArray(r.laps) ? r.laps.filter(l => l.k === 'full' && l.cut).map(l => Math.round(l.t1 - l.t0) / 1000) : null);
 
   function nativeOf(c, zero) {
     if (!c || !c.t || !c.v) return null;
@@ -2420,11 +2854,11 @@ const KS = (() => {
     if (!Object.keys(chO).length) return { err: 'parseerr' };
 
     const laps = laps0.map((l, i) => ({ n: i, k: l.type === 'out' || l.type === 'in' ? l.type : 'full', t0: Math.round(l.start - zero), t1: Math.round(l.end - zero) }));
-    const timed = laps.filter(l => l.k === 'full'), flags = cutFlags(timed.map(l => (l.t1 - l.t0) / 1000));
-    timed.forEach((l, i) => { if (flags[i]) l.cut = true; });
+    const timed = laps.filter(l => l.k === 'full');
+    const lost = noClock(xm.date), gps0 = lost ? gpsStart(C) : null, at = gps0 === null ? null : new Date(gps0), p2 = v => String(v).padStart(2, '0');
     const meta = {
       racer: clean(xm.driver, 24), vehicle: clean(xm.vehicle, 24), champ: clean(xm.series, 24), stype: clean(xm.session, 24), venue: clean(xm.venue, 30),
-      date: xm.date, time: xm.time, loggerId: Number.isFinite(xm.loggerId) ? xm.loggerId : null, model: Number.isFinite(xm.loggerModelId) ? xm.loggerModelId : null, comment: clean(xm.comment, 200),
+      date: at ? `${at.getFullYear()}-${p2(at.getMonth() + 1)}-${p2(at.getDate())}` : xm.date, time: at ? `${p2(at.getHours())}:${p2(at.getMinutes())}:${p2(at.getSeconds())}` : xm.time, loggerId: Number.isFinite(xm.loggerId) ? xm.loggerId : null, model: Number.isFinite(xm.loggerModelId) ? xm.loggerModelId : null, comment: clean(xm.comment, 200),
     };
     const okPt = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && (p.lat !== 0 || p.lon !== 0) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
     const sf = okPt(xm.startFinish) ? { lat: xm.startFinish.lat, lon: xm.startFinish.lon } : null;
@@ -2442,9 +2876,10 @@ const KS = (() => {
     if (!hasGps) warn.push('nogps');
     else if ((missO.spd || []).some(r => r[0] > 0 && r[1] < n - 1 && r[1] - r[0] + 1 >= hz * GAP_MS / 1000)) warn.push('gpsgap');
     if (x.stats && x.stats.badBytes > 0) warn.push('cut');
+    if (lost) warn.push(at ? 'gpsclock' : 'noclock');
     if (NO_TRACK.test(meta.venue)) warn.push('notrack'); else if (!sf) warn.push('nosf');
-    const rd = readerStats(x.stats);
-    return { v: 1, sid: sidOf(meta, laps), rv: (typeof XRK !== 'undefined' && XRK.VERSION) || '', hz, n, dur: Math.round(dur * 1000) / 1000, meta, laps, sf, splitPts, lsplits, ch: chO, miss: missO, warn, rd };
+    const rd = readerStats(x.stats), utc = at ? at.toISOString() : '';
+    return recut({ v: 1, sid: sidOf(at ? Object.assign({}, meta, { date: utc.slice(0, 10), time: utc.slice(11, 19) }) : meta, laps), rv: (typeof XRK !== 'undefined' && XRK.VERSION) || '', hz, n, dur: Math.round(dur * 1000) / 1000, meta, laps, sf, splitPts, lsplits, ch: chO, miss: missO, warn, rd });
   }
 
   const LAPS = new WeakMap();
@@ -2453,16 +2888,7 @@ const KS = (() => {
     const key = layoutLen > 0 ? +layoutLen : 0;
     let per = LAPS.get(sess); if (!per) { per = new Map(); LAPS.set(sess, per); }
     if (per.has(key)) return per.get(key);
-    const hz = sess.hz, n = sess.n, D = sess.ch.d || null, S = sess.ch.spd || null, gpsOk = !!(D && S && sess.ch.lat && sess.ch.lon);
-    const dAt = ms => {
-      const xr = ms * hz / 1000, xq = clamp(xr, 0, n - 1), i = Math.min(n - 1, Math.floor(xq)), f = xq - i;
-      if (xr > n - 1) return D[n - 1] + (tail ? S[n - 1] / 3.6 * (xr - (n - 1)) / hz : 0);
-      if (!f) return D[i];
-      const v0 = S[i], vT = v0 + (S[i + 1] - v0) * f;
-      return Math.min(D[i + 1], D[i] + (v0 + vT) / 2 / 3.6 * f / hz);
-    };
-    const holes = ((sess.miss || {}).spd || []).filter(r => r[1] - r[0] + 1 >= hz * GAP_MS / 1000);
-    const tail = !((sess.miss || {}).spd || []).some(r => r[1] === n - 1);
+    const hz = sess.hz, n = sess.n, D = sess.ch.d || null, dAt = distAt(sess), gpsOk = !!dAt, holes = holesOf(sess);
     const shift = sess.laps.some(l => l.k === 'full' && l.n === 0) ? 1 : 0;
     const out = sess.laps.map(l => {
       const i0 = Math.min(n, Math.max(0, Math.ceil(l.t0 * hz / 1000 - 1e-9))), i1 = Math.min(n, Math.max(i0, Math.ceil(l.t1 * hz / 1000 - 1e-9))), N = i1 - i0;
@@ -2476,9 +2902,10 @@ const KS = (() => {
         n: l.n, no: l.n + shift, kind, time: Math.round(l.t1 - l.t0) / 1000, hz, N, i0, tOff: i0 / hz - l.t0 / 1000, d, len, gps: gpsOk,
         spd: view('spd'), rpm: view('rpm'), lat: view('lat'), lon: view('lon'), gx: view('gx'), gy: view('gy'), egt: view('egt'), water: view('water'), ch,
         sid: sess.sid, key: `${sess.sid}:${l.n}`, gap: gpsOk && holes.some(r => r[0] < i1 && r[1] >= i0),
-        cut: !!l.cut || !!(key && gpsOk && kind === 'lap' && len < CUT_LEN * key),
+        cut: !!l.cut,
       };
     });
+    if (key && gpsOk) { const T = out.filter(L => L.kind === 'lap'), F = cutFlags(T.map(L => L.time), T.map(L => (L.gap ? null : L.len)), key); T.forEach((L, i) => { if (!L.gap) L.cut = F[i]; }); }
     per.set(key, out);
     return out;
   }
@@ -2502,7 +2929,7 @@ const KS = (() => {
     let lost = 0; ((sess.miss || {}).spd || []).forEach(r => { lost += r[1] - r[0] + 1; });
     const f = file || {}, m = sess.meta || {};
     return {
-      sid: sess.sid, v: 1, rv: sess.rv, who: 'unknown', racer: m.racer || '', vehicle: m.vehicle || '', champ: m.champ || '', stype: m.stype || '', venue: m.venue || '',
+      sid: sess.sid, v: 1, rv: sess.rv, cv: CUT_V, ul: sess.ul > 0 ? sess.ul : 0, who: 'unknown', racer: m.racer || '', vehicle: m.vehicle || '', champ: m.champ || '', stype: m.stype || '', venue: m.venue || '',
       date: m.date, time: m.time, loggerId: m.loggerId === undefined ? null : m.loggerId, model: m.model === undefined ? null : m.model, hz: sess.hz, dur: sess.dur,
       laps: sess.laps.map(l => (l.cut ? { n: l.n, k: l.k, t0: l.t0, t1: l.t1, cut: true } : { n: l.n, k: l.k, t0: l.t0, t1: l.t1 })),
       nTimed: laps.filter(L => L.kind === 'lap').length, best, bestN, st,
@@ -2526,7 +2953,7 @@ const KS = (() => {
       }
       parts.push(out.subarray(0, o)); chs.push({ k, sc, len: o });
     });
-    const head = { v: 1, sid: sess.sid, rv: sess.rv, hz: sess.hz, n: sess.n, dur: sess.dur, meta: sess.meta, laps: sess.laps, sf: sess.sf, splitPts: sess.splitPts, lsplits: sess.lsplits, miss: sess.miss, warn: sess.warn, ch: chs };
+    const head = { v: 1, sid: sess.sid, rv: sess.rv, cv: sess.cv, ul: sess.ul, hz: sess.hz, n: sess.n, dur: sess.dur, meta: sess.meta, laps: sess.laps, sf: sess.sf, splitPts: sess.splitPts, lsplits: sess.lsplits, miss: sess.miss, warn: sess.warn, ch: chs };
     let hb = new TextEncoder().encode(JSON.stringify(head));
     if (hb.length % 4) { const p = new Uint8Array(hb.length + 4 - hb.length % 4).fill(32); p.set(hb); hb = p; }
     let total = 8 + hb.length; parts.forEach(p => { total += p.length; });
@@ -2556,7 +2983,8 @@ const KS = (() => {
       if (i !== h.n || at !== end) return { err: 'readerr' };
       ch[e.k] = a;
     }
-    return { v: 1, sid: h.sid, rv: h.rv, hz: h.hz, n: h.n, dur: h.dur, meta: h.meta || {}, laps: h.laps || [], sf: h.sf || null, splitPts: h.splitPts || [], lsplits: h.lsplits || [], ch, miss: h.miss || {}, warn: h.warn || [] };
+    const s = { v: 1, sid: h.sid, rv: h.rv, cv: h.cv, ul: h.ul, hz: h.hz, n: h.n, dur: h.dur, meta: h.meta || {}, laps: h.laps || [], sf: h.sf || null, splitPts: h.splitPts || [], lsplits: h.lsplits || [], ch, miss: h.miss || {}, warn: h.warn || [] };
+    return s.cv >= CUT_V ? s : recut(s);
   }
   async function pack(sess) {
     const raw = encode(sess);
@@ -2589,8 +3017,10 @@ const KS = (() => {
       marks.push(l.t1 / 1000); kinds.push(l.k === 'full' ? 'lap' : l.k); owner.push(l); at = l.t1;
     });
     const tr = TR.build({ t, cols, marks, kinds, hz, src: 'xrk', venue: sess.meta.venue || '', date: sess.meta.date || null, time: sess.meta.time || null });
-    let keep = tr.laps.filter(L => { const l = owner[L.n]; return l && l.k === 'full' && !l.cut; });
-    keep.forEach(L => { const l = owner[L.n]; L.n = l.n; L.time = Math.round(l.t1 - l.t0) / 1000; });
+    const full = tr.laps.filter(L => { const l = owner[L.n]; return l && l.k === 'full'; });
+    let keep = full.filter(L => !owner[L.n].cut);
+    if (!keep.length) keep = full;
+    keep.forEach(L => { const l = owner[L.n]; L.n = l.n; L.time = Math.round(l.t1 - l.t0) / 1000; if (l.cut) L.cut = 1; });
     if (keep.length > maxLaps) { const fast = keep.slice().sort((a, b) => a.time - b.time).slice(0, maxLaps); keep = keep.filter(L => fast.includes(L)); }
     tr.laps = keep;
     return tr;
@@ -2622,7 +3052,7 @@ const KS = (() => {
         for (let i = 0; i < end - p.g0; i++) ch.d[p.g0 + i] = off + (i < N ? L.d[i] : len);
         off += len;
       }
-      laps.push({ n: L.n, k: 'full', t0: Math.round(p.g0 * step), t1: Math.round(p.g0 * step + L.time * 1000) });
+      laps.push(Object.assign({ n: L.n, k: 'full', t0: Math.round(p.g0 * step), t1: Math.round(p.g0 * step + L.time * 1000) }, L.cut ? { cut: true } : {}));
     });
     const t = String(o.time || tr.time || ''), meta = {
       racer: '', vehicle: '', champ: '', stype: '', venue: clean(o.venue || tr.venue || '', 30), date: o.date || tr.date || '',
@@ -2631,7 +3061,7 @@ const KS = (() => {
     return { v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: {}, warn: gps ? [] : ['nogps'] };
   }
 
-  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, fromXrk, cutFlags, row, lapsOf, pack, unpack, trace, fromTrace, model };
+  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, rowCuts, row, lapsOf, pack, unpack, trace, fromTrace, model };
 })();
 Object.assign(MOD.expose, { XRK, KS });
 
@@ -3010,6 +3440,7 @@ const KL = (() => {
   const SF_M = 30, LEN_TOL = 0.02;
   const HDG_TOL = 90;
   const FIX_MIN = 0.98, LAPS_MIN = 3;
+  const LIKE = 0.05;                 // v149: laps of one length (his whole laps measure 0.96–1.04 of the usual one); also how far a layout's line may be from its length
   const PROM = 4, APEX_GAP = 35, SMOOTH_S = 0.3, REGAIN = 0.6;
   const EQ_MIN = 2, EQ_MAX = 12, EQ_DEF = 4;     // M10 'equal'; EQ_DEF when a lap has no corner to cut at
   const GY_MIN = 0.03;               // g: a mean lateral g under this between a corner's borders names no side
@@ -3384,13 +3815,15 @@ const KL = (() => {
     if (!sess || !sess.meta) return null;
     const venue = venueOf(sess);
     if (NO_TRACK.test(venue)) return null;
-    const T = timedOf(lapsFor(sess, laps));
-    if (T.length < LAPS_MIN) return null;
-    const ref = T.filter(l => !l.gap && fixShare(sess, l) >= FIX_MIN).sort((a, b) => a.time - b.time)[0];
+    const all = lapsFor(sess, laps).filter(l => l && l.kind === 'lap'), T0 = timedOf(all);
+    if (T0.length < LAPS_MIN) return null;
+    const mid = median(T0.map(l => l.len)), T = T0.filter(l => Math.abs(l.len - mid) <= LIKE * mid);
+    if (T.length < LAPS_MIN || T.length * 2 <= all.length) return null;
+    const len = Math.round(median(T.map(l => l.len)) * 100) / 100;
+    const ref = T.filter(l => !l.gap && Math.abs(l.len - len) <= LEN_TOL * len && fixShare(sess, l) >= FIX_MIN).sort((a, b) => a.time - b.time)[0];
     if (!ref) return null;
     const p = pathOf(ref);
     if (!p || !(p.G > 0)) return null;
-    const len = Math.round(median(T.map(l => l.len)) * 100) / 100;
     const onLine = i => p.g[i + 1] / p.G * len;
     const C = cornersIdx(ref).map((c, n) => ({ id: `c${n + 1}`, d0: r1(onLine(c.i0)), dA: r1(onLine(c.iA)), d1: r1(onLine(c.i1)), side: c.side }));
     const hasParts = typeof trackParts === 'function' && typeof trackLabel === 'function';
@@ -3421,6 +3854,7 @@ const KL = (() => {
     corners: (Array.isArray(l.corners) ? l.corners : []).filter(c => c && fin(c.d0)).slice().sort(byD0),
   }), key);
   const isLay = l => isObj(l) && isObj(l.line) && isObj(l.sf) && l.len > 0;
+  const sound = l => { if (edited(l)) return true; const k = decode(l.line); return !k || Math.abs(k.len - l.len) <= LIKE * l.len; };
   function hold(map) {
     const next = {};
     if (isObj(map)) Object.keys(map).forEach(key => { if (isLay(map[key])) next[key] = map[key]; });
@@ -3434,7 +3868,7 @@ const KL = (() => {
     const v = ver();
     if (all.ver === v && all.v) return all.v;
     const src = (Store.get('settings', 'klayouts') || {}).layouts, out = {};
-    if (isObj(src)) Object.keys(src).forEach(key => { if (isLay(src[key])) out[key] = shown(src[key], key); });
+    if (isObj(src)) Object.keys(src).forEach(key => { if (isLay(src[key]) && sound(src[key])) out[key] = shown(src[key], key); });
     Object.keys(HELD).forEach(key => { if (heldWins(HELD[key], out[key])) out[key] = shown(HELD[key], key); });
     all.ver = v; all.v = out;
     return out;
@@ -4452,7 +4886,7 @@ const WSM = (() => {
     cornerVs: '{a} με αναφορά {b}: {t} · ίδιο = ±{s} s',
     cornerSlow: 'Μαύρο: ελάχιστη ταχύτητα {v} {u} ή πιο κάτω από τη συνηθισμένη σε εκείνη τη στροφή (διάμεσος {n} άλλων sessions με τηλεμετρία).',
     cornerFew: 'Το μαύρο θέλει τουλάχιστον {m} άλλα sessions με τηλεμετρία σε αυτή τη διάταξη· τώρα: {n}.',
-    cornerSlowAt: '{c}: {v} {u} κάτω από τη συνηθισμένη',
+    cornerSlowAt: 'Κάτω από τη συνηθισμένη, σε {u}: {list}.',
     edit: 'Όρια sectors', editA: 'Άλλαξε τα όρια των sectors αυτής της διάταξης', editDirty: 'έχει αλλαγές που δεν αποθηκεύτηκαν',
     all: 'Όλη η πίστα', allA: 'Δείξε όλη την πίστα (διπλό κλικ)',
     noLap: 'Διάλεξε έναν γύρο για να δεις τον χάρτη του',
@@ -4497,7 +4931,7 @@ const WSM = (() => {
     cornerVs: '{a} vs ref {b}: {t} · same = ±{s} s',
     cornerSlow: 'Black: minimum speed {v} {u} or more below the usual in that corner (median of {n} other sessions with telemetry).',
     cornerFew: 'Black needs at least {m} other sessions with telemetry on this layout; now: {n}.',
-    cornerSlowAt: '{c}: {v} {u} below usual',
+    cornerSlowAt: 'Below the usual, in {u}: {list}.',
     edit: 'Split lines', editA: 'Change the split lines of this layout', editDirty: 'has unsaved changes',
     all: 'Whole track', allA: 'Show the whole track (double-click)',
     noLap: 'Pick a lap to see its map',
@@ -4550,7 +4984,8 @@ const WSM = (() => {
   const D_MIN = 0.004;
   const BAR_M = 50, BAR_LO = 24, BAR_HI = 220;
   const BAR_NICE = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
-  const TICK = 9, SF_TICK = 13, HANDLE_R = 5.5, DOT_R = 5, LABEL_OFF = 17, LABEL_CLEAR = 15, LABEL_TRACK = 10;
+  const TICK = 9, SF_TICK = 13, HANDLE_R = 5.5, DOT_R = 5;
+  const NAME_H = 13, NAME_GAPS = [7, 13, 21, 31, 43], NAME_DIRS = 16;   // px: a corner's name (11 px type), how far from the corner it is tried and in how many directions
   const EQ = [2, 12, 4];
   const LEARN_LAPS = 3;
   const SLOTS = 8;
@@ -4841,7 +5276,7 @@ const WSM = (() => {
         html = ['gain', 'same', 'loss', 'slow'].map(k => `<span class="wsm-key"><i class="wsm-sw wsm-sw-${k}"></i>${T.cg[k]}${at(k).length ? ` <b>${esc(at(k).join(', '))}</b>` : ''}</span>`).join('');
         html += `<span class="wsm-lg-note">${lg.other ? fillT(esc(T.cornerVs), { a: esc(P.ctx.label(lg.other.key)), b: esc(P.ctx.label(m.ref.key)), t: `<b>${KS.dt(lg.total)}</b>`, s: KS.dt(SAME_S).slice(1) }) + (lg.est ? ` · ${T.est}` : '') : esc(T.cornerOne)}</span>`;
         html += `<span class="wsm-lg-note">${esc(lg.hist >= CV_MIN ? fillT(T.cornerSlow, { v: fL1(dspdV(SLOW_KMH)), u: spdU(), n: lg.hist }) : fillT(T.cornerFew, { m: CV_MIN, n: lg.hist }))}`
-          + `${slow.length ? ` ${esc(slow.map(r => fillT(T.cornerSlowAt, { c: r.name, v: fL1(dspdV(r.usual - r.v)), u: spdU() })).join(' · '))}` : ''}</span>`;
+          + `${slow.length ? ` ${esc(fillT(T.cornerSlowAt, { u: spdU(), list: slow.map(r => `${r.name} ${fL1(dspdV(r.usual - r.v))}`).join(' · ') }))}` : ''}</span>`;
       }
       else html = `<span class="wsm-key">${T.gain} <b>${KS.dt(-lg.sc)}</b></span><i class="wsm-ramp wsm-ramp-delta"></i><span class="wsm-key"><b>${KS.dt(lg.sc)} ${T.unitS}</b> ${T.loss} <em>${T.per}</em></span>`
         + `<span class="wsm-lg-note">${esc(P.ctx.label(lg.lap.key))} ${T.vs} ${esc(P.ctx.label(m.ref.key))}: <b>${KS.dt(lg.total)}</b>${lg.est ? ` · ${T.est}` : ''}</span>`;
@@ -4920,23 +5355,58 @@ const WSM = (() => {
     draw(P);
   }
 
-  function cornerSpots(corners, fx, fy, e) {
-    const out = [], hit = (x, y) => out.some(q => Math.abs(q[0] - x) < LABEL_CLEAR + 7 && Math.abs(q[1] - y) < LABEL_CLEAR - 2);
-    const N = e && e.SX ? e.lap.N : 0, step = Math.max(1, N >> 9), R2 = LABEL_TRACK * LABEL_TRACK;
-    const onTrack = (x, y) => { for (let k = 0; k < N; k += step) { const dx = e.SX[k] - x, dy = e.SY[k] - y; if (dx * dx + dy * dy < R2) return true; } return false; };
-    const tries = [[1, 1], [-1, 1], [1, 1.9], [-1, 1.9]];
-    corners.forEach(q => {
-      const px = fx(q.x), py = fy(q.y);
-      let at = null, free = null;
-      for (let i = 0; i < tries.length && !at; i++) {
-        const k = LABEL_OFF * tries[i][0] * tries[i][1], x = px + q.nx * k, y = py - q.ny * k;
-        if (hit(x, y)) continue;
-        if (!free) free = [x, y, q.text, q.cat];
-        if (!onTrack(x, y)) at = [x, y, q.text, q.cat];
-      }
-      out.push(at || free || [px + q.nx * LABEL_OFF, py - q.ny * LABEL_OFF, q.text, q.cat]);
+  const share = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  function placeNames(o) {
+    const out = [], X = o.lx || [], Y = o.ly || [], n = X.length, bar = o.bar || [0, 0, 0, 0], first = o.first || [];
+    first.concat(o.names.map((q, i) => i).filter(i => !first.includes(i))).forEach(at => {
+      const q = o.names[at];
+      if (q.x < 0 || q.y < 0 || q.x > o.w || q.y > o.h) return;
+      const hw = q.tw / 2, hh = NAME_H / 2;
+      let best = null, cost = Infinity;
+      NAME_GAPS.forEach(gap => {
+        for (let k = 0; k < NAME_DIRS; k++) {
+          const t = k * 2 * Math.PI / NAME_DIRS, c = Math.cos(t), s = Math.sin(t), ux = q.nx * c - q.ny * s, uy = q.nx * s + q.ny * c;
+          const r = gap + Math.abs(ux) * hw + Math.abs(uy) * hh, x0 = q.x + ux * r, y0 = q.y + uy * r;
+          const x1 = clamp(x0, hw + 3, Math.max(hw + 3, o.w - hw - 3)), y = clamp(y0, hh + 3, Math.max(hh + 3, o.h - hh - 3));
+          const put = x => {
+            let v = gap * 0.7 + (1 - c) * 8 + (Math.abs(x - x0) + Math.abs(y - y0)) * 1.2;
+            const b = [x - hw - 2, y - hh - 1, x + hw + 2, y + hh + 1];
+            if (v >= cost) return b;
+            out.forEach(p => { if (p && share(b, p.box)) v += 400; });
+            (o.boxes || []).forEach(p => { if (share(b, p)) v += 60; });
+            for (let i = 0; i < n && v < cost; i++) if (X[i] > b[0] - 3 && X[i] < b[2] + 3 && Y[i] > b[1] - 3 && Y[i] < b[3] + 3) v += 14;
+            for (let d = 12, L = Math.hypot(x - q.x, y - q.y); d < L && v < cost; d += 5) { const sx = q.x + (x - q.x) * d / L, sy = q.y + (y - q.y) * d / L; for (let i = 0; i < n; i++) if (Math.abs(X[i] - sx) < 3 && Math.abs(Y[i] - sy) < 3) { v += 18; break; } }
+            if (v < cost) { cost = v; best = { x, y, box: b }; }
+            return b;
+          };
+          if (share(put(x1), bar) && bar[2] + 2 * hw + 6 < o.w) put(bar[2] + hw + 2.5);
+        }
+      });
+      out[at] = best;
     });
-    return out;
+    return o.names.map((q, i) => out[i] || null);
+  }
+  function placeAll(o, bars) {
+    let best = null;
+    for (const b of bars) {
+      const run = first => { const names = placeNames(Object.assign({}, o, { first, bar: b.box, boxes: [b.box].concat(o.boxes || []) })); return { m: b.m, names, on: names.map((q, i) => (q && share(q.box, b.box) ? i : -1)).filter(i => i >= 0) }; };
+      let r = run([]);
+      if (r.on.length) { const again = run(r.on); if (again.on.length < r.on.length) r = again; }
+      if (!best || r.on.length < best.on.length) best = r;
+      if (!best.on.length) break;
+    }
+    return best;
+  }
+  function gateSpot(P, k) {
+    const T = P.T, X = P.lx || [], Y = P.ly || [], px = T.ox + k.x * T.s, py = T.oy - k.y * T.s, nx = -k.ty, ny = -k.tx;
+    let at = null, least = Infinity;
+    [1, -1].forEach(side => {
+      const lx = px + side * nx * (TICK + 9), ly = py + side * ny * (TICK + 9);
+      let on = 0; for (let i = 0; i < X.length; i++) if (Math.abs(X[i] - lx) < 8 && Math.abs(Y[i] - ly) < 7) on++;
+      if (on < least) { least = on; at = [lx, ly]; }
+    });
+    const [lx, ly] = at;
+    return { px, py, nx, ny, lx, ly, box: [lx - 8, ly - 7, lx + 8, ly + 7], tick: [px - Math.abs(nx) * TICK - 2, py - Math.abs(ny) * TICK - 2, px + Math.abs(nx) * TICK + 2, py + Math.abs(ny) * TICK + 2] };
   }
   function drawBase(P) {
     const t0 = now(), g = P.bg, m = P.model, col = P.col, T = tf(P), dpr = P.dpr, ref = m.ref, c = P.ctx;
@@ -4986,21 +5456,25 @@ const WSM = (() => {
     }
     const cr = m.lg && m.lg.by === 'corner' && m.lg.rows ? m.lg.rows : null, CC = { gain: col.css.gain, same: col.css.same, loss: col.css.loss, slow: col.css.ink };
     const named = cr ? mk.corners.map(q => { const r = cr.find(x => x.id === q.id); return r ? Object.assign({}, q, { text: r.dt !== null ? `${q.text} ${KS.dt(r.dt)}` : q.text, cat: r.cat }) : q; }) : mk.corners;
-    cornerSpots(named, PX, PY, m.ent[0]).forEach((q, i) => {
-      g.fillStyle = (q[3] && CC[q[3]]) || col.css.dim;
-      const dx = cr ? q[0] - PX(named[i].x) : 0;
-      g.textAlign = dx > 4 ? 'left' : dx < -4 ? 'right' : 'center';
-      g.fillText(q[2], q[0] + (dx > 4 ? -6 : dx < -4 ? 6 : 0), q[1]);
-    });
-    g.textAlign = 'center';
     let L = BAR_M;
     if (L * T.s < BAR_LO || L * T.s > BAR_HI) { L = BAR_NICE[0]; BAR_NICE.forEach(v => { if (v * T.s <= 140) L = v; }); }
-    const bw = L * T.s, bx = 12, by = P.h - 12;
+    const bx = 12, by = P.h - 12, nx0 = P.w - 16, barText = v => `${fL0(v)} ${WSM_TXT.unitM}`;
+    const lx = P.lx = [], ly = P.ly = [], boxes = [[nx0 - 12, 4, P.w, 46], [P.w - 150, P.h - 26, P.w, P.h]];
+    for (let j = 0, st = Math.max(1, N >> 9); j < N; j += st) { lx.push(e.SX[j]); ly.push(e.SY[j]); }
+    mk.gates.forEach(k => { const q = gateSpot(P, k); boxes.push(q.tick, q.box); });
+    if (mk.sf) { const px = PX(mk.sf.x), py = PY(mk.sf.y); boxes.push([px - SF_TICK, py - SF_TICK, px + SF_TICK, py + SF_TICK]); }
+    if (P.view) boxes.push([0, 0, 112, 40]);
+    const bars = [L].concat(BAR_NICE.filter(v => v < L && v * T.s >= BAR_LO).reverse()).map(v => ({ m: v, box: [bx - 4, by - 12, bx + v * T.s + 11 + g.measureText(barText(v)).width, P.h] }));
+    const placed = placeAll({ w: P.w, h: P.h, lx, ly, boxes, names: named.map(q => ({ x: PX(q.x), y: PY(q.y), nx: q.nx, ny: -q.ny, tw: g.measureText(q.text).width })) }, bars), bw = placed.m * T.s;
+    P.names = placed.names.map((b, i) => (b ? Object.assign(b, { text: named[i].text, cat: named[i].cat || '' }) : null)).filter(Boolean);
+    g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = col.css.bg;
+    P.names.forEach(q => { g.strokeText(q.text, q.x, q.y); g.fillStyle = CC[q.cat] || col.css.dim; g.fillText(q.text, q.x, q.y); });
+    g.fillStyle = col.css.dim;
+    g.textAlign = 'center';
     g.strokeStyle = col.css.dim; g.lineWidth = 1.5; g.lineCap = 'butt';
     g.beginPath(); g.moveTo(bx, by - 5); g.lineTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw, by - 5); g.stroke();
-    g.textAlign = 'left'; g.fillText(`${fL0(L)} ${WSM_TXT.unitM}`, bx + bw + 7, by - 3);
-    P.bar = { m: L, px: bw };
-    const nx0 = P.w - 16;
+    g.textAlign = 'left'; g.fillText(barText(placed.m), bx + bw + 7, by - 3);
+    P.bar = { m: placed.m, px: bw };
     g.beginPath(); g.moveTo(nx0, 30); g.lineTo(nx0, 12); g.moveTo(nx0 - 4, 17); g.lineTo(nx0, 11); g.lineTo(nx0 + 4, 17); g.stroke();
     g.textAlign = 'center'; g.fillText(WSM_TXT.north, nx0, 38);
     P.ms.draw = now() - t0;
@@ -5038,15 +5512,14 @@ const WSM = (() => {
     if (!m.ok || !T) { P.ms.cursor = now() - t0; return; }
     const editing = ed.on && !!ed.work;
     g.font = P.font; g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineCap = 'round';
-    const taken = cornerSpots(m.marks.corners, x => T.ox + x * T.s, y => T.oy - y * T.s, m.ent[0]);
+    const taken = (P.names || []).map(q => q.box), free = b => !taken.some(a => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
     m.marks.gates.forEach(k => {
-      const px = T.ox + k.x * T.s, py = T.oy - k.y * T.s, nx = -k.ty, ny = -k.tx, sel = editing && ed.sel === k.id;
+      const at = gateSpot(P, k), px = at.px, py = at.py, nx = at.nx, ny = at.ny, sel = editing && ed.sel === k.id;
       P.gp.push({ id: k.id, d: k.d, px, py });
       g.globalAlpha = k.est ? 0.55 : 1;
       [[col.css.bg, 4.5], [sel ? col.css.acc : col.css.gate, 2]].forEach(st => { g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath(); g.moveTo(px - nx * TICK, py - ny * TICK); g.lineTo(px + nx * TICK, py + ny * TICK); g.stroke(); });
       g.fillStyle = sel ? col.css.acc : col.css.gate;
-      const lx = px + nx * (TICK + 9), ly = py + ny * (TICK + 9);
-      if (editing || !taken.some(q => Math.abs(q[0] - lx) < LABEL_CLEAR && Math.abs(q[1] - ly) < LABEL_CLEAR)) { g.fillText(k.name || String(k.n), lx, ly); taken.push([lx, ly]); }
+      if (editing || free(at.box)) { g.fillText(k.name || String(k.n), at.lx, at.ly); taken.push(at.box); }
       if (editing) {
         g.globalAlpha = 1;
         g.beginPath(); g.rect(px - HANDLE_R, py - HANDLE_R, 2 * HANDLE_R, 2 * HANDLE_R); g.fillStyle = sel ? col.css.acc : col.css.ink; g.fill();
@@ -5361,7 +5834,7 @@ const WSM = (() => {
       edit: ed.on, big: !!P.bigCss, dirty: ed.dirty, sel: ed.sel, preset: ed.work ? ed.work.preset : null, msg: ed.msg, bad: ed.bad, hasLayout: !!ed.work, eq: ed.eq,
       draws: { base: P.draws.base, overlay: P.draws.overlay }, ms: { model: P.ms.model, draw: P.ms.draw, cursor: P.ms.cursor },
       surf: m.surf ? { n: m.surf.n, laps: m.surf.laps, closed: m.surf.closed, w: Math.round(m.surf.W.reduce((a, b) => a + b, 0) / m.surf.n * 10) / 10 } : null,
-      view: P.view ? { k: P.view.k, cx: P.view.cx, cy: P.view.cy } : null, scale: P.T ? P.T.s : null, bar: P.bar, w: P.w, h: P.h, len: m.line ? m.line.len : null,
+      names: (P.names || []).map(q => ({ text: q.text, cat: q.cat, box: q.box })), view: P.view ? { k: P.view.k, cx: P.view.cx, cy: P.view.cy } : null, scale: P.T ? P.T.s : null, bar: P.bar, w: P.w, h: P.h, len: m.line ? m.line.len : null,
     };
   }
   function pixel(h, px, py) {
@@ -5374,7 +5847,7 @@ const WSM = (() => {
   function sample(h, j) { const P = h && h._p, e = P && P.model.ent[0]; return e ? { px: e.SX[j], py: e.SY[j], x: e.lap.d[j] } : null; }
   function redraw(h) { const P = h && h._p; if (P && P.root) draw(P); }
 
-  return { K: { HOVER_PX, GRAB_PX, DRAG_PX, K_MAX, WHEEL_X2, D_STEP, GX_BRK, GX_DRV, PAD, SAME_S, SLOW_KMH, CV_MIN, CV_NEAR }, TXT: WSM_TXT, mount, probe, pixel, sample, redraw, ofEl, toggleEdit, preset, applyLens, addGate, delGate, save, reset, setBy, setView, readLens };
+  return { K: { HOVER_PX, GRAB_PX, DRAG_PX, K_MAX, WHEEL_X2, D_STEP, GX_BRK, GX_DRV, PAD, SAME_S, SLOW_KMH, CV_MIN, CV_NEAR }, TXT: WSM_TXT, mount, probe, pixel, sample, redraw, ofEl, toggleEdit, preset, applyLens, addGate, delGate, save, reset, setBy, setView, readLens, placeNames, placeAll };
 })();
 DESK.panel('map', { get title() { return WSM.TXT.title; }, mount: (host, ctx) => WSM.mount(host, ctx) });
 Object.assign(MOD.act, {
@@ -5578,7 +6051,7 @@ const WSR = (() => {
   function cleanMap(all) {
     const m = new Map(), by = new Map();
     all.forEach(e => { if (e.lap.kind === 'lap' && !e.lap.cut) { if (!by.has(e.lap.sid)) by.set(e.lap.sid, []); by.get(e.lap.sid).push(e.lap); } });
-    by.forEach(list => { const a = kLapAnalysis(list.map(l => l.time)); if (a && a.cls.length === list.length) list.forEach((l, i) => m.set(l.key, a.cls[i] !== 'out')); });
+    by.forEach(list => { const a = kLapAnalysis(list.map(l => l.time), true); if (a && a.cls.length === list.length) list.forEach((l, i) => m.set(l.key, a.cls[i] !== 'out')); });
     return m;
   }
   const kspl = () => (typeof KSPLUI !== 'undefined' && KSPL.live() ? KSPLUI : null);
@@ -6388,7 +6861,7 @@ const KREP = (() => {
     importBtn: 'Εισαγωγή',
     other: 'άλλος οδηγός', unknown: 'άγνωστος οδηγός',
     best: 'Καλύτερος γύρος', lap: 'Γ', record: 'Ρεκόρ',
-    recBefore: 'πριν: {t}', recBeforeD: 'πριν: {t} στις {d}', recGap: '{dt} από τον καλύτερό σου εδώ ({t})', recGapD: '{dt} από τον καλύτερό σου εδώ ({t}, {d})',
+    recBefore: 'πριν: {t}', recBeforeD: 'πριν: {t} στις {d}', recSinceD: 'από τότε: {t} στις {d}', recGap: '{dt} από τον καλύτερό σου εδώ ({t})', recGapD: '{dt} από τον καλύτερό σου εδώ ({t}, {d})',
     theo: 'Ιδανικός γύρος', gap: 'χάνεις {t} s', theoA: 'Το άθροισμα των καλύτερων sectors σου',
     theoNone: 'θέλει διάταξη πίστας', theoSame: 'ίδιος με τον καλύτερο',
     laps: 'Γύροι', lapsSub: 'χρονομετρημένοι', cutWord: ['κομμένος', 'κομμένοι'],
@@ -6421,7 +6894,7 @@ const KREP = (() => {
     importBtn: 'Import',
     other: 'another driver', unknown: 'unknown driver',
     best: 'Best lap', lap: 'L', record: 'Record',
-    recBefore: 'before: {t}', recBeforeD: 'before: {t} on {d}', recGap: '{dt} off your best here ({t})', recGapD: '{dt} off your best here ({t}, {d})',
+    recBefore: 'before: {t}', recBeforeD: 'before: {t} on {d}', recSinceD: 'since then: {t} on {d}', recGap: '{dt} off your best here ({t})', recGapD: '{dt} off your best here ({t}, {d})',
     theo: 'Ideal lap', gap: '{t} s to find', theoA: 'The sum of your best sectors',
     theoNone: 'needs a track layout', theoSame: 'same as the best',
     laps: 'Laps', lapsSub: 'timed', cutWord: ['cut', 'cut'],
@@ -6543,6 +7016,7 @@ const KREP = (() => {
         if (!b || r.best < b.t) b = { t: r.best, date: r.date || '', time: r.time || '', docId: r.docId || null, sid: r.sid };
       });
     }
+    if (b) b.since = !!b.date && b.date > ((doc && doc.date) || row.date || '');
     REC.key = key; REC.v = b;
     return b;
   }
@@ -6578,7 +7052,7 @@ const KREP = (() => {
     const v = Object.assign({}, c, { rec, record: fin(c.best) && !!rec && c.best < rec.t - REC_EPS });
     splitOver(v, sess, layout, !!opt.split);
     if (!v.one && typeof kLapAnalysis === 'function' && typeof techPaceVerdict === 'function') {
-      const a = kLapAnalysis(c.times), p = techPaceVerdict(a, rec ? rec.t : null);
+      const a = kLapAnalysis(c.times, true), p = techPaceVerdict(a, rec ? rec.t : null);
       const pk = p ? `${p.kind}${p.slow && p.kind !== 'warn' ? 'Slow' : ''}` : '', pt = T.pace && pk ? T.pace[pk] : null;
       const text = p && pt ? fill(pt, { s: fL2(p.slow), cost: fL1(p.cost), best: lapFmt(a.best) }) : p && p.text;
       if (text) v.one = { text, corner: null, kind: 'pace', loss: null };
@@ -6729,7 +7203,7 @@ const KREP = (() => {
   function paintNums(v) {
     const d = S.dom, w = !!v.wait, ph = '&nbsp;';
     let bsub = '';
-    if (v.rec && fin(v.best)) { const d = dmy(v.rec.date), o = { dt: KS.dt(v.best - v.rec.t), t: tm(v.rec.t), d }; bsub = esc(fill(v.record ? (d ? T.recBeforeD : T.recBefore) : d ? T.recGapD : T.recGap, o)); }
+    if (v.rec && fin(v.best)) { const d = dmy(v.rec.date), o = { dt: KS.dt(v.best - v.rec.t), t: tm(v.rec.t), d }; bsub = esc(fill(v.record ? (d ? (v.rec.since ? T.recSinceD : T.recBeforeD) : T.recBefore) : d ? T.recGapD : T.recGap, o)); }
     const bestBig = `${tm(v.best)}${v.record ? `<em class="krep-rec">${T.record}</em>` : ''}`;
     let theoSub = w ? ph : fin(v.theo) ? (v.gap >= REC_EPS ? fill(T.gap, { t: sec3(v.gap) }) : T.theoSame) : fin(v.best) ? T.theoNone : '';
     if (!w && fin(v.theo) && v.theoN > 0 && typeof KSPLUI !== 'undefined') theoSub += ` · ${KSPLUI.nSec(v.theoN)}`;
@@ -6744,7 +7218,7 @@ const KREP = (() => {
     put(d.one, `<b>${T.one}</b><p${v.one ? '' : ' class="quiet"'}>${esc(one)}</p>`);
     const notes = [];
     if (!w) {
-      if (!v.laps) notes.push(KS.msg('nolaps')); else if (v.laps === 1) notes.push(KS.msg('onelap'));
+      if (!v.laps) { if (!v.cut || !(S.row && S.row.docId)) notes.push(KS.msg('nolaps')); } else if (v.laps === 1) notes.push(KS.msg('onelap'));
       if (!v.gps) notes.push(KS.msg('nogps'));
       if (v.cut) notes.push(`${pluralL(v.cut, T.cutNote[0], T.cutNote[1])}`);
       if (S.learnt) notes.push(T.learnt);
@@ -6900,8 +7374,9 @@ Object.assign(MOD.expose, { KREP });
 
 const KPH = (() => {
   const KPH_TXT = LANG.live({
-    title: 'Τηλεμετρία', back: '‹ Όλα τα sessions με δεδομένα',
+    title: 'Τηλεμετρία', back: '‹ Όλα τα sessions',
     load: 'Φορτώνω τα δεδομένα…', offline: 'Χωρίς σήμα: την πρώτη φορά τα δεδομένα θέλουν σύνδεση. Μετά ανοίγουν και χωρίς ίντερνετ.',
+    offlineC: 'Χωρίς σύνδεση: η τηλεμετρία αυτού του session δεν φόρτωσε. Πάτα «Ξανά» όταν έχεις ίντερνετ.',   // the coach's page is no app: closed, it needs the internet to open
     err: 'Δεν φόρτωσαν τα δεδομένα. Δοκίμασε ξανά.', none: 'Τα δεδομένα αυτού του session δεν βρέθηκαν στο cloud.', retry: 'Ξανά', bad: 'Δεν βγαίνουν γύροι από αυτά τα δεδομένα.',
     lapsH: 'Γύροι', lapsHint: 'Πάτα έναν γύρο για σύγκριση, ξανά για να γίνει αναφορά.', lap: 'Γ', ref: 'αναφορά', cmp: 'σύγκριση', best: 'καλύτερος',
     plotH: 'Γραφήματα', dragHint: 'Σύρε το δάχτυλο οριζόντια στο γράφημα: ο δείκτης κινεί την τελεία στον χάρτη. Πάνω–κάτω κυλά η σελίδα. Στη «Διαφορά», + είναι πιο αργά από τον γύρο αναφοράς.',
@@ -6913,8 +7388,9 @@ const KPH = (() => {
     fastest: 'Εδώ οι {n} πιο γρήγοροι γύροι από τους {m}: τόσους κρατά το αντίγραφο του κινητού.',
     cached: 'Από τη μνήμη του κινητού',
   }, {
-    title: 'Telemetry', back: '‹ All sessions with data',
+    title: 'Telemetry', back: '‹ All sessions',
     load: 'Loading the data…', offline: 'No signal: the first time the data needs a connection. After that it opens without internet too.',
+    offlineC: 'Offline: this session\'s telemetry did not load. Press "Again" when you have internet.',
     err: 'The data did not load. Try again.', none: 'This session\'s data was not found in the cloud.', retry: 'Again', bad: 'No laps come out of this data.',
     lapsH: 'Laps', lapsHint: 'Tap a lap to compare it, again to make it the reference.', lap: 'L', ref: 'reference', cmp: 'compared', best: 'best',
     plotH: 'Plots', dragHint: 'Drag a finger sideways on the plot: the cursor moves the dot on the map. Up and down scrolls the page. In "Delta", + is slower than the reference lap.',
@@ -7008,7 +7484,7 @@ const KPH = (() => {
   const w3 = () => typeof WNEW !== 'undefined' && WNEW.telNew();
   function view(id) {
     const KC = typeof KCOND !== 'undefined' && w3() ? KCOND : null;   // W3 B4: the session's conditions, «άγνωστο» without a word (once he turned W3 on)
-    const d = docOf(id), dsub = d ? [d.date ? `${dowL(d.date)} ${dm(d.date)}` : '', d.time, d.track, KC ? KC.label(d) : ''].filter(Boolean).join(' · ') : KPH_TXT.title;
+    const d = docOf(id), dsub = d ? [d.date ? `${dowL(d.date)} ${dm(d.date)} ${String(d.date).slice(0, 4)}` : '', d.time, TRF.track(d.track), TRF.type(d), KC ? KC.label(d) : ''].filter(Boolean).join(' · ') : KPH_TXT.title;   // v149: with the year and «Αγώνας», like the lap times' header
     S.want = id;
     return `${kartHead('kart/data', dsub)}<p class="kph-backrow"><button class="btn ghost small" data-act="go" data-v="kart/data">${KPH_TXT.back}</button></p><div id="kph-host" class="kph-host"></div>`;
   }
@@ -7068,7 +7544,7 @@ const KPH = (() => {
     if (!tr) {
       try { tr = await fetchTrace(id); src = 'net'; } catch (e) {
         if (gen !== S.gen) return;
-        S.state = 'err'; say(e && e.status === 0 ? KPH_TXT.offline : KPH_TXT.err, true); return;
+        S.state = 'err'; say(e && e.status === 0 ? (Auth.coach === true ? KPH_TXT.offlineC : KPH_TXT.offline) : KPH_TXT.err, true); return;
       }
       if (gen !== S.gen) return;
       if (!tr) { S.state = 'none'; say(KPH_TXT.none, true); return; }
@@ -7110,7 +7586,10 @@ const KPH = (() => {
     const st = isObj(d.lapStats) ? d.lapStats : {}, mx = a => { const x = (Array.isArray(a) ? a : []).filter(fin); return x.length ? Math.max.apply(null, x) : undefined; };
     const r = { v: 1 }, top = mx(st.top), rpm = mx(st.rpm), water = mx(st.water);
     if (top !== undefined) r.top = top; if (rpm !== undefined) r.rpm = rpm; if (water !== undefined) r.water = water;
-    if (Array.isArray(d.lapTimes) && d.lapTimes.length) r.laps = d.lapTimes.length;
+    if (Array.isArray(d.lapTimes) && d.lapTimes.length) {   // v149: the laps that count, as the list and the PC's own numbers count them
+      const k = (typeof kartList === 'function' && kartList().find(x => x._id === S.id)) || d, a = kDocLaps(k), n = kLapNums(d.lapTimes).filter(x => x !== null).length;
+      r.laps = a ? a.n - a.fake : 0; if (n > r.laps) r.cut = n - r.laps;
+    }
     return r;
   }
 
@@ -7120,7 +7599,7 @@ const KPH = (() => {
   function paintNums(v) {
     const t = T(), dmy = s => { const p = String(s || '').split('-'); return p.length === 3 ? `${+p[2]}/${+p[1]}/${p[0]}` : ''; };
     let bsub = '';
-    if (v.rec && fin(v.best)) { const d = dmy(v.rec.date), o = { dt: KS.dt(v.best - v.rec.t), t: tm(v.rec.t), d }; bsub = esc(fill(v.record ? (d ? t.recBeforeD : t.recBefore) : d ? t.recGapD : t.recGap, o)); }
+    if (v.rec && fin(v.best)) { const d = dmy(v.rec.date), o = { dt: KS.dt(v.best - v.rec.t), t: tm(v.rec.t), d }; bsub = esc(fill(v.record ? (d ? (v.rec.since ? t.recSinceD : t.recBeforeD) : t.recBefore) : d ? t.recGapD : t.recGap, o)); }
     let theoSub = fin(v.theo) ? (v.gap >= 0.0005 ? fill(t.gap, { t: sec3(v.gap) }) : t.theoSame) : fin(v.best) ? t.theoNone : '';
     if (fin(v.theo) && v.theoN > 0 && typeof KSPLUI !== 'undefined' && KSPL.live()) theoSub += ` · ${KSPLUI.nSec(v.theoN)}`;   // W5b, with «Δείξ' τα»: the sectors it summed
     const lapSub = `${t.lapsSub}${v.cut ? ` · +${pluralL(v.cut, t.cutWord[0], t.cutWord[1])}` : ''}`;
@@ -7133,7 +7612,7 @@ const KPH = (() => {
     const one = v.one ? (KREP.oneText ? KREP.oneText(v.one) : v.one.text) : v.few ? fill(t.oneFew, { m: KM.K.minLaps, n: v.laps }) : t.oneFlat;
     put(S.dom.one, `<b>${t.one}</b><p${v.one ? '' : ' class="quiet"'}>${esc(one)}</p>`);
     const notes = [];
-    if (!v.laps) notes.push(KS.msg('nolaps')); else if (v.laps === 1) notes.push(KS.msg('onelap'));
+    if (!v.laps && !v.cut) notes.push(KS.msg('nolaps')); else if (v.laps === 1) notes.push(KS.msg('onelap'));   // every lap cut (v149): the line below says it; «stays here» is the import's
     if (!v.gps) notes.push(KS.msg('nogps'));
     if (v.cut) notes.push(pluralL(v.cut, t.cutNote[0], t.cutNote[1]));
     if (S.learnt) notes.push(t.learnt);
@@ -7446,26 +7925,28 @@ Object.assign(MOD.expose, { KPH });
 
 const CT_TXT = LANG.live({
   title: 'Τηλεμετρία', who: 'Στέφανος · Karting', back: '‹ SC Coach', backA: 'Πίσω στη σελίδα του προπονητή',
-  load: 'Φορτώνουν τα sessions…', refresh: 'Ανανέωση',
+  load: 'Φορτώνουν τα sessions…', refresh: 'Ανανέωση', refreshing: 'Ανανέωση…',
   err: 'Δεν φόρτωσαν τα sessions. Έλεγξε τη σύνδεση και πάτα «Ανανέωση».',
-  offline: 'Χωρίς σύνδεση. Την πρώτη φορά τα sessions θέλουν ίντερνετ· μετά ανοίγουν και χωρίς.',
+  offline: 'Χωρίς σύνδεση: τα sessions δεν φόρτωσαν. Πάτα «Ανανέωση» όταν έχεις ίντερνετ.',
   fromCache: 'Χωρίς σύνδεση: τα sessions όπως ήταν στις {when}, από τη μνήμη αυτής της συσκευής.', cachedTrace: 'Από τη μνήμη αυτής της συσκευής',
   signin: 'Μπες πρώτα στη σελίδα του προπονητή', signinSub: 'Η Τηλεμετρία ανοίγει με τη σύνδεση της σελίδας SC Coach.', signinBtn: 'Σύνδεση στο SC Coach',
-  none: 'Δεν υπάρχουν ακόμα sessions με τηλεμετρία.', noneSub: 'Τηλεμετρία έχουν τα sessions που πέρασε ο υπολογιστής του Στέφανου από τα αρχεία του MyChron.',
-  count: '{n} sessions με τηλεμετρία', count1: '1 session με τηλεμετρία', more: 'Παλαιότερα', pick: 'Διάλεξε ένα session από αριστερά.',
+  countAll: '{n} sessions · {t} με τηλεμετρία', countAll1: '1 session · {t} με τηλεμετρία', teleTag: 'Τηλεμετρία', teleOnly: 'Με τηλεμετρία',
+  teleOnlyA: 'Μόνο τα sessions με πλήρη τηλεμετρία', moreN: 'Παλαιότερα ({n} ακόμα)',
+  noneAll: 'Δεν υπάρχουν ακόμα sessions.', noneAllSub: 'Τα sessions έρχονται από τα αρχεία του MyChron που περνά το SC του Στέφανου.', pick: 'Διάλεξε ένα session από αριστερά.',
   laps: 'γύροι', lap1: 'γύρος', readOnly: 'Μόνο για ανάγνωση: εδώ δεν αλλάζει τίποτα.',
-  whoF: { mine: 'Του Στέφανου', all: 'Όλα', other: 'Άλλοι οδηγοί' }, whoL: 'Ποιανού', other: 'Άλλος οδηγός', track: 'Πίστα', kart: 'Όχημα', year: 'Χρονιά', any: 'Όλες',
+  whoF: { mine: 'Του Στέφανου', all: 'Όλα', other: 'Άλλοι οδηγοί' }, whoL: 'Ποιανού', other: 'Άλλος οδηγός', asked: 'δεν έχει πει ακόμα ποιανού είναι',
   noneF: 'Κανένα session με αυτά τα φίλτρα.', countOf: '{n} από {all}',
 }, {
   title: 'Telemetry', who: 'Stefanos · Karting', backA: "Back to the coach's page",
-  load: 'Loading the sessions…', refresh: 'Refresh',
-  err: 'The sessions did not load. Check the connection and press "Refresh".', offline: 'Offline. The first time the sessions need the internet; after that they open without it.',
+  load: 'Loading the sessions…', refresh: 'Refresh', refreshing: 'Refreshing…',
+  err: 'The sessions did not load. Check the connection and press "Refresh".', offline: 'Offline: the sessions did not load. Press "Refresh" when you have internet.',
   fromCache: 'Offline: the sessions as they were at {when}, from this device\'s memory.', cachedTrace: 'From this device\'s memory',
   signin: "Sign in on the coach's page first", signinSub: 'Telemetry opens with the sign-in of the SC Coach page.', signinBtn: 'Sign in to SC Coach',
-  none: 'No sessions with telemetry yet.', noneSub: "Telemetry comes with the sessions Stefanos' computer read from the MyChron files.",
-  count: '{n} sessions with telemetry', count1: '1 session with telemetry', more: 'Older', pick: 'Pick a session on the left.',
+  countAll: '{n} sessions · {t} with telemetry', countAll1: '1 session · {t} with telemetry', teleTag: 'Telemetry', teleOnly: 'With telemetry',
+  teleOnlyA: 'Only the sessions with full telemetry', moreN: 'Older ({n} more)',
+  noneAll: 'No sessions yet.', noneAllSub: "Sessions come from the MyChron files Stefanos' SC reads.", pick: 'Pick a session on the left.',
   laps: 'laps', lap1: 'lap', readOnly: 'Read only: nothing changes here.',
-  whoF: { mine: "Stefanos'", all: 'All', other: 'Other drivers' }, whoL: 'Whose', other: 'Another driver', track: 'Track', kart: 'Kart', year: 'Year', any: 'All',
+  whoF: { mine: "Stefanos'", all: 'All', other: 'Other drivers' }, whoL: 'Whose', other: 'Another driver', asked: 'not said yet whose it is',
   noneF: 'No session with these filters.', countOf: '{n} of {all}',
 });
 const CT_MOUSE = LANG.live({
@@ -7483,79 +7964,126 @@ function ctHints() {
   if (!ctMouse) return;
   set('.kph-plotsec > .kph-hint', CT_MOUSE.drag); set('.kph-map + .kph-hint', CT_MOUSE.map); set('.kph-rnone', CT_MOUSE.none);
 }
-const CT_WIDE = 1024, CT_PAGE = 30;
-const CT = { busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, cachedAt: '', f: { who: 'all', track: '', kart: '', year: '' } };
+const CT_WIDE = 1024, CT_PAGE = 30, CT_MORE = 100;
+const CT = { busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, at: '', off: false, readAt: 0, late: false, f: { who: 'all', track: '', kart: '', year: '', tele: false } };
 const ctFill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
 const ctWide = () => innerWidth >= CT_WIDE;
 const ctHome = () => location.pathname.replace(/[^/]*$/, '');
+const ctId = () => { const r = Route.get(); if (r.view !== 'kart' || r.args[0] !== 'data' || !r.args[1]) return null; try { return decodeURIComponent(r.args[1]); } catch (e) { return null; } };
 const ctWhen = at => { const d = new Date(at); return Number.isFinite(d.getTime()) ? `${d.getDate()}/${d.getMonth() + 1} ${hm(at)}` : '—'; };
 
+const ctLang = () => `<div class="lang-sw ct-lang" role="group" aria-label="Γλώσσα / Language">${[['el', 'ΕΛ'], ['en', 'EN']].map(([c, t]) => `<button class="chip lang-b" data-act="lang-set" data-v="${c}" lang="${c}" aria-label="${LANG.names[c]}" aria-pressed="${LANG.code === c}">${t}</button>`).join('')}</div>`;
 function kartHead(active, sub) {
-  if (active === 'kart/data' && ctWide()) return `<header class="top ct-top"><div class="top-mid left"><h1 class="dtitle">${esc(sub || CT_TXT.title)}</h1><p class="dsub">${CT_TXT.title} · ${CT_TXT.who}</p></div></header>`;   // a computer: the session's own title beside the list
+  if (active === 'kart/data' && sub && KLIST.askOf.has(ctId())) sub += ` · ${CT_TXT.asked}`;   // a session that waits for his «whose?» says so where another driver's has his name
+  if (active === 'kart/data' && ctWide()) return `<header class="top ct-top"><div class="top-mid left"><h1 class="dtitle">${esc(sub || CT_TXT.title)}</h1><p class="dsub">${sub ? `${CT_TXT.title} · ` : ''}${CT_TXT.who}</p></div></header>`;   // a computer: the session's own title beside the list
   return `<header class="top ct-top"><div class="top-row"><div class="top-mid left"><h1 class="dtitle">${CT_TXT.title}</h1><p class="dsub">${esc(sub || CT_TXT.who)}</p></div>`
-    + `<a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a></div></header>`;
+    + `<div class="ct-tools"><a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a>${ctLang()}</div></div></header>`;
 }
 const ctUp = k => k && k.fx && typeof k.fx === 'object' && k.fx.sid && k.trace && typeof k.trace === 'object';
+const CT_ALL = { rev: null, L: [] };
 function ctSessions() {
+  const rev = `${Store.cr('kart')}|${Auth.who}`;
+  if (CT_ALL.rev === rev) return CT_ALL.L;
   const t = k => `${k.date || ''} ${k.time || ''}`;
-  return kartList().filter(ctUp).concat((typeof kartRivals === 'function' ? kartRivals() : []).filter(ctUp)).sort((a, b) => (t(a) < t(b) ? 1 : t(a) > t(b) ? -1 : 0));
+  CT_ALL.L = kartList().concat(Array.isArray(KLIST.asked) ? KLIST.asked : [], typeof kartRivals === 'function' ? kartRivals() : []).filter(k => k && k._id).sort((a, b) => (t(a) < t(b) ? 1 : t(a) > t(b) ? -1 : 0));
+  CT_ALL.rev = rev;
+  return CT_ALL.L;
 }
-const ctYear = k => String(k.date || '').slice(0, 4);
-const ctTrack = k => String(k.track || '');
-function ctFiltered(all) {
-  const f = CT.f;
-  return all.filter(k => (f.who === 'all' || (f.who === 'other') === !!k.rival) && (!f.track || ctTrack(k) === f.track) && (!f.kart || String(k.kart || '') === f.kart) && (!f.year || ctYear(k) === f.year));
-}
+const ctDoc = id => ctSessions().find(k => k._id === id) || null;
+const ctFiltered = all => all.filter(k => TRF.ok(k, CT.f, ctUp));
 function ctFilters(all) {
-  const f = CT.f, uniq = a => Array.from(new Set(a.filter(Boolean))).sort();
-  const tracks = uniq(all.map(ctTrack)), karts = uniq(all.map(k => String(k.kart || ''))), years = uniq(all.map(ctYear)).reverse();
+  const f = CT.f, nk = TRF.noKart(all, f, ctUp);
   const chips = ['mine', 'all', 'other'].map(w => `<button class="ct-chip" data-act="ct-who" data-v="${w}" aria-pressed="${f.who === w}">${esc(CT_TXT.whoF[w])}</button>`).join('');
-  const sel = (k, label, opts, name) => `<label class="ct-sel"><span>${esc(label)}</span><select data-ct="${k}"><option value="">${esc(CT_TXT.any)}</option>${opts.map(o => `<option value="${esc(o)}"${f[k] === o ? ' selected' : ''}>${esc(name ? name(o) || o : o)}</option>`).join('')}</select></label>`;
-  return `<div class="ct-filters"><div class="ct-chips" role="group" aria-label="${esc(CT_TXT.whoL)}">${chips}</div>${tracks.length > 1 ? sel('track', CT_TXT.track, tracks) : ''}${karts.length > 1 ? sel('kart', CT_TXT.kart, karts, ctKart) : ''}${years.length > 1 ? sel('year', CT_TXT.year, years) : ''}</div>`;
+  const tele = f.tele || all.some(ctUp) ? `<button class="ct-chip ct-tchip" data-act="ct-tele" aria-pressed="${!!f.tele}" title="${esc(CT_TXT.teleOnlyA)}">${esc(CT_TXT.teleOnly)}</button>` : '';
+  return `<div class="ct-filters"><div class="ct-chips" role="group" aria-label="${esc(CT_TXT.whoL)}">${chips}</div>${tele}${TRF.html(all, f, ctUp, ctKart, 'ct-sel', 'ct', 'ct-f')}</div>${nk ? `<p class="hint ct-nokart">${esc(nk)}</p>` : ''}`;
 }
 function ctKart(id) { const ks = ((Store.get('settings', 'kart') || {}).karts) || {}, k = ks[id]; return k && typeof k === 'object' ? String(k.name || k.engine || '') : ''; }
 function ctList(cur) {
-  if (!CT.loaded) return `<section class="block"><p class="muted">${esc(CT.err || CT_TXT.load)}</p>${CT.err ? `<button class="btn" data-act="ct-refresh">${CT_TXT.refresh}</button>` : ''}</section>`;
+  if (!CT.loaded) return `<section class="block"><p class="muted">${esc(CT_TXT[CT.err || 'load'])}</p>${CT.err ? `<button class="btn" data-act="ct-refresh">${CT_TXT.refresh}</button>` : ''}</section>`;
   const every = ctSessions();
-  if (!every.length) return `<section class="block"><p>${CT_TXT.none}</p><p class="hint">${CT_TXT.noneSub}</p></section>`;
-  const all = ctFiltered(every), L = all.slice(0, CT.shown), days = [];
+  if (!every.length) return `<section class="block"><p>${CT_TXT.noneAll}</p><p class="hint">${CT_TXT.noneAllSub}</p></section>`;
+  const all = ctFiltered(every), at = cur ? all.findIndex(k => k._id === cur) : -1;
+  CT.shown = Math.max(CT.shown, at + 1);   // the open session's row is always in the list (a link to an old one), and its rows stay when he opens a newer one
+  const L = all.slice(0, CT.shown), days = [];
   L.forEach(k => { const d = days[days.length - 1]; if (d && d.date === k.date) d.L.push(k); else days.push({ date: k.date, L: [k] }); });
   const rows = days.map(d => `<div class="ct-day"><h3 class="ct-dh">${esc(d.date ? `${longDateL(d.date)} ${String(d.date).slice(0, 4)}` : '—')}</h3>${d.L.map(k => {
-    const n = Array.isArray(k.lapTimes) ? k.lapTimes.length : 0, kart = k.rival ? String(k.racer || CT_TXT.other) : ctKart(k.kart);
+    const n = Array.isArray(k.lapTimes) ? k.lapTimes.length : 0, who = k.rival ? String(k.racer || CT_TXT.other) : KLIST.askOf.has(k._id) ? CT_TXT.asked : ctKart(k.kart);
+    const sm = [esc(TRF.type(k)), esc(who), ctUp(k) ? `<i class="ct-tele">${CT_TXT.teleTag}</i>` : ''].filter(Boolean).join(' · ');   // «Αγώνας · <the kart> · Τηλεμετρία»: under the name, which keeps the row's width
     return `<a class="ct-row${k.rival ? ' ct-other' : ''}" href="#kart/data/${encodeURIComponent(k._id)}"${k._id === cur ? ' aria-current="page"' : ''}>`
-      + `<span class="ct-time">${esc(k.time || '—')}</span><span class="ct-what"><b>${esc(k.track || '')}</b>${kart ? `<small>${esc(kart)}</small>` : ''}</span>`
+      + `<span class="ct-time">${esc(k.time || '—')}</span><span class="ct-what"><b>${esc(TRF.track(k.track))}</b>${sm ? `<small>${sm}</small>` : ''}</span>`
       + `<span class="ct-best"><b>${esc(k.best || '—')}</b><small>${pluralL(n, CT_TXT.lap1, CT_TXT.laps)}</small></span></a>`;
   }).join('')}</div>`).join('');
-  const cnt = every.length === 1 ? CT_TXT.count1 : ctFill(CT_TXT.count, { n: fL0(every.length) });
-  const head = `<p class="ct-count">${all.length === every.length ? cnt : ctFill(CT_TXT.countOf, { n: fL0(all.length), all: cnt })} <button class="linkbtn ct-ref" data-act="ct-refresh"${CT.busy ? ' disabled' : ''}>${CT.busy ? CT_TXT.load : CT_TXT.refresh}</button></p>`;
-  const note = CT.err || (CT.cachedAt ? ctFill(CT_TXT.fromCache, { when: ctWhen(CT.cachedAt) }) : '');
+  const nt = fL0(all.filter(ctUp).length), cnt = every.length === 1 ? ctFill(CT_TXT.countAll1, { t: nt }) : ctFill(CT_TXT.countAll, { n: fL0(every.length), t: nt });
+  const line = all.length === every.length ? cnt : ctFill(CT_TXT.countOf, { n: fL0(all.length), all: cnt });
+  const head = `<p class="ct-count"><span><span>${line.replace(' · ', ' ·</span> <span>')}</span></span> <button class="linkbtn ct-ref" data-act="ct-refresh"${CT.busy ? ' disabled' : ''}>${CT.busy ? CT_TXT.refreshing : CT_TXT.refresh}</button></p>`;
+  const note = CT.err ? CT_TXT[CT.err] : CT.off ? ctFill(CT_TXT.fromCache, { when: ctWhen(CT.at) }) : '';
   return `${head}${note ? `<p class="hint ct-err">${esc(note)}</p>` : ''}${ctFilters(every)}${all.length ? '' : `<p class="hint">${CT_TXT.noneF}</p>`}<nav class="ct-list" aria-label="Sessions">${rows}</nav>`
-    + (all.length > L.length ? `<button class="btn ghost ct-more" data-act="ct-more">${CT_TXT.more}</button>` : '') + `<p class="hint">${CT_TXT.readOnly}</p>`
-    + langSwitch('ct-lang');
+    + (all.length > L.length ? `<button class="btn ghost ct-more" data-act="ct-more">${esc(ctFill(CT_TXT.moreN, { n: fL0(all.length - L.length) }))}</button>` : '') + `<p class="hint">${CT_TXT.readOnly}</p>`;
+}
+function ctOne(id) {
+  const d = ctDoc(id);
+  if (!d) return `${kartHead('kart/data')}<p class="lpv-backrow"><button class="btn ghost small" data-act="go" data-v="kart/data">${LAPV.TXT.back}</button></p><section class="block"><p class="muted${CT.busy ? ' ct-wait' : ''}">${CT.busy ? CT_TXT.load : LAPV.TXT.noDoc}</p></section>`;
+  if (ctUp(d)) return KPH.view(id);
+  return LAPV.view(id, { head: sub => kartHead('kart/data', sub), back: 'kart/data' });
 }
 function ctSignin() {
   return `<section class="block ct-signin"><h2>${CT_TXT.signin}</h2><p class="hint">${CT_TXT.signinSub}</p><a class="btn" href="${esc(ctHome())}">${CT_TXT.signinBtn}</a></section>`;
+}
+
+const CT_POS = { y: 0, href: '', dy: 0, top: false, id: null, row: null };
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const ctBox = () => document.querySelector('.ct-side') || document.scrollingElement;
+const ctEdge = box => (box === document.scrollingElement ? 0 : box.getBoundingClientRect().top);
+const ctRows = () => Array.from(document.querySelectorAll('.ct-row'));
+function ctMark() {
+  if (CT_POS.top) { Object.assign(CT_POS, { y: 0, href: '', top: false }); return; }
+  const L = ctRows(); if (!L.length) return;
+  const box = ctBox(), e = ctEdge(box), i = L.findIndex(a => a.getBoundingClientRect().bottom > e);
+  CT_POS.y = box.scrollTop; CT_POS.href = i > 0 ? L[i].getAttribute('href') : ''; CT_POS.dy = i > 0 ? L[i].getBoundingClientRect().top - e : 0;
+}
+function ctPut(id, y) {
+  const box = ctBox(), col = box !== document.scrollingElement, L = ctRows();
+  if (col || id) window.scrollTo(0, CT_POS.id === id ? y : 0);
+  if (L.length && (col || !id)) {
+    box.scrollTop = CT_POS.y;
+    const a = CT_POS.href && L.find(x => x.getAttribute('href') === CT_POS.href);
+    if (a) box.scrollTop += a.getBoundingClientRect().top - ctEdge(box) - CT_POS.dy;
+  }
+  const cur = col && id && CT_POS.row !== id ? L.find(x => x.hasAttribute('aria-current')) : null;
+  if (cur) {
+    const r = cur.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.bottom <= b.top || r.top >= Math.min(b.bottom, innerHeight)) box.scrollTop += r.top - b.top - (box.clientHeight - r.height) / 2;
+    CT_POS.row = id;
+  }
+  if (!id) CT_POS.row = null;
+  CT_POS.id = id;
+}
+function ctFocus(root) {
+  const a = document.activeElement;
+  if (!a || a === document.body || !root.contains(a) || (a.tagName === 'SELECT' && !ctMouse)) return () => {};
+  const q = a.tagName.toLowerCase() + ['id', 'href', 'data-act', 'data-v', 'data-lpv', 'data-id'].filter(x => a.hasAttribute(x)).map(x => `[${x}="${CSS.escape(a.getAttribute(x))}"]`).join('');
+  return () => { const b = a.isConnected ? a : q.includes('[') && root.querySelector(q); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); };
 }
 
 const App = {
   navDepth: 0, pendingRender: false, wide: null,
   home() { return 'kart/data'; },
   render() {
-    clearTimeout(CT.timer);
-    const root = document.getElementById('app'), r = Route.get();
-    const id = r.view === 'kart' && r.args[0] === 'data' && r.args[1] ? decodeURIComponent(r.args[1]) : null;
-    const wide = ctWide(); this.wide = wide;
+    clearTimeout(CT.timer); CT.late = false;
+    const root = document.getElementById('app'), id = ctId(), wide = ctWide(), y = scrollY, focus = ctFocus(root);
+    ctMark(); this.wide = wide;
     let html;
-    if (!Auth.session) html = kartHead('', CT_TXT.who) + ctSignin();
-    else if (wide) html = `<div class="ct-grid"><aside class="ct-side">${kartHead('', CT_TXT.who)}${ctList(id)}</aside><section class="ct-main">${id && CT.loaded ? KPH.view(id) : `${CT.loaded ? `<p class="hint ct-pick">${CT_TXT.pick}</p>` : ''}`}</section></div>`;
-    else html = id && CT.loaded ? KPH.view(id) : kartHead('', CT_TXT.who) + ctList(null);
+    if (!Auth.session) { html = kartHead('', CT_TXT.who) + ctSignin(); if (id) ctAfter(location.hash); }
+    else if (wide) html = `<div class="ct-grid"><aside class="ct-side">${kartHead('', CT_TXT.who)}${ctList(id)}</aside><section class="ct-main">${id && CT.loaded ? ctOne(id) : `${CT.loaded ? `<p class="hint ct-pick">${CT_TXT.pick}</p>` : ''}`}</section></div>`;
+    else html = id && CT.loaded ? ctOne(id) : kartHead('', CT_TXT.who) + ctList(null);
     root.innerHTML = `<main class="screen ct${wide ? ' ct-wide' : ''}" id="screen" data-view="kart">${html}</main>`;
-    document.documentElement.classList.toggle('ct-wide', wide);
-    MOD.rendered.forEach(fn => { try { fn('kart', r.args); } catch (e) { console.error(e); } });
+    document.documentElement.classList.toggle('ct-wide', wide); document.title = `SC Coach · ${CT_TXT.title}`;
+    MOD.rendered.forEach(fn => { try { fn('kart', Route.get().args); } catch (e) { console.error(e); } });
+    ctPut(id, y); focus();
   },
-  schedule() { clearTimeout(CT.timer); CT.timer = setTimeout(() => this.render(), 30); },
+  schedule(ms) { clearTimeout(CT.timer); CT.timer = setTimeout(() => this.render(), ms > 0 ? ms : 30); },
   afterSheet() {},
-  signedOut() { CT.loaded = false; CT.cachedAt = ''; ctDrop(); this.render(); },
+  signedOut() { Object.assign(CT, { loaded: false, off: false, readAt: 0 }); ctDrop(); this.render(); },
 };
 
 const own = (rows, c) => (Array.isArray(rows) ? rows : []).filter(r => r && (r.collection === undefined || r.collection === c));
@@ -7601,55 +8129,93 @@ function ctDrop() {
   try { if (typeof indexedDB !== 'undefined') CT_DBS.forEach(n => indexedDB.deleteDatabase(n)); } catch (e) { /* unavailable */ }
 }
 const ctTimed = p => { let t; return Promise.race([p, new Promise((res, rej) => { t = setTimeout(() => rej(new ApiError(0)), CT_NET_MS); })]).finally(() => clearTimeout(t)); };
+const ctSame = (c, rows) => { const on = Store.list(c); return Object.keys(on).length === rows.length && rows.every(r => on[r.id] && JSON.stringify(on[r.id]) === JSON.stringify(r.data)); };
+function ctRef() { const b = document.querySelector('.ct-ref'); if (b) { b.disabled = CT.busy; b.textContent = CT.busy ? CT_TXT.refreshing : CT_TXT.refresh; } }
+let ctPick = false;
+const ctPicked = () => { ctPick = false; if (CT.late) App.schedule(400); };
+['pointerdown', 'keydown'].forEach(n => document.addEventListener(n, ev => { if (ev.target && ev.target.tagName === 'SELECT') ctPick = true; else ctPicked(); }, true));
+['change', 'focusout', 'scroll'].forEach(n => document.addEventListener(n, ctPicked, true));
 async function ctLoad() {
   if (CT.busy || !Auth.session) return;
-  CT.busy = true; CT.err = ''; App.schedule();
+  CT.busy = true; let draw = true;
+  if (CT.loaded) ctRef(); else { CT.err = ''; App.schedule(); }
   try {
     const [kart, set] = await ctTimed(Promise.all([ctPage(), api('/rest/v1/docs?select=id,data&collection=eq.settings&id=in.(kart,klayouts)')]));
     const st = own(set, 'settings').filter(r => r.id === 'kart' || r.id === 'klayouts');
-    Store.put('kart', kart); Store.put('settings', st);
-    CT.loaded = true; CT.cachedAt = '';
+    draw = !(CT.loaded && ctSame('kart', kart) && ctSame('settings', st));
+    if (draw) {
+      const n = CT.loaded ? ctFiltered(ctSessions()).length : 0;
+      Store.put('kart', kart); Store.put('settings', st);
+      if (n) CT.shown += Math.max(0, ctFiltered(ctSessions()).length - n);
+    } else draw = !!document.querySelector('.ct-err, .ct-wait');
+    Object.assign(CT, { loaded: true, err: '', off: false, at: new Date().toISOString(), readAt: Date.now() });
     ctKeep(kart.map(r => ({ id: r.id, data: r.data })), st.map(r => ({ id: r.id, data: r.data })));
   } catch (e) {
     if (!(e && e.kind === 'auth')) {
-      const k = e && e.status === 0 && Auth.session ? await ctKept() : null;
-      if (k && Array.isArray(k.kart) && k.email === String(Auth.session.email || '')) {
-        Store.put('kart', k.kart); Store.put('settings', Array.isArray(k.settings) ? k.settings : []);
-        CT.loaded = true; CT.cachedAt = k.at || '';
-      } else CT.err = e && e.status === 0 ? CT_TXT.offline : CT_TXT.err;
+      const net = !!(e && e.status === 0);
+      CT.off = CT.loaded && net; CT.err = CT.off ? '' : net ? 'offline' : 'err';
     }
   }
-  CT.busy = false; App.render();
+  CT.busy = false; ctRef();
+  if (draw) { if (ctPick) CT.late = true; else App.render(); }
+}
+function ctUse(k) {
+  if (!k || !Auth.session) return;
+  if (k.email !== String(Auth.session.email || '')) { ctDrop(); return; }   // another coach's copy goes before anything opens
+  if (CT.loaded || !Array.isArray(k.kart)) return;
+  Store.put('kart', k.kart); Store.put('settings', Array.isArray(k.settings) ? k.settings : []);
+  CT.loaded = true; CT.at = k.at || ''; App.render();
+}
+const CT_AFTER = 'ct-after';
+function ctAfter(hash) { try { sessionStorage.setItem(CT_AFTER, JSON.stringify({ hash, at: Date.now() })); } catch (e) { /* unavailable */ } }
+function ctGoAfter() {
+  try {
+    const a = JSON.parse(sessionStorage.getItem(CT_AFTER) || 'null'); sessionStorage.removeItem(CT_AFTER);
+    if (a && Date.now() - a.at < 18e5 && !ctId()) history.replaceState(null, '', a.hash);
+  } catch (e) { /* unavailable */ }
 }
 
+function ctSet(k, v) { CT.f[k] = v; if (CT.f.who === 'other') CT.f.kart = ''; CT.shown = CT_PAGE; CT_POS.top = true; App.render(); }
 const CT_ACT = {
-  go(el) { Route.go(el.dataset.v); },
+  go(el) { const v = el.dataset.v; if (v !== App.home() || !ctId()) Route.go(v); else if (history.state && history.state.ct) history.back(); else Route.go(v, true); },
   'sheet-close'() { UI.closeSheet(); },
   'ct-refresh'() { ctLoad(); },
-  'ct-more'() { CT.shown += CT_PAGE; App.render(); },
-  'ct-who'(el) { CT.f.who = el.dataset.v; CT.shown = CT_PAGE; App.render(); },
+  'ct-more'() { CT.shown += CT_MORE; App.render(); },
+  'ct-who'(el) { ctSet('who', el.dataset.v); },
+  'ct-tele'() { ctSet('tele', !CT.f.tele); },
 };
 document.addEventListener('change', ev => {
-  const el = ev.target && ev.target.closest ? ev.target.closest('select[data-ct]') : null; if (!el) return;
-  CT.f[el.dataset.ct] = el.value; CT.shown = CT_PAGE; App.render();
+  const el = ev.target && ev.target.closest ? ev.target.closest('select[data-ct]') : null;
+  if (!el) { if (ev.target) MOD.change.some(fn => { try { return fn(ev.target) === true; } catch (e) { console.error(e); return false; } }); return; }   // v149: LAPV's second session
+  ctSet(el.dataset.ct, el.value);
 });
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, fn = CT_ACT[a] || MOD.act[a];
   if (typeof fn === 'function') { ev.preventDefault(); try { fn(el, ev); } catch (e) { console.error(e); } }
 });
-window.addEventListener('hashchange', () => { App.navDepth++; UI.closeSheet(); App.render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => {
+  if (ctId() && CT_POS.id === null && !history.state) history.replaceState({ ct: 1 }, '');
+  App.navDepth++; UI.closeSheet(); App.render();
+});
 let ctRes = 0;
 window.addEventListener('resize', () => { clearTimeout(ctRes); ctRes = setTimeout(() => { if (ctWide() !== App.wide) App.render(); }, 150); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Auth.session && !CT.loaded && !CT.busy) ctLoad(); });
-window.addEventListener('online', () => { if (Auth.session && (!CT.loaded || CT.cachedAt) && !CT.busy) ctLoad(); });
-window.__ct = { App, CT, Store, KPH, KREP, WSP, WSM, WSR, KS, KM, KL, DESK, sessions: ctSessions, load: ctLoad };
+const CT_STALE = 3e5;
+function ctBack() {
+  if (document.visibilityState !== 'visible') return;
+  if (!Auth.session) { if (CT.loaded) App.signedOut(); } else if (Date.now() - CT.readAt > CT_STALE) ctLoad();
+}
+document.addEventListener('visibilitychange', ctBack);
+window.addEventListener('pageshow', ev => { if (ev.persisted) ctBack(); });
+window.addEventListener('online', () => { if (!CT.loaded || CT.off) ctLoad(); });
+window.__ct = { App, CT, Store, KPH, LAPV, KREP, WSP, WSM, WSR, KS, KM, KL, DESK, sessions: ctSessions, load: ctLoad };
 
 if (typeof MutationObserver === 'function') new MutationObserver(ctHints).observe(document.getElementById('app'), { childList: true, subtree: true });
 if (!location.hash) history.replaceState(null, '', `#${App.home()}`);
+if (Auth.session) ctGoAfter();
 App.render();
 if (!Auth.session) ctDrop();
-else ctKept().then(k => { if (k && k.email !== String(Auth.session.email || '')) ctDrop(); }).then(ctLoad, ctLoad);   // another coach's copy goes before anything opens
+else ctKept().then(ctUse).then(ctLoad, ctLoad);
 
 })();
 </script>

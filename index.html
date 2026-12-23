@@ -39,7 +39,7 @@ p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .btn { appearance: none; border: 0; border-radius: 999px; padding: 11px 18px; background: var(--pit); color: var(--pit-ink); font-weight: 700; cursor: pointer; min-height: 44px; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--edge); }
-a.btn.tele-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; font-size: 15px; }
+a.btn.tele-btn, a.btn.laps-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; font-size: 15px; }
 .btn:disabled { opacity: .5; }
 .link { appearance: none; background: none; border: 0; color: var(--pit); font-weight: 600; padding: 6px 0; cursor: pointer; }
 label { display: grid; gap: 6px; font-size: 14px; color: var(--ink2); }
@@ -50,6 +50,9 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .row > * { flex: 1 1 140px; min-width: 0; }
 .err { color: var(--bad); font-size: 14px; }
 .ok { color: var(--good); font-size: 14px; }
+.left { border-left: 3px solid var(--warn); padding-left: 10px; display: grid; gap: 4px; }   /* what he typed and is not kept yet, when it is not on this screen */
+.left > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; } .left .link { min-height: 44px; }
+.sedit-msg:not([hidden]), .pin-msg:not([hidden]) { display: block; }   /* what is said of a save, on a line of its own under the button */
 .races { display: grid; gap: 10px; }
 .race { border-left: 3px solid var(--pit); padding-left: 12px; }
 .race b { font-size: 17px; }
@@ -90,6 +93,9 @@ nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
 /* «Οδηγός» (14/12/2026): the first-open walkthrough over the real page, then «Οι ερωτήσεις σου» */
 .hd-acts { display: flex; gap: 8px; }
 .hd-acts .btn { flex: 1 1 0; min-width: 0; padding: 9px 10px; font-size: 15px; }
+.asks { flex-wrap: wrap; }   /* the Chat's two ways to ask: beside the line on a computer, under it on a phone (they stood wider than every phone's screen, and pushed the tab bar off it) */
+.asks > .small { flex: 1 1 200px; }
+.asks > .hd-acts { flex: 1 1 290px; }
 #gd { position: fixed; inset: 0; z-index: 50; }
 #gd .gd-hole { position: fixed; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(3,5,6,.78); border: 2px solid var(--pit); pointer-events: none; }
 #gd .gd-hole.none { left: 50%; top: 40%; width: 0; height: 0; border: 0; }
@@ -245,7 +251,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const pad = n => String(n).padStart(2, '0');
 const DOW = [Lg('Κυρ', 'Sun'), Lg('Δευ', 'Mon'), Lg('Τρί', 'Tue'), Lg('Τετ', 'Wed'), Lg('Πέμ', 'Thu'), Lg('Παρ', 'Fri'), Lg('Σάβ', 'Sat')];
 const dm = s => { const [y, m, d] = String(s || '').split('-').map(Number); if (!y) return ''; const dt = new Date(y, m - 1, d, 12); return `${DOW[dt.getDay()]} ${d}/${m}`; };
-const lapFmt = v => { if (v === null || v === undefined || !isFinite(v)) return '—'; const m = Math.floor(v / 60), s = v - m * 60; return (m ? `${m}:${s.toFixed(3).padStart(6, '0')}` : v.toFixed(3)).replace('.', EN ? '.' : ','); };
+const lapFmt = v => { if (v === null || v === undefined || !isFinite(v)) return '—'; v = +Number(v).toFixed(3); const m = Math.floor(v / 60), s = v - m * 60; return (m ? `${m}:${s.toFixed(3).padStart(6, '0')}` : v.toFixed(3)).replace('.', EN ? '.' : ','); };
 const f3 = v => dec(v.toFixed(3));
 const KART = { iame: 'IAME', rotax: 'Rotax' };
 const SETUP_F = [['gear', 'Γρανάζια'], ['pc', 'Πίεση κρύα'], ['ph', 'Πίεση ζεστή'], ['tyres', 'Λάστιχα'], ['jet', 'Ζιγκλέρ'], ['air', 'Αέρας °C'], ['axle', 'Άξονας'], ['rear', 'Πίσω πλάτος'], ['front', 'Μπροστά πλάτος']];
@@ -735,29 +741,51 @@ const TR = (() => {
 /* TR:end */
 
 /* ---------- auth ---------- */
+const WAIT = { write: 15000, read: 120000 };   // ms until the whole answer is here: a dead line says so, it never hangs
+async function fetchT(url, opts, ms) {
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, Object.assign({ signal: ac.signal }, opts)); return { ok: r.ok, status: r.status, text: await r.text() }; } finally { clearTimeout(tm); }
+}
+const refused = e => [400, 401, 403, 422].includes(e.status);   // the server said no to a code or a refresh token (else: no signal, or it is busy)
 const Auth = {
   s: LS.get('scc-session', null),
   async token(grant, body) {
-    const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error_description || j.msg || 'login');
-    this.s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: j.user && j.user.email };
+    const r = await fetchT(`${SB_URL}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, WAIT.write);
+    let j = {}; try { j = JSON.parse(r.text) || {}; } catch (e) { /* not the server's own answer */ }
+    if (!r.ok || !j.access_token) { const e = new Error(j.error_description || j.msg || 'login'); e.status = r.ok ? 0 : r.status; throw e; }
+    if (grant === 'refresh_token' && !this.s) throw new Error('auth');   // he signed out meanwhile
+    this.s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || body.email || (this.s || {}).email };
     LS.set('scc-session', this.s);
   },
-  async fresh() {
+  /** a token the server takes (bad = one it has just refused). tele.html shares this sign-in and renews it too: a newer one of hers counts. One renewal at a time */
+  async fresh(bad) {
     if (!this.s) throw new Error('auth');
-    if (this.s.expires_at - 60 < Date.now() / 1000) await this.token('refresh_token', { refresh_token: this.s.refresh_token });
+    this.shared();
+    if (this.s.expires_at - 60 < Date.now() / 1000 || this.s.access_token === bad) await (this.ref = this.ref || this.renew().finally(() => { this.ref = null; }));
     return this.s.access_token;
+  },
+  shared() { const L = LS.get('scc-session', null); if (!L || !L.access_token || L.email !== this.s.email || L.expires_at < this.s.expires_at || L.access_token === this.s.access_token) return false; this.s = L; return true; },
+  async renew() {
+    try { await this.token('refresh_token', { refresh_token: this.s.refresh_token }); }
+    catch (e) { if (!refused(e)) throw e; if (this.s && this.shared()) return; this.expired(); throw new Error('auth'); }   // no signal, or a busy server: he stays signed in
+  },
+  /** the sign-in ended by itself: said on the form, and what he typed waits for him (T, below) */
+  expired() {
+    if (!this.s) return;
+    sync(); render.email = this.s.email; render.msg = Lg('Η σύνδεση έληξε, μπες ξανά.', 'Your sign-in expired, sign in again.') + (typedAny() ? ` ${Lg('Ό,τι έγραψες έμεινε εδώ.', 'What you wrote stayed here.')}` : '');
+    guideHide(); this.out(); render();
   },
   out() { this.s = null; LS.del('scc-session'); try { ['sc-coach-list', 'sc-coach-ktrace'].forEach(n => indexedDB.deleteDatabase(n)); } catch (e) {} },   // the Τηλεμετρία's copy on this device (tele.html) goes with the sign-in
 };
+let KA = 0;   // bytes on their way with keepalive: such a save goes on when he leaves the page, and the browser allows 64 KiB for all of them together
 async function api(path, opts = {}) {
-  const tok = await Auth.fresh();
-  const r = await fetch(SB_URL + path, { method: opts.method || 'GET', headers: Object.assign({ apikey: SB_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' }, opts.prefer ? { Prefer: opts.prefer } : {}), body: opts.body ? JSON.stringify(opts.body) : undefined });
-  if (r.status === 401) { Auth.out(); render(); throw new Error('auth'); }
-  if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; e.body = await r.text().catch(() => ''); throw e; }   // status and body: the engineer tells a missing key apart
-  const txt = await r.text();
-  return txt ? JSON.parse(txt) : null;
+  const tok = await Auth.fresh(opts.bad), method = opts.method || 'GET', body = opts.body ? JSON.stringify(opts.body) : undefined;
+  const size = body && !opts.wait ? new Blob([body]).size : 0, ka = size && KA + size <= 60000 ? size : 0;
+  let r; KA += ka;
+  try { r = await fetchT(SB_URL + path, { method, keepalive: ka > 0, headers: Object.assign({ apikey: SB_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' }, opts.prefer ? { Prefer: opts.prefer } : {}), body }, opts.wait || (method === 'GET' ? WAIT.read : WAIT.write)); } finally { KA -= ka; }
+  if (r.status === 401) { if (!opts.bad) return api(path, Object.assign({}, opts, { bad: tok })); Auth.expired(); throw new Error('auth'); }   // refused: once more with a new token
+  if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; e.body = r.text; throw e; }   // status and body: the engineer tells a missing key apart
+  return r.text ? JSON.parse(r.text) : null;
 }
 async function pageAll(collection) {
   let out = [], last = '';
@@ -769,33 +797,109 @@ async function pageAll(collection) {
   }
   return out;
 }
-async function saveCoachDoc(id, data) {
-  await api('/rest/v1/docs?on_conflict=collection,id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: [{ collection: 'coach', id, data }] });
+/* HAVE: each doc as the page holds it, with the stamp (updated_at) the database puts on every write. */
+const HAVE = {};   // 'collection/id' -> { id, data, updated_at, t: when this page wrote it }
+/** One save. SC, the PC and the Coach task write these docs too, so it changes only what he changed and is written only if the doc is
+    still the one the page holds (the stamp, in the PATCH's own condition): then it leaves the phone at the tap, in one request. An empty
+    answer = somebody wrote in between: read it as it is now, change that, write again. So an old copy never overwrites a newer one.
+    change() may run again on a doc that already has the change (an answer lost on the way): it must not add it twice. A doc that is
+    not there: null (deleted in SC, never written back), or with make a new one. */
+async function mergeDoc(collection, id, change, make) {
+  const key = `${collection}/${id}`, at = `collection=eq.${collection}&id=eq.${encodeURIComponent(id)}`;
+  const read = async () => { const r = (await api(`/rest/v1/docs?select=id,data,updated_at&${at}`, { wait: WAIT.write }) || [])[0]; if (r) HAVE[key] = r; else delete HAVE[key]; return r || null; };
+  let row = HAVE[key] || (make ? null : await read()), lost = 0;
+  for (let i = 0; i < 6; i++) {
+    if (!row && !make) return null;
+    const data = change(row ? JSON.parse(JSON.stringify(row.data || {})) : {});
+    if (row && JSON.stringify(data) === JSON.stringify(row.data)) return data;   // it is there already
+    try {
+      const done = row ? await api(`/rest/v1/docs?select=id,updated_at&${at}&updated_at=eq.${encodeURIComponent(row.updated_at)}`, { method: 'PATCH', prefer: 'return=representation', body: { data } })
+        : await api('/rest/v1/docs?select=id,updated_at', { method: 'POST', prefer: 'return=representation', body: [{ collection, id, data }] });
+      if (done && done.length) { HAVE[key] = { id, data, updated_at: done[0].updated_at, t: performance.now() }; return data; }
+    } catch (e) { if (e.status !== 409 && !(e.name === 'TypeError' && !lost++)) throw e; }   // 409: someone made it meanwhile; the line died: look once whether it got there
+    row = await read();
+  }
+  throw new Error('busy');
+}
+/** what a read brought, with what this page has written since it began: of each doc the newer one (a slow read never takes back a message he just sent) */
+function newest(collection, rows, began) {
+  const seen = new Set(), out = rows.map(r => { const key = `${collection}/${r.id}`, h = HAVE[key]; seen.add(key); return (HAVE[key] = h && h.updated_at > r.updated_at ? h : r); });
+  Object.keys(HAVE).forEach(key => { if (!key.startsWith(`${collection}/`) || seen.has(key)) return; if (HAVE[key].t > began) out.push(HAVE[key]); else delete HAVE[key]; });
+  return out;
 }
 
-/* ---------- the laps: a lap more than 3% faster than its session's median is a beacon cut, clean = within 7% of the best ---------- */
-function analyse(laps) {
-  const L = (laps || []).map(Number).filter(x => isFinite(x) && x > 0);
-  if (!L.length) return null;
-  const sorted = L.slice().sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)];
-  const fake = L.map(x => L.length >= 3 && x < med * 0.97);
+/* ---------- the laps, counted as SC counts them (v149): which ones the beacon cut short is the block between the marks, word for word the app's
+   web/src/03b-klaps.js (why, and what it was tried on, is written there; web/test/unit/klaps.test.mjs keeps the two equal); clean = within 7% of the best ---------- */
+/* klaps:start */
+const KFAKE = 0.97, KPACE = 0.995, KPACE_MIN = 5, KLONE = 1.03;
+const kLowMed = L => { const S = L.slice().sort((a, b) => a - b); return S[Math.floor((S.length + 1) / 2) - 1]; };
+/** kFakeFlags(seconds, pace?) → [bool]: a lap over 3% under the session's median is cut when it is also faster than the layout's proven pace, or
+    stands alone (no lap within 3% of it) against a steady run and is no more than 3% slower than that pace: a day that starts far off the pace and
+    ends with one good lap keeps it. Without a proven pace only the lone lap is cut. 1–2 laps have no median: the pace alone. */
+function kFakeFlags(L, pace) {
+  const p = pace > 0 ? pace : 0, n = L.length;
+  if (n < 3) return L.map(x => p > 0 && x < p * KPACE);
+  const med = kLowMed(L);
+  return L.map((x, i) => {
+    if (!(x < med * KFAKE)) return false;
+    let near = Infinity, steady = 0;
+    L.forEach((y, j) => { if (j === i) return; near = Math.min(near, Math.abs(y - x) / x); if (Math.abs(y - med) <= med * 0.03) steady++; });
+    if (p && near <= 0.01 && x >= p * KFAKE) return false;   // two laps like it in one session: a new record, not a cut
+    if (p) return x < p * KPACE || (x < p * KLONE && near > 0.03 && steady >= 5);
+    return x < med * 0.6 || (near > 0.03 && ((steady >= 3 && steady * 2 >= n) || (steady >= 2 && x < med * 0.8)));
+  });
+}
+/** a doc's lapTimes as seconds, null where an entry is no time */
+const kLapNums = laps => (Array.isArray(laps) ? laps : []).map(x => { const v = Number(x); return Number.isFinite(v) && v > 0 ? v : null; });
+/** kCuts(lapTimes, pace?) → [bool], one per entry (an entry that is no time: false) */
+function kCuts(laps, pace) { const A = kLapNums(laps), F = kFakeFlags(A.filter(x => x !== null), pace); let j = 0; return A.map(x => (x === null ? false : F[j++])); }
+/** the cut laps the GPS of the session's own file found (fx.cut: their times in seconds, [] = none), one flag per entry; null = no file has spoken */
+function kGpsCuts(d) {
+  const c = d && d.fx && Array.isArray(d.fx.cut) ? d.fx.cut : null;
+  return c ? kLapNums(d.lapTimes).map(x => x !== null && c.some(t => Math.abs(t - x) < 0.0025)) : null;
+}
+/** the fastest lap a session proves for its layout: 5+ laps, not 3% under their median, with a second lap within 1% of it; or null */
+function kProven(L) {
+  if (L.length < 5) return null;
+  const med = kLowMed(L), ok = L.filter(x => x >= med * KFAKE), b = ok.filter((x, i) => ok.some((y, j) => j !== i && Math.abs(y - x) <= x * 0.01));
+  return b.length ? Math.min(...b) : null;
+}
+/** kCutsAll(docs, keyOf) → { cuts: [flags of each doc], pace: { layout: s }, floor: { layout: s } }. pace = the fastest lap that 5+ sessions of the
+    layout prove (anyone's); floor = what no lap there goes under: 97% of the pace or, before there is one, of the usual best (the median of the
+    bests of its sessions with 3+ laps, 5 of them at least); a session of 1–2 laps on such a layout is held against it. */
+function kCutsAll(docs, keyOf) {
+  const pv = {}, pace = {}, floor = {}, ref = {}, T = docs.map(d => kLapNums(d && d.lapTimes)), K = docs.map(d => (d && d.track ? keyOf(d) : '')), G = docs.map(kGpsCuts);
+  T.forEach((A, i) => { const p = K[i] ? kProven(A.filter((x, j) => x !== null && !(G[i] && G[i][j]))) : null; if (p === null) return; const q = pv[K[i]] || (pv[K[i]] = { n: 0, t: Infinity }); q.n++; q.t = Math.min(q.t, p); });
+  Object.keys(pv).forEach(k => { if (pv[k].n >= KPACE_MIN) { pace[k] = pv[k].t; floor[k] = pv[k].t * KFAKE; } });
+  const cuts = T.map((A, i) => G[i] || kCuts(A, pace[K[i]]));
+  T.forEach((A, i) => { if (!K[i] || pace[K[i]] || A.filter(x => x !== null).length < 3) return; const ok = A.filter((x, j) => x !== null && !cuts[i][j]); if (ok.length) (ref[K[i]] = ref[K[i]] || []).push(Math.min(...ok)); });
+  Object.keys(ref).forEach(k => { if (ref[k].length >= 5) floor[k] = kLowMed(ref[k]) * KFAKE; });
+  T.forEach((A, i) => { if (G[i] || pace[K[i]] || !floor[K[i]] || A.filter(x => x !== null).length >= 3) return; cuts[i] = A.map(x => x !== null && x < floor[K[i]]); });
+  return { cuts, pace, floor };
+}
+/* klaps:end */
+/** cuts: which of the laps the beacon cut (kCutsAll, one flag per lap) */
+function analyse(laps, cuts) {
+  const A = kLapNums(laps), at = A.map((x, i) => i).filter(i => A[i] !== null), L = at.map(i => A[i]), fake = at.map(i => !!(cuts || [])[i]);
   const real = L.filter((x, i) => !fake[i]);
   if (!real.length) return null;
-  const best = Math.min(...real), clean = real.filter(x => x <= best * 1.07);
+  const best = Math.min(...real), bi = L.findIndex((x, i) => !fake[i] && x === best), clean = real.filter(x => x <= best * 1.07 + 1e-6);
   const avg = clean.reduce((s, x) => s + x, 0) / clean.length;
   const sd = clean.length > 1 ? Math.sqrt(clean.reduce((s, x) => s + (x - avg) ** 2, 0) / (clean.length - 1)) : 0;
-  return { L, fake, best, bi: L.indexOf(best), clean, avg, sd, cls: L.map((x, i) => fake[i] ? 'fake' : x === best ? 'b' : x > best * 1.07 ? 'slow' : '') };
+  return { L, fake, best, bi, clean, avg, sd, cls: L.map((x, i) => fake[i] ? 'fake' : i === bi ? 'b' : x > best * 1.07 + 1e-6 ? 'slow' : '') };
 }
 
 /* ---------- state ---------- */
 const S = { tab: LS.get('scc-tab', 'days'), sessions: [], karts: {}, races: [], notes: [], chat: { sent: [], replies: [] }, weight: [], survey: null, share: null, deb: {}, days: 12, kart: 'all', err: '', busy: false };
 async function load() {
   S.busy = true; S.err = ''; render();
-  const gen = surveyGen;   // a write of coach/survey-dimos started or ended while this read was out: keep the page's newer copy
+  const began = performance.now();
   try {
-    const [kart, coach, settings] = await Promise.all([pageAll('kart'), pageAll('coach'), api('/rest/v1/docs?select=id,data&collection=eq.settings&id=in.(kart,klayouts)')]);   // gap plan W7 (B8): klayouts for the corners a note can be pinned to
+    const [kart, coach, settings] = (await Promise.all([pageAll('kart'), pageAll('coach'), api('/rest/v1/docs?select=id,data,updated_at&collection=eq.settings&id=in.(kart,klayouts)')])).map((rows, i) => newest(['kart', 'coach', 'settings'][i], rows || [], began));   // gap plan W7 (B8): klayouts for the corners a note can be pinned to
     const kartIds = new Set(kart.map(r => r.id));   // SC PC release 1: a twin of an imported session (dupOf) is hidden while its keeper exists
-    S.sessions = kart.map(r => Object.assign({ _id: r.id }, r.data, { a: analyse(r.data.lapTimes) })).filter(k => k.date && !k.rival && !(k.dupOf && kartIds.has(k.dupOf)))   // SC v83: an opponent's session (rival: true) is never his
+    const every = kart.filter(r => r.data && !(r.data.dupOf && kartIds.has(r.data.dupOf))), cuts = kCutsAll(every.map(r => r.data), d => layoutKey(d.track)).cuts;   // v149: the opponents' laps prove a layout's pace too, as in SC
+    S.sessions = every.map((r, i) => { const a = analyse(r.data.lapTimes, cuts[i]), n = kLapNums(r.data.lapTimes).filter(x => x !== null).length; return Object.assign({ _id: r.id }, r.data, { a, n }, n && !a ? { best: '' } : {}); })
+      .filter(k => k.date && !k.rival)   // SC v83: an opponent's session (rival: true) is never his
       .sort((x, y) => (y.date + (y.time || '')).localeCompare(x.date + (x.time || '')));
     const setK = settings.find(r => r.id === 'kart') || {}, setL = settings.find(r => r.id === 'klayouts') || {};
     S.karts = (setK.data || {}).karts || {};
@@ -807,13 +911,175 @@ async function load() {
     S.weight = ((byId.weight || {}).series || []).filter(x => x && x.kg);
     S.share = byId.share && typeof byId.share === 'object' ? byId.share : null;   // v142: what Stefanos shares beyond karting, by his own yes
     S.deb = byId.debrief && byId.debrief.sess && typeof byId.debrief.sess === 'object' ? byId.debrief.sess : {};   // gap plan W11a-1: Stefanos's debrief, guess first (coach/debrief, his yes per session)
-    const sv = byId['survey-dimos'] || null, n = x => ((x && x.sent) || []).length;
-    if (gen === surveyGen && !(S.survey && n(S.survey) > n(sv))) S.survey = sv;
-    S.raw = Object.fromEntries(kart.map(r => [r.id, r.data])); S.settings = setK.data || {};
+    S.survey = byId['survey-dimos'] || null;
     S.notes = coach.filter(r => r.id.startsWith('n-')).map(r => Object.assign({ _id: r.id }, r.data)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    S.ok = true; landed();
   } catch (e) { if (e.message !== 'auth') S.err = Lg('Δεν φόρτωσαν τα δεδομένα. Έλεγξε τη σύνδεση και ξαναδοκίμασε.', 'The data did not load. Check the connection and try again.'); }
   S.busy = false; render();
   guideCheck();
+}
+
+/* ---------- What he types is never lost without a word (22/12/2026, the review of v149) ----------
+   T.all: what stands in a form and is not kept yet, per account, in memory and on this device (localStorage scc-typed-<email>): a
+   redraw, a reload, a sign-in that ended or a save that failed puts it back. A form (and the rating's block) carries its key in data-k,
+   the line that speaks for its save the same key in data-m:
+     sedit:<kart id> · rate:<kart id> · kartkg   changes to something kept: only the fields that differ from what was drawn
+     note · pin:<kart id> · chat                 a new text: all its fields, as soon as one differs
+   (req, intro and the engineer's form keep drafts of their own.) An entry: { f: { field: text }, out?: { field: text } = what a save
+   took, until it is known whether the server has it, sent?: { sig, at, id } = the same of a new text, old?: left from an earlier
+   opening }. SAID: what each line says now, { cls: ok | err | '', txt, busy }. ---------- */
+const T = {
+  all: {}, who: null,
+  at: () => `scc-typed-${(Auth.s && Auth.s.email) || ''}`,
+  load() {   // at the start and after a sign-in (the same account again: what is here stays)
+    if (!Auth.s || this.who === Auth.s.email) return;
+    this.who = Auth.s.email;
+    this.all = Object.fromEntries(Object.entries(LS.get(this.at(), null) || {}).filter(([, t]) => t && t.f && typeof t.f === 'object').map(([k, t]) => [k, Object.assign({}, t, { old: true })]));
+  },
+  put(key, t) {   // rewrites only this form's part: what another tab holds stays
+    if (JSON.stringify(t || null) === JSON.stringify(this.all[key] || null)) return;
+    if (t) this.all[key] = t; else delete this.all[key];
+    const o = LS.get(this.at(), null) || {}; if (t) o[key] = t; else delete o[key];
+    if (Object.keys(o).length) LS.set(this.at(), o); else LS.del(this.at());
+  },
+};
+/** what the page holds of the account that was signed in: gone when he signs out, and when another account signs in after a sign-in that
+    ended by itself. What he had typed and not sent waits on this device for him (T.load, the drafts of req, intro and the engineer) */
+function wipe() { S.intro = null; S.survey = null; S.req = null; S.eng = null; S.ok = false; T.all = {}; T.who = null; [SAID, HAVE].forEach(o => Object.keys(o).forEach(k => delete o[k])); render.msg = ''; }
+const SAID = {}, busyOn = key => !!(SAID[key] || {}).busy;
+const EDIT = /^(sedit:|rate:|kartkg$)/, formOf = key => document.querySelector(`[data-k="${CSS.escape(key)}"]`), sidOf = key => (/^(?:sedit|rate|pin):(.+)$/.exec(key) || [])[1] || '';
+/** the fields of a form: [name, what is in it now, what it was drawn with, the element]; the rating's five chips count as one */
+const fieldsOf = box => [...box.querySelectorAll('input, select, textarea')].map(el => [el.name || el.id, el.value, el.tagName === 'SELECT' ? ([...el.options].find(o => o.defaultSelected) || el.options[0] || { value: '' }).value : el.defaultValue, el])
+  .concat([...box.querySelectorAll('[data-was]')].map(el => ['rate', (el.querySelector('[aria-pressed="true"]') || { dataset: {} }).dataset.v || '', el.dataset.was, el]));
+const valOf = box => Object.fromEntries(fieldsOf(box).map(([n, v]) => [n, v.trim()]));
+/** a kart's kilos as he may write them («78,5», «78.5 kg»), else null; a kart weighs 40 to 150 */
+const kgOf = v => { const m = /^(\d{2,3}(?:[.,]\d+)?)\s*(?:kg|kgr|κιλά|κιλα)?\.?$/i.exec(String(v ?? '').trim()), n = m ? +m[1].replace(',', '.') : 0; return n >= 40 && n <= 150 ? n : null; };
+const alike = (key, a, b) => a.trim() === b.trim() || (key === 'kartkg' && kgOf(a) !== null && kgOf(a) === kgOf(b));
+/** what a form holds and is not kept yet, into T: what differs from what was drawn, or from what a save took (the old value typed back
+    while the new one is on its way is a change too). Nothing differs: nothing */
+function keep(box) {
+  const key = box.dataset.k, t = T.all[key] || {}, out = t.out || {}, all = fieldsOf(box), ch = all.filter(([n, v, d]) => !alike(key, v, d) || (n in out && !alike(key, v, out[n])));
+  T.put(key, ch.length ? Object.assign({}, t, { f: Object.fromEntries((EDIT.test(key) ? ch : all).map(([n, v]) => [n, v])) }) : null);
+}
+const written = key => { const f = (T.all[key] || {}).f || {}; return EDIT.test(key) ? !!Object.keys(f).length : ['ntext', 'text', 'ctext'].some(n => (f[n] || '').trim()); };
+const typedAny = () => Object.keys(T.all).some(written) || [reqKey(), introKey(), engKey()].some(k => LS.get(k, null));
+/** before a redraw: whatever stands in the forms on the screen */
+function sync() {
+  [['intro', introRead], ['req', reqRead], ['eng', engRead]].forEach(([id, read]) => { const f = document.getElementById(id); if (f && fieldsOf(f).some(([, v, d]) => v !== d)) read(); });
+  document.querySelectorAll('#app [data-k]').forEach(keep);
+}
+/** after a redraw: what he had typed goes back into its form (its session open), each line says where its save stands */
+function lay() {
+  Object.keys(T.all).forEach(key => {
+    const box = formOf(key), f = T.all[key].f; if (!box) return;
+    fieldsOf(box).forEach(([n, v, d, el]) => {
+      if (!(n in f) || v === f[n] || alike(key, f[n], d)) return;
+      if (n === 'rate') el.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === f.rate)));
+      else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === f[n])) el.value = f[n];
+    });
+    keep(box);   // what is drawn now may be what he typed: kept meanwhile
+    if (T.all[key]) for (let d = box.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  });
+  new Set(Object.keys(SAID).concat(Object.keys(T.all))).forEach(show);
+  leftLine();
+}
+/** he typed or picked something: on this device at once; what the line said of the last save is over */
+function typed(el) {
+  if (!el.closest) return;
+  if (el.closest('#intro')) introRead(); if (el.closest('#req')) reqRead(); if (el.closest('#eng')) { engRead(); engHold(); }
+  const box = el.closest('[data-k]'), key = box ? box.dataset.k : el.closest('#req') ? 'req' : el.closest('#intro') ? 'intro' : '';
+  if (!key) return;
+  if (box) { keep(box); if (T.all[key]) delete T.all[key].old; }
+  if (!busyOn(key)) delete SAID[key];
+  show(key); leftLine();
+}
+function say(key, cls, txt, busy) { SAID[key] = { cls, txt, busy: !!busy }; show(key); }
+/** the line of one form: what was said of its save, else that its text is not kept yet; its button waits while a save is out */
+function show(key) {
+  const el = document.querySelector(`[data-m="${CSS.escape(key)}"]`); if (!el) return;
+  const m = SAID[key] || { txt: written(key) && key !== 'note' && key !== 'chat' ? Lg('Δεν κρατήθηκε ακόμα.', 'Not kept yet.') : '' }, b = el.closest('form, .rate').querySelector('button[type=submit], [data-rate-save]');
+  m.seen = true; el.hidden = !m.txt; el.textContent = m.txt ? ` ${m.txt}` : ''; el.classList.toggle('ok', m.cls === 'ok'); el.classList.toggle('err', m.cls === 'err');
+  if (b) b.disabled = !!m.busy;
+}
+/** under the title: what he typed when it is not on this screen, or was left from an earlier opening, with the way to it */
+function leftLine() {
+  const p = document.getElementById('left'); if (!p) return;
+  const go = new Map(), gone = [], NM = { chat: 'Chat', note: Lg('σημείωση', 'a note'), kartkg: Lg('βάρος καρτ', 'kart weight') };
+  if (S.ok) Object.keys(T.all).filter(k => written(k) && (T.all[k].old || !formOf(k))).forEach(k => {
+    const sid = sidOf(k), x = sid && S.sessions.find(y => y._id === sid); if (sid && !x) { gone.push(k); return; }
+    const n = x ? `${dm(x.date)} ${x.time || ''}`.trim() : NM[k] || k; if (!go.has(n)) go.set(n, k);
+  });
+  const said = k => { const f = T.all[k].f; return k.startsWith('pin:') ? f.text : Object.entries(f).filter(([, v]) => v).map(([n, v]) => { const x = SETUP_S.find(y => y[0] === n); return x ? `${x[1]} ${v}` : n === 'rate' ? `${v}/5` : v; }).join(' · '); };
+  p.hidden = !go.size && !gone.length;
+  p.innerHTML = (go.size ? `<div><span class="small">${Lg('Δεν κρατήθηκαν ακόμα:', 'Not kept yet:')}</span>${[...go].map(([n, k]) => `<button type="button" class="link" data-go="${esc(k)}">${esc(n)} ›</button>`).join('')}</div>` : '')
+    + gone.map(k => `<div class="small"><span>${Lg('Ένα session όπου έγραφες δεν υπάρχει πια στη λίστα. Είχες γράψει:', 'A session you were writing on is no longer in the list. You had written:')} <b>${esc(said(k))}</b></span><button type="button" class="link" data-drop="${esc(k)}">${Lg('Εντάξει, σβήσε το', 'OK, delete it')}</button></div>`).join('');
+}
+function goTo(key) {
+  const x = S.sessions.find(y => y._id === sidOf(key));
+  S.tab = key === 'chat' ? 'chat' : key === 'note' ? 'notes' : 'days'; LS.set('scc-tab', S.tab);
+  if (x) { if (S.kart !== x.kart) S.kart = 'all'; S.days = Math.max(S.days, [...new Set(S.sessions.map(y => y.date))].indexOf(x.date) + 1); }
+  Object.keys(T.all).forEach(k => { if (k === key || (x && sidOf(k) === x._id)) delete T.all[k].old; });
+  render(); const box = formOf(key); if (box) box.scrollIntoView({ block: 'center' });
+}
+/** his text as he sends it: the same text again (no answer came, he taps once more) is the same message, note or request, with the same time and id */
+const sig = key => JSON.stringify(key === 'req' ? reqDraft() : key === 'intro' ? introDraft() : (T.all[key] || {}).f || {}, (k, v) => (typeof v === 'string' ? v.trim() : v));
+const noteId = () => `n-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+function once(key) {
+  const g = sig(key), t = T.all[key] || { f: {} };
+  if (!t.sent || t.sent.sig !== g) T.put(key, Object.assign({}, t, { sent: { sig: g, at: nowIso(), id: noteId() } }));
+  return T.all[key].sent;
+}
+/** the list with his entry in it, once */
+const withOne = (xs, e) => { const a = Array.isArray(xs) ? xs : []; return a.some(x => x && Object.keys(e).every(k => JSON.stringify(x[k]) === JSON.stringify(e[k]))) ? a : a.concat([e]); };
+/** a text that is on the server: out of T and off the screen, never read again from the old form */
+function forget(key) {
+  const own = key === 'req' || key === 'intro', el = own ? document.getElementById(key) : formOf(key);
+  if (el) el.removeAttribute(own ? 'id' : 'data-k');
+  if (key === 'req') { LS.del(reqKey()); S.req = null; }
+  if (key === 'intro') { LS.del(introKey()); S.intro = null; S.introMore = 0; }
+  T.put(key, null); render.html = '';
+}
+/** a field of something kept, as the server has it */
+function kept(key, n) {
+  const id = sidOf(key), rate = key.startsWith('rate:'), d = (HAVE[rate ? `coach/n-rate-${id}` : id ? `kart/${id}` : 'settings/kart'] || {}).data || {};
+  return String((rate ? d[n === 'rate' ? 'rate' : 'text'] : !id ? ((d.karts || {})[n.replace(/^kg-/, '')] || {}).kg : n === 'corner' ? d.corner : (d.setup || {})[n]) ?? '');
+}
+/** after a save, or a load: of the changes in T, those the server has wait no more; a field a save took counts from what the server has */
+function settle(key) {
+  const t = T.all[key], box = formOf(key); if (!t) return;
+  if (box && t.out) fieldsOf(box).forEach(([n, , , el]) => { if (n in t.out) { if (n === 'rate') el.dataset.was = kept(key, n); else el.defaultValue = kept(key, n); } });
+  const f = Object.entries(t.f).filter(([n, v]) => !alike(key, v, kept(key, n)));
+  T.put(key, f.length ? { f: Object.fromEntries(f), ...(t.old && { old: true }) } : null);
+}
+/** after a load: a save whose answer never came (he left the page, the line died) may have got there. Then its text does not wait any more */
+function landed() {
+  const at = (xs, s, text) => (Array.isArray(xs) ? xs : []).some(x => x && x.at === s.at && (text === undefined || x.text === text));
+  Object.keys(T.all).filter(key => !busyOn(key)).forEach(key => {
+    const t = T.all[key], s = t.sent;
+    if (EDIT.test(key)) { settle(key); if (!T.all[key]) delete SAID[key]; return; }
+    if (!s || s.sig !== sig(key)) return;
+    if (key === 'chat' ? at(S.chat.sent, s, (t.f.ctext || '').trim()) : key === 'req' || key === 'intro' ? at((S.survey || {}).sent, s) : HAVE[`coach/${s.id}`]) { forget(key); delete SAID[key]; }
+  });
+}
+/** One save of a form: said at once, one at a time, and its text stays until it is kept. work() writes and puts the result into S; it may
+    throw an Error with its own words (.said). What he typed meanwhile stays, and the line says so. txt: { ok (or a function: the words
+    after the save), err, busy?, more? } */
+async function saving(key, txt, work) {
+  const g = sig(key), t = T.all[key]; say(key, '', txt.busy || Lg('Αποθηκεύεται…', 'Saving…'), true);
+  if (EDIT.test(key) && t) T.put(key, Object.assign({}, t, { out: Object.assign({}, t.out, t.f) }));
+  try { await work(); }
+  catch (e) { say(key, 'err', e.said || (e.name === 'AbortError' ? Lg('Δεν ήρθε απάντηση, ίσως δεν κρατήθηκε. Ξαναδοκίμασε.', 'No answer came, so it may not be kept. Try again.') : txt.err)); return false; }
+  delete SAID[key];
+  if (EDIT.test(key)) settle(key); else if (sig(key) === g) forget(key);   // (he may be on another tab by now, the form not on the screen)
+  render();
+  const ok = typeof txt.ok === 'function' ? txt.ok() : txt.ok;
+  if (ok) say(key, 'ok', T.all[key] ? `${ok} ${txt.more || Lg('Ό,τι άλλαξες μετά δεν κρατήθηκε ακόμα.', 'What you changed since is not kept yet.')}` : ok);
+  return true;
+}
+/** one of his notes, into the server and the page: note = all of it, or a function of the server's copy */
+async function noteSave(id, note) {
+  const d = await mergeDoc('coach', id, typeof note === 'function' ? note : () => note, true);
+  S.notes = [Object.assign({ _id: id }, d)].concat(S.notes.filter(n => n._id !== id));
 }
 
 /* ---------- views ---------- */
@@ -823,18 +1089,19 @@ function viewLogin(msg) {
     <form id="login" class="card" style="padding:0;border:0;background:none" autocomplete="on">
       <label>Email<input id="email" type="email" inputmode="email" autocomplete="username" required value="${esc(render.email || LS.get('scc-email', ''))}"></label>
       <label>${Lg('Κωδικός (8 ψηφία)', 'Code (8 digits)')}<input id="code" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{8}" maxlength="8" required></label>
-      ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+      <p class="err" id="lmsg"${msg ? '' : ' hidden'}>${esc(msg)}</p>
       <button class="btn" type="submit">${Lg('Σύνδεση', 'Sign in')}</button>
     </form>${langSw()}</section>`;
 }
 function head() {
-  return `<div class="top"><div><h1>${Lg('Στέφανος · Karting', 'Stefanos · Karting')}</h1><p class="muted small">${S.sessions.length.toLocaleString(EN ? 'en-GB' : 'el-GR')} ${Lg('sessions από το Race Studio', 'sessions from Race Studio')}</p></div><button class="link" id="refresh" aria-label="${Lg('Ανανέωση', 'Refresh')}">${S.busy ? Lg('Φορτώνει…', 'Loading…') : Lg('Ανανέωση', 'Refresh')}</button></div>
-    ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}
-    <a class="btn ghost tele-btn" href="tele.html#kart/data">${Lg('Τηλεμετρία: γραφήματα και χάρτης ›', 'Telemetry: plots and map ›')}</a>
+  return `<div class="top"><div><h1>${Lg('Στέφανος · Karting', 'Stefanos · Karting')}</h1><p class="muted small">${S.sessions.length.toLocaleString(EN ? 'en-GB' : 'el-GR')} ${Lg('sessions από το Race Studio', 'sessions from Race Studio')}</p></div><button class="link" id="refresh" aria-label="${Lg('Ανανέωση', 'Refresh')}">${Lg('Ανανέωση', 'Refresh')}</button></div>
+    ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}<div class="left" id="left" hidden></div>
+    <a class="btn ghost tele-btn" href="tele.html#kart/data">${Lg('Όλα τα sessions: χρόνοι και τηλεμετρία ›', 'All sessions: times and telemetry ›')}</a>
     <div class="hd-acts" id="hd-acts"><button class="btn ghost" id="guide-open">${Lg('Οδηγός', 'Guide')}</button><button class="btn ghost" id="ask-change">${Lg('Ζήτα αλλαγή', 'Ask for a change')}</button></div>${langSw()}`;
 }
 /* SC Coach → Τηλεμετρία (tele.html beside this page, built by coach/build_tele.py from SC's own telemetry files): every
-   session the PC put up (fx + trace), read-only, on the phone and on a computer. Same sign-in (scc-session). */
+   session with its lap times, and the telemetry of those the PC put up (fx + trace), read-only, on the phone and on a computer.
+   Same sign-in (scc-session). A session's card opens it there: «Τηλεμετρία του session», or «Χρόνοι γύρων» without one. */
 const hasTele = k => !!(k && k.fx && k.fx.sid && k.trace);
 function weightCard() {
   const W = S.weight; if (!W.length) return '';
@@ -851,12 +1118,13 @@ function weightCard() {
     <div class="row" style="align-items:baseline"><span class="lap t">${f1(last.kg)} kg</span><span class="muted small">${esc(dm(last.d))}${wk ? ` · ${last.kg - wk.kg <= 0 ? '−' : '+'}${f1(Math.abs(last.kg - wk.kg))} ${Lg('σε μία εβδομάδα', 'in one week')}` : ''}</span></div>
     <div class="laps t muted">${W.slice(-10).map(x => `<span>${esc(dm(x.d))}: ${f1(x.kg)}</span>`).join('')}</div>
     ${rows ? `<ul class="notes" style="padding-left:18px;margin:0;display:grid;gap:6px">${rows}</ul>` : ''}
-    <form id="kartkg" class="row">${Object.entries(karts).map(([id, k]) => `<label>${Lg('Βάρος καρτ', 'Kart weight')} ${esc(KART[id] || k.name || id)} ${Lg('(kg, χωρίς οδηγό)', '(kg, without driver)')}<input id="kg-${esc(id)}" data-kart-id="${esc(id)}" inputmode="decimal" value="${esc(k.kg ?? '')}"></label>`).join('')}<button class="btn ghost" type="submit">${Lg('Κράτα τα βάρη των καρτ', 'Keep the kart weights')}</button></form>
+    <form id="kartkg" class="row" data-k="kartkg">${Object.entries(karts).map(([id, k]) => `<label>${Lg('Βάρος καρτ', 'Kart weight')} ${esc(KART[id] || k.name || id)} ${Lg('(kg, χωρίς οδηγό)', '(kg, without driver)')}<input id="kg-${esc(id)}" data-kart-id="${esc(id)}" inputmode="decimal" value="${esc(kgOf(k.kg) === null ? k.kg ?? '' : dec(kgOf(k.kg)))}"></label>`).join('')}<button class="btn ghost" type="submit">${Lg('Κράτα τα βάρη των καρτ', 'Keep the kart weights')}</button><p class="small" id="kgmsg" data-m="kartkg" style="flex:1 1 100%" hidden></p></form>
     <p class="muted small">${Lg('Μόνο τα κιλά του από τα ζυγίσματά του· ενημερώνεται μόνο του.', 'Only his kilos from his weigh-ins; it updates by itself.')}</p></section>`;
 }
 const f1 = v => dec(Number(v).toFixed(1));
 const addD = (d, n) => { const [y, m, dd] = d.split('-').map(Number), x = new Date(y, m - 1, dd + n, 12); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
-const layoutKey = t => trackLabel(t).toLowerCase().replace(/raceway|\s+/g, '');
+/** the layout of a track's name, as SC's trackKey: «DaytonaK V1» and «Daytona Raceway V1» are one, «ECARS» is Daytona's too */
+const layoutKey = t => { const raw = String(t || '').trim().replace(/\s+/g, ' '), m = /^(?:daytona(?:k|\s+raceway|\s+kart(?:ing)?)?(?:\s+(.+))?|(ecars))$/i.exec(raw), lay = m ? m[1] || m[2] || '' : ''; return (m ? `daytona raceway${lay ? ` ${lay}` : ''}` : raw).toLowerCase(); };
 const median = xs => { const a = xs.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
 function bestsBy(lk, kart) { return S.sessions.filter(k => k.a && k.a.L.length >= 3 && k.kart === kart && layoutKey(k.track) === lk).map(k => ({ s: k.a.best, d: k.date })); }
 function racePrep(r) {
@@ -910,17 +1178,17 @@ function dbNewHtml(k) {
 function sessHtml(k) {
   const a = k.a, setup = k.setup ? Object.entries({ gear: Lg('γρανάζια', 'gearing'), jet: Lg('ζιγκλέρ', 'jet'), pc: Lg('κρύα', 'cold'), ph: Lg('ζεστή', 'hot'), tyres: Lg('λάστιχα', 'tyres'), air: Lg('αέρας °', 'air °') }).filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '';
   const rt = rateOf(k._id);
-  return `<details class="sess"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${a ? `${a.L.length} ${Lg('γύροι', 'laps')}` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) || dbNew(k) ? ' · debrief' : ''}${rt ? ` ${Lg('· βαθμός', '· rating')} ${esc(String(rt.rate))}/5` : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
+  return `<details class="sess" data-d="s:${esc(k._id)}"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${k.n ? `${k.n} ${k.n === 1 ? Lg('γύρος', 'lap') : Lg('γύροι', 'laps')}` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) || dbNew(k) ? ' · debrief' : ''}${rt ? ` ${Lg('· βαθμός', '· rating')} ${esc(String(rt.rate))}/5` : ''}</span></span><span class="lap t">${a ? lapFmt(a.best) : esc(k.best || '—')}</span></summary>
     ${debriefHtml(k)}${dbNewHtml(k)}
     ${a ? `<p class="small">${Lg('Μέσος καθαρών', 'Clean average')} <span class="t">${lapFmt(a.avg)}</span> ${Lg('· σταθερότητα', '· consistency')} <span class="t">±${f3(a.sd)}</span></p>
     <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}${pinnedLap(k, x) ? ' pin' : ''}">${i + 1}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
     ${verdict(k)}
-    ${hasTele(k) ? `<a class="btn tele-btn" href="tele.html#kart/data/${encodeURIComponent(k._id)}">${Lg('Τηλεμετρία του session', 'Session telemetry')}</a>` : k.trace ? `<button class="btn" data-trace="${esc(k._id)}">${Lg('Δεδομένα: γράφημα, sectors, χάρτης', 'Data: plot, sectors, map')}</button>` : ''}
-    ${a && a.fake.some(Boolean) ? '<p class="muted small">' + Lg('Διαγραμμένος: γύρος που έκοψε το beacon, δεν μετράει.', 'Deleted: a lap the beacon cut; it does not count.') + '</p>' : ''}
+    ${hasTele(k) ? `<a class="btn tele-btn" href="tele.html#kart/data/${encodeURIComponent(k._id)}">${Lg('Τηλεμετρία του session', 'Session telemetry')}</a>` : k.trace ? `<button class="btn" data-trace="${esc(k._id)}">${Lg('Δεδομένα: γράφημα, sectors, χάρτης', 'Data: plot, sectors, map')}</button>` : k.n ? `<a class="btn ghost laps-btn" href="tele.html#kart/data/${encodeURIComponent(k._id)}">${Lg('Χρόνοι γύρων ›', 'Lap times ›')}</a>` : ''}
+    ${k.n && !a ? `<p class="muted small">${Lg('Τους γύρους του τους έκοψε το beacon του MyChron στη μέση: δεν μετράνε.', 'The MyChron\'s beacon cut its laps short: they do not count.')}</p>` : a && a.fake.some(Boolean) ? `<p class="muted small">${Lg('Διαγραμμένος: γύρος που έκοψε το beacon, δεν μετράει.', 'Crossed out: a lap the beacon cut; it does not count.')}</p>` : ''}
     ${setup ? `<p class="small muted">Setup: ${esc(setup)}</p>` : ''}
-    <form class="sedit" data-sid="${esc(k._id)}"><div class="row">${SETUP_S.map(([f, t]) => `<label>${t}<input name="${f}" value="${esc((k.setup || {})[f] || '')}"></label>`).join('')}</div>
+    <form class="sedit" data-sid="${esc(k._id)}" data-k="sedit:${esc(k._id)}"><div class="row">${SETUP_S.map(([f, t]) => `<label>${t}<input name="${f}" value="${esc((k.setup || {})[f] || '')}"></label>`).join('')}</div>
       <label>${Lg('Στροφή / τι έγινε', 'Corner / what happened')}<input name="corner" value="${esc(k.corner || '')}"></label>
-      <button class="btn ghost" type="submit">${Lg('Κράτα το setup του session', 'Keep the session\'s setup')}</button><span class="small sedit-msg"></span></form>${k.corner ? `<p class="small">${Lg('Στροφή:', 'Corner:')} ${esc(k.corner)}</p>` : ''}${k.note && k.note !== 'από Race Studio' ? `<p class="small muted">${esc(k.note)}</p>` : ''}
+      <button class="btn ghost" type="submit">${Lg('Κράτα το setup του session', 'Keep the session\'s setup')}</button><span class="small sedit-msg" data-m="sedit:${esc(k._id)}"></span></form>${k.corner ? `<p class="small">${Lg('Στροφή:', 'Corner:')} ${esc(k.corner)}</p>` : ''}${k.note && k.note !== 'από Race Studio' ? `<p class="small muted">${esc(k.note)}</p>` : ''}
     ${rateHtml(k)}
     ${pinBlock(k)}
     </details>`;
@@ -941,7 +1209,7 @@ const ONE_WHY = {
   throttle: m => `${Lg('πατάει γκάζι', 'gets on the throttle')} ${m} ${Lg('m αργότερα από τον πιο γρήγορο γύρο του εκεί', 'm later than his fastest lap there')}`,
   pace: () => Lg('ίδια γραμμή με τον πιο γρήγορο γύρο του εκεί, πιο αργά σε όλη τη στροφή', 'same line as his fastest lap there, slower through the whole corner'),
 };
-const oneName = o => `${Lg('Σ', 'C')}${(o.i | 0) + 1}${o.name ? ` ${o.name}` : ''}`;
+const oneName = o => `${Lg('Σ', 'T')}${(o.i | 0) + 1}${o.name ? ` ${o.name}` : ''}`;
 /** «Το ένα πράγμα» of a session (trace.sum.one), as Stefanos' report says it, about him */
 const oneSay = o => (o && fin(o.loss) ? `${oneName(o)}${Lg(': χάνει συνήθως', ': usually loses')} ${f3(o.loss)} ${Lg('s τον γύρο·', 's a lap;')} ${(ONE_WHY[o.kind] || ONE_WHY.pace)(fin(o.m) ? Math.round(o.m) : '—', fin(o.v) ? f1(o.v) : '—')}` : '');
 const rateOf = id => S.notes.find(n => n.kind === 'rating' && n.sid === id) || null;
@@ -1048,9 +1316,9 @@ function weekCard() {
 }
 /** his quick rating of a session (1–5 and one phrase, his answer «Γρήγορος βαθμός»): coach/n-rate-<kart doc id>, one per session */
 function rateHtml(k) {
-  const r = rateOf(k._id), cur = (S.rate && S.rate[k._id]) || (r ? r.rate : 0);
-  return `<div class="rate"><span class="small muted">${Lg('Ο βαθμός σου για το session', 'Your rating for the session')}</span><div class="chips" role="group" aria-label="${Lg('Βαθμός από 1 έως 5', 'Rating from 1 to 5')}">${[1, 2, 3, 4, 5].map(v => `<button type="button" class="chip" data-rate="${esc(k._id)}" data-v="${v}" aria-pressed="${cur === v}">${v}</button>`).join('')}</div>
-    <div class="row"><input id="rt-${esc(k._id)}" maxlength="200" placeholder="${Lg('Μία φράση (αν θες)', 'One phrase (optional)')}" aria-label="${Lg('Μία φράση για το session (αν θες)', 'One phrase about the session (optional)')}" value="${esc(r ? r.text || '' : '')}"><button type="button" class="btn ghost" data-rate-save="${esc(k._id)}">${Lg('Κράτα τον βαθμό', 'Keep the rating')}</button></div><span class="small rate-msg" id="rm-${esc(k._id)}"></span></div>`;
+  const r = rateOf(k._id), cur = r ? r.rate : 0;
+  return `<div class="rate" data-k="rate:${esc(k._id)}"><span class="small muted">${Lg('Ο βαθμός σου για το session', 'Your rating for the session')}</span><div class="chips" role="group" data-was="${cur || ''}" aria-label="${Lg('Βαθμός από 1 έως 5', 'Rating from 1 to 5')}">${[1, 2, 3, 4, 5].map(v => `<button type="button" class="chip" data-rate="${esc(k._id)}" data-v="${v}" aria-pressed="${cur === v}">${v}</button>`).join('')}</div>
+    <div class="row"><input id="rt-${esc(k._id)}" maxlength="200" placeholder="${Lg('Μία φράση (αν θες)', 'One phrase (optional)')}" aria-label="${Lg('Μία φράση για το session (αν θες)', 'One phrase about the session (optional)')}" value="${esc(r ? r.text || '' : '')}"><button type="button" class="btn ghost" data-rate-save="${esc(k._id)}">${Lg('Κράτα τον βαθμό', 'Keep the rating')}</button></div><span class="small rate-msg" id="rm-${esc(k._id)}" data-m="rate:${esc(k._id)}"></span></div>`;
 }
 function viewDays() {
   const list = S.sessions.filter(k => S.kart === 'all' || k.kart === S.kart);
@@ -1117,12 +1385,12 @@ const TECH_CATS_EN = { base: 'Driving', track: 'Track and grip', race: 'Race', s
 const TECH_EN = [{"title":"The same apex every lap","sub":"The basic principle: one right line, repeated.","cues":["Find the real closest point on the inside","A little more brake to hit it","Position first, then speed"],"parts":[["What it is",["The apex is the point where the kart passes closest to the inside of the corner.","If you miss it, you've lost the whole corner: a different exit, a longer path.","Goal: the same point every lap."]],["How you fix it",["If you don't get to the inside, brake a little more or a little earlier.","Work on the kart's position before speed.","Start with the one corner you lose most often."]],["How it becomes a habit",["Relaxed hands and body: fewer differences from lap to lap.","Repeat until you do it without thinking.","Then add speed, a little at a time."]],["What you gain",["A shorter path.","A clear mark to look at.","Consistent times."]]]},{"title":"One steering input, then throttle","sub":"Faster, cleaner, with less tyre wear.","cues":["Turn once, don't correct","Look where you want to end up","Apex first, throttle after"],"parts":[["First this",["Sliding doesn't make you faster.","Every correction at the wheel unsettles the kart.","One corner, one steering input."]],["The wheel",["Turn once, at the right point.","Keep your hands steady in place through the corner.","Straighten the wheel after the apex, not before."]],["Driving with a target",["Don't think \"where do I turn\".","Think \"where do I want to be\".","Pick the apex and \"park\" the kart right beside it."]],["The order",["1. You turn once.","2. You hit the apex.","3. Then throttle, not earlier."]]]},{"title":"The fastest line","sub":"The shape of the corner says which line and which apex.","cues":["Protect the slowest point","Exit matters → late apex","Set up early for the next corner"],"parts":[["Read the corner",["What's its slowest point? Don't lose there.","Does the entry or the exit matter more? Pick one.","Where do you need to be for the next corner? Set up early."]],["The line",["The shape of the corner sets the apex.","Less steering means more speed.","Give priority to either the entry or the exit."]],["Which apex",["A straight comes after, the exit matters: late apex.","A balanced corner: in the middle.","A very fast corner: early or in the middle."]],["The price",["More speed, less margin for error.","A shorter line, more steering and load."]]]},{"title":"Look and think ahead","sub":"You control the kart, you don't react to what it does.","cues":["Eyes one corner ahead","A plan for two corners ahead","Protect the minimum speed"],"parts":[["First this",["Look one corner ahead, so you don't react late.","Think two corners ahead, so you have a plan early.","Where the eyes look, the kart goes."]],["Preparation",["When you're ready, you have options.","When you react, you lose them.","Look where you want to go, not where you're afraid of."]],["Link the corners",["The section of the track counts, not each corner on its own.","Give a little earlier to gain later.","The right position is worth more than entry speed."]],["Minimum speed",["The slowest point of the section sets the plan.","The big compromises happen before it.","Don't lose speed there."]]]},{"title":"Driving to the grip","sub":"You win when you read the track better than the others.","cues":["Low grip: the classic line","High grip: read every corner","As the grip rises, a shorter line"],"parts":[["First this",["With low grip the kart is predictable: the textbook line works.","With high grip it becomes less predictable: read every corner on its own.","The rubber doesn't go down evenly: the grip changes even within the same corner."]],["What changes with grip",["The minimum speed in the corners goes up.","The kart reacts faster.","The track becomes less predictable and takes time to trust."]],["The line",["The line with grip isn't one \"perfect\" shape.","As the grip rises, the line can get shorter.","Many drivers stay wide for too long: don't be one of them."]],["Class and kart",["Power, weight and compound change which line is best.","With little power, in high grip you often stay wider.","With more power you can tighten the line and keep speed.","Write in the session what worked with the IAME and what with the Rotax: it isn't necessarily the same."]]]},{"title":"Read the surface","sub":"Camber, climbs and bumps change the line.","cues":["The kart \"sits down\" → more grip","The kart \"goes light\" → the limits come earlier","Try lines where the track supports you"],"parts":[["First this",["When the kart is pressed onto the track, it has more grip and stability.","When it goes light, you reach the limits earlier.","That's why the line changes: look for where the track supports you."]],["Corner camber",["A corner banked inwards presses you down and gives grip.","A corner cambered outwards takes support away and the kart runs wide (understeer).","There, accept that the limit comes earlier."]],["Climbs and descents",["Uphill the kart is pressed down and forgives mistakes.","Downhill it goes light and you have less margin on the throttle.","When support is missing, a rounder line is often faster."]],["Changes and bumps",["Small changes in the surface are the hardest to see: try lines on purpose.","A sharp dip then a rise punishes sliding and unsettles the rear.","Take the bumps when the kart is pressed down, otherwise change line.","At Daytona: note in which corners the kart goes light."]]]},{"title":"Kerbs: which ones and how","sub":"Kerbs aren't compulsory. Only when they pay you.","cues":["What does it give me? Speed, smoothness or position","On the kerb with throttle and a straight wheel","If you lose control, you lose time"],"parts":[["First this",["Ask: what does this kerb give me? Speed, smoothness or a better position?","The outside kerb on the exit gives you speed.","The inside kerb saves you steering and cuts distance."]],["When yes, when no",["Yes: when it's predictable and falls on your line.","No: when it doesn't help or takes you off your line.","If you lose control, you lose time."]],["The inside kerb",["Weigh one thing: how much it unsettles you against how much time you gain.","High kerbs carry a bigger risk of a spin or damage.","Take it only when the gain is clear."]],["How you ride it",["With throttle: the rear sits down and you land more softly.","The wheel as straight as possible the moment you go up.","Not \"a little\": get onto the kerb, don't clip its edge."]],["What counts",["Goal: speed, smoothness or position.","The test: how much you control the kart on the kerb.","It changes with class, weight, power and grip: try it with both the IAME and the Rotax."]]]},{"title":"Hands and body","sub":"You don't just hold the wheel: you connect seat, wheel and kart.","cues":["Push, don't pull","Hands high on the wheel","Steady torso, calm hands"],"parts":[["You're the connection",["The wheel doesn't drive the kart, you do.","The wheel is just the point where you connect with the kart."]],["Push, don't pull",["Hands steady in place give control.","When you push, the strongest muscles work.","A steady torso is better than quick reactions with the hands."]],["High hands",["With your hands high on the wheel you have better leverage.","Then chest, shoulders and back work, not only the forearms.","Low hands can give you the illusion that you control the kart."]],["Steadiness brings speed",["A strong posture absorbs bumps and contact.","Fewer unwanted movements at the wheel.","Better control for the whole race.","That's why at the gym you work chest, shoulders, back and neck."]]]},{"title":"Aggressive or smooth","sub":"It isn't character: it's how much you \"work\" the kart with your body and the wheel.","cues":["Every movement has a cost","Smooth: progressive steering, quiet body","Aggressive only when the kart needs it"],"parts":[["Same kart, different balance",["Every driver \"talks\" to the kart differently.","Both styles can be fast.","The same kart behaves differently in different hands."]],["Smooth style",["The steering goes in gradually, not abruptly.","Little body movement.","Less tyre wear, less energy lost, fewer corrections."]],["Aggressive style",["Sharper steering and more movement.","It makes the kart turn, warms the tyres, \"wakes it up\".","Useful when the kart needs help: cold, low grip, heavy to turn."]],["Every movement costs",["Corrections slow the kart.","Slides eat tyre.","Movement burns strength and brings instability.","Write in the session which style worked in each kind of weather."]]]},{"title":"Weight transfer and leaning","sub":"You're not a passenger: your body changes the kart's balance.","cues":["Move with purpose, not as a reaction","The goal is balance, not movement","Neutral = steady and repeatable"],"parts":[["You're weight that moves",["The ballast is bolted on, you aren't.","Your body changes the kart's balance.","The question is how much weight you transfer."]],["Movement with purpose",["When you react, the kart drives you.","When you move on purpose, you drive the kart.","The goal isn't to move, it's balance."]],["Every body is different",["A tall driver moves more mass, higher up.","A short driver makes smaller changes.","It's not the same for everyone: find what your own body does."]],["Leaning is a tool",["Leaning out: helps it turn and hold with low grip.","Leaning in: can work with high grip.","Neutral position: steady and the same every lap."]]]},{"title":"Speed or consistency?","sub":"The best lap shows where you reach once. The race is decided over all of them.","cues":["Look at every lap, not only the best","Small losses × 20 laps = seconds","Fast pace from lap 1, not at the end"],"parts":[["One fast lap isn't a race",["The best lap shows what you put together once: your ceiling.","Consistency shows how often you get close to it.","0.1–0.15 s lost each lap become 2–3 s over 20 laps."]],["Consistency doesn't bring speed",["If you repeat a slow lap, you still lose.","First find out: is the problem the difference from lap to lap, or the speed?","A strong driver has both: gets close to the limit and does it again."]],["How you read it",["A good best lap but a weak average → work on consistency.","Laps very close together but the one ahead pulls away → work on speed.","Whoever has quite a lot more speed can live with a little inconsistency."]],["The pace has to be there from the start",["The fast pace often shows up when you follow someone, or late in the race.","If it comes after you've lost places, you don't get them back.","Goal: a steady fast pace whenever you need it, and when you're in front."]],["In the app",["In every session with all its laps, \"Speed or consistency?\" tells you what to work on.","\"Consistency\" (±) is the standard deviation of the clean laps: under 0.06 is very consistent."]]]},{"title":"Wet track","sub":"Get off the rubbered line and look for grip elsewhere.","cues":["Brake off the rubber","Grip before geometry","Body forward and load the outside"],"parts":[["First this",["The dry line (with the rubber) is slippery in the rain: avoid it.","The grip is off the line: look for it.","Don't lose momentum: in the rain it costs more."]],["Which line",["Outside: more speed, an easier exit.","Inside: shorter, needs precision.","Little power or a long gear: keep speed, wider.","A short gear or lots of power: you can go tighter."]],["Choose",["Brake off the rubbered line.","Cross it only when you must.","Grip counts more than the \"nice\" line."]],["The surface",["Painted lines are very slippery.","Kerbs: try them before you trust them.","The grippy spots keep changing: keep testing."]],["Your body",["Lean forward: the kart turns and steers better.","Load the outside: more grip and traction.","The body counts more than the setup. A tall driver moves more weight."]],["Kerbs and choices",["Put the inside front wheel just behind the edge of the kerb: it supports you.","A high kerb taken the wrong way: instability. Precision, not force.","In the slow corners technique makes the biggest difference.","Try lines in practice and watch what the fast drivers do."]]]},{"title":"Defending: control the corner","sub":"It's not only closing the door: it's not letting the other one complete the move.","cues":["Decide before the braking","Close it fully, not halfway","Brake earlier, control to the exit"],"parts":[["Close the opportunity",["The inside line is only one part of defending.","Line, speed and position together cut the other driver's options.","You don't stop him trying, you stop him succeeding."]],["Think like the attacker",["Defend where you would overtake.","Watch where the others make passes stick.","See the attack before it starts."]],["The cost",["The defensive line costs you speed.","That's fine, as long as the one behind loses more.","Make his compromise bigger than yours."]],["Early and complete",["Move before the braking, not after he's committed.","A small gap on the inside becomes a whole attack: close it properly.","Make your move clean, so he sees no opening."]],["To the exit",["A closed entry with a ruined exit isn't defending.","Brake earlier on the tight, dirty inside line.","Release the brake gradually and keep a margin for contact.","You set everyone's pace in the corner."]],["Firm, but fair",["An attack around the outside: hold your line, don't lose control.","If he's come far enough alongside, leave him the space he earned.","Decide before the corner, then adapt without panic.","Know when to defend, how much, and when not to."]]]},{"title":"Defending corner by corner","sub":"The principles stay the same, the shape of the corner changes how.","cues":["Slow and tight, don't open a pocket","Hairpin: patience","Fast corner: protect the exit"],"parts":[["The basis",["Recognise the shape of the corner before you pick a line.","Full defence: the slowest line you control that holds the position.","If a smaller move is enough, make a smaller one."]],["Hairpins",["A classic hairpin: brake early, tight on the exit.","A double-apex hairpin: slow before both, never wide in the middle.","An open hairpin: under the limit until the last apex.","They're hard on the mind: trust that you're giving up speed."]],["Don't leave a pocket",["Corners that open up pull you to follow the track out.","Corners that tighten punish you if you rush the first apex.","Come in slower, hug the white line, close every gap."]],["Fast corners",["Control the speed mid-corner and protect the exit.","45–90° corners: turn in late, minimum speed at the apex.","Exact position counts here: they're hard to execute."]],["Defending over the race",["A small gap can let a whole train through.","If you chase corner speed, you give away places behind.","The closest one isn't always the most dangerous: look at overlap, momentum, sound, the previous exit.","Don't always make the same move: clever drivers learn your weaknesses."]]]},{"title":"Where was the race lost?","sub":"The mistake you see is usually the consequence. The first mistake happened earlier.","cues":["Race the race you have, not the one you lost","One plan, all the way","Afterwards: find the first mistake"],"parts":[["Go further back",["A gap that lets many through is a consequence.","Ask why you couldn't keep the door closed: speed, angle, kerb?"]],["Pressure ruins half-made decisions",["Did you have a good defence plan?","Did you react to the other driver and give it up?","If you try to cover two battles, you protect neither."]],["Race the position you have",["If you're 4th, don't drive as if you're still fighting for 2nd.","Panicking to get them back makes the first mistake bigger.","Accept the race as it changed and keep what can be saved."]],["Analyse decisions, not results",["\"I left the door open\" doesn't protect you next time.","Go back to the last moment everything was fine.","Find the first mistake, or you'll repeat the last one.","Write it in this card's notes after every race."]]]},{"title":"From defending to controlling the race","sub":"There will be pressure and contact. Control is how you handle them.","cues":["A margin on entry for the others","Contact: nose at the apex, no locking","Defend, recover or escape: choose"],"parts":[["A margin for the unexpected",["The margin on entry is for the other drivers, not for your own mistakes.","Expect contact where the kart is most vulnerable.","Choose yourself when and where the push will come."]],["Take the contact steady",["Early contact on a straight is safer than a hit while turning.","The nose at the apex, no locked wheels, no sliding.","A steady kart gives you the best chance to carry on."]],["The exit controls the momentum",["Roll a little more and stay tight, don't rush the throttle.","The one behind reaches your bumper and loses momentum.","A controlled push can fire you down the straight."]],["Change your goal with the race",["Defend, recover or escape: it changes from lap to lap.","If you keep the pack behind you, your rivals may fight each other.","The principles stay the same, the priorities change."]]]},{"title":"Understand when the race changes","sub":"Race management: you change goal at the right moment.","cues":["Under pressure: close every door","First gap → go at once","The plan expires: read the race again"],"parts":[["Control under pressure",["A gap in front of a train can cost you many places.","Close every door while the ones behind fight each other.","Watch what's happening behind, don't push to get away too early."]],["Trust the first gap",["Constant pressure eventually brings a mistake behind you.","As soon as you get a breather, the goal changes at once.","Stop surviving: make the next corner about opening a gap."]],["Drop the plans that expired",["A small gap is lost when the pack settles.","When the pressure comes back, go back to defending.","A plan that worked 30 seconds ago may be wrong now."]],["Let the race give you the opportunity",["Patient defending frustrates the one behind and brings a bad attack.","When the rivals fight, the one in front gains more gap.","The advantage: seeing the now before everyone else."]]]},{"title":"The start: basics and rules","sub":"Whatever happens at turn 1 is decided before you get there.","cues":["Reaction in the first metres","No gap at the lights","After the red line: no change of position"],"parts":[["The basics",["The launch is the foundation.","Reaction decides the first metres.","Keep the momentum to keep the places."]],["In the middle of the pack",["Copy the leader's pace.","No gap at the lights."]],["Pushing",["When everyone accelerates, a push helps.","When they lift, it's a risk.","Before the straight keep a small gap, about 15 cm."]],["Grid position",["Inside: safer.","Outside: depends on the situation.","Take the inside early."]],["If you're out of position",["If you lose your position, you start from where you are.","After the red line don't try to get back into your position.","An empty grid box stays empty."]],["If someone else is wrong",["Stay in your line, don't change sides, don't push for room."]],["What brings a penalty",["Crossing the corridor lines early.","Changing position after the red line.","Confusion in the formation."]]]},{"title":"Starting from the front row","sub":"Controlling the launch and surviving turn 1.","cues":["Calm: predictable for the stewards, unpredictable for the rivals","P1: you set the pace, don't stop","P2: don't pass the leader early"],"parts":[["Mindset",["Calm under pressure.","Predictable for the stewards, unpredictable for the rivals.","Expect pressure until turn 1."]],["If you start 1st",["You set the pace and the timing.","Always keep rolling, never stop.","Slow pace: the pack spreads out. Fast: tighter, more risk.","Accelerate only when you're ready."]],["If you start 2nd",["Watch the gap to the leader, don't pass him early.","His throttle is your signal.","Hold the inside and stay in the corridor."]],["Tactics",["A little brake: you hold your position legally.","You release the brake: you commit to the launch.","You hang back a little: you gain on timing.","Risk: a jump start or a restart."]]]},{"title":"Starting from the back","sub":"Survive the chaos and gain places safely.","cues":["Aggressive but calculated","Keep a gap: reaction time and an escape route","Look for empty space, not traffic"],"parts":[["Mindset",["Aggressive and calculated.","Expect chaos at turn 1.","Goal: places, not crashes."]],["Position at the start",["Leave a gap: you gain reaction time.","The space gives you visibility and a way out.","Avoid collisions and sudden cut-ins."]],["Opportunities",["The big gains come from space nobody is using.","Look for gaps, not traffic.","The outside line can give you places."]],["Risk",["In the traffic: safer, slower.","Attacking around the outside: faster, more risk.","If there's no safe gap, survive first."]]]},{"title":"Restart","sub":"Karts aren't made for slow driving: manage the situation.","cues":["Warm the tyres, clean engine","Watch the leader, not the stewards","Stick to the one in front"],"parts":[["What it is",["Single file doesn't mean easy.","The slow pace cools tyres and engine quickly.","The first laps decide the restart."]],["Tyres and engine",["Keep warming the tyres, so they stay in the right range.","Keep the engine clean, so the plug doesn't \"foul\".","If everyone goes slowly: leave a gap and use the throttle."]],["Where you look",["Follow the one in front of you.","Watch the leader, not the stewards.","The leader may go early to surprise."]],["The moment",["Stay close so your reaction isn't delayed.","Don't guess: read what the leader wants to do.","Be alert in the first laps."]]]},{"title":"Starting by engine: IAME and Rotax","sub":"The technique changes with the clutch and the carburettor.","cues":["IAME (X30): steady throttle, don't \"pump\"","Rotax: rhythmic throttle + brake","Both: a clean engine before the lights"],"parts":[[0,["The clutch doesn't slip once you're moving.","The carburettor setting matters more: leaner for the start, richer after.","Keep the throttle steady, don't blip it on and off.","Ask your mechanic about the carburettor setting at Daytona."]],[0,["Keep the engine clean before the launch.","Rhythmic blips on the throttle for revs.","Brake + throttle together: controlled clutch slip.","A slower pace before the lights often gives a sharper launch."]],["Other classes",["DD2: neutral to clear the engine, no sudden gear change, gentle throttle with brake.","4-strokes: one technique works consistently, easier thanks to the torque.","No clutch: a faster rolling pace, a clean engine or it stalls."]]]},{"title":"The kart's balance is a compromise","sub":"Every change fixes something and brings something else.","cues":["Enough turn-in without losing stability","Comfort ≠ speed","Before you strengthen a change, understand what it does"],"parts":[["What balance is",["Enough turn-in, without losing stability.","A very \"lively\" kart becomes nervous.","Front, rear and chassis: everything is linked."]],["The driver changes the balance more",["Steering style and aggression change how much the chassis flexes.","Your body changes leverage and weight distribution.","Two drivers can feel the same kart completely differently."]],["Why a copied setup doesn't work",["Every driver \"works\" the chassis differently.","An aggressive and a smooth driver want balance in different directions.","The setup is built on your style."]],["The extremes",["A setup works once and becomes \"the truth\".","Conditions change, the philosophy stays frozen.","That's why many struggle at an unfamiliar track."]],["Comfort doesn't mean speed",["Some slow karts are wonderful to drive.","Some fast ones are hard and demanding.","Often we just prefer what's familiar."]],["Direction",["Every change takes the kart somewhere: freer, calmer, stiffer, more aggressive, more stuck.","Understand the consequence before you strengthen the effect.","Write in the session how the kart felt, not only the time."]]]},{"title":"Setup: direction, not copying","sub":"You don't memorise changes: you understand which way the kart goes with each one.","cues":["First drive the kart you have well","One change at a time, write it in the session","Know what you lose before you change"],"parts":[["Why it confuses",["Drivers copy something that worked once and make it a \"rule\".","At the same track in the same weather, opposite setups can both work.","What works for one driver isn't sure to work for you."]],["Think differently",["Not \"symptom A → change B\".","Learn what each adjustment affects.","Know the compromise before you make the change."]],["Why copying is dangerous",["You see one change, not the whole system.","Seat stays, axle, width, stiffness: one compensates for another.","The \"crazy\" setups are often just another road to the same balance."]],["Setup doesn't fix driving",["First get the maximum out of the kart you have.","The most comfortable isn't always the fastest.","Bad driving isn't solved with setup."]],["There's no perfect setup",["Grip, tyres and chassis keep changing.","Old rules may no longer apply with new tyres and tracks.","When you understand, you adapt when conditions change."]],["How you work",["Feel how the track evolves through the day.","Test changes methodically: one at a time, write what happened in the session.","Adjust together for the driver, the kart's balance and the conditions.","\"Setup and weather\" in Kart shows what worked for you, with the IAME and the Rotax separately."]]]},{"title":"What NOT to do with the setup","sub":"The setup goes wrong when you don't find the root and push the wrong direction too far.","cues":["Don't chase symptoms","Lost? Go back to the base setup","Data and tyres, not only feel"],"parts":[["Chasing symptoms",["The same symptom can come from a different balance problem.","More front response can bring instability elsewhere.","A small improvement fools you and you overdo it."]],["Why extreme setups fail",["They strengthen only one strong point.","The \"window\" where the kart works shrinks and becomes sensitive.","You think \"a small change\" broke it, when the direction was wrong from the start."]],["False positives",["Something works in very narrow conditions.","Little by little you take it as a rule for everywhere.","Grip, tyres and weather change and the rule collapses."]],["Why drivers get trapped",["They get emotionally attached to their logic.","Old gains give false confidence.","The kart already shows the problem, but they keep going in the same direction."]],["Right diagnosis",["Don't react only to the feel or the symptom.","Look at data (MyChron), the look of the tyres and what you see on track.","Understand what actually changed in the balance."]],["When you're lost",["Don't panic and don't make random changes.","Go back to the chassis's base (standard) setup.","It's usually the most flexible reference point: Maranello for the IAME, Sodi for the Rotax."]]]},{"title":"Testing is for understanding","sub":"Not to feel fast early: to see where the day is going before the race.","cues":["Morning grip lies","Which direction did the kart take?","Race pace, not one fast lap"],"parts":[["Testing lies",["Early on the grip is low: in the race you'll want a different balance.","A setup that feels good early can collapse when the grip rises.","Short-lived confidence can send you in the wrong direction."]],["Drive a little out of balance",["Race conditions keep changing.","Strong drivers are fast even without a perfect kart.","Adapting counts more than early comfort."]],["Races teach more",["Real grip evolution, comparison with others, pressure.","Setup decisions with competitive benchmarks.","You often move on where you don't feel comfortable."]],["Testing isn't for parts",["Don't test only for an instant time.","Ask: which way did the kart go with this change?","A change that didn't work early may work later."]],["The base setup",["It gives you a balanced and predictable reference point.","It builds confidence before big changes.","You learn direction better than with constant changes."]],["Race pace",["The best lap in testing doesn't prove race speed.","A qualifying setup and a race setup can behave differently.","Test consistency, how the tyres change and the balance over many laps.","\"Speed or consistency?\" in every session helps you here."]]]},{"title":"Your style sets the setup","sub":"Two drivers in the same kart may want opposite setups. The biggest change is the driver.","cues":["Don't copy: your body and your style count","Uncomfortable isn't always slower","Adaptability opens the window"],"parts":[["The driver changes the balance more",["Steering, leaning and leverage change a lot how the chassis works.","Two drivers can feel the same kart completely differently.","Copying a setup ignores the driver."]],["Aggressive or smooth",["The aggressive driver loads and flexes the chassis more.","The smooth one suits a calmer, freer balance.","No style is right for everyone."]],["When they don't match",["An aggressive setup with a smooth driver: the kart doesn't work enough.","A smooth setup with an aggressive driver: the chassis is overloaded.","Style changes the very direction of the setup."]],["Tall or short",["A tall driver has more leverage and a livelier balance.","A short driver keeps the kart calm more naturally.","Your body's dimensions change a lot what setup you want."]],["Balance has layers",["Seat position, ballast and style work together.","Some setups work only for certain drivers.","Don't use what everyone uses."]],["Comfort or adaptation",["We prefer what we're used to.","Uncomfortable doesn't mean slower.","The more adaptable you are, the wider the setup window."]]]},{"title":"Why opposite setups both work","sub":"Different roads can reach the same balance.","cues":["Ask what balance it makes, not which setup to copy","Same symptom, not always the same fix","Broken balance: nothing works"],"parts":[["Different philosophy, same goal",["Changes work within the whole chassis system.","Grip alone doesn't explain the behaviour.","Support and \"release\" build balance in different ways."]],["Same end, different road",["Both the soft and the stiff solution can work or fail.","If the balance is broken, neither works.","From a different starting point you can reach a similar result."]],["Release through other mechanisms",["One setup frees the kart with smooth chassis movement.","Another with more support.","Less tyre scrub or controlled scrub."]],["Copied setups mislead",["You only see the changes that show.","The hidden \"layers\" of the setup stay invisible.","Teams often reach the same balance with other tools."]],["Same symptom, different fix",["Narrower rear: more turn-in.","Narrower front: livelier steering response.","The same symptom doesn't always want the same mechanism."]],["Balance over setup",["Drivers stay loyal to what worked many times.","Every chassis by nature has a different balance window: Maranello and Sodi aren't the same.","Ask what balance is being made, not which setup to copy."]]]},{"title":"Low grip: mechanical grip first","sub":"Before balance, the kart needs enough grip to work.","cues":["Low grip → more support","The base setup is a safe start","In the rain: a lively front, a setup for you"],"parts":[["The priorities change",["Without support the tyres don't \"bite\".","When they don't bite, mechanical grip is the priority.","That's why the setup direction is more alike between drivers."]],["Why stiff works",["More support loads the tyre more.","The tyre warms up and grips faster.","A stiff axle, caster and ride height become strong tools."]],["Why soft struggles",["Too much flex can reduce mechanical grip.","Little support is slow to \"wake up\" the tyres.","The kart feels slow and sluggish."]],["The base setup is a good start",["The track is still changing.","The base setup gives predictable grip.","A safe direction often beats overdoing it early."]],["Rain changes the game",["The driver becomes important again.","The front response becomes critical.","Opposite philosophies at the rear can both work."]],["A rain setup for you",["Your body changes how you \"work\" the chassis.","Your style changes what setup you want.","Find which kind of grip you're really missing. See \"Wet track\" too."]]]},{"title":"High grip: managing grip","sub":"You're not making grip any more: you control the excess and keep the balance window.","cues":["Decide how much grip you want to keep","Heavy steering ≠ speed","Not all stiff, not all soft"],"parts":[["There's a lot of grip",["The tyres \"bite\" more and the chassis starts fighting itself.","The window shrinks and the setup becomes sensitive.","Priority: how much grip you'll keep."]],["Opposite philosophies work here too",["One driver frees the chassis.","Another stabilises it and supports it more.","Your style and the chassis set the direction."]],["Driver differences dominate",["Support often suits aggressive drivers.","Release often suits smooth drivers.","Tall and short drivers make the chassis behave differently."]],["Trap 1: even more grip",["If you stack support changes, the window narrows.","Heavy steering doesn't mean speed.","Too much \"bite\" becomes hard to drive."]],["Trap 2: take out all the grip",["Too much release kills the response.","If you soften everything, the kart can \"stick\" again.","Both extremes fail."]],["Comfort becomes dangerous",["Without realising you pick the familiar.","As the grip rises through the day, the ideal window changes too.","Fast isn't always comfortable."]]]},{"title":"The setup works as a system","sub":"They aren't single changes: many tools together make one balance direction.","cues":["Ask what changed around the change","Opposite directions together ruin the balance","Feel doesn't prove the direction"],"parts":[["Combinations do the work",["A change you can see is usually supported by others you can't.","A fast setup is read as a whole.","When you observe, try to understand, not to copy."]],["Same result, different mechanism",["Different combinations can hold a similar balance.","Support and release coexist in different ways.","Small details work only within the combination."]],["Don't solve problems in isolation",["One change rarely explains the performance.","Torsion bars, seat stays and axle affect each other.","Always ask what changed around it."]],["Combination mistakes",["Opposite directions together destroy the balance.","\"Hopping\" is a front–rear mismatch.","Symptoms rarely show the real mechanism."]],["Same driver, different setup",["More than one balance window may suit you.","Different compromises reach a similar pace.","Feel doesn't prove the direction."]],["Adaptability wins",["The more you understand, the less you need the \"perfect\" setup.","Understanding widens the range of setups you can drive.","The adaptable driver is fast even without a perfect setup."]]]},{"title":"How you read the data","sub":"The basic charts together tell you where you gain, where you lose and why.","cues":["Compare at least two laps","Delta → where, speed → why, steering/RPM → how","Every analysis ends with an action"],"parts":[["Start here",["One lap alone has no comparison: put in at least two.","Read the charts together, not one by one.","Split the track into sectors, so you isolate the key corners."]],["The basic charts",["The time delta shows where the time changes.","The map and the lines show where it happens.","Speed and RPM show how it happens.","The distance you cover puts a number on your line."]],["What speed shows",["Braking point and quality.","Where the minimum speed is and how long it lasts.","Exit speed and acceleration: the exit decides the result."]],["What steering and RPM add",["Steering shows inputs and corrections.","Engine revs show throttle mistakes and behaviour under load.","Setup helps, the basics decide."]],["From data to a conclusion",["Start from the biggest change in the delta.","Find the phase: entry, apex or exit.","One conclusion for each difference: stay precise.","Often: too much entry speed ruins the exit, and the shorter line isn't always the best compromise.","Confirm with another lap and finish with an action for the next session."]],["In the app",["Load the MyChron CSV into the session: you see every lap, maximum and minimum speed and RPM.","Write the conclusion in the session's \"The corner\"."]]]},{"title":"Data and video together","sub":"Video shows what happens. Data shows how much it counts.","cues":["First what you felt","Then the data: how much you lose","Video when the data isn't clear"],"parts":[["Start with video",["You see your behaviour right away.","Mistakes of up to half a second show from video alone.","The data then confirms and measures."]],["What video shows",["Hands, pedals, where you turn in, how much track you use.","Consistency and corrections.","Problems that don't show clearly in the data."]],["Where it's strongest",["The driver's technique and consistency.","Hidden mistakes: smooth but wrong driving.","Sound, vibration, feel."]],["The order",["1. What you felt.","2. How much you lose in the data.","3. Video where the data isn't clear.","Send the Coach a video of one lap and the CSV together."]]]},{"title":"Kart and engine from the data","sub":"Engine, gearing and chassis show in the same charts, but they're read differently.","cues":["If a change doesn't show in the data, it doesn't count","Long gearing: more top speed, a weaker exit","Sectors, not the whole lap"],"parts":[["Engine",["A change has to show in the data, otherwise it doesn't count.","Look at RPM, speed and delta.","Gains are local, not over the whole lap."]],["Temperatures",["They explain performance, they don't show it.","They show problems, e.g. a lean carburettor setting (high EGT).","They give direction, not a solution."]],["Gearing",["Longer gearing: more top speed, a weaker exit.","It changes lines and distance.","How you adapt decides the result."]],["Chassis and setup",["They can look like an engine problem.","Analyse by sector, not the whole lap.","Every change has a cost somewhere else.","In the app: water and EGT show per lap when you load the CSV."]]]}];   // SC's English of TECH (31t-tech.js LANG.over), same order
 function viewTech() {
   return `<section class="card"><h2>${Lg('Τεχνική', 'Technique')}</h2><p class="muted small">${Lg('Οι κάρτες τεχνικής του Στέφανου στο app (με δικά μας λόγια). Για σχόλιο σε κάποια, γράψε σημείωση «Τεχνική».', 'Stefanos\' technique cards in the app (in our own words). To comment on one, write a "Technique" note.')}</p>
-    ${TECH.CATS.filter(([k]) => k !== 'own').map(([k, t]) => { const xs = TECH.TECH.map((c, i) => (EN && TECH_EN[i] ? Object.assign({}, c, TECH_EN[i]) : c)).filter(c => c.cat === k); t = EN ? TECH_CATS_EN[k] || t : t; return xs.length ? `<details class="sess"${k === 'base' ? ' open' : ''}><summary><b>${esc(t)}</b><span class="muted small">${xs.length}</span></summary>${xs.map(c => `<details class="sess" style="background:var(--board)"><summary><span><b>${esc(c.title)}</b><br><span class="muted small">${esc(c.sub || '')}</span></span></summary><ul class="notes" style="padding-left:18px;margin:0">${(c.cues || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${(c.parts || []).map(([pt, xs2]) => `<h3>${esc(pt)}</h3><ul class="notes" style="padding-left:18px;margin:0;display:grid;gap:4px">${xs2.map(x => `<li class="small">${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`).join('')}</details>` : ''; }).join('')}</section>`;
+    ${TECH.CATS.filter(([k]) => k !== 'own').map(([k, t]) => { const xs = TECH.TECH.map((c, i) => (EN && TECH_EN[i] ? Object.assign({}, c, TECH_EN[i]) : c)).filter(c => c.cat === k); t = EN ? TECH_CATS_EN[k] || t : t; return xs.length ? `<details class="sess" data-d="t:${k}"${k === 'base' ? ' open' : ''}><summary><b>${esc(t)}</b><span class="muted small">${xs.length}</span></summary>${xs.map(c => `<details class="sess" data-d="c:${esc(c.id)}" style="background:var(--board)"><summary><span><b>${esc(c.title)}</b><br><span class="muted small">${esc(c.sub || '')}</span></span></summary><ul class="notes" style="padding-left:18px;margin:0">${(c.cues || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${(c.parts || []).map(([pt, xs2]) => `<h3>${esc(pt)}</h3><ul class="notes" style="padding-left:18px;margin:0;display:grid;gap:4px">${xs2.map(x => `<li class="small">${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`).join('')}</details>` : ''; }).join('')}</section>`;
 }
 const ENG_SYM_EN = ['Understeer on entry', 'Understeer mid-corner', 'Understeer on exit', 'Oversteer on entry', 'Oversteer on exit', 'Bouncing', 'Bogs down, sticks in the corner', 'The tyres do not grip', 'Nervous, unpredictable', 'Slow on the straights', 'Weak exit'];   // shown; ENG_SYM (Greek) is sent
 const ENG_SYM = ['Υποστροφή στην είσοδο', 'Υποστροφή στη μέση', 'Υποστροφή στην έξοδο', 'Υπερστροφή στην είσοδο', 'Υπερστροφή στην έξοδο', 'Χοροπηδάει', 'Μπουκώνει, κολλάει στη στροφή', 'Δεν πιάνουν τα λάστιχα', 'Νευρικό, απρόβλεπτο', 'Αργό στις ευθείες', 'Αδύναμη έξοδος'];
 function viewEng() {
-  const E = S.eng = S.eng || { mode: 'setup', sym: {}, kart: (S.races[0] || {}).kart || 'iame', track: (S.races[0] || {}).track || '' };
+  const E = S.eng = S.eng || Object.assign({ mode: 'setup', sym: {}, kart: (S.races[0] || {}).kart || 'iame', track: (S.races[0] || {}).track || '' }, LS.get(engKey(), null));
   return `<section class="card"><h2>${Lg('AI Μηχανικός', 'AI Engineer')}</h2><p class="muted small">${Lg('Ο ίδιος μηχανικός με το app του Στέφανου: διαβάζει τα sessions του, τις σημειώσεις σου και το βάρος του.', 'The same engineer as in Stefanos\' app: it reads his sessions, your notes and his weight.')}</p>
     <div class="chips"><button class="chip" data-engmode="setup" aria-pressed="${E.mode === 'setup'}">Setup</button><button class="chip" data-engmode="pressure" aria-pressed="${E.mode === 'pressure'}">${Lg('Πιέσεις', 'Pressures')}</button></div>
     <form id="eng" class="card" style="padding:0;border:0;background:none">
@@ -1139,31 +1407,31 @@ function engAns(a) {
   return `<div class="card" style="background:#0f1315"><p style="border-left:3px solid var(--pit);padding-left:10px">${esc(a.diagnosis)}</p>${a.driving ? `<h3>${Lg('Οδήγηση πρώτα', 'Driving first')}</h3><p>${esc(a.driving)}</p>` : ''}
     ${a.pressure && (a.pressure.front || a.pressure.rear) ? `<h3>${Lg('Πιέσεις', 'Pressures')}</h3><p class="t">${Lg('Μπρος κρύα', 'Front cold')} ${esc(a.pressure.front)} ${Lg('· Πίσω κρύα', '· Rear cold')} ${esc(a.pressure.rear)} ${Lg('· Ζεστές', '· Hot')} ${esc(a.pressure.hot)}</p><p class="muted small">${esc(a.pressure.how || '')}</p>` : ''}
     ${(a.changes || []).length ? `<h3>${Lg('Δοκίμασε με τη σειρά', 'Try in this order')}</h3><ol style="padding-left:20px;margin:0;display:grid;gap:8px">${a.changes.map(c => `<li><b>${esc(c.what)}</b><br><span class="small">${esc(c.why)}</span><br><span class="muted small">${Lg('Κόστος:', 'Cost:')} ${esc(c.cost)} · ${esc(c.test)}</span></li>`).join('')}</ol>` : ''}
-    ${a.watch ? `<h3>${Lg('Στο επόμενο session', 'Next session')}</h3><p>${esc(a.watch)}</p>` : ''}<button class="btn ghost" data-engkeep="1">${Lg('Κράτα το ως σημείωση', 'Keep it as a note')}</button></div>`;
+    ${a.watch ? `<h3>${Lg('Στο επόμενο session', 'Next session')}</h3><p>${esc(a.watch)}</p>` : ''}<button class="btn ghost" data-engkeep="1"${a.keep && a.keep.st !== 'err' ? ' disabled' : ''}>${{ busy: Lg('Αποθηκεύεται…', 'Saving…'), ok: Lg('Κρατήθηκε στις σημειώσεις', 'Kept in the notes'), err: Lg('Δεν κρατήθηκε, ξαναδοκίμασε', 'Not kept, try again') }[(a.keep || {}).st] || Lg('Κράτα το ως σημείωση', 'Keep it as a note')}</button></div>`;
 }
 function engSessions(kart) {
   return S.sessions.filter(k => k.kart === kart && k.a).slice(0, 6).map(k => ({ date: k.date, track: trackLabel(k.track), kart: KART[k.kart], cond: k.cond || '', air: k.setup && k.setup.air, best: +k.a.best.toFixed(3), avg: k.a.clean.length > 1 ? +k.a.avg.toFixed(3) : null, sd: k.a.clean.length > 2 ? +k.a.sd.toFixed(3) : null, laps: k.a.L.length, setup: k.setup ? SETUP_F.filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '', corner: k.corner || '', note: [debriefText(k.debrief) ? `debrief: ${debriefText(k.debrief)}` : '', k.note && k.note !== 'από Race Studio' ? k.note : ''].filter(Boolean).join(' · ') }));
 }
 function viewNotes(dayPreset) {
   const days = [...new Set(S.sessions.map(k => k.date))].slice(0, 30), races = S.races.map(r => r.d);
-  const opts = [...new Set([...races, ...days])].sort().reverse();
+  const opts = [...new Set([...races, ...days, dayPreset, ((T.all.note || {}).f || {}).nday].filter(Boolean))].sort().reverse();
   return `<section class="card"><h2>${Lg('Νέα σημείωση', 'New note')}</h2><p class="muted small">${Lg('Ο Στέφανος τη βλέπει στο SC, στο Karting, και την παίρνει υπόψη ο AI μηχανικός του.', 'Stefanos sees it in SC, in Karting, and his AI engineer takes it into account.')}</p>
-    <form id="note" class="card" style="padding:0;border:0;background:none">
+    <form id="note" class="card" data-k="note" style="padding:0;border:0;background:none">
       <div class="row"><label>${Lg('Τι είναι', 'What it is')}<select id="nkind">${Object.entries(KIND_S).filter(([k]) => k !== 'rating').map(([k, t]) => `<option value="${k}"${k === notePresetKind ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>${Lg('Για ποια μέρα', 'For which day')}<select id="nday"><option value="">${Lg('Γενική', 'General')}</option>${opts.map(d => `<option value="${d}"${d === dayPreset ? ' selected' : ''}>${esc(dm(d))}${races.includes(d) ? ' ' + Lg('· αγώνας', '· race') + '' : ''}</option>`).join('')}</select></label></div>
       <label>${Lg('Σημείωση', 'Note')}<textarea id="ntext" maxlength="2000" placeholder="${Lg('π.χ. V1 με IAME: πίσω πλάτος 1395, πιέσεις κρύες 0,62 μπρος / 0,60 πίσω. Στη φουρκέτα φρένο νωρίτερα, βγες με γκάζι.', 'e.g. V1 with IAME: rear width 1395, cold pressures 0.62 front / 0.60 rear. At the hairpin brake earlier, exit on the throttle.')}"></textarea></label>
-      <p id="nmsg" class="small" hidden></p>
+      <p id="nmsg" class="small" data-m="note" hidden></p>
       <button class="btn" type="submit">${Lg('Αποθήκευση', 'Save')}</button>
     </form></section>
     <section class="card"><h2>${Lg('Σημειώσεις', 'Notes')}</h2>${S.notes.map(noteHtml).join('') || '<p class="muted">' + Lg('Καμία ακόμα.', 'None yet.') + '</p>'}</section>`;
 }
 function viewChat() {
   const msgs = [].concat(S.chat.sent.map(m => ({ at: m.at, text: m.text, me: true })), S.chat.replies.map(m => ({ at: m.at, text: m.text, me: false }))).sort((a, b) => String(a.at).localeCompare(String(b.at)));
-  return `<section class="card"><div class="top"><span class="muted small">${Lg('Τι θέλεις να αλλάξει, τι χρειάζεσαι από τον Στέφανο', 'What you want changed, what you need from Stefanos')}</span><span class="row" style="flex:none;gap:8px"><button class="btn ghost" data-tab="req">${esc(RQ.tab)}</button><button class="btn ghost" data-tab="ask">${Lg('Οι ερωτήσεις', 'The questions')}</button></span></div></section><section class="card"><h2>${Lg('Chat με τον Coach του app', 'Chat with the app\'s Coach')}</h2><p class="muted small">${Lg('Γράψε προτάσεις για το karting του Στέφανου στο app: τι να δείχνει, τι να μετράει, τι να αλλάξει. Ο Coach απαντά εδώ (μέσα σε μία ώρα, 07:40–23:40) και ενημερώνει τον Στέφανο.', 'Write suggestions for Stefanos\' karting in the app: what to show, what to measure, what to change. The Coach answers here (within an hour, 07:40–23:40) and tells Stefanos.')}</p>
+  return `<section class="card"><div class="top asks"><span class="muted small">${Lg('Τι θέλεις να αλλάξει, τι χρειάζεσαι από τον Στέφανο', 'What you want changed, what you need from Stefanos')}</span><div class="hd-acts"><button class="btn ghost" data-tab="req">${esc(RQ.tab)}</button><button class="btn ghost" data-tab="ask">${Lg('Οι ερωτήσεις', 'The questions')}</button></div></div></section><section class="card"><h2>${Lg('Chat με τον Coach του app', 'Chat with the app\'s Coach')}</h2><p class="muted small">${Lg('Γράψε προτάσεις για το karting του Στέφανου στο app: τι να δείχνει, τι να μετράει, τι να αλλάξει. Ο Coach απαντά εδώ (μέσα σε μία ώρα, 07:40–23:40) και ενημερώνει τον Στέφανο.', 'Write suggestions for Stefanos\' karting in the app: what to show, what to measure, what to change. The Coach answers here (within an hour, 07:40–23:40) and tells Stefanos.')}</p>
     <div class="msgs" id="msgs">${msgs.map(m => `<div class="msg ${m.me ? 'me' : 'coach'}">${esc(m.text)}<small>${m.me ? Lg('Εσύ', 'You') : 'Coach'} · ${esc(hm(m.at))}</small></div>`).join('') || '<p class="muted">' + Lg('Κανένα μήνυμα ακόμα.', 'No message yet.') + '</p>'}</div>
-    <form id="chat" class="card" style="padding:0;border:0;background:none">
+    <form id="chat" class="card" data-k="chat" style="padding:0;border:0;background:none">
       <label class="sr">${Lg('Μήνυμα', 'Message')}<textarea id="ctext" maxlength="2000" placeholder="${Lg('π.χ. Θέλω να βλέπω τους τομείς κάθε γύρου στη V1.', 'e.g. I want to see each lap\'s sectors at V1.')}"></textarea></label>
-      <p id="cmsg" class="small" hidden></p>
+      <p id="cmsg" class="small" data-m="chat" hidden></p>
       <button class="btn" type="submit">${Lg('Αποστολή', 'Send')}</button>
     </form></section>`;
 }
@@ -1205,7 +1473,7 @@ const RQ = EN ? {
 const PN = EN ? {
   open: 'Note on a lap or a corner', openLap: 'Note on a lap', lap: 'Lap', corner: 'Corner', none: '—', text: 'The note', ph: 'e.g. Brake 5 m later here', save: 'Keep the note',
   need: 'Pick a lap or a corner and write the note.', needLap: 'Pick a lap and write the note.', ok: 'Kept. Stefanos sees it on that lap / corner in his telemetry.', failed: 'Not kept. Check the connection and try again.',
-  noCorners: 'This session has no corners yet: Stefanos marks them in SC on the computer.', mine: 'Notes on this session', cs: 'C',
+  noCorners: 'This session has no corners yet: Stefanos marks them in SC on the computer.', mine: 'Notes on this session', cs: 'T',
   noLay: 'Corners can\'t be picked on this page yet: pick the lap and write the corner in the note.',
 } : {
   open: 'Σημείωση σε γύρο ή στροφή', openLap: 'Σημείωση σε γύρο', lap: 'Γύρος', corner: 'Στροφή', none: '—', text: 'Η σημείωση', ph: 'π.χ. Φρένο 5 m πιο μετά εδώ', save: 'Κράτα τη σημείωση',
@@ -1229,28 +1497,26 @@ function pinBlock(k) {
   const a = k.a, cs = cornersOf(k), mine = pinsOf(k), id = esc(k._id);
   if (!a && !cs.length) return '';
   const lay = !!S.layOK;   // no klayouts for the coach (today's policy): lap pins only, and it says so
-  return `${mine.length ? `<div class="pins"><span class="small muted">${esc(PN.mine)}</span>${mine.map(noteHtml).join('')}</div>` : ''}<details class="pinf"><summary>${esc(lay ? PN.open : PN.openLap)}</summary>
-    <form class="pinform" data-sid="${id}"><div class="row">
+  return `${mine.length ? `<div class="pins"><span class="small muted">${esc(PN.mine)}</span>${mine.map(noteHtml).join('')}</div>` : ''}<details class="pinf" data-d="p:${id}"><summary>${esc(lay ? PN.open : PN.openLap)}</summary>
+    <form class="pinform" data-sid="${id}" data-k="pin:${id}"><div class="row">
       <label>${esc(PN.lap)}<select name="lap"><option value="">${PN.none}</option>${a ? a.L.map((x, i) => `<option value="${i + 1}">${i + 1}: ${lapFmt(x)}</option>`).join('') : ''}</select></label>
       ${lay ? `<label>${esc(PN.corner)}<select name="corner"><option value="">${PN.none}</option>${cs.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select></label>` : ''}</div>
       ${!lay ? `<p class="small muted pin-nolay">${esc(PN.noLay)}</p>` : cs.length ? '' : `<p class="small muted">${esc(PN.noCorners)}</p>`}
       <label>${esc(PN.text)}<textarea name="text" rows="2" maxlength="1000" placeholder="${esc(PN.ph)}"></textarea></label>
-      <button class="btn ghost" type="submit">${esc(PN.save)}</button><span class="small pin-msg"></span></form></details>`;
+      <button class="btn ghost" type="submit">${esc(PN.save)}</button><span class="small pin-msg" data-m="pin:${id}"></span></form></details>`;
 }
-/** «Κράτα τη σημείωση»: a new coach/n-<id> (merge write of a new doc, as every note) */
+/** «Κράτα τη σημείωση»: a new coach/n-<id>, as every note */
 async function pinSave(f) {
-  const id = f.dataset.sid, k = S.sessions.find(x => x._id === id), msg = f.querySelector('.pin-msg');
-  const say = (cls, txt) => { if (msg) { msg.className = `small pin-msg ${cls}`; msg.textContent = ` ${txt}`; } };
-  if (!k) return;
-  const cf = f.querySelector('[name="corner"]'), li = parseInt(f.querySelector('[name="lap"]').value, 10), cid = cf ? cf.value : '', text = f.querySelector('[name="text"]').value.trim().slice(0, 1000);
-  const lapT = k.a && li >= 1 && li <= k.a.L.length ? k.a.L[li - 1] : null, c = cid ? cornersOf(k).find(x => x.id === cid) : null;
-  if (!text || (lapT === null && !c)) { say('err', cf ? PN.need : PN.needLap); return; }
-  const note = { at: nowIso(), by: 'dimos', kind: 'tech', d: k.date || null, text, sid: id };
-  if (lapT !== null) { note.lapT = lapT; note.lap = li; }
-  if (c) { note.corner = c.id; note.cname = c.cname; note.lk = k.fx.lk; }
-  const nid = `n-${Date.now().toString(36)}`, btn = f.querySelector('button'); btn.disabled = true;
-  try { await saveCoachDoc(nid, note); S.notes.unshift(Object.assign({ _id: nid }, note)); render(); const open = document.querySelector(`.pinform[data-sid="${CSS.escape(id)}"]`); if (open) { const d = open.closest('details.sess'); if (d) d.open = true; const m2 = open.querySelector('.pin-msg'); if (m2) { m2.className = 'small pin-msg ok'; m2.textContent = ` ${PN.ok}`; } } }
-  catch (err) { btn.disabled = false; say('err', PN.failed); }
+  keep(f);
+  const id = f.dataset.sid, key = f.dataset.k, k = S.sessions.find(x => x._id === id), v = valOf(f); if (!k) return;
+  const li = parseInt(v.lap, 10), text = v.text.slice(0, 1000), lapT = k.a && li >= 1 && li <= k.a.L.length ? k.a.L[li - 1] : null, c = v.corner ? cornersOf(k).find(x => x.id === v.corner) : null;
+  if (!text || (lapT === null && !c)) { say(key, 'err', 'corner' in v ? PN.need : PN.needLap); return; }
+  await saving(key, { ok: PN.ok, err: PN.failed }, async () => {
+    const o = once(key), note = { at: o.at, by: 'dimos', kind: 'tech', d: k.date || null, text, sid: id };
+    if (lapT !== null) { note.lapT = lapT; note.lap = li; }
+    if (c) { note.corner = c.id; note.cname = c.cname; note.lk = k.fx.lk; }
+    await noteSave(o.id, note);
+  });
 }
 const reqKey = () => `scc-req-${(Auth.s && Auth.s.email) || ''}`;   // his draft on this device, per account
 function reqDraft() { if (!S.req) S.req = Object.assign({ what: '', why: '', where: 'tele', where_text: '', urgency: 'week' }, LS.get(reqKey(), null) || {}); return S.req; }
@@ -1289,7 +1555,7 @@ function viewReq() {
       <div class="row"><label>${esc(RQ.where)}<select name="where">${REQ_WHERE.map(k => opt(k, RQ.whereL[k])).join('')}</select></label>
         <label>${esc(RQ.whereText)}<input name="where_text" maxlength="${REQ_LIM.where_text}" placeholder="${esc(RQ.whereTextPh)}" value="${esc(d.where_text)}"></label></div>
       <fieldset class="iq"><legend>${esc(RQ.urgency)}</legend><div class="chips">${REQ_URG.map(k => `<button type="button" class="chip" data-rqurg="${k}" aria-pressed="${d.urgency === k}">${esc(RQ.urgL[k])}</button>`).join('')}</div></fieldset>
-      <p id="rqmsg" class="small" hidden></p>
+      <p id="rqmsg" class="small" data-m="req" hidden></p>
       <button class="btn" type="submit">${esc(RQ.send)}</button>
     </form></section>
     <section class="card" id="req-list"><h2>${esc(RQ.mine)}</h2>${L.length ? `<div class="rq-list">${L.map(item).join('')}</div>` : `<p class="muted">${esc(RQ.none)}</p>`}</section>`;
@@ -1367,7 +1633,7 @@ function viewAsk() {
   return `<section class="card" id="intro-form-card"><h2>${Lg('Οι ερωτήσεις σου', 'Your questions')}</h2><p class="muted small">${Lg('Για να γίνει το πρόγραμμα όπως το θέλεις για να προπονείς τον Στέφανο. Ό,τι γράψεις το κάνει αυτόματα ο Coach του app και σου απαντά εδώ και στο Chat. Απάντησε όσα θέλεις.', 'So the app works the way you want for coaching Stefanos. What you write, the app\'s Coach does automatically and answers here and in the Chat. Answer as many as you like.')}</p>
     <form id="intro" class="card" style="padding:0;border:0;background:none">
     ${INTRO.map((q, i) => `<fieldset class="iq" data-q="${q.id}"><legend>${i + 1}. ${esc(q.q)}${q.sub ? `<small>${esc(q.sub)}</small>` : ''}</legend>${q.kind === 'list' ? introAsked(q.id) : ''}${field(q)}</fieldset>`).join('')}
-    <p id="imsg" class="small" hidden></p>
+    <p id="imsg" class="small" data-m="intro" hidden></p>
     <div class="row"><button class="btn" type="submit">${Lg('Αποστολή', 'Send')}</button>${sent.length ? '<button class="btn ghost" type="button" id="intro-cancel">' + Lg('Άκυρο', 'Cancel') + '</button>' : '<button class="btn ghost" type="button" data-tab="days">' + Lg('Αργότερα', 'Later') + '</button>'}</div></form></section>`;
 }
 function introRead() {
@@ -1378,23 +1644,10 @@ function introRead() {
   Object.entries(lists).forEach(([k, a]) => { d[k] = a.map(x => x || ''); });
   LS.set(introKey(), d);
 }
-/** read-modify-write of coach/survey-dimos: the server's copy now, changed by fn, written back whole (earlier entries stay) */
-// Writes run one after another (the guide mark and the answers): each reads the server's copy only once the one before
-// it is written, so neither can write an older copy over the other. surveyGen counts them for load() below.
-let surveyQ = Promise.resolve(), surveyGen = 0;
-function surveyWrite(fn) {
-  const run = surveyQ.then(async () => {
-    surveyGen++;
-    const cur = await api('/rest/v1/docs?select=data&collection=eq.coach&id=eq.survey-dimos');
-    const data = Object.assign({ sent: [] }, (cur[0] || {}).data || {});
-    data.sent = Array.isArray(data.sent) ? data.sent : [];
-    fn(data);
-    await saveCoachDoc('survey-dimos', data);
-    surveyGen++; S.survey = data;
-    return data;
-  });
-  surveyQ = run.catch(() => {});
-  return run;
+/** coach/survey-dimos (his answers, his requests, the guide's mark), changed by fn on the server's copy: a merge as every save, so of two
+    sent at once (his phone and his computer, the guide's mark and the answers) both stay */
+async function surveyWrite(fn) {
+  S.survey = await mergeDoc('coach', 'survey-dimos', d => { d.sent = Array.isArray(d.sent) ? d.sent : []; fn(d); return d; }, true);
 }
 
 /* ---------- «Οδηγός»: the first time he opens the page signed in, short steps over the real page (a hole round the part
@@ -1407,7 +1660,7 @@ const GUIDE = [
   { tab: 'days', el: '#note-new', t: Lg('Οι σημειώσεις σου', 'Your notes'), p: Lg('Με «+ Σημείωση» (ή κάτω από κάθε μέρα) γράφεις setup, πιέσεις, τεχνική ή σχόλιο, για μία μέρα ή γενικά. Ο Στέφανος τις βλέπει στο SC, στο Karting, και τις διαβάζει ο AI μηχανικός του.', 'With "+ Note" (or under each day) you write setup, pressures, technique or a comment, for one day or in general. Stefanos sees them in SC, in Karting, and his AI engineer reads them.') },
   { tab: 'days', el: '#wcard', opt: true, t: Lg('Το βάρος του', 'His weight'), p: Lg('Τα κιλά του από τα ζυγίσματά του (μόνο τα κιλά), ενημερώνονται μόνα τους. Με το βάρος κάθε καρτ βγαίνει το μολύβι για τον αγώνα. Τα βάρη των καρτ τα γράφεις εδώ.', 'His kilos from his weigh-ins (only the kilos), updated by themselves. With each kart\'s weight comes the ballast for the race. You write the kart weights here.') },
   { tab: 'days', el: '#races-card', opt: true, t: Lg('Οι αγώνες', 'The races'), p: Lg('Οι επόμενοι αγώνες από το πλάνο του, με τους χρόνους του σε εκείνη τη διάταξη και έναν στόχο για τον καλύτερο γύρο.', 'The next races from his plan, with his times on that layout and a target for the best lap.') },
-  { tab: 'days', el: '#app > .tele-btn', t: Lg('Τηλεμετρία', 'Telemetry'), p: Lg('Τα sessions που πέρασε ο υπολογιστής από το MyChron έχουν τηλεμετρία, σε δική της σελίδα: εδώ για όλα, ή «Τηλεμετρία του session» μέσα σε κάθε session. Αναφορά (καλύτερος και ιδανικός γύρος, τελική, στροφές κινητήρα (RPM), νερό, «Το ένα πράγμα»: η στροφή της πίστας όπου χάνει τα περισσότερα), γραφήματα με δείκτη που κινεί την τελεία στον χάρτη (σύρε το δάχτυλο, ή πέρασε το ποντίκι από πάνω), σύγκριση γύρων, Sectors και «Πού χάνεις». Μόνο διαβάζεται. Άνοιξέ τη μετά τον οδηγό.', 'The sessions the computer read from the MyChron have telemetry, on a page of its own: here for all of them, or "Session telemetry" inside each session. Report (best and ideal lap, top speed, engine revs (RPM), water, "The one thing": the corner of the track where he loses most), plots with a cursor that moves the dot on the map (drag a finger, or move the mouse over it), lap comparison, Sectors and "Where you lose time". Read only. Open it after the guide.') },
+  { tab: 'days', el: '#app > .tele-btn', t: Lg('Τηλεμετρία', 'Telemetry'), p: Lg('Όλα τα sessions, σε δική τους σελίδα. Όσα έχει ανεβάσει ο υπολογιστής του Στέφανου έχουν τηλεμετρία, τα υπόλοιπα τους χρόνους κάθε γύρου. Μέσα σε κάθε session, ένα κουμπί το ανοίγει εκεί. Η τηλεμετρία έχει αναφορά (καλύτερος και ιδανικός γύρος, τελική, στροφές κινητήρα (RPM), νερό, «Το ένα πράγμα»: η στροφή της πίστας όπου χάνει τα περισσότερα), γραφήματα με δείκτη που κινεί την τελεία στον χάρτη (σύρε το δάχτυλο, ή πέρασε το ποντίκι από πάνω), σύγκριση γύρων, Sectors και «Πού χάνεις». Μόνο διαβάζεται. Άνοιξέ τη μετά τον οδηγό.', 'Every session, on a page of its own. Those Stefanos\' computer has put up have telemetry, the rest their lap times. A button inside each session opens it there. The telemetry has a report (best and ideal lap, top speed, engine revs (RPM), water, "The one thing": the corner of the track where he loses most), plots with a cursor that moves the dot on the map (drag a finger, or move the mouse over it), lap comparison, Sectors and "Where you lose time". Read only. Open it after the guide.') },
   { tab: 'analysis', el: '#tabs [data-tab="analysis"]', t: Lg('Ανάλυση', 'Analysis'), p: Lg('Ρεκόρ ανά διάταξη και καρτ, η πρόοδος σε κάθε πίστα, ποιο setup δούλεψε με ποιον καιρό, και η στροφή που δουλεύει.', 'Records by layout and kart, the progress at each track, which setup worked in which weather, and the corner he is working on.') },
   { tab: 'tech', el: '#tabs [data-tab="tech"]', t: Lg('Τεχνική', 'Technique'), p: Lg('Οι κάρτες τεχνικής που έχει ο Στέφανος στο app. Για σχόλιο σε κάποια, γράψε σημείωση «Τεχνική».', 'The technique cards Stefanos has in the app. To comment on one, write a "Technique" note.') },
   { tab: 'eng', el: '#tabs [data-tab="eng"]', t: Lg('Μηχανικός', 'Engineer'), p: Lg('Ο ίδιος AI μηχανικός με του Στέφανου: πες του τι κάνει το καρτ ή τις ζεστές πιέσεις και σου προτείνει αλλαγές με τη σειρά. «Κράτα το» το κάνει σημείωσή σου.', 'The same AI engineer as Stefanos\': tell it what the kart does or the hot pressures and it suggests changes in order. "Keep it" makes it a note of yours.') },
@@ -1451,10 +1704,10 @@ function guidePlace() {
 }
 /** a session the guide opened for its step goes back to closed */
 function guideFold() { const G = S.guide; if (G && G.opened) { G.opened.open = false; G.opened = null; } }
+function guideHide() { guideFold(); S.guide = null; const box = document.getElementById('gd'); box.hidden = true; box.innerHTML = ''; }
 async function guideEnd(how) {
-  guideFold();
   const steps = S.guide ? guideSteps().length : 0, back = S.guide && S.guide.back;
-  S.guide = null; const box = document.getElementById('gd'); box.hidden = true; box.innerHTML = '';
+  guideHide();
   const first = !guideSeen(), mark = { at: nowIso(), how, steps };
   LS.set(guideKey(), mark);
   S.tab = first && !introSent().length ? 'ask' : back || 'days'; LS.set('scc-tab', S.tab);
@@ -1475,11 +1728,20 @@ function guideCheck() {
   else if (local && !remote) guideSync(local);
   else if (!local && !remote) guideOpen();
 }
+const engKey = () => `scc-eng-${(Auth.s && Auth.s.email) || ''}`;   // his question on this device until it is answered, per account
+const ENG_F = [['kart', 'e-kart'], ['track', 'e-track'], ['air', 'e-air'], ['tt', 'e-tt'], ['grip', 'e-grip'], ['tyres', 'e-tyres'], ['where', 'e-where'], ['hot', 'e-hot'], ['text', 'e-text']];
 function engRead() {
-  const E = S.eng, v = id => { const el = document.getElementById(id); return el ? el.value.trim() : undefined; };
-  if (!E || !document.getElementById('eng')) return;
-  E.kart = v('e-kart') || E.kart; E.track = v('e-track') ?? E.track; E.air = v('e-air') ?? E.air; E.tt = v('e-tt') ?? E.tt; E.grip = v('e-grip') ?? E.grip; E.tyres = v('e-tyres') ?? E.tyres; E.text = v('e-text') ?? E.text;
-  if (document.getElementById('e-where')) E.where = v('e-where'); if (document.getElementById('e-hot')) E.hot = v('e-hot');
+  const E = S.eng; if (!E || !document.getElementById('eng')) return;
+  ENG_F.forEach(([k, id]) => { const el = document.getElementById(id); if (el) E[k] = el.value; });
+}
+function engHold() { const E = S.eng; LS.set(engKey(), Object.assign({ mode: E.mode, sym: E.sym }, Object.fromEntries(ENG_F.map(([k]) => [k, E[k]])))); }
+/** «Κράτα το ως σημείωση»: one note per answer (a second tap, or a try after an answer that was lost, is the same note) */
+async function engKeep(E, a) {
+  if (!a || (a.keep && a.keep.st !== 'err')) return;
+  const K = a.keep = Object.assign(a.keep || { id: noteId(), at: nowIso() }, { st: 'busy' }); render();
+  const text = [a.diagnosis, a.driving, ...(a.changes || []).map(c => `${c.what}: ${c.why}`), a.pressure && a.pressure.front ? `Πιέσεις κρύες μπρος ${a.pressure.front}, πίσω ${a.pressure.rear}, ζεστές ${a.pressure.hot}` : '', a.watch].filter(Boolean).join('\n');
+  try { await noteSave(K.id, { at: K.at, by: 'dimos', kind: E.mode === 'pressure' ? 'pressure' : 'setup', d: null, text: `AI μηχανικός: ${text}`.slice(0, 2000) }); K.st = 'ok'; } catch (e) { K.st = 'err'; }
+  render();
 }
 
 /* ---------- Δεδομένα: a session's samples (public.kart_traces), the same screens as SC's Karting → Δεδομένα ---------- */
@@ -1526,7 +1788,7 @@ function viewData() {
       <div class="tr-mini">${TR.mapSvg(ref, null, sp.pts, { big: true })}</div></section>`;
   } else if (tab === 'corners') {
     const C = sp && TR.corners(sp);
-    const tbl = (key, title) => `<h3>${title}</h3><div class="tr-tblw"><table class="tr-tbl"><tr><th>${Lg('Γύρος', 'Lap')}</th>${C.ap.map(j => `<th>${Lg('Σ', 'C')}${j + 1}</th>`).join('')}</tr>${C.rows.map(r => `<tr class="${r.lap === ref ? 'tr-rref' : r.lap === cmp ? 'tr-rcmp' : ''}"><th>${TR.lapT(r.lap.time)} <small>${Lg('Γ', 'L')}${r.lap.n}</small></th>${r[key].map((v, c) => `<td class="${Math.abs(v - C.best[key][c]) < 0.05 ? 'tr-b' : ''}">${TR.fx(v, 0)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    const tbl = (key, title) => `<h3>${title}</h3><div class="tr-tblw"><table class="tr-tbl"><tr><th>${Lg('Γύρος', 'Lap')}</th>${C.ap.map(j => `<th>${Lg('Σ', 'T')}${j + 1}</th>`).join('')}</tr>${C.rows.map(r => `<tr class="${r.lap === ref ? 'tr-rref' : r.lap === cmp ? 'tr-rcmp' : ''}"><th>${TR.lapT(r.lap.time)} <small>${Lg('Γ', 'L')}${r.lap.n}</small></th>${r[key].map((v, c) => `<td class="${Math.abs(v - C.best[key][c]) < 0.05 ? 'tr-b' : ''}">${TR.fx(v, 0)}</td>`).join('')}</tr>`).join('')}</table></div>`;
     h += C ? `<section class="card">${tbl('min', Lg('Ελάχιστη ταχύτητα (km/h)', 'Minimum speed (km/h)'))}${tbl('exit', Lg('Ταχύτητα εξόδου (km/h)', 'Exit speed (km/h)'))}${tbl('entry', Lg('Ταχύτητα εισόδου (km/h)', 'Entry speed (km/h)'))}<div class="tr-mini">${TR.mapSvg(ref, null, sp.pts, { big: true })}</div></section>` : '<section class="card"><p class="muted">' + Lg('Χωρίς ταχύτητα GPS.', 'No GPS speed.') + '</p></section>';
   } else if (tab === 'channels') {
     const rep = TR.report(laps), has = c => rep.some(x => x[c] !== null && x[c] !== undefined);
@@ -1556,33 +1818,53 @@ function trBind() {
 }
 
 /** «Κράτα τον βαθμό»: one rating per session (coach/n-rate-<kart doc id>, a new one replaces it); said in place, the session stays open */
-async function rateSave(t) {
-  const id = t.dataset.rateSave, k = S.sessions.find(x => x._id === id), msg = document.getElementById(`rm-${id}`), inp = document.getElementById(`rt-${id}`);
-  const rate = (S.rate && S.rate[id]) || (rateOf(id) || {}).rate;
-  const say = (cls, txt) => { if (msg) { msg.className = `small rate-msg ${cls}`; msg.textContent = txt; } };
-  if (!k) return;
-  if (!(rate >= 1 && rate <= 5)) { say('err', Lg('Διάλεξε πρώτα έναν βαθμό από 1 έως 5.', 'Pick a rating from 1 to 5 first.')); return; }
-  const note = { at: nowIso(), by: 'dimos', kind: 'rating', d: k.date, sid: id, time: k.time || '', rate, text: String(inp ? inp.value : '').trim().slice(0, 200) };
-  t.disabled = true;
-  try {
-    await saveCoachDoc(`n-rate-${id}`, note);
-    S.notes = [Object.assign({ _id: `n-rate-${id}` }, note)].concat(S.notes.filter(n => n._id !== `n-rate-${id}`));
-    say('ok', `${Lg('Κρατήθηκε:', 'Kept:')} ${rate}${Lg('/5. Ο Στέφανος το βλέπει στο Karting.', '/5. Stefanos sees it in Karting.')}`);
-  } catch (err) { say('err', Lg('Δεν κρατήθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε.', 'Not kept. Check the connection and try again.')); }
-  t.disabled = false;
+async function rateSave(box) {
+  if (busyOn(box.dataset.k)) return; keep(box);
+  const key = box.dataset.k, id = sidOf(key), k = S.sessions.find(x => x._id === id), rate = +valOf(box).rate; if (!k) return;
+  if (!(rate >= 1 && rate <= 5)) { say(key, 'err', Lg('Διάλεξε πρώτα έναν βαθμό από 1 έως 5.', 'Pick a rating from 1 to 5 first.')); return; }
+  if (!T.all[key]) { say(key, '', Lg('Δεν άλλαξες κάτι.', 'Nothing changed.')); return; }
+  const f = T.all[key].f, at = nowIso(), n = `rt-${id}`;   // of the number and the phrase only what he changed; the other as the server has it (his computer may have kept a newer one)
+  await saving(key, { ok: () => `${Lg('Κρατήθηκε:', 'Kept:')} ${rateOf(id).rate}${Lg('/5. Ο Στέφανος το βλέπει στο Karting.', '/5. Stefanos sees it in Karting.')}`, err: Lg('Δεν κρατήθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε.', 'Not kept. Check the connection and try again.') },
+    () => noteSave(`n-rate-${id}`, d => ({ at, by: 'dimos', kind: 'rating', d: k.date, sid: id, time: k.time || '', rate: 'rate' in f || !d.rate ? rate : d.rate, text: n in f ? f[n].trim().slice(0, 200) : d.text || '' })));
 }
 let notePreset = '', notePresetKind = '';
+/** the sessions he has open, the field he is in and its caret: a redraw of the same screen puts them back */
+function hold(app) {
+  const open = new Map([...app.querySelectorAll('details[data-d]')].map(d => [d.dataset.d, d.open])), a = document.activeElement, CT = 'input, select, textarea';
+  const box = a && app.contains(a) && a.matches(CT) ? a.closest('[data-k], form') : null, nth = box ? [...box.querySelectorAll(CT)].indexOf(a) : -1;
+  let at = null; try { at = box && a.selectionStart !== null ? [a.selectionStart, a.selectionEnd] : null; } catch (e) { /* not a text field */ }
+  return {
+    open() { app.querySelectorAll('details[data-d]').forEach(d => { if (open.has(d.dataset.d)) d.open = open.get(d.dataset.d); }); },
+    focus() {
+      const to = box && (box.dataset.k ? formOf(box.dataset.k) : box.id && document.getElementById(box.id)), el = to && to.querySelectorAll(CT)[nth]; if (!el) return;
+      el.focus({ preventScroll: true }); if (at) try { el.setSelectionRange(at[0], at[1]); } catch (e) { /* not a text field */ }
+    },
+  };
+}
+/** Draws the page from S. What would look the same is left alone; else what he typed, the open sessions, his caret and the lines of the
+    saves come back after it (sync, hold, lay). */
 function render() {
   const app = document.getElementById('app'), tabs = document.getElementById('tabs');
-  if (!Auth.s) { tabs.hidden = true; app.innerHTML = viewLogin(render.msg || ''); return; }
+  if (!Auth.s) { tabs.hidden = true; if (!document.getElementById('login')) { app.innerHTML = viewLogin(render.msg || ''); render.html = ''; } return; }
   tabs.hidden = false;
   if (EN) { const TN = { days: 'Days', analysis: 'Analysis', tech: 'Technique', eng: 'Engineer', chat: 'Chat' }; tabs.querySelectorAll('button').forEach(b => { if (TN[b.dataset.tab] && b.textContent !== TN[b.dataset.tab]) b.textContent = TN[b.dataset.tab]; }); }
   const navTab = { notes: 'days', ask: 'chat', req: 'chat', records: 'analysis', data: 'days' }[S.tab] || S.tab;
   tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === navTab ? 'page' : 'false'));
+  sync();
   const body = { days: viewDays, analysis: viewAnalysis, records: viewAnalysis, tech: viewTech, eng: viewEng, data: viewData, notes: () => viewNotes(notePreset), chat: viewChat, ask: viewAsk, req: viewReq }[S.tab] || viewDays;
-  app.innerHTML = head() + body() + `<p class="muted small" style="text-align:center"><button class="link" id="logout">${Lg('Αποσύνδεση', 'Sign out')}</button></p>`;
-  const m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight;
-  if (S.tab === 'data') trBind();
+  const html = head() + body() + `<p class="muted small" style="text-align:center"><button class="link" id="logout">${Lg('Αποσύνδεση', 'Sign out')}</button></p>`, same = render.tab === S.tab;
+  if (html !== render.html) {
+    guideFold();
+    if (!same) Object.keys(SAID).forEach(k => { if (SAID[k].cls === 'ok' && SAID[k].seen) delete SAID[k]; });   // said and seen: not again when he comes back
+    const was = same ? hold(app) : null;
+    app.innerHTML = html; render.html = html; render.tab = S.tab;
+    if (was) was.open();
+    lay();
+    if (was) was.focus();
+    const m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight;
+    if (S.tab === 'data') trBind();
+  } else lay();
+  const rb = document.getElementById('refresh'); if (rb) rb.textContent = S.busy ? Lg('Φορτώνει…', 'Loading…') : Lg('Ανανέωση', 'Refresh');
   if (S.guide) requestAnimationFrame(guideShow);
 }
 
@@ -1593,18 +1875,21 @@ document.addEventListener('click', e => {
   if (t.dataset.gd) { const G = S.guide; if (!G) return; const n = guideSteps().length; if (t.dataset.gd === 'skip') guideEnd('skip'); else if (t.dataset.gd === 'back') { G.i = Math.max(0, G.i - 1); guideShow(); } else if (G.i >= n - 1) guideEnd('done'); else { G.i++; guideShow(); } return; }
   if (t.dataset.tab) { if (S.tab === 'ask') introRead(); S.introAgain = false; S.tab = t.dataset.tab; LS.set('scc-tab', S.tab); notePreset = ''; notePresetKind = ''; render(); window.scrollTo(0, 0); }
   else if (t.dataset.kart) { S.kart = t.dataset.kart; render(); }
-  else if (t.dataset.noteDay) { notePreset = t.dataset.noteDay; notePresetKind = t.dataset.noteKind || ''; S.tab = 'notes'; render(); window.scrollTo(0, 0); }
-  else if (t.dataset.rate) { const id = t.dataset.rate; S.rate = S.rate || {}; S.rate[id] = +t.dataset.v; t.parentElement.querySelectorAll('[data-rate]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); }
-  else if (t.dataset.rateSave) rateSave(t);
-  else if (t.dataset.rqurg) { reqRead(); reqDraft().urgency = t.dataset.rqurg; LS.set(reqKey(), S.req); t.parentElement.querySelectorAll('[data-rqurg]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); }
-  else if (t.dataset.engmode) { engRead(); S.eng.mode = t.dataset.engmode; S.eng.ans = null; S.eng.err = ''; render(); }
-  else if (t.dataset.engsym) { engRead(); const i = +t.dataset.engsym; S.eng.sym[i] = !S.eng.sym[i]; t.setAttribute('aria-pressed', String(!!S.eng.sym[i])); }
-  else if (t.dataset.engkeep) { const a = S.eng && S.eng.ans; if (a) { const text = [a.diagnosis, a.driving, ...(a.changes || []).map(c => `${c.what}: ${c.why}`), a.pressure && a.pressure.front ? `Πιέσεις κρύες μπρος ${a.pressure.front}, πίσω ${a.pressure.rear}, ζεστές ${a.pressure.hot}` : '', a.watch].filter(Boolean).join('\n'); const note = { at: nowIso(), by: 'dimos', kind: S.eng.mode === 'pressure' ? 'pressure' : 'setup', d: null, text: `AI μηχανικός: ${text}`.slice(0, 2000) }; saveCoachDoc(`n-${Date.now().toString(36)}`, note).then(() => { S.notes.unshift(note); t.textContent = Lg('Κρατήθηκε στις σημειώσεις', 'Kept in the notes'); t.disabled = true; }).catch(() => { t.textContent = Lg('Δεν κρατήθηκε, ξαναδοκίμασε', 'Not kept, try again'); }); } }
+  else if (t.dataset.go) goTo(t.dataset.go);
+  else if (t.dataset.drop) { T.put(t.dataset.drop, null); leftLine(); }
+  else if (t.dataset.noteDay) { if (T.all.note) { const f = Object.assign({}, T.all.note.f); delete f.nday; delete f.nkind; T.put('note', Object.assign({}, T.all.note, { f })); }   // his text stays, the day is the one he tapped
+    notePreset = t.dataset.noteDay; notePresetKind = t.dataset.noteKind || ''; S.tab = 'notes'; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.rate) { t.parentElement.querySelectorAll('[data-rate]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); typed(t); }
+  else if (t.dataset.rateSave) rateSave(t.closest('[data-k]'));
+  else if (t.dataset.rqurg) { reqDraft().urgency = t.dataset.rqurg; t.parentElement.querySelectorAll('[data-rqurg]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); typed(t); }
+  else if (t.dataset.engmode) { engRead(); S.eng.mode = t.dataset.engmode; S.eng.ans = null; S.eng.err = ''; engHold(); render(); }
+  else if (t.dataset.engsym) { engRead(); const i = +t.dataset.engsym; S.eng.sym[i] = !S.eng.sym[i]; t.setAttribute('aria-pressed', String(!!S.eng.sym[i])); engHold(); }
+  else if (t.dataset.engkeep) engKeep(S.eng, S.eng && S.eng.ans);
   else if (t.dataset.iq) {
     introRead(); const d = introDraft(), id = t.dataset.iq, v = t.dataset.v;
     if (t.dataset.kind === 'many') { const a = d[id] = Array.isArray(d[id]) ? d[id] : []; const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); t.setAttribute('aria-pressed', String(i < 0)); }
     else { d[id] = d[id] === v ? '' : v; document.querySelectorAll(`[data-iq="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === d[id]))); }
-    LS.set(introKey(), d);
+    typed(t);
   }
   else if (t.dataset.trace) { S.dataId = t.dataset.trace; S.dataTab = 'td'; S.tab = 'data'; trLoad(S.dataId); render(); window.scrollTo(0, 0); }
   else if (t.dataset.trtab) { S.dataTab = t.dataset.trtab; render(); }
@@ -1617,52 +1902,68 @@ document.addEventListener('click', e => {
   else if (t.id === 'intro-cancel') { introRead(); S.introAgain = false; render(); window.scrollTo(0, 0); }
   else if (t.id === 'intro-more') { introRead(); S.introMore = (S.introMore || 0) + 1; render(); const xs = document.querySelectorAll('[data-iqlist]'); if (xs.length) xs[xs.length - 1].focus(); }
   else if (t.id === 'refresh') load();
-  else if (t.id === 'logout') { if (S.guide) { S.guide = null; const g = document.getElementById('gd'); g.hidden = true; g.innerHTML = ''; } S.intro = null; S.survey = null; S.req = null; Auth.out(); render(); }
+  else if (t.id === 'logout') { sync(); guideHide(); wipe(); Auth.out(); render(); }   // what he typed stays on this device for him (T.load)
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();
-  const f = e.target;
+  const f = e.target; if (busyOn(f.dataset.k || f.id)) return;
   if (f.id === 'login') {
-    const email = f.querySelector('#email').value.trim().toLowerCase(), code = f.querySelector('#code').value.trim();
-    const btn = f.querySelector('button'); btn.disabled = true;
-    try { await Auth.token('password', { email, password: code }); LS.set('scc-email', email); render.msg = ''; render(); load(); }
-    catch (err) { render.email = email; render.msg = Lg('Λάθος email ή κωδικός. Δοκίμασε ξανά.', 'Wrong email or code. Try again.'); render(); }
+    const email = f.querySelector('#email').value.trim().toLowerCase(), code = f.querySelector('#code'), btn = f.querySelector('button'), msg = f.querySelector('#lmsg');
+    btn.disabled = true; msg.hidden = true;
+    try { await Auth.token('password', { email, password: code.value.trim() }); LS.set('scc-email', email); if (T.who && T.who !== Auth.s.email) wipe(); render.msg = ''; T.load(); render(); load(); }
+    catch (err) {
+      if (refused(err)) code.value = '';
+      msg.textContent = refused(err) ? Lg('Λάθος email ή κωδικός. Δοκίμασε ξανά.', 'Wrong email or code. Try again.') : err.status ? Lg('Δεν γίνεται σύνδεση αυτή τη στιγμή. Ξαναδοκίμασε σε ένα λεπτό.', 'Cannot sign in right now. Try again in a minute.') : Lg('Δεν υπάρχει σύνδεση στο ίντερνετ. Έλεγξε το σήμα και ξαναδοκίμασε.', 'No internet connection. Check the signal and try again.');
+      msg.hidden = false; btn.disabled = false;
+    }
     return;
   }
   if (f.id === 'note') {
-    const text = f.querySelector('#ntext').value.trim(), msg = f.querySelector('#nmsg');
-    if (!text) { msg.hidden = false; msg.className = 'err small'; msg.textContent = Lg('Γράψε τη σημείωση.', 'Write the note.'); return; }
-    const note = { at: nowIso(), by: 'dimos', kind: f.querySelector('#nkind').value, d: f.querySelector('#nday').value || null, text };
-    f.querySelector('button').disabled = true;
-    try { await saveCoachDoc(`n-${Date.now().toString(36)}`, note); S.notes.unshift(note); notePreset = ''; render(); const m2 = document.getElementById('nmsg'); if (m2) { m2.hidden = false; m2.className = 'ok small'; m2.textContent = Lg('Αποθηκεύτηκε.', 'Saved.'); } }
-    catch (err) { f.querySelector('button').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = Lg('Δεν αποθηκεύτηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε.', 'Not saved. Check the connection and try again.'); }
+    keep(f); const v = valOf(f);
+    if (!v.ntext) { say('note', 'err', Lg('Γράψε τη σημείωση.', 'Write the note.')); return; }
+    await saving('note', { ok: Lg('Αποθηκεύτηκε.', 'Saved.'), err: Lg('Δεν αποθηκεύτηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε.', 'Not saved. Check the connection and try again.') }, async () => {
+      const o = once('note'); await noteSave(o.id, { at: o.at, by: 'dimos', kind: v.nkind, d: v.nday || null, text: v.ntext }); notePreset = '';
+    });
     return;
   }
   if (f.classList.contains('pinform')) { await pinSave(f); return; }   // gap plan W7 (B8)
-  if (f.classList.contains('sedit')) {
-    const id = f.dataset.sid, cur = Object.assign({}, S.raw[id] || {}), su = Object.assign({}, cur.setup || {}), out = f.querySelector('.sedit-msg');
-    SETUP_F.forEach(([k]) => { const v = f.elements[k].value.trim(); if (v) su[k] = v; else delete su[k]; });
-    cur.setup = su; const c = f.elements.corner.value.trim(); if (c) cur.corner = c; else delete cur.corner;
-    cur.editedBy = 'dimos'; cur.editedAt = nowIso();
-    try { await api('/rest/v1/docs?on_conflict=collection,id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: [{ collection: 'kart', id, data: cur }] }); S.raw[id] = cur; const k = S.sessions.find(x => x._id === id); if (k) { k.setup = su; k.corner = cur.corner; } out.className = 'ok small sedit-msg'; out.textContent = ' ' + Lg('Κρατήθηκε.', 'Kept.') + ''; }
-    catch (err) { out.className = 'err small sedit-msg'; out.textContent = ' ' + Lg('Δεν κρατήθηκε. Ξαναδοκίμασε.', 'Not kept. Try again.') + ''; }
+  if (f.classList.contains('sedit')) {   // Re-check 22/12: a merge (mergeDoc), only the fields that differ from what the form was drawn with; whatever SC wrote to the session since (debrief, rival, trace, fx) stays
+    keep(f);
+    const id = f.dataset.sid, key = f.dataset.k, ch = Object.entries((T.all[key] || {}).f || {}).map(([n, v]) => [n, v.trim()]);
+    if (!ch.length) { say(key, '', Lg('Δεν άλλαξες κάτι.', 'Nothing changed.')); return; }
+    await saving(key, { ok: Lg('Κρατήθηκε.', 'Kept.'), err: Lg('Δεν κρατήθηκε. Ξαναδοκίμασε.', 'Not kept. Try again.') }, async () => {
+      const cur = await mergeDoc('kart', id, d => {
+        const put = (o, n, v) => { if (v) o[n] = v; else delete o[n]; };
+        ch.forEach(([n, v]) => put(n === 'corner' ? d : (d.setup = d.setup || {}), n, v));
+        if (d.setup && !Object.keys(d.setup).length) delete d.setup;   // an empty one would pass in SC for his last setup
+        d.editedBy = 'dimos'; d.editedAt = nowIso(); return d;
+      });
+      if (!cur) throw Object.assign(new Error('gone'), { said: Lg('Αυτό το session σβήστηκε στο SC.', 'This session was deleted in SC.') });   // never written back
+      const k = S.sessions.find(x => x._id === id); if (k) { k.setup = cur.setup; k.corner = cur.corner; }
+    });
     return;
   }
-  if (f.id === 'kartkg') {
-    const st = JSON.parse(JSON.stringify(S.settings || {})); st.karts = st.karts || {};
-    f.querySelectorAll('[data-kart-id]').forEach(i => { const v = i.value.trim().replace(',', '.'); const k = st.karts[i.dataset.kartId] = st.karts[i.dataset.kartId] || {}; if (v && isFinite(+v)) k.kg = +v; });
-    try { await api('/rest/v1/docs?on_conflict=collection,id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: [{ collection: 'settings', id: 'kart', data: st }] }); S.settings = st; S.karts = st.karts; render(); }
-    catch (err) { alert(Lg('Δεν κρατήθηκε. Ξαναδοκίμασε.', 'Not kept. Try again.')); }
+  if (f.id === 'kartkg') {   // Re-check 22/12: a merge too: settings/kart as it is now on the server (tracks placed since stay), only the kilos he changed
+    keep(f);
+    const ch = fieldsOf(f).filter(([n]) => n in ((T.all.kartkg || {}).f || {})), bad = ch.find(([, v]) => kgOf(v) === null);
+    if (bad) { say('kartkg', 'err', Lg('Γράψε κιλά από 40 έως 150, π.χ. 78,5.', 'Write kilos from 40 to 150, e.g. 78.5.')); bad[3].focus(); return; }
+    if (!ch.length) { say('kartkg', '', Lg('Δεν άλλαξες κάτι.', 'Nothing changed.')); return; }
+    const kg = ch.map(([, v, , el]) => [el.dataset.kartId, kgOf(v)]);
+    await saving('kartkg', { ok: Lg('Κρατήθηκε.', 'Kept.'), err: Lg('Δεν κρατήθηκε. Ξαναδοκίμασε.', 'Not kept. Try again.') }, async () => {
+      const st = await mergeDoc('settings', 'kart', d => { d.karts = d.karts || {}; kg.forEach(([id, v]) => { d.karts[id] = Object.assign({}, d.karts[id], { kg: v }); }); return d; });
+      if (!st) throw new Error('gone');
+      S.karts = st.karts || {};
+    });
     return;
   }
   if (f.id === 'eng') {
     engRead(); const E = S.eng, sym = E.mode === 'setup' ? ENG_SYM.filter((x, i) => E.sym[i]) : [];
-    if (E.mode === 'setup' && !sym.length && !E.text) { E.err = Lg('Διάλεξε τι κάνει το καρτ ή γράψ\' το με δικά σου λόγια.', 'Pick what the kart does or write it in your own words.'); render(); return; }
+    if (E.mode === 'setup' && !sym.length && !E.text.trim()) { E.err = Lg('Διάλεξε τι κάνει το καρτ ή γράψ\' το με δικά σου λόγια.', 'Pick what the kart does or write it in your own words.'); render(); return; }
     E.err = ''; E.busy = true; E.ans = null; render();
-    const num = x => { const n = parseFloat(String(x || '').replace(',', '.')); return isFinite(n) ? n : null; };
+    const num = x => { const n = parseFloat(String(x || '').replace(',', '.')); return isFinite(n) ? n : null; }, tr = x => String(x || '').trim();
     const w = S.weight.length ? S.weight[S.weight.length - 1].kg : null;
-    const body = inEl(() => ({ mode: E.mode, date: (S.races[0] || {}).d || '', kart: KART[E.kart], track: E.track, air: num(E.air), trackTemp: num(E.tt), grip: E.grip, tyres: E.tyres, symptoms: sym, where: E.where || '', text: E.text || '', hotMeasured: E.mode === 'pressure' ? E.hot || '' : '', weight: w, sessions: engSessions(E.kart), coachNotes: S.notes.slice(0, 6).map(n => `${KIND[n.kind] || 'Σημείωση'}${n.d ? ` (${n.d})` : ''}: ${noteText(n).slice(0, 300)}`) }));
-    try { const r = await api('/functions/v1/kart-engineer', { method: 'POST', body }); if (!r || !r.ok) throw new Error('x'); E.ans = r.ans; }
+    const body = inEl(() => ({ mode: E.mode, date: (S.races[0] || {}).d || '', kart: KART[E.kart], track: tr(E.track), air: num(E.air), trackTemp: num(E.tt), grip: E.grip, tyres: tr(E.tyres), symptoms: sym, where: tr(E.where), text: tr(E.text), hotMeasured: E.mode === 'pressure' ? tr(E.hot) : '', weight: w, sessions: engSessions(E.kart), coachNotes: S.notes.slice(0, 6).map(n => `${KIND[n.kind] || 'Σημείωση'}${n.d ? ` (${n.d})` : ''}: ${noteText(n).slice(0, 300)}`) }));
+    try { const r = await api('/functions/v1/kart-engineer', { method: 'POST', body, wait: 180000 }); if (!r || !r.ok) throw new Error('x'); E.ans = r.ans; LS.del(engKey()); }
     catch (err) {   // gap plan A9a: a missing Claude key is said plainly (never the server's text)
       let code = ''; try { code = (JSON.parse(err.body || '{}') || {}).error || ''; } catch (x) { code = ''; }
       E.err = err.status === 503 && code === 'nokey' ? Lg('Λείπει το κλειδί του Claude: ο Στέφανος το βάζει στη Supabase (Edge Functions → Secrets). Μέχρι τότε ο Μηχανικός δεν απαντά.', 'Claude\'s key is missing: Stefanos adds it in Supabase (Edge Functions → Secrets). Until then the Engineer does not answer.') : Lg('Δεν βγήκε απάντηση. Δοκίμασε ξανά σε λίγο.', 'No answer came. Try again in a little while.');
@@ -1670,39 +1971,31 @@ document.addEventListener('submit', async e => {
     E.busy = false; render(); return;
   }
   if (f.id === 'intro') {
-    introRead(); const e = introEntry(introDraft()), msg = f.querySelector('#imsg');
-    if (!introAnswered(e)) { msg.hidden = false; msg.className = 'err small'; msg.textContent = Lg('Απάντησε τουλάχιστον σε μία ερώτηση.', 'Answer at least one question.'); return; }
-    f.querySelector('button[type=submit]').disabled = true;
-    try {
-      const mark = LS.get(guideKey(), null);
-      await surveyWrite(data => { data.sent = data.sent.concat([e]); data.sentAt = e.at; if (!data.guide && mark) data.guide = mark; });
-      LS.del(introKey()); S.intro = null; S.introAgain = false; S.introMore = 0; render(); window.scrollTo(0, 0);
-    } catch (err) { f.querySelector('button[type=submit]').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = Lg('Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε· οι απαντήσεις σου έμειναν εδώ.', 'Not sent. Check the connection and try again; your answers stayed here.'); }
+    introRead(); const e = introEntry(introDraft());
+    if (!introAnswered(e)) { say('intro', 'err', Lg('Απάντησε τουλάχιστον σε μία ερώτηση.', 'Answer at least one question.')); return; }
+    const ok = await saving('intro', { busy: RQ.sending, err: Lg('Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε· οι απαντήσεις σου έμειναν εδώ.', 'Not sent. Check the connection and try again; your answers stayed here.') }, async () => {
+      const mark = LS.get(guideKey(), null), g = sig('intro'); e.at = once('intro').at;
+      await surveyWrite(data => { data.sent = withOne(data.sent, e); data.sentAt = e.at; if (!data.guide && mark) data.guide = mark; });
+      S.introAgain = sig('intro') !== g;   // he changed an answer meanwhile: the form stays
+    });
+    if (ok && S.tab === 'ask') window.scrollTo(0, 0);
     return;
   }
   if (f.id === 'req') {
-    reqRead(); const e = reqEntry(reqDraft()), msg = f.querySelector('#rqmsg'), b = f.querySelector('button[type=submit]');
-    if (e.err) { msg.hidden = false; msg.className = 'err small'; msg.textContent = RQ.needWhat; return; }
-    b.disabled = true; b.textContent = RQ.sending;
-    try {
-      await surveyWrite(data => { data.sent = data.sent.concat([e]); });
-      LS.del(reqKey()); S.req = null; render(); const m2 = document.getElementById('rqmsg'); if (m2) { m2.hidden = false; m2.className = 'ok small'; m2.textContent = RQ.sent; }
-    } catch (err) { b.disabled = false; b.textContent = RQ.send; msg.hidden = false; msg.className = 'err small'; msg.textContent = RQ.failed; }
+    reqRead(); const e = reqEntry(reqDraft());
+    if (e.err) { say('req', 'err', RQ.needWhat); return; }
+    await saving('req', { busy: RQ.sending, ok: RQ.sent, err: RQ.failed, more: Lg('Ό,τι άλλαξες μετά δεν στάλθηκε ακόμα.', 'What you changed since is not sent yet.') }, async () => { e.at = once('req').at; await surveyWrite(data => { data.sent = withOne(data.sent, e); }); });
     return;
   }
   if (f.id === 'chat') {
-    const text = f.querySelector('#ctext').value.trim(), msg = f.querySelector('#cmsg');
-    if (!text) return;
-    f.querySelector('button').disabled = true;
-    try {
-      const cur = await api('/rest/v1/docs?select=data&collection=eq.coach&id=eq.chat-dimos');
-      const data = Object.assign({ sent: [], replies: [] }, (cur[0] || {}).data || {});
-      data.sent = (data.sent || []).concat([{ at: nowIso(), text }]);
-      await saveCoachDoc('chat-dimos', data); S.chat = data; render();
-    } catch (err) { f.querySelector('button').disabled = false; msg.hidden = false; msg.className = 'err small'; msg.textContent = Lg('Δεν στάλθηκε. Ξαναδοκίμασε.', 'Not sent. Try again.'); }
+    keep(f); const text = valOf(f).ctext; if (!text) return;
+    await saving('chat', { busy: RQ.sending, err: Lg('Δεν στάλθηκε. Ξαναδοκίμασε· το μήνυμα έμεινε εδώ.', 'Not sent. Try again; your message stayed here.') }, async () => {
+      const e = { at: once('chat').at, text };   // the Coach task writes the answers in the same doc: a merge
+      S.chat = await mergeDoc('coach', 'chat-dimos', d => Object.assign({}, d, { sent: withOne(d.sent, e), replies: d.replies || [] }), true);
+    });
   }
 });
-document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#intro')) introRead(); if (e.target.closest && e.target.closest('#req')) reqRead(); });
+['input', 'change'].forEach(n => document.addEventListener(n, e => typed(e.target)));
 document.addEventListener('keydown', e => {
   if (!S.guide) return;
   if (e.key === 'Tab') {   // aria-modal: Tab and Shift+Tab stay on the card's buttons
@@ -1714,7 +2007,7 @@ document.addEventListener('keydown', e => {
 window.addEventListener('resize', () => requestAnimationFrame(guidePlace));
 window.addEventListener('scroll', () => requestAnimationFrame(guidePlace), { passive: true });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Auth.s && (S.tab === 'chat' || S.tab === 'ask' || S.tab === 'req')) load(); });
-render();
+T.load(); render();
 if (Auth.s) load();
 </script>
 </body>
