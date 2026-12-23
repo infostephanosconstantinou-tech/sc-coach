@@ -1974,7 +1974,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'intro-cancel') { introRead(); S.introAgain = false; render(); window.scrollTo(0, 0); }
   else if (t.id === 'intro-more') { introRead(); S.introMore = (S.introMore || 0) + 1; render(); const xs = document.querySelectorAll('[data-iqlist]'); if (xs.length) xs[xs.length - 1].focus(); }
   else if (t.id === 'refresh') load();
-  else if (t.id === 'logout') { sync(); guideHide(); wipe(); Auth.out(); render(); }   // what he typed stays on this device for him (T.load)
+  else if (t.id === 'logout') { sync(); guideHide(); wipe(); Auth.out(); LS.del('scc-ws-ui'); LS.del('scc-ws-fav'); render(); }   // what he typed stays on this device for him (T.load); what stood open on tele.html and its ★ go, as when that page finds nobody signed in (31yw-wsrc.js drop)
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();

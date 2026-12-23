@@ -446,11 +446,17 @@ html[data-desk] .ws-seg:hover:not(:disabled):not([aria-pressed="true"]){color: v
 html[data-desk] .ws-seg[aria-pressed="true"]{background: var(--board3); color: var(--ink);}
 html[data-desk] .ws-seg:disabled{opacity: .45;}
 html[data-desk] .ws-bar > .ws-seg{flex: 0 0 auto; border: 1px solid var(--edge2);}
-html[data-desk] .ws-nums{flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; overflow: hidden; color: var(--ink2);}
-html[data-desk] .ws-nums > i{font-style: normal; color: var(--ink3);}
+html[data-desk] .ws-nums{flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 10px; max-height: 20px; white-space: nowrap; overflow: hidden; color: var(--ink2);}
+html[data-desk] .ws-nums i{font-style: normal; color: var(--ink3);}
+html[data-desk] .ws-numw{flex: 0 1 auto; min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 10px; max-height: 20px; overflow: hidden;}
+html[data-desk] .ws-num{flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 10px;}
 html[data-desk] .ws-nums b{font: 700 16px/1 var(--f-display); font-variant-numeric: tabular-nums; color: var(--ink);}
 html[data-desk] .ws-num-s{color: var(--ink); font-weight: 600;}
-html[data-desk] .ws-one{min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--pit);}
+html[data-desk] .ws-tail{flex: 1 1 170px; min-width: 0; display: flex; flex-wrap: wrap; gap: 14px 10px; max-height: 20px; overflow: hidden;}
+html[data-desk] .ws-say{flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 10px;}
+html[data-desk] .ws-say + .ws-say{flex: 1 1 170px; max-width: max-content;}
+html[data-desk] .ws-say > span{flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;}
+html[data-desk] .ws-one{color: var(--pit);}
 html[data-desk] .ws-lapbar{flex: 0 0 auto; display: flex; gap: 10px; min-width: 0; overflow-x: auto; scrollbar-width: thin;}
 html[data-desk] .ws-closed .ws-lapbar{display: none;}
 html[data-desk] .ws-sess{flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 6px 10px; border: 1px solid var(--edge); border-radius: var(--r-sm); background: var(--panel);}
@@ -459,6 +465,7 @@ html[data-desk] .ws-sess-h{display: flex; align-items: center; gap: 8px; height:
 html[data-desk] .ws-sess-h b{color: var(--ink); font-weight: 600;}
 html[data-desk] .ws-sess-who{color: var(--so);}
 html[data-desk] .ws-sess-t{flex: 1 1 auto;}
+html[data-desk] .ws-sess-n{flex: 0 0 auto; color: var(--ink3);}
 html[data-desk] .ws-x{display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--ink3);}
 html[data-desk] .ws-x:hover{background: var(--board3); color: var(--ink);}
 html[data-desk] .ws-x svg{width: 14px; height: 14px;}
@@ -485,7 +492,7 @@ html[data-desk] .ws-browse{position: relative; flex: 1 1 0; min-width: 0; min-he
 html[data-desk] .ws-an{position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; gap: 10px;}
 html[data-desk] .ws-root[data-view="browse"]:not(.ws-wide) .ws-an{display: none;}
 html[data-desk] .ws-root[data-view="analyse"]:not(.ws-wide) .ws-browse{display: none;}
-html[data-desk] .ws-wide .ws-browse{flex: 0 0 clamp(450px, 30vw, 600px);}
+html[data-desk] .ws-wide .ws-browse{flex: 0 0 clamp(456px, 30vw, 656px);}
 html[data-desk] .ws-find{flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 8px;}
 html[data-desk] .ws-q{flex: 1 1 200px; width: auto; min-width: 0; min-height: 0; height: 32px; font-size: 14px; padding: 0 12px; border: 1px solid var(--ctl-edge); border-radius: 16px; background: var(--board2); color: var(--ink); font: inherit;}
 html[data-desk] .ws-q::placeholder{color: var(--ink3);}
@@ -499,15 +506,20 @@ html[data-desk] .ws-chip svg{width: 15px; height: 15px;}
 html[data-desk] .ws-sel{width: auto; min-height: 0; height: 30px; max-width: 150px; padding: 0 8px; border: 1px solid var(--edge2); border-radius: 8px; background: var(--board2); color: var(--ink); font: inherit; font-size: 13px;}
 html[data-desk] .ws-link{color: var(--pit); font-weight: 600; font-size: 13px; white-space: nowrap;}
 html[data-desk] .ws-link:hover{text-decoration: underline;}
+html[data-desk] .ws-fnd{display: inline-flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; color: var(--ink2);}
+html[data-desk] .ws-fnd:empty{display: none;}
 html[data-desk] .ws-head, html[data-desk] .ws-row{display: flex; align-items: center; height: 34px; padding: 0 6px 0 8px;}
-html[data-desk] .ws-head{flex: 0 0 auto; height: 24px; border-bottom: 1px solid var(--edge); font-size: 12px; color: var(--ink3); padding-right: 76px;}
+html[data-desk] .ws-head{flex: 0 0 auto; height: 24px; border-bottom: 1px solid var(--edge); font-size: 12px; color: var(--ink3); padding: 0 78px 0 12px; overflow: hidden; scrollbar-width: thin; scrollbar-gutter: stable;}
 html[data-desk] .ws-ck{flex: 0 0 24px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;}
 html[data-desk] button.ws-ck{width: 18px; height: 18px; flex: 0 0 18px; margin: 0 3px; border: 1px solid var(--ctl-edge); border-radius: 5px;}
 html[data-desk] button.ws-ck[aria-pressed="true"]{background: var(--ink); border-color: var(--ink); color: var(--pit-ink);}
 html[data-desk] .ws-ck svg{width: 13px; height: 13px;}
-html[data-desk] .ws-cells{flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 46px 40px 66px minmax(0, 1.12fr) minmax(0, 0.85fr) minmax(0, 1.23fr) minmax(0, 1.02fr); align-items: center; gap: 8px; height: 100%; padding: 0 6px; text-align: left;}
+html[data-desk] .ws-cells{flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 41px 31px 60px minmax(64px, 64fr) minmax(0, 98fr) minmax(104px, 104fr) minmax(86px, 86fr); align-items: center; gap: 6px; height: 100%; padding: 0 4px; text-align: left;}
 html[data-desk] .ws-cells > span{min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 html[data-desk] .ws-cells > span:nth-child(2), html[data-desk] .ws-cells > span:nth-child(3){text-align: right; font-variant-numeric: tabular-nums;}
+html[data-desk] .ws-cells > .ws-trk:has(> b){display: flex; gap: 4px;}
+html[data-desk] .ws-trk > span{flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;}
+html[data-desk] .ws-trk > b{flex: 0 0 auto; font-weight: 600;}
 html[data-desk] .ws-row .ws-cells > span:nth-child(1){font-variant-numeric: tabular-nums; color: var(--ink2);}
 html[data-desk] .ws-row .ws-cells > span:nth-child(3){font-family: var(--f-display); font-weight: 600;}
 html[data-desk] .ws-row .ws-cells > span:nth-child(n+5){color: var(--ink2);}
@@ -517,7 +529,7 @@ html[data-desk] .ws-row:hover{background: var(--board2);}
 html[data-desk] .ws-row.on{background: var(--board3);}
 html[data-desk] .ws-row.other .ws-cells > span:nth-child(4){color: var(--so);}
 html[data-desk] .ws-row.doc{color: var(--ink2); padding-right: 0;}
-html[data-desk] .ws-row.doc .ws-cells{grid-template-columns: 46px 40px 66px minmax(0, 1.12fr) minmax(0, 0.85fr) minmax(0, 1.23fr) minmax(0, 1.02fr) 66px;}
+html[data-desk] .ws-row.doc .ws-cells{grid-template-columns: 41px 31px 60px minmax(64px, 64fr) minmax(0, 98fr) minmax(104px, 104fr) minmax(86px, 86fr) 68px;}
 html[data-desk] .ws-row.doc .ws-cells em{font-style: normal; font-size: 12px; color: var(--ink3); white-space: nowrap;}
 html[data-desk] .ws-star, html[data-desk] .ws-more{flex: 0 0 34px; display: grid; place-items: center; width: 34px; height: 30px; border-radius: 8px; color: var(--ink3);}
 html[data-desk] .ws-star svg{width: 16px; height: 16px;}
@@ -527,9 +539,9 @@ html[data-desk] .ws-star[aria-pressed="true"]{opacity: 1; color: var(--warn);}
 html[data-desk] .ws-star:hover, html[data-desk] .ws-more:hover{background: var(--board3); color: var(--ink);}
 html[data-desk] .ws-more{font-size: 18px; line-height: 1;}
 html[data-desk] .ws-browse{container: ws-browse / inline-size;}
-@container ws-browse (max-width: 540px){html[data-desk] .ws-browse .ws-cells, html[data-desk] .ws-browse .ws-row.doc .ws-cells{grid-template-columns: 44px 36px 66px minmax(0, 1fr) minmax(0, 1.2fr) 66px;}
-html[data-desk] .ws-browse .ws-cells > span:nth-child(5), html[data-desk] .ws-browse .ws-row.doc .ws-cells > span:nth-child(7){display: none;}
-html[data-desk] .ws-browse .ws-head{padding-right: 0;}
+@container ws-browse (max-width: 651.9px){html[data-desk] .ws-browse .ws-cells, html[data-desk] .ws-browse .ws-row.doc .ws-cells{grid-template-columns: 41px 31px 60px minmax(64px, 64fr) minmax(0, 98fr) minmax(104px, 104fr) minmax(86px, 86fr); gap: 5px;}
+html[data-desk] .ws-browse .ws-row.doc .ws-cells > span:nth-child(7){display: none;}
+html[data-desk] .ws-browse .ws-head{padding-right: 4px;}
 html[data-desk] .ws-browse .ws-row{position: relative; padding-right: 0;}
 html[data-desk] .ws-browse .ws-star, html[data-desk] .ws-browse .ws-more{position: absolute; top: 2px; opacity: 0; background: var(--board2);}
 html[data-desk] .ws-browse .ws-star{right: 38px;}
@@ -539,7 +551,11 @@ html[data-desk] .ws-browse .ws-row:hover .ws-star, html[data-desk] .ws-browse .w
 html[data-desk] .ws-browse .ws-star[aria-pressed="true"]{right: 4px; width: 26px; opacity: 1; background: none;}
 html[data-desk] .ws-browse .ws-row:hover .ws-star[aria-pressed="true"], html[data-desk] .ws-browse .ws-row:focus-within .ws-star[aria-pressed="true"]{right: 38px; width: 34px; background: var(--board2);}
 html[data-desk] .ws-browse .ws-row:has(> .ws-star[aria-pressed="true"]) .ws-cells{padding-right: 28px;}}
-html[data-desk] .ws-list{position: relative; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 4px; scrollbar-width: thin;}
+@container ws-browse (max-width: 529.9px){html[data-desk] .ws-browse .ws-cells, html[data-desk] .ws-browse .ws-row.doc .ws-cells{grid-template-columns: 41px 31px 60px minmax(64px, 64fr) minmax(0, 104fr) minmax(86px, 86fr);}
+html[data-desk] .ws-browse .ws-cells > span:nth-child(5){display: none;}}
+@container ws-browse (max-width: 469.9px){html[data-desk] .ws-browse .ws-cells, html[data-desk] .ws-browse .ws-row.doc .ws-cells{grid-template-columns: 41px 31px 60px minmax(64px, 64fr) minmax(0, 104fr) 67px;}
+html[data-desk] .ws-browse .ws-tmp{display: none;}}
+html[data-desk] .ws-list{position: relative; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 4px; scrollbar-width: thin; scrollbar-gutter: stable;}
 html[data-desk] .ws-pad{position: relative;}
 html[data-desk] .ws-win{position: absolute; top: 0; left: 0; right: 0;}
 html[data-desk] .ws-dayrow{display: flex; align-items: flex-end; gap: 10px; height: 34px; padding: 0 12px 5px; border-bottom: 1px solid var(--edge); font-size: 12.5px; color: var(--ink3); white-space: nowrap;}
@@ -571,12 +587,12 @@ html[data-desk] .ws-left{flex: 1.55 1 0; min-height: 240px;}
 html[data-desk] .ws-side{flex: 1 1 0; min-width: 300px; min-height: 0; display: flex; flex-direction: column; gap: 10px;}
 html[data-desk] .ws-right{flex: 1 1 0; min-height: 200px;}
 html[data-desk] .ws-rep{flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px;}
-html[data-desk] .ws-tabs{flex: 0 0 auto; display: flex; flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: thin;}
+html[data-desk] .ws-tabs{flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 2px;}
 html[data-desk] .ws-tabs.ws-tabs-l{-webkit-mask-image: linear-gradient(to right, transparent, black 36px); mask-image: linear-gradient(to right, transparent, black 36px);}
 html[data-desk] .ws-tab{flex: 0 0 auto; height: 26px; padding: 0 8px; border-radius: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); font-weight: 600; font-size: 12.5px;}
 html[data-desk] .ws-tab:hover{color: var(--ink); background: var(--board2);}
 html[data-desk] .ws-tab[aria-pressed="true"]{background: var(--board3); color: var(--ink);}
-html[data-desk] .ws-bottom{flex: 1 1 0; overflow: auto;}
+html[data-desk] .ws-bottom{flex: 1 1 0; overflow: auto; scrollbar-width: thin;}
 html[data-desk] .ws-copy{flex: 0 0 auto; margin: 0; font-size: 11.5px; line-height: 16px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 html[data-desk] .ws-copy[hidden], html[data-desk] .ws-none .ws-copy{display: none;}
 html[data-desk] .ws-side{position: relative;}
@@ -590,17 +606,20 @@ html[data-desk] .ws-nopanel b{color: var(--ink2); font-size: 14px;}
 html[data-desk] .ws-idle{display: none;}
 html[data-desk] .ws-none .ws-idle{position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 1px dashed var(--edge2); border-radius: var(--r-md); background: var(--panel); color: var(--ink2); font-size: 16px;}
 html[data-desk] .ws-idle p{margin: 0;}
-html[data-desk] .ws-wide .ws-idle .ws-btn{display: none;}
+html[data-desk] .ws-idle p{max-width: 90%; text-align: center;}
+html[data-desk] .ws-wide .ws-idle .ws-idle-l{display: none;}
+@media (max-height: 760px){html[data-desk] .ws-right{flex: 0.74 1 0; min-height: 164px;}
+html[data-desk] .ws-tabs{flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;}}
 @media (max-height: 700px){html[data-desk] .ws-root{gap: 6px;}
 html[data-desk] .ws-sess{flex-direction: row; align-items: flex-end; gap: 10px; padding: 4px 6px 4px 10px;}
 html[data-desk] .ws-sess-h{flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1px; height: auto; position: relative; padding-right: 24px;}
 html[data-desk] .ws-sess-h .ws-x{position: absolute; top: -2px; right: 0;}
 html[data-desk] .ws-laps{height: 44px;}
 html[data-desk] .ws-side{gap: 6px;}
-html[data-desk] .ws-tabs{flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;}
 html[data-desk] .ws-tab{height: 24px; padding: 0 6px; font-size: 12px;}}
 html[data-desk] .ws-row .ws-cells > span.ws-c-wet{color: var(--c-train);}
 html[data-desk] .ws-row .ws-cells > span.ws-c-unk{color: var(--ink3);}
+html[data-desk] .ws-tmp{font-size: inherit;}
 html[data-desk] .ws-load{color: var(--pit); font-weight: 600;}
 html[data-desk] .ws-row.busy{background: var(--board2); animation: ws-busy 1.2s ease-in-out infinite;}
 @keyframes ws-busy{ 50% { opacity: .55; } }
@@ -741,6 +760,10 @@ html[data-desk] .wsm-root .wsm-head, .kph .wsm-root .wsm-head{gap: 6px; padding-
 @container (max-width: 400px){html[data-desk] .wsm-root .wsm-seg button{padding: 0 4px;}}
 html[data-desk] .wsm-root .wsm-head{height: auto; min-height: 36px; flex-wrap: wrap; row-gap: 5px;}
 html[data-desk] .wsm-root .wsm-editbtn{margin-left: auto;}
+@media (max-height: 760px){@container (max-width: 400px){html[data-desk] .wsm-root .wsm-head{flex-wrap: nowrap; gap: 3px;}
+html[data-desk] .wsm-root .wsm-editbtn{display: inline-grid; place-items: center; width: 26px; padding: 0; font-size: 0;}
+html[data-desk] .wsm-root .wsm-editbtn::before{content: '✎'; font-size: 14px; line-height: 24px;}
+html[data-desk] .wsm-root .wsm-editbtn.wsm-dirty::after{margin-left: 1px;}}}
 html[data-desk] .wsm-lg-note, .kph .wsm-lg-note{flex: 1 1 100%; min-width: 0; color: var(--ink3);}
 html[data-desk] .wsm-empty, .kph .wsm-empty{flex: 1 1 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--ink3); font-size: 13.5px;}
 html[data-desk] .wsm-empty[hidden], .kph .wsm-empty[hidden]{display: none;}
@@ -749,6 +772,8 @@ html[data-desk] .wsm-compact .wsm-body, .kph .wsm-compact .wsm-body{border-top: 
 html[data-desk] .wsr-root, .kph .wsr-root{position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; font-size: 12.5px; line-height: 1.3; color: var(--ink);}
 html[data-desk] .wsr-tools, .kph .wsr-tools{flex: 0 0 auto; display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; padding: 6px 8px 4px; min-width: 0; overflow-x: auto; scrollbar-width: none;}
 html[data-desk] .wsr-tools:empty, .kph .wsr-tools:empty{display: none;}
+@media (min-height: 761px){html[data-desk] .wsr-tools:has(> .wsr-seg ~ .wsr-seg){flex-wrap: wrap; overflow: visible;}}
+@media (max-height: 760px){html[data-desk] .wsr-tools:has(> .wsr-seg ~ .wsr-seg)::after{content: ''; position: sticky; right: 0; flex: 0 0 28px; align-self: stretch; background: linear-gradient(to right, transparent, var(--panel)); pointer-events: none;}}
 html[data-desk] .wsr-btn, .kph .wsr-btn{flex: 0 0 auto; height: 26px; padding: 0 9px; border: 1px solid var(--edge2); border-radius: 13px; white-space: nowrap; color: var(--ink2); font-weight: 600; font-size: 12px;}
 html[data-desk] .wsr-btn:hover, .kph .wsr-btn:hover{color: var(--ink); border-color: var(--ctl-edge);}
 html[data-desk] .wsr-btn[aria-pressed="true"], html[data-desk] .wsr-btn[aria-expanded="true"], .kph .wsr-btn[aria-pressed="true"], .kph .wsr-btn[aria-expanded="true"]{background: var(--ink); border-color: var(--ink); color: var(--pit-ink);}
@@ -764,7 +789,8 @@ html[data-desk] .wsr-seg .wsr-btn, .kph .wsr-seg .wsr-btn{border: 0; border-radi
 html[data-desk] .wsr-line, .kph .wsr-line{position: sticky; left: 0; margin: 0; padding: 2px 12px 4px; font-weight: 600; font-variant-numeric: tabular-nums;}
 html[data-desk] .wsr-tools > .wsr-line, .kph .wsr-tools > .wsr-line{position: static; flex: 1 1 0; min-width: 0; padding: 0 4px;}
 html[data-desk] .wsr-note, .kph .wsr-note{position: sticky; left: 0; margin: 0; padding: 2px 12px 6px; color: var(--ink2);}
-html[data-desk] .wsr-scroll, .kph .wsr-scroll{flex: 1 1 0; min-height: 0; overflow: auto; padding: 0 0 8px;}
+html[data-desk] .wsr-after, .kph .wsr-after{padding-top: 8px; color: var(--ink3);}
+html[data-desk] .wsr-scroll, .kph .wsr-scroll{flex: 1 1 0; min-height: 0; overflow: auto; padding: 0 0 8px; scrollbar-width: thin;}
 html[data-desk] .wsr-t, .kph .wsr-t{border-collapse: separate; border-spacing: 0; min-width: 100%; font-variant-numeric: tabular-nums;}
 html[data-desk] .wsr-t th, html[data-desk] .wsr-t td, .kph .wsr-t th, .kph .wsr-t td{padding: 4px 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--edge);}
 html[data-desk] .wsr-t thead th, .kph .wsr-t thead th{position: sticky; top: 0; z-index: 2; background: var(--panel); color: var(--ink3); font-weight: 600; font-size: 11.5px; vertical-align: bottom;}
@@ -1090,6 +1116,8 @@ html[data-desk] .gear-pred th:first-child, html[data-desk] .gear-pred td:first-c
 .kcsv-row[hidden]{display: none;}
 html[data-desk] .kspl-seg, .kph .kspl-seg{align-items: center;}
 html[data-desk] .kspl-lab, .kph .kspl-lab{padding: 0 6px 0 9px; font-size: 11.5px; font-weight: 700; color: var(--ink3); white-space: nowrap;}
+html[data-desk] .wsr-root:has(.kspl-seg){container-type: inline-size;}
+@container (max-width: 420px){html[data-desk] .kspl-lab{display: none;}}
 html[data-desk] .kspl-n{font-size: 11.5px; color: var(--ink3); font-weight: 600;}
 html[data-desk] .kgg-root, .kph .kgg-root{min-width: 0;}
 html[data-desk] .kgg-scroll, .kph .kgg-scroll{display: flex; flex-direction: column; gap: 8px; padding: 4px 0 12px;}
@@ -2822,6 +2850,7 @@ const LAPV = (() => {
     noteA: 'Μέχρι τότε εδώ είναι οι χρόνοι και ό,τι κράτησε το αρχείο για κάθε γύρο.',
     onPc: 'Η τηλεμετρία αυτού του session είναι σε αυτόν τον υπολογιστή.', onPcB: 'Άνοιξε την αναφορά ›',
     notPc: 'Η τηλεμετρία αυτού του session δεν είναι σε αυτόν τον υπολογιστή. Μπαίνει από την Εισαγωγή.', notPcB: 'Εισαγωγή ›',
+    up: 'Η τηλεμετρία αυτού του session ήρθε.', upB: 'Άνοιξέ την ›',
     twoLog: 'Την ίδια ώρα έγραφε κι άλλο MyChron ({s}): ίσως δεν οδηγούσε ο Στέφανος.', twoLogMe: 'Την ίδια ώρα έγραφε κι άλλο MyChron ({s}): ίσως δεν οδηγούσες εσύ.',
     best: 'Καλύτερος', onLap: 'γύρος {n}', median: 'Διάμεσος', medianS: 'των καθαρών γύρων', spread: 'Σταθερότητα', spreadS: 'τυπική απόκλιση',
     within: 'Εντός 1%', withinS: 'του καλύτερου, από {n} καθαρούς', withinS1: 'του καλύτερου, από 1 καθαρό', table: 'Στο τραπέζι', tableS: 'σύνολο πάνω από τον καλύτερο, σε {n} γύρους',
@@ -2843,6 +2872,7 @@ const LAPV = (() => {
     noteA: 'Until then, here are the times and what the file kept for each lap.',
     onPc: 'The telemetry of this session is on this computer.', onPcB: 'Open the report ›',
     notPc: 'The telemetry of this session is not on this computer. It comes in through Import.', notPcB: 'Import ›',
+    up: 'The telemetry of this session has arrived.', upB: 'Open it ›',
     twoLog: 'Another MyChron was recording at the same time ({s}): it may not be Stefanos driving.', twoLogMe: 'Another MyChron was recording at the same time ({s}): it may not be you driving.',
     best: 'Best', onLap: 'lap {n}', median: 'Median', medianS: 'of the clean laps', spread: 'Consistency', spreadS: 'standard deviation',
     within: 'Within 1%', withinS: 'of the best, of {n} clean', withinS1: 'of the best, of 1 clean', table: 'On the table', tableS: 'total over the best, in {n} laps',
@@ -2960,6 +2990,7 @@ const LAPV = (() => {
   const n1 = (n, one, many) => (n === 1 ? TXT[one] : fill(TXT[many], { n: fL0(n) }));
   function noteOf(d, o) {
     const btn = (v, t) => ` <button class="btn ghost small" data-act="go" data-v="${esc(v)}">${t}</button>`;
+    if (o.up) return `<p class="lpv-note">${TXT.up} <button class="btn ghost small" data-act="ws-open" data-v="${esc(o.up)}">${TXT.upB}</button></p>`;
     if (o.rep) return `<p class="lpv-note">${TXT.onPc}${btn(`kart/rep/${o.rep}`, TXT.onPcB)}</p>`;
     if (!((typeof kRs === 'function' && kRs(d)) || d.src === 'xrk')) return '';
     if (o.desk) return `<p class="lpv-note">${TXT.notPc}${btn('kart/import', TXT.notPcB)}</p>`;
@@ -2974,7 +3005,7 @@ const LAPV = (() => {
     if (o.back) h += `<p class="lpv-backrow"><button class="btn ghost small" data-act="go" data-v="${esc(o.back)}">${TXT.back}</button></p>`;
     h += `<section class="block lpv" data-lpv-id="${esc(id)}"><h2 class="lpv-title">${TXT.title}</h2>${noteOf(d, o)}`;
     const all = docsAll(), L = lapsOf(d), st = statsOf(d), bs = beside(d, all);
-    if (bs.length) h += `<p class="lpv-warn lpv-two">${esc(fill(o.note ? TXT.twoLog : TXT.twoLogMe, { s: bs.slice(0, 2).map(x => [String(x.time || '').slice(0, 5), trackTxt(x)].filter(Boolean).join(', ')).join(' · ') }))}</p>`;
+    if (bs.length) h += `<p class="lpv-warn lpv-two">${esc(fill(o.note || (typeof Auth !== 'undefined' && Auth.coach === true) ? TXT.twoLog : TXT.twoLogMe, { s: bs.slice(0, 2).map(x => [String(x.time || '').slice(0, 5), trackTxt(x)].filter(Boolean).join(', ')).join(' · ') }))}</p>`;
     if (!st && L.length) return `${h}<p class="muted">${esc(fill(L.length === 1 ? TXT.allCut1 : TXT.allCut, { t: L.map(x => lapFmt(x.t)).join(', ') }))}</p></section>`;
     if (!st) return `${h}<p class="muted">${TXT.noLaps}${lapSec(d.best) ? ` ${fill(TXT.noLapsBest, { best: lapFmt(lapSec(d.best)) })}` : ''}</p></section>`;
     h += `<div class="lpv-nums">${tile(TXT.best, lapFmt(st.best), fill(TXT.onLap, { n: L[st.bi].n }), 'best')}${tile(TXT.median, lapFmt(st.median), TXT.medianS)}`
@@ -5309,8 +5340,8 @@ const WSRC = (() => {
     if (!key) return null;
     const loc = KDB.get(key); if (loc) return loc;
     cloud();
-    const r = S.bySid.get(key) || S.byDoc.get(key); if (!r) return null;
     if (!S.bySid.has(key)) { const f = KDB.all().find(x => x.docId === key); if (f) return f; }
+    const r = S.bySid.get(key) || S.byDoc.get(key); if (!r) return null;
     const o = L.get(r.sid); return o ? o.row : r;
   }
   const docOf = r => (r && r.docId ? docs().find(d => d._id === r.docId) || null : null);
@@ -5343,14 +5374,35 @@ const WSRC = (() => {
     if (KDB.get(sid)) return KDB.patchRow(sid, p);
     cloud(); const r = S.bySid.get(sid), o = L.get(sid); if (!r) return Promise.resolve(false);
     [r, o && o.row].forEach(x => { if (x) Object.assign(x, p); });
-    if ('fav' in p) { const f = favs(); f.delete(sid); if (p.fav) f.add(sid); LS.set(favKey(), [...f].slice(-FAV_MAX)); }
+    if ('fav' in p) { S.fav = null; const f = favs(); f.delete(sid); if (p.fav) f.add(sid); LS.set(favKey(), [...f].slice(-FAV_MAX)); }
     return Promise.resolve(true);
+  }
+  const fold = v => String(v === null || v === undefined ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const DAY = /^(\d{1,2})[./-](\d{1,2})(?:([./-])(\d{0,4}))?$/, MONTH = /^(\d{1,2})[./-](20\d\d|2[2-9]|3\d)$/, HOUR = /^(\d{1,2})[.,](\d{2})$/;
+  function hay(p) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.date || ''), t = /^(\d{1,2}):(\d{2})/.exec(p.time || ''), long = fold(p.long), out = [long];
+    if (m) out.push(m[0], `${+m[3]}/${+m[2]}/${m[1]}`, `${+m[3]}/${+m[2]}`, `${+m[2]}/${m[1]}`);
+    long.split(/\s+/).forEach(w => { if (/ου$/.test(w)) out.push(w.replace(/ου$/, 'ος')); });
+    if (t) out.push(`${t[1].padStart(2, '0')}:${t[2]}`, `${+t[1]}:${t[2]}`);
+    return ` ${out.concat(p.best || '', (p.words || []).filter(Boolean).map(fold)).filter(Boolean).join(' ')} `;
+  }
+  function finder(q) {
+    const T = fold(q).split(/\s+/).filter(Boolean).map(w => {
+      const d = DAY.exec(w), y = MONTH.exec(w), t = HOUR.exec(w), at = t && +t[1] <= 23 && +t[2] <= 59 ? [` ${+t[1]}:${t[2]}`] : [];
+      if (d && +d[1] >= 1 && +d[1] <= 31 && +d[2] >= 1 && +d[2] <= 12) {
+        const dm0 = ` ${+d[1]}/${+d[2]}`;
+        return !d[3] ? [`${dm0} `].concat(at) : d[4].length === 2 ? [`${dm0}/20${d[4]} `, `${dm0}/${d[4]}`] : [`${dm0}/${d[4]}`];
+      }
+      if (y && +y[1] >= 1 && +y[1] <= 12) return at.concat(` ${+y[1]}/${y[2].length === 2 ? `20${y[2]} ` : y[2]}`);
+      return at.concat(/^\d/.test(w) ? ` ${w.replace(/^0(\d\/)/, '$1').replace(/^(\d+),(\d)/, '$1.$2')}` : w);
+    });
+    return h => T.every(a => a.some(x => h.includes(x)));
   }
   function stale(sid) { const o = L.get(sid); if (!o || KDB.get(sid)) return false; cloud(); const r = S.bySid.get(sid); return !!r && r.at !== o.at; }
   function drop() { L.clear(); WHY.clear(); Object.assign(S, { ver: null, rows: [], bySid: new Map(), byDoc: new Map(), fav: null }); if (coach()) { LS.del(favKey()); LS.del(UI_KEY); } }
 
   return {
-    tele, docs, all, get, session, pc, patch, stale, drop, kartName, track, asked,
+    tele, docs, all, get, session, pc, patch, stale, drop, kartName, track, asked, hay, finder,
     cloudy: sid => !KDB.get(sid) && !!(cloud() && S.bySid.get(sid)),
     why: sid => WHY.get(sid) || '',
     files: () => KDB.all().length,
@@ -5369,14 +5421,14 @@ const WS = (() => {
     firstH: 'Πρώτη φορά εδώ',
     firstP: 'Πέρασε τα αρχεία του MyChron σε αυτόν τον υπολογιστή μία φορά. Μετά τα sessions σου είναι εδώ και ανοίγουν αμέσως, και χωρίς ίντερνετ.',
     firstBtn: 'Εισαγωγή',
-    away: 'Τα αρχεία του MyChron δεν είναι σε αυτόν τον υπολογιστή: τα sessions ανοίγουν από το cloud, με ίντερνετ την πρώτη φορά.',
+    away: 'Όσα sessions δεν έχουν το αρχείο τους σε αυτόν τον υπολογιστή ανοίγουν από το cloud, με ίντερνετ την πρώτη φορά.',
     awayS: 'Από το cloud. Έχεις εδώ τα αρχεία του Race Studio;',
     co: { me: 'Στέφανος', who: { mine: 'Του Στέφανου', all: 'Όλα', other: 'Άλλοι' }, h: 'Δεν υπάρχουν ακόμα sessions', p: 'Έρχονται από τα αρχεία του MyChron που περνά το SC του Στέφανου.' },
     load: 'Φορτώνει {s}…',
     lapsOnly: 'μόνο χρόνοι', docX: 'Κλείσιμο', all: '{n} sessions · {t} με τηλεμετρία', all1: '1 session · {t} με τηλεμετρία',
     reopen: 'Μια νεότερη έκδοση του SC άνοιξε σε άλλο παράθυρο: κλείσε το και άνοιξε ξανά το SC',
     q: 'Αναζήτηση…', qA: 'Αναζήτηση: ημερομηνία, πίστα, οδηγός, όχημα, είδος, σημείωση. Μένουν όσα έχουν όλες τις λέξεις',
-    who: { mine: 'Δικά μου', all: 'Όλα', other: 'Άλλοι' }, fav: 'Αγαπημένα',
+    who: { mine: 'Δικά μου', all: 'Όλα', other: 'Άλλοι' }, fav: 'Αγαπημένα', tele: 'Με τηλεμετρία', teleA: 'Μόνο τα sessions με πλήρη τηλεμετρία',
     anyTrack: 'Κάθε πίστα', anyKart: 'Κάθε όχημα', anyYear: 'Κάθε χρονιά',
     trackA: 'Πίστα', kartA: 'Όχημα', yearA: 'Χρονιά', clear: 'Καθάρισμα',
     cols: { t: 'ώρα', n: 'γύροι', b: 'καλύτερος', d: 'οδηγός', v: 'όχημα', p: 'πίστα' },
@@ -5392,7 +5444,9 @@ const WS = (() => {
     count: ['session σε αυτόν τον υπολογιστή', 'sessions σε αυτόν τον υπολογιστή'],
     best: 'Καλύτερος', theo: 'ιδανικός', gap: 'χάνεις {v}', one: 'Το ένα πράγμα',
     xmode: { d: 'Άξονας: απόσταση', t: 'Άξονας: χρόνος' }, xmodeA: 'Αλλαγή άξονα: απόσταση ή χρόνος (πλήκτρο D)',
-    idle: 'Διάλεξε ένα session από τη λίστα', idleBtn: 'Sessions',
+    idle: 'Διάλεξε ένα session από τη λίστα', idleBtn: 'Sessions', idleLap: 'Διάλεξε έναν γύρο από τις μπάρες πάνω', idleNone: 'Αυτό το session δεν έχει ολόκληρο γύρο',
+    idleCut: 'Το beacon έκοψε κάθε γύρο αυτού του session: δεν μετράει κανένας', idleCutB: 'Δείξε τους κομμένους',
+    gone: ['+1 κομμένος', '+{n} κομμένοι'], goneA: 'Γύροι που έκοψε το beacon: δεν μετράνε και δεν ανεβαίνουν στο cloud',
     notYet: 'Δεν υπάρχει ακόμα',
     panel: { plot: 'Γραφήματα', map: 'Χάρτης', laps: 'Γύροι', sectors: 'Sectors', channels: 'Κανάλια', corners: 'Πού χάνεις', hist: 'RPM', vals: 'Τιμές', gear: 'Γρανάζια', gg: 'g-g', chist: 'Ιστόγραμμα' },
     lap: 'Γ', refBtn: 'Αναφ.', refA: 'Γύρος αναφοράς (πλήκτρο R)', refMark: 'γύρος αναφοράς', bestMark: 'ο καλύτερος',
@@ -5407,14 +5461,14 @@ const WS = (() => {
     firstH: 'First time here',
     firstP: 'Bring the MyChron files onto this computer once. After that your sessions are here and open at once, even offline.',
     firstBtn: 'Import',
-    away: 'The MyChron files are not on this computer: the sessions open from the cloud, with internet the first time.',
+    away: 'Sessions whose file is not on this computer open from the cloud, with internet the first time.',
     awayS: 'From the cloud. Do you have Race Studio\'s files here?',
     co: { me: 'Stefanos', who: { mine: 'Stefanos\'', all: 'All', other: 'Others' }, h: 'No sessions yet', p: 'They come from the MyChron files Stefanos\' SC reads.' },
     load: 'Loading {s}…',
     lapsOnly: 'times only', docX: 'Close', all: '{n} sessions · {t} with telemetry', all1: '1 session · {t} with telemetry',
     reopen: 'A newer version of SC opened in another window: close this one and open SC again',
     q: 'Search…', qA: 'Search: date, track, driver, kart, type, note. Shows those that have every word',
-    who: { mine: 'Mine', all: 'All', other: 'Others' }, fav: 'Favourites',
+    who: { mine: 'Mine', all: 'All', other: 'Others' }, fav: 'Favourites', tele: 'With telemetry', teleA: 'Only the sessions with full telemetry',
     anyTrack: 'Any track', anyKart: 'Any kart', anyYear: 'Any year',
     trackA: 'Track', kartA: 'Kart', yearA: 'Year', clear: 'Clear',
     cols: { t: 'Time', n: 'Laps', b: 'Best', d: 'Driver', v: 'Kart', p: 'Track' },
@@ -5430,7 +5484,9 @@ const WS = (() => {
     count: ['session on this computer', 'sessions on this computer'],
     best: 'Best', theo: 'ideal', gap: '{v} to find', one: 'Focus',
     xmode: { d: 'Axis: distance', t: 'Axis: time' }, xmodeA: 'Switch axis: distance or time (key D)',
-    idle: 'Pick a session from the list', idleBtn: 'Sessions',
+    idle: 'Pick a session from the list', idleBtn: 'Sessions', idleLap: 'Pick a lap from the bars above', idleNone: 'This session has no whole lap',
+    idleCut: 'The beacon cut every lap of this session: none of them counts', idleCutB: 'Show the cut laps',
+    gone: ['+1 cut lap', '+{n} cut laps'], goneA: 'Laps the beacon cut: they do not count and do not go up to the cloud',
     notYet: 'Not available yet',
     panel: { plot: 'Plots', map: 'Map', laps: 'Laps', sectors: 'Sectors', channels: 'Channels', corners: 'Time loss', hist: 'RPM', vals: 'Values', gear: 'Gearing', gg: 'g-g', chist: 'Histogram' },
     lap: 'L', refBtn: 'Ref', refA: 'Reference lap (key R)', refMark: 'reference lap', bestMark: 'best lap',
@@ -5453,31 +5509,35 @@ const WS = (() => {
   const fresh = () => ({
     open: [], laps: [], ref: null, xmode: 'd', zoom: null, cur: null, chans: ['spd', 'rpm'],
     panels: { left: 'plot', right: 'map', bottom: 'laps' }, view: 'browse',
-    filter: { q: '', track: '', who: 'mine', kart: '', year: '', fav: false, cond: '' },
+    filter: { q: '', track: '', who: 'mine', kart: '', year: '', fav: false, cond: '', tele: false },
     mapBy: 'spd', deltaMode: 'pos', opts: { incOutIn: false, clean: false, cut: false }, fold: false,
   });
   const S = {
     s: fresh(), st: null, dom: null, built: false, loaded: false, starting: null, on: false,
     sess: new Map(), byKey: new Map(), bySid: new Map(), ctx: null, h: {}, layOver: null, top: 0, big: 0,
-    items: [], win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), kartVer: null, setVer: null,
-    lines: new WeakMap(), found: new WeakMap(), nums: null, numT: 0, saveT: 0, listT: 0, sizeT: 0, openGen: 0, hot: null, pop: null, opts: '', xpick: null,
-    doc: null, busy: new Set(), again: new Set(), back: null,   // v151: the session whose lap times lie over the analysis (its kart doc's id); the sessions on their way from the cloud; the ones read once more; what was open here last time, until it is open again
+    items: [], nAll: 0, nDoc: 0, win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), kartVer: null, setVer: null,
+    lines: new WeakMap(), found: new WeakMap(), nums: null, numT: 0, saveT: 0, listT: 0, sizeT: 0, hot: null, pop: null, opts: '', xpick: null, count: 0,
+    solo: 0, docGen: 0, opening: null,
+    doc: null, busy: new Set(), again: new Set(), back: null, came: '', left: '', keepTop: 0,   // v151: the session whose lap times lie over the analysis (its kart doc's id); the sessions on their way from the cloud; the ones read once more; what was open here last time, until it is open again; the lap times whose telemetry opened by itself; the list's place through a change of language
     ms: { open: null, list: null, filter: null, start: null, ready: null },
   };
 
   const clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
   const fin = v => typeof v === 'number' && Number.isFinite(v);
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
-  const fold = v => String(v === null || v === undefined ? '' : v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const dayLong = d => (d ? `${longDateL(d)} ${String(d).slice(0, 4)}` : '');
   const hhmm = t => String(t || '').slice(0, 5);
   const dmy = d => { const p = String(d || '').split('-'); return p.length === 3 ? `${+p[2]}/${+p[1]}/${p[0]}` : ''; };
   const trackName = v => (v && typeof trackLabel === 'function' ? trackLabel(v) : v || '');
+  const trkSay = v => TRF.track(String(v || '').trim());
+  const trkShort = v => trkSay(v).replace(/^(Daytona) Raceway (?=\S)/, '$1 ');
   const mine = () => DESK.on;
   const coach = () => Auth.coach === true;   // the coach's telemetry page: he reads, he changes nothing
-  const flat = () => !WSRC.files();
+  const flat = rows => { const n = WSRC.files(); return !n || (rows || WSRC.all()).length - n > n; };
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const ownerOf = (row, doc) => (typeof KIMP !== 'undefined' && KIMP && typeof KIMP.owner === 'function' ? KIMP.owner(row, doc || null)
     : doc && doc.own === true ? 'mine' : doc && doc.rival ? 'other' : (row && row.who) || 'unknown');
+  const whoOf = (r, own) => String(r.racer || (own === 'mine' ? TXT.co.me : ''));
   const lapNo = l => (l.no !== undefined ? l.no : l.n);
   const lapName = (l, row) => `${TXT.lap}${lapNo(l)} · ${dm(row.date)} ${hhmm(row.time)}`;
   const selectable = l => (l.kind === 'lap' ? !l.cut || S.s.opts.cut : S.s.opts.incOutIn);
@@ -5502,13 +5562,22 @@ const WS = (() => {
     const v = {
       r, own: r.cloudy ? r.who : ownerOf(r, doc), track, year: String(r.date || '').slice(0, 4), kart: r.vehicle || '',
       cond: KCOND.grp(doc), cs: doc ? KCOND.short(doc) : KCOND.TXT.unk, cl: doc ? KCOND.label(doc) : KCOND.TXT.unk,
-      hay: fold([r.date, dmy(r.date), track, r.venue, r.racer, r.vehicle, r.stype, r.champ, doc && doc.note, doc && doc.type].filter(Boolean).join(' ')),
     };
+    v.hay = WSRC.hay({ date: r.date, long: dayLong(r.date), time: r.time, best: fin(r.best) ? lapFmt(r.best) : '', words: [track, trkShort(track), r.venue, whoOf(r, v.own), r.vehicle, r.stype, r.champ, v.cl, doc && doc.note, doc && doc.type] });
     S.info.set(r.sid, v);
     return v;
   }
+  const cell = (t, tag = '') => `<span${t.length > 8 ? ` title="${esc(t)}"` : ''}>${esc(t)}${tag}</span>`;
+  const condCell = (grp, full, short) => { const m = /^(.*?)(\s-?\d+°F?)$/.exec(short); return `<span class="ws-c-${grp}" title="${esc(full)}">${m ? `${esc(m[1])}<small class="ws-tmp">${esc(m[2])}</small>` : esc(short)}</span>`; };
+  const docWho = k => String(k.racer || (k.rival ? TXT.otherS : WSRC.asked(k._id) ? '' : TXT.co.me));
+  const docKart = k => WSRC.kartName(k.kart) || k.vehicle || '';
   const DOCHAY = new WeakMap();
-  const docHay = k => { let h = DOCHAY.get(k); if (h === undefined) { h = fold([k.date, dmy(k.date), k.track, k.trackRaw, k.type, k.note].filter(Boolean).join(' ')); DOCHAY.set(k, h); } return h; };
+  const docHay = k => {
+    const had = DOCHAY.get(k), g = `${LANG.code}|${Store.cr('settings')}`; if (had && had.g === g) return had.h;
+    const h = WSRC.hay({ date: k.date, long: dayLong(k.date), time: k.time, best: k.best, words: [trackName(k.track), trkShort(trackName(k.track)), k.track, k.trackRaw, docWho(k), docKart(k), KCOND.label(k), k.type, k.note] });
+    DOCHAY.set(k, { g, h });
+    return h;
+  };
 
   const when = x => `${x.date || ''} ${hhmm(x.time)}`;
   function loneDocs(rows) {
@@ -5517,14 +5586,14 @@ const WS = (() => {
     return L.sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
   }
   function listItems() {
-    const f = S.s.filter, words = fold(f.q).split(/\s+/).filter(Boolean), rows = WSRC.all(), out = [], one = flat();
-    const hit = hay => words.every(w => hay.includes(w));
+    const f = S.s.filter, hit = WSRC.finder(f.q), rows = WSRC.all(), out = [], one = flat(rows), docsOnly = loneDocs(rows);
+    S.nAll = rows.length + docsOnly.length; S.nDoc = docsOnly.length;
     const L = rows.filter(r => {
       const i = infoOf(r);
       if (f.who === 'mine' ? i.own === 'other' || (r.cloudy && i.own === 'unknown') : f.who === 'other' ? i.own !== 'other' : false) return false;
       return !((f.fav && !r.fav) || (f.kart && i.kart !== f.kart) || (f.year && i.year !== f.year) || (f.track && i.track !== f.track) || (f.cond && i.cond !== f.cond) || !hit(i.hay));
     });
-    const lone = f.fav ? [] : loneDocs(rows).filter(k => {
+    const lone = f.fav || (one && f.tele) ? [] : docsOnly.filter(k => {
       if (f.who === 'mine' ? !!k.rival || WSRC.asked(k._id) : f.who === 'other' ? !k.rival : false) return false;
       if (f.kart && WSRC.kartName(k.kart) !== f.kart) return false;
       return !((f.year && String(k.date || '').slice(0, 4) !== f.year) || (f.track && trackName(k.track) !== f.track && k.track !== f.track) || (f.cond && KCOND.grp(k) !== f.cond) || !hit(docHay(k)));
@@ -5536,14 +5605,14 @@ const WS = (() => {
     let j = 0;
     L.forEach(r => { if (one) while (j < lone.length && when(lone[j]) > when(r)) { put(lone[j], { t: 'doc', k: lone[j] }); j++; } put(r, { t: 'row', r, i: infoOf(r) }); });
     if (one) for (; j < lone.length; j++) put(lone[j], { t: 'doc', k: lone[j] });
-    S.shown = out.length - base;
+    S.shown = out.length - base; S.count = L.length + (one ? lone.length : 0);
     if (!one && lone.length) {
       out.push({ t: 'fold', n: lone.length });
       if (S.s.fold) { out.push({ t: 'note' }); head = null; lone.forEach(k => put(k, { t: 'doc', k })); }
     }
     return out;
   }
-  const trkCell = name => `<span title="${esc(name)}">${esc(String(name || '').replace(/^(Daytona) Raceway (?=\S)/, '$1 '))}</span>`;
+  const trkCell = name => { const t = trkShort(name), m = /^(Daytona) (\S.*)$/.exec(t); return `<span class="ws-trk" title="${esc(trkSay(name))}">${m ? `<span>${esc(m[1])}</span> <b>${esc(m[2])}</b>` : esc(t)}</span>`; };
   const unk = () => `<i title="${TXT.unknown}">${TXT.unkMark}</i>`;
   function itemHtml(it) {
     if (it.t === 'day') return `<div class="ws-dayrow"><b>${esc(`${longDateL(it.date)} ${String(it.date).slice(0, 4)}`)}</b><span>${pluralL(it.n, TXT.daySess[0], TXT.daySess[1])}</span></div>`;
@@ -5553,13 +5622,13 @@ const WS = (() => {
     if (it.t === 'doc') {
       const k = it.k, on = S.doc === k._id, n = Array.isArray(k.lapTimes) && k.lapTimes.length ? k.lapTimes.length : +k.laps || 0;
       return `<div class="ws-row doc${on ? ' on' : ''}${k.rival ? ' other' : ''}" data-doc="${esc(k._id)}"><span class="ws-ck"></span><button class="ws-cells" data-act="ws-doc" data-v="${esc(k._id)}" title="${esc(TXT.lapsA)}"><span>${esc(hhmm(k.time))}</span><span>${fL0(n)}</span><span>${esc(k.best || '—')}</span>`
-        + `<span>${esc(k.racer || (k.rival ? TXT.otherS : coach() && !WSRC.asked(k._id) ? TXT.co.me : '—'))}${WSRC.asked(k._id) ? unk() : ''}</span><span>${esc(WSRC.kartName(k.kart) || k.vehicle || '')}</span>${trkCell(trackName(k.track))}<span class="ws-c-${KCOND.grp(k)}" title="${esc(KCOND.label(k))}">${esc(KCOND.short(k))}</span><em>${esc(TXT.lapsOnly)}</em></button></div>`;
+        + `${cell(docWho(k) || '—', WSRC.asked(k._id) ? unk() : '')}${cell(docKart(k))}${trkCell(trackName(k.track))}${condCell(KCOND.grp(k), KCOND.label(k), KCOND.short(k))}<em>${esc(TXT.lapsOnly)}</em></button></div>`;
     }
     const r = it.r, i = it.i, open = S.s.open.includes(r.sid), sid = esc(r.sid), menu = !coach() || r.docId;
     const tag = i.own === 'unknown' ? unk() : '';
-    return `<div class="ws-row${open ? ' on' : ''}${i.own === 'other' ? ' other' : ''}${S.busy.has(r.sid) ? ' busy' : ''}" data-sid="${sid}">`
+    return `<div class="ws-row${open || (S.doc && r.docId === S.doc) ? ' on' : ''}${i.own === 'other' ? ' other' : ''}${S.busy.has(r.sid) ? ' busy' : ''}" data-sid="${sid}">`
       + `<button class="ws-ck" data-act="ws-add" data-v="${sid}" aria-pressed="${open}" aria-label="${TXT.addA}" title="${TXT.addA}">${open ? icon('check') : ''}</button>`
-      + `<button class="ws-cells" data-act="ws-open" data-v="${sid}"><span>${esc(hhmm(r.time))}</span><span>${fL0(r.nTimed || 0)}</span><span>${fin(r.best) ? lapFmt(r.best) : '—'}</span><span>${esc(r.racer || (coach() && i.own === 'mine' ? TXT.co.me : '—'))}${tag}</span><span>${esc(r.vehicle || '')}</span>${trkCell(i.track)}<span class="ws-c-${i.cond}" title="${esc(i.cl)}">${esc(i.cs)}</span></button>`
+      + `<button class="ws-cells" data-act="ws-open" data-v="${sid}"><span>${esc(hhmm(r.time))}</span><span>${fL0(r.nTimed || 0)}</span><span>${fin(r.best) ? lapFmt(r.best) : '—'}</span>${cell(whoOf(r, i.own) || '—', tag)}${cell(r.vehicle || '')}${trkCell(i.track)}${condCell(i.cond, i.cl, i.cs)}</button>`
       + `<button class="ws-star" data-act="ws-fav" data-v="${sid}" aria-pressed="${!!r.fav}" aria-label="${TXT.favA}" title="${TXT.favA}">${icon('star')}</button>`
       + (menu ? `<button class="ws-more" data-act="ws-menu" data-v="${sid}" aria-label="${TXT.menuA}" title="${TXT.menuA}">⋯</button></div>` : '</div>');
   }
@@ -5571,23 +5640,26 @@ const WS = (() => {
     S.win = [first, last];
     const h = `${n * ROW}px`; if (d.pad.style.height !== h) d.pad.style.height = h;
     d.win.style.transform = `translateY(${first * ROW}px)`;
+    const a = document.activeElement, at = a && a.dataset.act && d.win.contains(a) && a.matches(':focus-visible') ? a.dataset : null;
     d.win.innerHTML = S.items.slice(first, last).map(itemHtml).join('');
-    refocus();
+    const b = at && [...d.win.querySelectorAll(`[data-act="${at.act}"]`)].find(x => x.dataset.v === at.v);
+    if (b) b.focus({ preventScroll: true }); else refocus();
   }
   function paintFilters() {
     const d = S.dom, f = S.s.filter, rows = WSRC.all(), tr = new Set(), ka = new Set(), ye = new Set(), W = coach() ? TXT.co.who : TXT.who;
     rows.forEach(r => { const i = infoOf(r); if (i.track) tr.add(i.track); if (i.kart) ka.add(i.kart); if (i.year) ye.add(i.year); });
-    if (flat()) loneDocs(rows).forEach(k => { const t = trackName(k.track), n = WSRC.kartName(k.kart), y = String(k.date || '').slice(0, 4); if (t) tr.add(t); if (n) ka.add(n); if (y) ye.add(y); });
+    if (flat(rows)) loneDocs(rows).forEach(k => { const t = trackName(k.track), n = WSRC.kartName(k.kart), y = String(k.date || '').slice(0, 4); if (t) tr.add(t); if (n) ka.add(n); if (y) ye.add(y); });
     const sel = (key, any, set, lab, desc) => { const vals = [...set].sort(); if (desc) vals.reverse(); if (f[key] && !set.has(f[key])) vals.unshift(f[key]);
-      return `<select class="ws-sel" data-wsf="${key}" aria-label="${lab}"><option value="">${any}</option>${vals.map(v => `<option value="${esc(v)}"${f[key] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
-    const dirty = !!(f.q || f.track || f.kart || f.year || f.fav || f.cond);
+      return `<select class="ws-sel" data-wsf="${key}" aria-label="${lab}"><option value="">${any}</option>${vals.map(v => `<option value="${esc(v)}"${f[key] === v ? ' selected' : ''}>${esc(key === 'track' ? trkShort(v) : v)}</option>`).join('')}</select>`; };
+    const only = flat(rows) && (S.nDoc > 0 || f.tele), dirty = !!(f.q || f.track || f.kart || f.year || f.fav || f.cond || (only && f.tele));
     const ct = KCOND.TXT.f, csel = `<select class="ws-sel" data-wsf="cond" aria-label="${esc(KCOND.TXT.fA)}" title="${esc(KCOND.TXT.fA)}">${[['', ct.all], ['dry', ct.dry], ['wet', ct.wet], ['unk', ct.unk]].map(([v, t]) => `<option value="${v}"${(f.cond || '') === v ? ' selected' : ''}>${esc(v ? t : `${KCOND.TXT.col}: ${t}`)}</option>`).join('')}</select>`;
     const html = `<span class="ws-chips">${['mine', 'all', 'other'].map(w => `<button class="ws-chip" data-act="ws-filter" data-k="who" data-v="${w}" aria-pressed="${f.who === w}">${esc(W[w])}</button>`).join('')}`
+      + (only ? `<button class="ws-chip" data-act="ws-filter" data-k="tele" aria-pressed="${!!f.tele}" title="${esc(TXT.teleA)}">${esc(TXT.tele)}</button>` : '')
       + `<button class="ws-chip star" data-act="ws-filter" data-k="fav" aria-pressed="${!!f.fav}" aria-label="${TXT.fav}" title="${TXT.fav}">${icon('star')}</button></span>`
-      + `<span class="ws-sels">${sel('track', TXT.anyTrack, tr, TXT.trackA)}${sel('kart', TXT.anyKart, ka, TXT.kartA)}${sel('year', TXT.anyYear, ye, TXT.yearA, true)}${csel}`
-      + `${dirty ? `<button class="ws-link" data-act="ws-clear">${TXT.clear}</button>` : ''}</span>`;
-    if (S.opts === html || (d.filt.contains(document.activeElement) && document.activeElement.tagName === 'SELECT')) return;
-    S.opts = html; d.filt.innerHTML = html;
+      + `<span class="ws-sels">${sel('track', TXT.anyTrack, tr, TXT.trackA)}${sel('kart', TXT.anyKart, ka, TXT.kartA)}${sel('year', TXT.anyYear, ye, TXT.yearA, true)}${csel}<span class="ws-fnd"></span></span>`;
+    if (S.opts !== html && !(d.filt.contains(document.activeElement) && document.activeElement.tagName === 'SELECT')) { S.opts = html; d.filt.innerHTML = html; }
+    const el = d.filt.querySelector('.ws-fnd'), t = dirty ? `<span>${pluralL(S.count, TXT.daySess[0], TXT.daySess[1])}</span><button class="ws-link" data-act="ws-clear">${TXT.clear}</button>` : '';
+    if (el && el._html !== t) { el.innerHTML = t; el._html = t; }
   }
   function refreshList(top) {
     const d = S.dom; if (!d || !S.loaded) return;
@@ -5607,6 +5679,13 @@ const WS = (() => {
     paintBar();
   }
   function listSoon() { clearTimeout(S.listT); S.listT = setTimeout(() => refreshList(false), 120); }
+  function toRow(key) {
+    const d = S.dom, i = d && key ? S.items.findIndex(it => (it.t === 'row' ? it.r.sid === key || it.r.docId === key : it.t === 'doc' && it.k._id === key)) : -1; if (i < 0) return;
+    const vh = d.list.clientHeight, y = i * ROW, at = vh ? d.list.scrollTop : S.top;
+    if (vh && y >= at && y + ROW <= at + vh) return;
+    S.top = Math.max(0, y - Math.round((vh || 360) / 3));
+    if (vh) { d.list.scrollTop = S.top; paintList(true); }
+  }
 
   function closePop() { if (S.pop && S.dom) { S.dom.pop.hidden = true; S.pop = null; } }
   function openPop(el, sid) {
@@ -5724,32 +5803,48 @@ const WS = (() => {
     paintDoc();
     d.root.classList.toggle('ws-none', !S.ctx.laps.length);
     d.root.classList.toggle('ws-closed', !s.open.length);
+    paintIdle();
     if (list.includes('laps') || list.includes('opts') || list.includes('layout')) { paintStrip(); paintList(true); numsSoon(); }
     paintTabs(); paintBar();
     if (list.includes('view')) { if (s.view === 'browse' && d.list.scrollTop !== S.top) d.list.scrollTop = S.top; paintList(true); sizeSoon(); }
     save();
   }
 
+  function paintIdle() {
+    const el = S.dom.idle, L = [].concat(...S.s.open.map(k => S.bySid.get(k) || [])).filter(l => l.kind === 'lap'), cut = L.length > 0 && L.every(l => l.cut);
+    const btn = (act, v, t) => `<button class="ws-btn${act === 'ws-view' ? ' ws-idle-l' : ''}" data-act="${act}"${v ? ` data-v="${v}"` : ''}>${t}</button>`;
+    const h = !S.s.open.length ? `<p>${TXT.idle}</p>${btn('ws-view', 'browse', TXT.idleBtn)}` : cut ? `<p>${TXT.idleCut}</p>${btn('ws-cuts', '', TXT.idleCutB)}` : `<p>${L.length ? TXT.idleLap : TXT.idleNone}</p>`;
+    if (el._html !== h) { el.innerHTML = h; el._html = h; }
+  }
+
+  function goneOf(row, laps) {
+    const d = row.cloudy ? docOf(row) : null, cut = d && isObj(d.fx) && Array.isArray(d.fx.cut) ? d.fx.cut.filter(fin) : [];
+    if (!cut.length || laps.some(l => l.cut)) return { n: 0, bars: [] };
+    const nos = new Set(laps.map(lapNo)), last = Math.max(0, ...nos), miss = []; for (let k = 1; k < last; k++) if (!nos.has(k)) miss.push(k);
+    const rest = d.fx.n - cut.length === nos.size;
+    return { n: cut.length, bars: rest && miss.length === cut.length ? miss.map((no, i) => ({ no, time: cut[i] })) : [] };
+  }
   function paintStrip() {
     const d = S.dom, s = S.s;
     d.strip.innerHTML = s.open.map(sid => {
       const row = WSRC.get(sid), laps = S.bySid.get(sid) || [], own = infoOf(row).own;
       const timed = laps.filter(l => l.kind === 'lap' && !l.cut).map(l => l.time).sort((a, b) => a - b), med = timed.length ? timed[timed.length >> 1] : null;
-      const best = timed.length ? timed[0] : null;
+      const best = timed.length ? timed[0] : null, gone = goneOf(row, laps), G = gone.bars.slice();
+      const goneBar = g => { const tip = `${TXT.lap}${g.no} · ${lapFmt(g.time)} · ${TXT.cut}`; return `<div class="ws-lap grey cut gone" style="--h:${BAR.lo}%"><button class="ws-lap-b" title="${esc(`${tip}. ${TXT.goneA}`)}" aria-label="${esc(tip)}" disabled><i></i><span>${TXT.cut}</span></button></div>`; };
       const bars = laps.map(l => {
         const slot = s.laps.includes(l.key) ? S.ctx.slot(l.key) : -1, isRef = s.ref === l.key, ok = selectable(l), isBest = l.kind === 'lap' && !l.cut && l.time === best;
         const h = med ? Math.round(clamp(BAR.mid + (l.time / med - 1) * BAR.gain, BAR.lo, BAR.hi)) : BAR.mid;
         const kind = l.cut ? TXT.cut : l.kind === 'out' ? TXT.out : l.kind === 'in' ? TXT.inn : '';
         const tip = [`${TXT.lap}${lapNo(l)}`, lapFmt(l.time), kind, isBest ? TXT.bestMark : '', isRef ? TXT.refMark : ''].filter(Boolean).join(' · ');
         const cls = `ws-lap${slot >= 0 ? ' sel' : ''}${isRef ? ' ref' : ''}${isBest ? ' best' : ''}${ok && !l.cut && l.kind === 'lap' ? '' : ' grey'}${l.cut ? ' cut' : ''}${own === 'other' ? ' other' : ''}`;
-        const k = esc(l.key);
-        return `<div class="${cls}" data-k="${k}" style="--h:${h}%${slot >= 0 ? `;--c:var(--desk-l${slot + 1})` : ''}">`
+        const k = esc(l.key); let pre = ''; while (G.length && G[0].no < lapNo(l)) pre += goneBar(G.shift());
+        return `${pre}<div class="${cls}" data-k="${k}" style="--h:${h}%${slot >= 0 ? `;--c:var(--desk-l${slot + 1})` : ''}">`
           + (ok && !isRef ? `<button class="ws-lap-r" data-act="ws-ref" data-k="${k}" title="${TXT.refA}">${TXT.refBtn}</button>` : '')
           + `<button class="ws-lap-b" data-act="ws-lap" data-k="${k}" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${slot >= 0}"${ok ? '' : ' disabled'}><i></i><span>${l.cut ? TXT.cut : l.kind === 'out' ? TXT.outS : l.kind === 'in' ? TXT.inS : lapNo(l)}</span></button></div>`;
       }).join('');
       const who = own === 'other' ? `<span class="ws-sess-who">${esc(row.racer || TXT.other)}</span>` : '';
       const rx = sid === s.open[0] && typeof KMEASUI !== 'undefined' ? `<button class="kms-refbtn" data-act="ws-refx" title="${esc(KMEASUI.TXT.refxA)}">${esc(KMEASUI.TXT.refx)}</button>` : '';
-      return `<div class="ws-sess${own === 'other' ? ' other' : ''}"><div class="ws-sess-h"><b>${esc(`${dm(row.date)} ${hhmm(row.time)}`)}</b>${who}<span class="ws-sess-t">${esc(infoOf(row).track)}</span>${rx}`
+      return `<div class="ws-sess${own === 'other' ? ' other' : ''}"><div class="ws-sess-h"><b>${esc(`${dm(row.date)} ${hhmm(row.time)}`)}</b>${who}<span class="ws-sess-t">${esc(trkSay(infoOf(row).track))}</span>${gone.n && !gone.bars.length ? `<span class="ws-sess-n" title="${esc(TXT.goneA)}">${esc((gone.n === 1 ? TXT.gone[0] : TXT.gone[1]).replace('{n}', gone.n))}</span>` : ''}${rx}`
         + `<button class="ws-x" data-act="ws-close" data-v="${esc(sid)}" aria-label="${TXT.closeA}" title="${TXT.closeA}">${icon('close')}</button></div><div class="ws-laps">${bars}</div></div>`;
     }).join('');
     refocus();
@@ -5797,13 +5892,13 @@ const WS = (() => {
     const first = WSRC.get(S.s.open[0]), lay = S.ctx.layout;
     if (!first || !lay) return { cur: null, cands: null };
     const lid = first.lk || lay.lid || KL.lid(lay), cur = { id: first.sid, date: first.date, lay: lid, cond: condOfRow(first).cond, layout: lay, lid, track: infoOf(first).track };
-    const list = WSRC.all().map(r => Object.assign({ id: r.sid, date: r.date, time: hhmm(r.time), best: refBest(r, lay), own: infoOf(r).own, lay: rowLay(r, cur), racer: r.racer || '' }, condOfRow(r)));
+    const list = WSRC.all().map(r => Object.assign({ id: r.sid, date: r.date, time: hhmm(r.time), best: refBest(r, lay), own: infoOf(r).own, lay: rowLay(r, cur), racer: r.racer || '', track: trkSay(infoOf(r).track) }, condOfRow(r)));
     return { cur, cands: KMEAS.refCands(list, cur) };
   }
   function refSheet() {
     if (typeof KMEASUI === 'undefined' || !S.ctx) return;
-    const q = refCands(), lay = S.ctx.layout;
-    KMEASUI.refSheet({ lay: lay ? lay.name || infoOf(WSRC.get(S.s.open[0])).track : '', cands: q.cands, noLay: !q.cur, pick: sid => refPick(sid) });
+    const q = refCands(), lay = S.ctx.layout, first = WSRC.get(S.s.open[0]);
+    KMEASUI.refSheet({ lay: lay ? (first && trkSay(infoOf(first).track)) || lay.name || '' : '', cands: q.cands, noLay: !q.cur, pick: sid => refPick(sid) });
   }
   function refPick(sid) {
     const go = () => {
@@ -5828,27 +5923,27 @@ const WS = (() => {
   }
   function paintBar() {
     const d = S.dom; if (!d) return;
-    const s = S.s, sid = s.open[0], row = sid ? WSRC.get(sid) : null, v = S.nums && S.nums.v, parts = [];
+    const s = S.s, sid = s.open[0], row = sid ? WSRC.get(sid) : null, v = S.nums && S.nums.v, parts = [], tail = [], say = (cls, t) => tail.push(`<span class="ws-say"><i>·</i><span class="${cls}" title="${esc(t)}">${esc(t)}</span></span>`);
     const wait = [...S.busy.keys()].map(k => WSRC.get(k)).filter(Boolean);
     if (wait.length) parts.push(`<span class="ws-load" role="status">${esc(TXT.load.replace('{s}', wait.map(r => `${dm(r.date)} ${hhmm(r.time)}`).join(', ')))}</span>`);
     const dk = S.doc ? docs().get(S.doc) : null;
     if (dk) {
       parts.push(`<span class="ws-num-s">${esc(`${dm(dk.date)} ${hhmm(dk.time)}`)}</span>`);
       if (dk.best) parts.push(`<span>${TXT.best} <b>${esc(dk.best)}</b></span>`);
-      parts.push(`<span>${TXT.lapsOnly}</span>`);
+      if (!WSRC.get(S.doc)) parts.push(`<span>${TXT.lapsOnly}</span>`);
     } else if (row) {
       const best = v && fin(v.best) ? v.best : row.best;
       parts.push(`<span class="ws-num-s">${esc(`${dm(row.date)} ${hhmm(row.time)}`)}</span>`);
       if (fin(best)) parts.push(`<span>${TXT.best} <b>${lapFmt(best)}</b></span>`);
       if (v && fin(v.theo)) parts.push(`<span>${TXT.theo} <b>${lapFmt(v.theo)}</b>${typeof KSPLUI !== 'undefined' && v.theoN > 0 ? ` <small class="kspl-n">(${esc(KSPLUI.nSec(v.theoN))})</small>` : ''}</span>`);
       if (v && fin(v.gap)) parts.push(`<span>${TXT.gap.replace('{v}', `<b>${lapFmt(v.gap)}</b>`)}</span>`);
-      if (v && v.one) parts.push(`<span class="ws-one">${TXT.one}: ${esc(KREP.oneText(v.one))}</span>`);
-      const xr = refElse(); if (xr) parts.push(`<span class="kms-refline-ws${xr.cmp === 'other' ? ' kms-cother' : ''}">${esc(KMEASUI.refLine(xr))}</span>`);
+      const xr = refElse(); if (xr) say(`kms-refline-ws${xr.cmp === 'other' ? ' kms-cother' : ''}`, KMEASUI.refLine(xr));
+      if (v && v.one) say('ws-one', `${TXT.one}: ${KREP.oneText(v.one)}`);
     } else if (flat()) {
-      const n = docs().size, t = fL0(WSRC.all().length); if (n) parts.push(`<span>${esc((n === 1 ? TXT.all1 : TXT.all).replace('{n}', fL0(n)).replace('{t}', t))}</span>`);
+      const n = S.nAll, t = fL0(n - S.nDoc); if (n) parts.push(`<span>${esc((n === 1 ? TXT.all1 : TXT.all).replace('{n}', fL0(n)).replace('{t}', t))}</span>`);
     } else { const n = WSRC.files(); if (n) parts.push(`<span>${pluralL(n, TXT.count[0], TXT.count[1])}</span>`); }
     const html = `<span class="ws-views">${['browse', 'analyse'].map(k => `<button class="ws-seg" data-act="ws-view" data-v="${k}" aria-pressed="${s.view === k}"${k === 'analyse' && !s.open.length && !S.doc ? ' disabled' : ''}>${TXT.views[k]}</button>`).join('')}</span>`
-      + `<span class="ws-nums">${parts.join('<i>·</i>')}</span>`
+      + `<span class="ws-nums"><span class="ws-numw">${parts.map((p, i) => `<span class="ws-num">${i ? '<i>·</i>' : ''}${p}</span>`).join(' ')}</span>${tail.length ? ` <span class="ws-tail">${tail.join(' ')}</span>` : ''}</span>`
       + (s.open.length && !dk ? `<button class="ws-seg" data-act="ws-xmode" title="${TXT.xmodeA}">${TXT.xmode[s.xmode]}</button>` : '')
       + (s.open.length && !dk && typeof KPLAYUI !== 'undefined' ? playBar() : '');
     if (d.bar._html !== html) { d.bar.innerHTML = html; d.bar._html = html; refocus(); }
@@ -5978,18 +6073,19 @@ const WS = (() => {
     UI.toast(w === 'offline' ? (coach() ? K.offlineC : K.offline) : w === 'net' ? K.err : w === 'none' ? K.none : w === 'bad' ? K.bad : KS.msg('readerr', { name: (row.file && row.file.name) || '' }),
       net ? { act: add ? 'ws-add' : 'ws-open', v: row.sid, label: K.retry } : null);
   }
-  function openSession(sid, add) {
-    const t0 = now(), gen = ++S.openGen;
-    return start().then(() => {
-      const s = S.s, row = WSRC.get(sid);
+  function openSession(sid, add, still) {
+    const t0 = now(), dg = S.docGen, solo = add ? S.solo : ++S.solo, before = add ? S.opening : null;
+    const p = start().then(() => {
+      const row = WSRC.get(sid);
       if (!row) { away(sid); return false; }
-      const has = s.open.includes(sid);
-      if (add && has) return true;
-      if (add && s.open.length >= MAX_SESS) { UI.toast(KS.msg('limitsess')); return false; }
-      return waiting(sid, WSRC.session(sid)).then(sess => {
-        if (!S.loaded || (gen !== S.openGen && !add) || (add && s.open.includes(sid))) return false;
-        if (!sess) { saidNo(row, add); return false; }
-        S.back = null; if (gen === S.openGen) S.doc = null;
+      if (add && S.s.open.includes(sid)) return true;
+      if (add && S.s.open.length >= MAX_SESS) { UI.toast(KS.msg('limitsess')); return false; }
+      return waiting(sid, WSRC.session(sid)).then(sess => (before ? before.then(() => sess) : sess)).then(sess => {
+        const s = S.s;
+        if (!S.loaded || solo !== S.solo || (!add && dg !== S.docGen) || (add && s.open.includes(sid)) || (still && !still())) return false;
+        if (add && s.open.length >= MAX_SESS) { UI.toast(KS.msg('limitsess')); return false; }
+        if (!sess) { if (!still) saidNo(row, add); return false; }
+        S.back = null; if (dg === S.docGen) S.doc = null;
         if (!add) { [...S.sess.keys()].forEach(k => { if (k !== sid) S.sess.delete(k); }); s.open = [sid]; s.laps = []; s.ref = null; s.zoom = null; s.cur = null; S.layOver = null; S.ctx.cur = null; }
         else s.open.push(sid);
         S.sess.set(sid, sess);
@@ -6002,6 +6098,8 @@ const WS = (() => {
         return true;
       });
     });
+    if (!add) S.opening = p.then(() => {}, () => {});
+    return p;
   }
   function renew() {
     S.s.open.filter(sid => WSRC.stale(sid) && !S.again.has(sid)).forEach(sid => {
@@ -6015,15 +6113,22 @@ const WS = (() => {
   }
   function openDoc(id) {
     if (!S.doc) S.docFrom = S.s.view;
-    S.openGen++; S.doc = id; S.s.view = 'analyse';
+    S.docGen++; S.doc = id; S.s.view = 'analyse';
     apply(['view']);
     S.dom.doc.scrollTop = 0;
+  }
+  const onList = () => S.s.view === 'browse' && !!S.dom && !S.dom.root.classList.contains('ws-wide');
+  function risen() {
+    const r = S.doc ? WSRC.get(S.doc) : null;
+    if (!r || S.came === S.doc || S.s.open.length || S.back || LAPV.S.cmp[S.doc] || onList()) return;
+    const id = S.came = S.doc; openSession(r.sid, false, () => S.doc === id && !LAPV.S.cmp[id]);
   }
   function closeDoc() { if (!S.doc) return; S.doc = null; if (S.docFrom === 'browse' || !S.s.open.length) S.s.view = 'browse'; apply(['view']); }
   function paintDoc() {
     const el = S.dom.doc, id = S.doc;
     el.hidden = !id;
-    const h = id ? LAPV.view(id, { desk: !coach(), w: el.parentElement.clientWidth - 40, head: sub => `<div class="ws-doc-h"><b>${esc(sub)}</b><button class="ws-x" data-act="ws-docx" aria-label="${TXT.docX}" title="${TXT.docX}">${icon('close')}</button></div>` }) : '';
+    const r = id ? WSRC.get(id) : null;
+    const h = id ? LAPV.view(id, { up: r ? r.sid : '', desk: !coach() && WSRC.files() > 0, w: el.parentElement.clientWidth - 40, head: sub => `<div class="ws-doc-h"><b>${esc(sub)}</b><button class="ws-x" data-act="ws-docx" aria-label="${TXT.docX}" title="${TXT.docX}">${icon('close')}</button></div>` }) : '';
     if (el._html !== h) { el.innerHTML = h; el._html = h; refocus(); }
   }
   function closeSession(sid) {
@@ -6049,8 +6154,9 @@ const WS = (() => {
   function flush() {
     clearTimeout(S.saveT); S.saveT = 0;
     if (!S.loaded || !mine()) return;
-    WSRC.uiSet(JSON.parse(JSON.stringify(S.back ? Object.assign({}, S.s, S.back) : S.s))).catch(() => {});
+    WSRC.uiSet(kept()).catch(() => {});
   }
+  const kept = () => JSON.parse(JSON.stringify(Object.assign({}, S.s, S.back, S.doc ? { doc: S.doc, docFrom: S.docFrom === 'browse' ? 'browse' : 'analyse' } : null)));
   function restore(ui) {
     const s = fresh(), u = isObj(ui) ? ui : {};
     const strs = (a, n) => (Array.isArray(a) ? a.filter(v => typeof v === 'string').slice(0, n) : []);
@@ -6061,7 +6167,7 @@ const WS = (() => {
     if (Array.isArray(u.chans) && u.chans.length) s.chans = strs(u.chans, 12);
     if (isObj(u.panels)) { if (TABS.includes(u.panels.bottom)) s.panels.bottom = u.panels.bottom; }
     if (u.view === 'analyse') s.view = 'analyse';
-    if (isObj(u.filter)) { const f = u.filter; ['q', 'track', 'kart', 'year'].forEach(k => { if (typeof f[k] === 'string') s.filter[k] = f[k].slice(0, 80); }); if (['mine', 'all', 'other'].includes(f.who)) s.filter.who = f.who; s.filter.fav = !!f.fav; s.filter.cond = ['dry', 'wet', 'unk'].includes(f.cond) ? f.cond : ''; }
+    if (isObj(u.filter)) { const f = u.filter; ['q', 'track', 'kart', 'year'].forEach(k => { if (typeof f[k] === 'string') s.filter[k] = f[k].slice(0, 80); }); if (['mine', 'all', 'other'].includes(f.who)) s.filter.who = f.who; s.filter.fav = !!f.fav; s.filter.tele = !!f.tele; s.filter.cond = ['dry', 'wet', 'unk'].includes(f.cond) ? f.cond : ''; }
     if (typeof u.mapBy === 'string') s.mapBy = u.mapBy.slice(0, 12);
     if (typeof u.deltaMode === 'string') s.deltaMode = u.deltaMode.slice(0, 12);
     if (isObj(u.opts)) s.opts = { incOutIn: !!u.opts.incOutIn, clean: !!u.opts.clean, cut: !!u.opts.cut };
@@ -6078,15 +6184,15 @@ const WS = (() => {
     el.innerHTML = `<div class="ws-root" data-view="browse"><div class="ws-bar"></div><div class="ws-lapbar"></div><div class="ws-body">`
       + `<section class="ws-browse" aria-label="${TXT.views.browse}"><div class="ws-find"><input id="ws-q" class="ws-q" type="search" autocomplete="off" spellcheck="false" placeholder="${TXT.q}" aria-label="${TXT.qA}" title="${TXT.qA}"><div class="ws-filt"></div></div>`
       + `<div class="ws-head"><span class="ws-ck"></span><span class="ws-cells">${['t', 'n', 'b', 'd', 'v', 'p'].map(k => `<span>${TXT.cols[k]}</span>`).join('')}<span class="ws-colc">${esc(KCOND.TXT.col)}</span></span></div>`
-      + `<div class="ws-list"><div class="ws-pad"><div class="ws-win"></div></div></div>`
       + `<p class="ws-nomatch" hidden>${TXT.none} <button class="ws-link" data-act="ws-clear" data-v="all">${TXT.showAll}</button></p>`
+      + `<div class="ws-list"><div class="ws-pad"><div class="ws-win"></div></div></div>`
       + `<div class="ws-first"></div><div class="ws-pop" hidden></div></section>`
-      + `<section class="ws-an" aria-label="${TXT.views.analyse}"><div class="ws-idle"><p>${TXT.idle}</p><button class="ws-btn" data-act="ws-view" data-v="browse">${TXT.idleBtn}</button></div>`
+      + `<section class="ws-an" aria-label="${TXT.views.analyse}"><div class="ws-idle"></div>`
       + `<div class="ws-slot ws-left" data-slot="left"></div><div class="ws-side"><div class="ws-slot ws-right" data-slot="right"></div>`
       + `<div class="ws-rep"><nav class="ws-tabs"></nav><div class="ws-slot ws-bottom" data-slot="bottom"></div><p class="ws-copy" hidden></p></div></div><div class="ws-doc" hidden></div></section></div></div>`;
     const q = sel => el.querySelector(sel);
     S.dom = { root: q('.ws-root'), bar: q('.ws-bar'), strip: q('.ws-lapbar'), browse: q('.ws-browse'), q: q('#ws-q'), filt: q('.ws-filt'), list: q('.ws-list'), pad: q('.ws-pad'), win: q('.ws-win'),
-      nomatch: q('.ws-nomatch'), empty: q('.ws-first'), pop: q('.ws-pop'), left: q('.ws-left'), right: q('.ws-right'), bottom: q('.ws-bottom'), copy: q('.ws-copy'), tabs: q('.ws-tabs'), doc: q('.ws-doc') };
+      nomatch: q('.ws-nomatch'), empty: q('.ws-first'), pop: q('.ws-pop'), left: q('.ws-left'), right: q('.ws-right'), bottom: q('.ws-bottom'), copy: q('.ws-copy'), tabs: q('.ws-tabs'), doc: q('.ws-doc'), idle: q('.ws-idle') };
     makeCtx();
     S.built = true;
     el.addEventListener('keydown', onKey);
@@ -6109,17 +6215,23 @@ const WS = (() => {
     if (!S.st) S.st = DESK.stage('ws');
     build();
     const t0 = now();
-    const kept = S.keepUi; S.keepUi = null;
+    const keep = S.keepUi, top = S.keepTop; S.keepUi = null; S.keepTop = 0;
     S.starting = WSRC.ready().then(ok => { S.ms.ready = now() - t0; return ok ? WSRC.ui().catch(() => null) : null; }).then(ui => {
       if (!mine()) { S.starting = null; return; }
-      S.s = restore(kept || ui);
-      if (coach() && !kept && !isObj(ui)) coachFirst(S.s);
+      const was = keep || ui;
+      S.s = restore(was);
+      if (coach() && !isObj(was)) coachFirst(S.s);
       const s = S.s, want = { open: s.open.filter(sid => WSRC.get(sid)), laps: s.laps, ref: s.ref, zoom: s.zoom, cur: s.cur, view: s.view };
       s.open = []; s.laps = []; s.ref = null;
       S.back = want.open.length ? want : null;
       S.loaded = true;
       S.dom.q.value = s.filter.q;
-      refreshList(true); apply(['view']);
+      if (isObj(was) && typeof was.doc === 'string' && docs().has(was.doc)) { S.doc = was.doc; S.docFrom = was.docFrom === 'browse' ? 'browse' : 'analyse'; if (was.view !== 'browse') s.view = 'analyse'; }
+      refreshList(true);
+      if (top) { S.top = top; S.dom.list.scrollTop = top; paintList(true); }
+      apply(['view']);
+      if (!top) toRow(S.doc || want.open[0]);
+      risen();
       S.ms.start = now() - t0;
       if (!want.open.length) return;
       const all = Promise.all(want.open.map(sid => waiting(sid, WSRC.session(sid)))).then(list => {
@@ -6138,11 +6250,11 @@ const WS = (() => {
   }
   function reset() {
     clearTimeout(S.saveT); clearTimeout(S.numT); clearTimeout(S.listT);
-    S.openGen++;
+    S.solo++; S.docGen++;
     SLOTS.forEach(unmount);
     if (S.st) S.st.el.innerHTML = '';
     Object.assign(S, { s: fresh(), dom: null, built: false, loaded: false, starting: null, sess: new Map(), byKey: new Map(), bySid: new Map(), ctx: null, h: {}, layOver: null, big: 0,
-      items: [], win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), nums: null, hot: null, pop: null, opts: '', doc: null, busy: new Set(), again: new Set(), back: null });
+      items: [], nAll: 0, nDoc: 0, win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), nums: null, hot: null, pop: null, opts: '', doc: null, busy: new Set(), again: new Set(), back: null, came: '', left: '', opening: null });
   }
 
   function onKey(e) {
@@ -6150,6 +6262,18 @@ const WS = (() => {
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
     const c = e.code, n = e.shiftKey ? 10 : 1;
+    if (onList()) {
+      const l = S.dom.list, page = Math.max(80, l.clientHeight - 80), by = { ArrowUp: -2 * ROW, ArrowDown: 2 * ROW, PageUp: -page, PageDown: page, Space: e.shiftKey ? -page : page }[c];
+      if (c === 'Space' && t && t.closest && t.closest('button, a')) return;
+      if (c === 'Escape') { if (!S.pop) return; closePop(); } else if (by) l.scrollTop += by; else if (c === 'Home') l.scrollTop = 0; else if (c === 'End') l.scrollTop = l.scrollHeight; else return;
+      e.preventDefault(); return;
+    }
+    if (S.doc) {
+      const el = S.dom.doc, page = Math.max(80, el.clientHeight - 80), by = { ArrowUp: -60, ArrowDown: 60, PageUp: -page, PageDown: page, Space: e.shiftKey ? -page : page }[c];
+      if (c === 'Space' && t && t.closest && t.closest('button, a')) return;
+      if (c === 'Escape') { if (S.pop) closePop(); else closeDoc(); } else if (by) el.scrollTop += by; else if (c === 'Home') el.scrollTop = 0; else if (c === 'End') el.scrollTop = el.scrollHeight; else return;
+      e.preventDefault(); return;
+    }
     let done = true;
     if (c === 'ArrowRight') step(n); else if (c === 'ArrowLeft') step(-n);
     else if (c === 'ArrowUp') lapStep(-1); else if (c === 'ArrowDown') lapStep(1);
@@ -6159,7 +6283,7 @@ const WS = (() => {
     else if (c === 'KeyD') set({ xmode: S.s.xmode === 'd' ? 't' : 'd' });
     else if (c === 'KeyR') { if (S.hot) setRef(S.hot); }
     else if (/^Digit[1-9]$/.test(c)) set({ panels: { bottom: TABS[+c.slice(5) - 1] } });
-    else if (c === 'Escape') { if (S.pop) closePop(); else if (S.doc) closeDoc(); else if (S.big) setBig(0); else if (S.s.cur && S.s.cur.pin) setCur({ x: S.s.cur.x, pin: false }); else if (S.s.zoom) set({ zoom: null }); else done = false; }
+    else if (c === 'Escape') { if (S.pop) closePop(); else if (S.big) setBig(0); else if (S.s.cur && S.s.cur.pin) setCur({ x: S.s.cur.x, pin: false }); else if (S.s.zoom) set({ zoom: null }); else done = false; }
     else done = false;
     if (done) e.preventDefault();
   }
@@ -6179,13 +6303,18 @@ const WS = (() => {
     'ws-lap'(el) { S.hot = el.dataset.k; toggleLap(el.dataset.k); },
     'ws-ref'(el) { S.hot = el.dataset.k; setRef(el.dataset.k); },
     'ws-refx'() { refSheet(); },
+    'ws-cuts'() { S.s.opts.cut = true; derive(); const L = [].concat(...S.s.open.map(k => S.bySid.get(k) || [])).filter(l => l.kind === 'lap' && l.cut).sort((a, b) => b.len - a.len); if (L[0]) S.s.laps = [L[0].key]; apply(['opts', 'laps']); },
     'ws-fav'(el) { const r = WSRC.get(el.dataset.v); if (r) WSRC.patch(r.sid, { fav: !r.fav }).then(() => refreshList(false), () => {}); },
     'ws-view'(el) { set({ view: el.dataset.v }); },
     'ws-tab'(el) { set({ panels: { bottom: el.dataset.v } }); },
     'ws-big'() { setBig(((S.big || 0) + 1) % 3); },
     'ws-xmode'() { set({ xmode: S.s.xmode === 'd' ? 't' : 'd' }); },
-    'ws-filter'(el) { const k = el.dataset.k; if (k === 'who') filter({ who: el.dataset.v }); else if (k === 'fav') filter({ fav: !S.s.filter.fav }); },
-    'ws-clear'(el) { S.dom.q.value = ''; S.opts = ''; filter(Object.assign({ q: '', track: '', kart: '', year: '', fav: false, cond: '' }, el.dataset.v === 'all' ? { who: 'all' } : {})); },
+    'ws-filter'(el) {
+      const k = el.dataset.k; if (k === 'fav' || k === 'tele') { filter({ [k]: !S.s.filter[k] }); return; } if (k !== 'who') return;
+      filter({ who: el.dataset.v });
+      const kart = S.s.filter.kart; if (!S.count && kart) { filter({ kart: '' }); if (!S.count) filter({ kart }); }   // the karts are his: a kart chosen before left other drivers' sessions empty
+    },
+    'ws-clear'(el) { S.dom.q.value = ''; S.opts = ''; filter(Object.assign({ q: '', track: '', kart: '', year: '', fav: false, cond: '', tele: false }, el.dataset.v === 'all' ? { who: 'all' } : {})); },
     'ws-fold'() { S.s.fold = !S.s.fold; refreshList(false); save(); },
     'ws-menu'(el) { openPop(el, el.dataset.v); },
     'ws-who'(el) {
@@ -6206,16 +6335,18 @@ const WS = (() => {
 
   DESK.sub.ws = args => {
     if (!DESK.reader()) return '';
-    if (!DESK.on) return `${kartHead('kart/data', TXT.title)}<section class="block"><p class="note">${TXT.phone}</p><button class="btn" data-act="go" data-v="kart/data">${TXT.phoneBtn}</button></section>`;
+    if (!DESK.on) return `${kartHead('kart/data', TXT.title)}<section class="block"><p class="note">${TXT.phone}</p><button class="btn" data-act="go" data-v="${esc(here() ? `kart/data/${here()}` : 'kart/data')}">${TXT.phoneBtn}</button></section>`;
     if (!S.st) S.st = DESK.stage('ws');
     S.arg = args && args[1] ? String(args[1]) : '';
     return `${coach() ? '' : kartHead('kart/ws', TXT.title)}<div class="desk-stage-host desk-wide" id="ws-host"></div>`;   // the coach's page has its own line on top (coach/tele/app.js)
   };
+  function here() { const r = S.built && !S.doc ? WSRC.get(S.s.open[0]) : null; return (S.left = S.doc || (r && r.docId) || ''); }
   function takeArg() {
     if (!S.arg || !S.loaded || !S.on) return;
-    const key = S.arg, r = WSRC.get(key); S.arg = '';
+    const key = S.arg, r = WSRC.get(key), back = S.left === key || !!(history.state && history.state.ws); S.arg = S.left = '';
     history.replaceState(null, '', '#kart/ws');
-    if (r) openSession(r.sid, false); else away(key);
+    if (back && r && !S.doc && (S.back || S.s).open[0] === r.sid) { if (S.back) S.back.view = 'analyse'; set({ view: 'analyse' }); toRow(r.sid); return; }
+    if (r) openSession(r.sid, false).then(ok => { if (ok) toRow(r.sid); }); else { away(key); toRow(S.doc); }
   }
   DESK.bus.on('stage', m => {
     if (!m || m.id !== 'ws') return;
@@ -6243,7 +6374,7 @@ const WS = (() => {
     if (S.kartVer === kv && S.setVer === sv) return;
     const lay = S.setVer !== sv && S.setVer !== null;
     S.kartVer = kv; S.setVer = sv;
-    refreshList(false); renew(); if (S.doc) apply(['view']);
+    refreshList(false); renew(); if (S.doc) { risen(); apply(['view']); }
     if (lay && S.s.open.length) { const was = S.ctx.layout; derive(); if (S.ctx.layout !== was) apply(['layout', 'laps']); }
   }
   DESK.bus.on('kimp', m => { if (m && m.what === 'held' && DESK.on && S.loaded && S.on) verCheck(); });
@@ -6257,9 +6388,9 @@ const WS = (() => {
   });
   LANG.on(() => {
     if (!S.built) return;
-    const keep = S.loaded ? JSON.parse(JSON.stringify(S.s)) : null;
+    const keep = S.loaded ? kept() : null, top = S.top;
     if (S.loaded) flush();
-    reset(); S.keepUi = keep;
+    reset(); S.keepUi = keep; S.keepTop = keep ? top : 0;
     if (S.on && DESK.on && mine()) start().then(() => { refocus(); sizeSoon(); });
   });
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
@@ -6269,10 +6400,10 @@ const WS = (() => {
     get s() { return S.s; },
     TXT, MAX_SESS, MAX_LAPS, ROW,
     ctx() { return S.ctx; },
-    set, cursor, openSession, closeSession, toggleLap, setRef, filter, refCands, refPick, refElse, reset,
+    set, cursor, openSession, closeSession, toggleLap, setRef, filter, refCands, refPick, refElse, reset, here,
     state() { return JSON.parse(JSON.stringify(S.s)); },
     probe() {
-      return { loaded: S.loaded, on: S.on, doc: S.doc, busy: [...S.busy], wide: !!S.dom && S.dom.root.classList.contains('ws-wide'), items: S.items.length, rows: S.items.filter(i => i.t === 'row').length, win: S.win.slice(), hot: S.hot,
+      return { loaded: S.loaded, on: S.on, doc: S.doc, count: S.count, top: S.top, busy: [...S.busy], wide: !!S.dom && S.dom.root.classList.contains('ws-wide'), items: S.items.length, rows: S.items.filter(i => i.t === 'row').length, win: S.win.slice(), hot: S.hot,
         panels: SLOTS.reduce((o, k) => { o[k] = S.h[k] ? { id: S.h[k].id, real: !!S.h[k].h } : null; return o; }, {}), ms: Object.assign({}, S.ms) };
     },
   };
@@ -6284,7 +6415,7 @@ const WSP = (() => {
     title: 'Γραφήματα',
     chans: 'Κανάλια', chansA: 'Διάλεξε ποια κανάλια φαίνονται (έως 6)', chansMax: 'Έως 6 κανάλια: βγάλε ένα για να βάλεις άλλο',
     chansNone: 'Διάλεξε κανάλι από το κουμπί «Κανάλια»',
-    delta: 'Διαφορά', deltaUnit: 's', deltaAxis: '+ πιο αργά από τον γύρο αναφοράς', byDist: 'κατά απόσταση', noGps: 'χωρίς GPS, κατά εκτίμηση', est: 'κατά εκτίμηση',
+    delta: 'Διαφορά', deltaUnit: 's', deltaAxis: '+ πιο αργά από τον γύρο αναφοράς', byDist: 'κατά απόσταση', noGps: 'χωρίς GPS, κατά εκτίμηση', est: 'διακεκομμένη: κατά εκτίμηση',
     ref: 'αναφορά', noLap: 'Διάλεξε έναν γύρο για να δεις τα γραφήματά του', noChan: 'οι γύροι αυτοί δεν το έχουν',
     all: 'Όλος ο γύρος', allA: 'Δείξε όλο τον γύρο (διπλό κλικ)', pin: 'σταθερός',
     unitD: 'm', unitT: 's', corner: 'Σ',
@@ -6293,7 +6424,7 @@ const WSP = (() => {
     title: 'Plots',
     chans: 'Channels', chansA: 'Choose which channels show (up to 6)', chansMax: 'Up to 6 channels: remove one to add another',
     chansNone: 'Pick a channel with the "Channels" button',
-    delta: 'Delta', deltaUnit: 's', deltaAxis: '+ slower than the reference lap', byDist: 'by distance', noGps: 'no GPS, estimated', est: 'estimated',
+    delta: 'Delta', deltaUnit: 's', deltaAxis: '+ slower than the reference lap', byDist: 'by distance', noGps: 'no GPS, estimated', est: 'dashed: estimated',
     ref: 'ref', noLap: 'Pick a lap to see its plots', noChan: 'these laps do not have it',
     all: 'Whole lap', allA: 'Show the whole lap (double-click)', pin: 'pinned',
     unitD: 'm', unitT: 's', corner: 'T',
@@ -6525,7 +6656,8 @@ const WSP = (() => {
     P.stripSig = sig; P.gen++;
     d.strips.querySelectorAll('.wsp-strip').forEach(el => el.remove());
     const first = laps.length >= 2 ? m.per.get(laps[1]).D : null;
-    const how = first ? (first.nogps ? WSP_TXT.noGps : first.mode === 'dist' ? WSP_TXT.byDist : '') : '';
+    const est = laps.some(l => { const D = m.per.get(l).D; return !!D && D.est && !D.nogps; });
+    const how = first ? [first.nogps ? WSP_TXT.noGps : first.mode === 'dist' ? WSP_TXT.byDist : '', est ? WSP_TXT.est : ''].filter(Boolean).join(' · ') : '';
     const vals = k => laps.map(l => (k === 'delta' && l === m.ref ? '' : `<span class="wsp-v" style="color:var(--desk-l${slotOf(l) + 1})"></span>`)).join('');
     const html = keys.map(k => {
       const cd = k === 'delta' ? { label: WSP_TXT.delta, unit: WSP_TXT.deltaUnit, note: WSP_TXT.deltaAxis + (how ? ` · ${how}` : '') } : chOf(k);
@@ -7173,7 +7305,8 @@ const WSM = (() => {
     },
   });
 
-  const PAD = 30;
+  const PAD = 30, PAD_MIN = 12;      // px free around the whole track; v151: less on a low map (a laptop's window), where 60 px of 100 went to the edges (the corners' names find their place inside by themselves)
+  const padOf = P => Math.max(PAD_MIN, Math.min(PAD, Math.round(Math.min(P.w, P.h) * 0.17)));
   const REF_W = 4, THIN_W = 1.25;    // px: the reference lap's line, the other laps'
   const DIM = 0.28;                  // opacity of the reference lap outside the plots' zoom
   const HOVER_PX = 28;
@@ -7189,6 +7322,7 @@ const WSM = (() => {
   const BAR_M = 50, BAR_LO = 24, BAR_HI = 220;
   const BAR_NICE = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
   const TICK = 9, SF_TICK = 13, HANDLE_R = 5.5, DOT_R = 5;
+  const tickOf = P => Math.max(4.5, Math.min(TICK, Math.min(P.model.box.w, P.model.box.h) * ((P.T || {}).s || 1) * 0.06)), sfTick = P => tickOf(P) * SF_TICK / TICK;
   const NAME_H = 13, NAME_GAPS = [7, 13, 21, 31, 43], NAME_DIRS = 16;   // px: a corner's name (11 px type), how far from the corner it is tried and in how many directions
   const EQ = [2, 12, 4];
   const LEARN_LAPS = 3;
@@ -7543,7 +7677,7 @@ const WSM = (() => {
     [d.base, d.over].forEach(cv => { const pw = Math.max(1, Math.round(w * dpr)), ph = Math.max(1, Math.round(h * dpr)); if (cv.width !== pw) cv.width = pw; if (cv.height !== ph) cv.height = ph; });
   }
   function tf(P) {
-    const b = P.model.box, v = P.view, s0 = Math.max(1e-6, Math.min((P.w - 2 * PAD) / b.w, (P.h - 2 * PAD) / b.h)), s = s0 * (v ? v.k : 1);
+    const b = P.model.box, v = P.view, pad = padOf(P), s0 = Math.max(1e-6, Math.min((P.w - 2 * pad) / b.w, (P.h - 2 * pad) / b.h)), s = s0 * (v ? v.k : 1);
     const cx = v ? v.cx : (b.x0 + b.x1) / 2, cy = v ? v.cy : (b.y0 + b.y1) / 2;
     return { s, ox: P.w / 2 - cx * s, oy: P.h / 2 + cy * s, cx, cy };
   }
@@ -7600,20 +7734,20 @@ const WSM = (() => {
     return best;
   }
   function gateSpot(P, k) {
-    const T = P.T, X = P.lx || [], Y = P.ly || [], px = T.ox + k.x * T.s, py = T.oy - k.y * T.s, nx = -k.ty, ny = -k.tx;
+    const T = P.T, tk = tickOf(P), X = P.lx || [], Y = P.ly || [], px = T.ox + k.x * T.s, py = T.oy - k.y * T.s, nx = -k.ty, ny = -k.tx;
     let at = null, least = Infinity;
     [1, -1].forEach(side => {
-      const lx = px + side * nx * (TICK + 9), ly = py + side * ny * (TICK + 9);
+      const lx = px + side * nx * (tk + 9), ly = py + side * ny * (tk + 9);
       let on = 0; for (let i = 0; i < X.length; i++) if (Math.abs(X[i] - lx) < 8 && Math.abs(Y[i] - ly) < 7) on++;
       if (on < least) { least = on; at = [lx, ly]; }
     });
     const [lx, ly] = at;
-    return { px, py, nx, ny, lx, ly, box: [lx - 8, ly - 7, lx + 8, ly + 7], tick: [px - Math.abs(nx) * TICK - 2, py - Math.abs(ny) * TICK - 2, px + Math.abs(nx) * TICK + 2, py + Math.abs(ny) * TICK + 2] };
+    return { px, py, nx, ny, lx, ly, box: [lx - 8, ly - 7, lx + 8, ly + 7], tick: [px - Math.abs(nx) * tk - 2, py - Math.abs(ny) * tk - 2, px + Math.abs(nx) * tk + 2, py + Math.abs(ny) * tk + 2] };
   }
   function drawBase(P) {
     const t0 = now(), g = P.bg, m = P.model, col = P.col, T = tf(P), dpr = P.dpr, ref = m.ref, c = P.ctx;
     P.draws.base++;
-    P.T = T;
+    P.T = T; const sfT = sfTick(P);
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, P.w, P.h);
     g.lineJoin = 'round'; g.lineCap = 'round'; g.setLineDash([]);
     m.ent.forEach(e => { const N = e.lap.N, X = e.X, Y = e.Y, SX = e.SX, SY = e.SY; for (let j = 0; j < N; j++) { SX[j] = T.ox + X[j] * T.s; SY[j] = T.oy - Y[j] * T.s; } });
@@ -7654,7 +7788,7 @@ const WSM = (() => {
     g.font = P.font; g.textBaseline = 'middle'; g.textAlign = 'center';
     if (mk.sf) {
       const px = PX(mk.sf.x), py = PY(mk.sf.y), nx = -mk.sf.ty, ny = -mk.sf.tx;
-      [[col.css.bg, 6], [col.css.ink, 3]].forEach(st => { g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath(); g.moveTo(px - nx * SF_TICK, py - ny * SF_TICK); g.lineTo(px + nx * SF_TICK, py + ny * SF_TICK); g.stroke(); });
+      [[col.css.bg, 6], [col.css.ink, 3]].forEach(st => { g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath(); g.moveTo(px - nx * sfT, py - ny * sfT); g.lineTo(px + nx * sfT, py + ny * sfT); g.stroke(); });
     }
     const cr = m.lg && m.lg.by === 'corner' && m.lg.rows ? m.lg.rows : null, CC = { gain: col.css.gain, same: col.css.same, loss: col.css.loss, slow: col.css.ink };
     const named = cr ? mk.corners.map(q => { const r = cr.find(x => x.id === q.id); return r ? Object.assign({}, q, { text: r.dt !== null ? `${q.text} ${KS.dt(r.dt)}` : q.text, cat: r.cat }) : q; }) : mk.corners;
@@ -7664,7 +7798,7 @@ const WSM = (() => {
     const lx = P.lx = [], ly = P.ly = [], boxes = [[nx0 - 12, 4, P.w, 46], [P.w - 150, P.h - 26, P.w, P.h]];
     for (let j = 0, st = Math.max(1, N >> 9); j < N; j += st) { lx.push(e.SX[j]); ly.push(e.SY[j]); }
     mk.gates.forEach(k => { const q = gateSpot(P, k); boxes.push(q.tick, q.box); });
-    if (mk.sf) { const px = PX(mk.sf.x), py = PY(mk.sf.y); boxes.push([px - SF_TICK, py - SF_TICK, px + SF_TICK, py + SF_TICK]); }
+    if (mk.sf) { const px = PX(mk.sf.x), py = PY(mk.sf.y); boxes.push([px - sfT, py - sfT, px + sfT, py + sfT]); }
     if (P.view) boxes.push([0, 0, 112, 40]);
     const bars = [L].concat(BAR_NICE.filter(v => v < L && v * T.s >= BAR_LO).reverse()).map(v => ({ m: v, box: [bx - 4, by - 12, bx + v * T.s + 11 + g.measureText(barText(v)).width, P.h] }));
     const placed = placeAll({ w: P.w, h: P.h, lx, ly, boxes, names: named.map(q => ({ x: PX(q.x), y: PY(q.y), nx: q.nx, ny: -q.ny, tw: g.measureText(q.text).width })) }, bars), bw = placed.m * T.s;
@@ -7712,14 +7846,14 @@ const WSM = (() => {
     g.setTransform(P.dpr, 0, 0, P.dpr, 0, 0); g.clearRect(0, 0, P.w, P.h);
     P.gp = []; P.curPx = null;
     if (!m.ok || !T) { P.ms.cursor = now() - t0; return; }
-    const editing = ed.on && !!ed.work;
+    const editing = ed.on && !!ed.work, tk = tickOf(P);
     g.font = P.font; g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineCap = 'round';
     const taken = (P.names || []).map(q => q.box), free = b => !taken.some(a => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
     m.marks.gates.forEach(k => {
       const at = gateSpot(P, k), px = at.px, py = at.py, nx = at.nx, ny = at.ny, sel = editing && ed.sel === k.id;
       P.gp.push({ id: k.id, d: k.d, px, py });
       g.globalAlpha = k.est ? 0.55 : 1;
-      [[col.css.bg, 4.5], [sel ? col.css.acc : col.css.gate, 2]].forEach(st => { g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath(); g.moveTo(px - nx * TICK, py - ny * TICK); g.lineTo(px + nx * TICK, py + ny * TICK); g.stroke(); });
+      [[col.css.bg, 4.5], [sel ? col.css.acc : col.css.gate, 2]].forEach(st => { g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath(); g.moveTo(px - nx * tk, py - ny * tk); g.lineTo(px + nx * tk, py + ny * tk); g.stroke(); });
       g.fillStyle = sel ? col.css.acc : col.css.gate;
       if (editing || free(at.box)) { g.fillText(k.name || String(k.n), at.lx, at.ly); taken.push(at.box); }
       if (editing) {
@@ -8224,7 +8358,7 @@ const WSR = (() => {
         num(unC('spd', st.spd && st.spd.max), 1), num(unC('spd', st.spd && st.spd.min), 1), num(st.rpm && st.rpm.max, 0), num(unC('water', st.water && st.water.max), 1)];
       return r;
     });
-    const bars = c.compact ? '' : `<div class="wsr-bars" role="group" aria-label="${esc(T.barsA)}">${all.map(e => {
+    const bars = c.compact || all.length < 2 ? '' : `<div class="wsr-bars" role="group" aria-label="${esc(T.barsA)}">${all.map(e => {
       const l = e.lap, on = counts(l, c.opts) && best;
       const h = on ? (slow > best.time ? BAR_LOW + (100 - BAR_LOW) * (slow - l.time) / (slow - best.time) : 100) : BAR_MIN;
       const tip = `${name(l)} · ${tm(l.time)}`;
@@ -8233,7 +8367,7 @@ const WSR = (() => {
     const gq = kspl() ? kspl().gpsLine(all.map(e => e.lap)) : '';
     const pins = typeof KCNP !== 'undefined' ? KCNP.panel(c, 'laps', all, name) : '';   // gap plan W7 (B8): the coach's notes on these laps (31kx-cnpin.js)
     const tn = !c.compact && typeof KREP !== 'undefined' && KREP.turnNote ? KREP.turnNote(all.map(e => e.lap)) : '';
-    return { tools: bars + copyBtn(), top: pins, line: lc.line, note: [lc.per.length && !c.compact ? LAPC.TXT.legend : '', tn, gq].filter(Boolean).join(' '),   /* the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, unT(T.top), unT(T.low), T.rpm, unT(T.water)], rows,
+    return { tools: bars + copyBtn(), top: pins, line: lc.line, note: [tn, gq].filter(Boolean).join(' '), after: lc.per.length && !c.compact ? LAPC.TXT.legend : '',   /* what the colours mean stands under the laps (v151: over them it left no lap in sight in a low window); the report's small card (compact) has room for the line only */ head: [T.lapCol, T.time, T.diff, T.len, unT(T.top), unT(T.low), T.rpm, unT(T.water)], rows,
       meta: { timed: cnt.length, best: best ? best.time : null, lapc: lc.per } };
   }
   function lapColours(all) {
@@ -8246,7 +8380,7 @@ const WSR = (() => {
     });
     const said = per.filter(p => p.line);
     const line = said.length === 1 && per.length === 1 ? said[0].line
-      : said.slice(0, 4).map(p => `${p.date ? dm(p.date) : ''}${p.time ? ' ' + String(p.time).slice(0, 5) : ''}: ${p.line}`).join(' | ');
+      : said.map(p => `${p.date ? dm(p.date) : ''}${p.time ? ' ' + String(p.time).slice(0, 5) : ''}: ${p.line}`).join(' | ');
     return { cls, per, line };
   }
 
@@ -8499,7 +8633,7 @@ const WSR = (() => {
     const sc = root.querySelector('.wsr-scroll'), pp = root.querySelector('.wsr-pop'), y = sc ? sc.scrollTop : 0, x = sc ? sc.scrollLeft : 0, py = pp ? pp.scrollTop : 0;
     const line = m.line ? `<p class="wsr-line">${esc(m.line)}</p>` : '';
     root.innerHTML = `<div class="wsr-tools">${m.lineTop ? line : ''}${m.tools || ''}</div><div class="wsr-scroll">${m.lineTop ? '' : line}${m.note ? `<p class="wsr-note">${esc(m.note)}</p>` : ''}${m.top || ''}`
-      + `${tableHtml(m)}${m.sub ? tableHtml(m.sub, ' wsr-sub') : ''}${m.seg || ''}</div>${m.pop !== undefined ? `<div class="wsr-pop"${m.pop ? '' : ' hidden'}>${m.pop}</div>` : ''}`;
+      + `${tableHtml(m)}${m.sub ? tableHtml(m.sub, ' wsr-sub') : ''}${m.after ? `<p class="wsr-note wsr-after">${esc(m.after)}</p>` : ''}${m.seg || ''}</div>${m.pop !== undefined ? `<div class="wsr-pop"${m.pop ? '' : ' hidden'}>${m.pop}</div>` : ''}`;
     const s2 = root.querySelector('.wsr-scroll'), p2 = root.querySelector('.wsr-pop');
     if (s2) { s2.scrollTop = y; s2.scrollLeft = x; } if (p2) p2.scrollTop = py;
     if (keep) { const el = document.getElementById(keep.id); if (el && root.contains(el)) { try { el.focus({ preventScroll: true }); if (keep.s !== null && keep.s !== undefined) el.setSelectionRange(keep.s, keep.e); } catch (e) { /* not a text field */ } } }
@@ -8538,7 +8672,7 @@ const WSR = (() => {
     const P = h && h._p; if (!P || !P.model) return null;
     const m = P.model, txt = r => r.map(cellText);
     return { id: P.id, head: txt(m.head), rows: P.id === 'vals' && m.meta.keys ? P.live.map(r => r.slice()) : m.rows.map(r => txt(r.cells)), foot: (m.foot || []).map(txt), sub: m.sub ? { head: txt(m.sub.head), rows: m.sub.rows.map(r => txt(r.cells)) } : null,
-      line: m.line || '', note: m.note || '', meta: m.meta, ms: P.ms, draws: P.draws };
+      line: m.line || '', note: m.note || '', after: m.after || '', meta: m.meta, ms: P.ms, draws: P.draws };
   }
 
   function toggleLap(P, key, asRef) {
@@ -8620,7 +8754,7 @@ const GEARUI = (() => {
   const GEARUI_TXT = LANG.live({
     title: 'Γρανάζια',
     ratioH: 'Σχέση μετάδοσης', real: 'Από τα δεδομένα', perKmh: '{k}\u00a0rpm ανά km/h', teethH: 'Από τα δόντια {t}', tyreOn: 'σε ελαστικό {d}\u00a0mm',
-    noTeeth: 'Γράψε τα γρανάζια στο setup του session (π.χ. 12/78) για να τα συγκρίνω. Με εμπρός 12 τα δεδομένα λένε περίπου {t}.',
+    noTeeth: 'Γράψε τα γρανάζια στο setup του session (π.χ. 12/78) για να τα συγκρίνω. Με εμπρός 12 τα δεδομένα λένε περίπου {t}.', noTeethC: 'Τα γρανάζια δεν είναι γραμμένα στο setup του session. Με εμπρός 12 τα δεδομένα λένε περίπου {t}.',
     est: 'εκτ.', diffH: 'Διαφορά',
     say: {
       match: 'Ταιριάζουν: τα δόντια και τα δεδομένα συμφωνούν μέσα σε 1,5%.',
@@ -8655,7 +8789,7 @@ const GEARUI = (() => {
   }, {
     title: 'Gearing',
     ratioH: 'Overall ratio', real: 'From the data', perKmh: '{k}\u00a0rpm per km/h', teethH: 'From the teeth {t}', tyreOn: 'on a {d}\u00a0mm tyre',
-    noTeeth: 'Write the gearing in the session\'s setup (e.g. 12/78) to compare. With a 12 front the data says about {t}.',
+    noTeeth: 'Write the gearing in the session\'s setup (e.g. 12/78) to compare. With a 12 front the data says about {t}.', noTeethC: 'No gearing is written in the session\'s setup. With a 12 front the data says about {t}.',
     est: 'est.', diffH: 'Difference',
     say: {
       match: 'They match: the teeth and the data agree within 1.5%.',
@@ -8722,7 +8856,7 @@ const GEARUI = (() => {
       if (written) ratio += `<div><span>${esc(fill(T.teethH, { t: `${written.f}/${written.r}` }))}</span><b>${num(c.nom, 2)}</b><i>${esc(T.diffH)} ${signed(c.diff, 1)}%</i></div>`;
       ratio += '</div>';
       if (written) ratio += `<p class="gear-say gear-${c.say}">${esc(fill(T.say[c.say], { p: num(Math.abs(c.diff), 1), d: num(mm, 0) }))} ${esc(fill(T.dia, { d: num(c.dia, 1) }))}.</p>`;
-      else ratio += `<p class="gear-say">${esc(fill(T.noTeeth, { t: `12/${estT.r}` }))}</p>`;
+      else ratio += `<p class="gear-say">${esc(fill(canEdit() ? T.noTeeth : T.noTeethC, { t: `12/${estT.r}` }))}</p>`;
       if (fin(c.growth) && fin(m.vSplit)) ratio += `<p class="gear-small">${esc(fill(T.growth, { v: num(m.vSplit, 0), p: signed(c.growth, 1) }))}</p>`;
       ratio += `<p class="gear-small">${esc(fill(T.method, { n: fL0(m.n), gy: num(GEAR.GY_MAX, 2), v: num(GEAR.SPD_MIN, 0), r: num(GEAR.RPM_MIN, 0), a: num(m.k10, 1), b: num(m.k90, 1) }))}</p>`;
     } else ratio += `<p class="gear-say">${esc(fill(T.few, { n: fL0(m.n || 0), m: GEAR.MIN_SAMPLES }))}</p>`;
@@ -9379,8 +9513,8 @@ const KPH = (() => {
     offlineC: 'Χωρίς σύνδεση: η τηλεμετρία αυτού του session δεν φόρτωσε. Πάτα «Ξανά» όταν έχεις ίντερνετ.',   // the coach's page is no app: closed, it needs the internet to open
     err: 'Δεν φόρτωσαν τα δεδομένα. Δοκίμασε ξανά.', none: 'Τα δεδομένα αυτού του session δεν βρέθηκαν στο cloud.', retry: 'Ξανά', bad: 'Δεν βγαίνουν γύροι από αυτά τα δεδομένα.',
     lapsH: 'Γύροι', lapsHint: 'Πάτα έναν γύρο για σύγκριση, ξανά για να γίνει αναφορά.', lap: 'Γ', ref: 'αναφορά', cmp: 'σύγκριση', best: 'καλύτερος',
-    plotH: 'Γραφήματα', dragHint: 'Σύρε το δάχτυλο οριζόντια στο γράφημα: ο δείκτης κινεί την τελεία στον χάρτη. Πάνω–κάτω κυλά η σελίδα. Στη «Διαφορά», + είναι πιο αργά από τον γύρο αναφοράς.',
-    dragMouse: 'Πέρνα το ποντίκι πάνω από το γράφημα: ο δείκτης κινεί την τελεία στον χάρτη. Κλικ ή σύρσιμο τον κρατά εκεί. Στη «Διαφορά», + είναι πιο αργά από τον γύρο αναφοράς.',
+    plotH: 'Γραφήματα', dragHint: 'Σύρε το δάχτυλο οριζόντια στο γράφημα: ο δείκτης κινεί την τελεία στον χάρτη. Πάνω–κάτω κυλά η σελίδα. Στη «Διαφορά», + είναι πιο αργά από τον γύρο αναφοράς· διακεκομμένη γραμμή: κατά εκτίμηση.',
+    dragMouse: 'Πέρνα το ποντίκι πάνω από το γράφημα: ο δείκτης κινεί την τελεία στον χάρτη. Κλικ ή σύρσιμο τον κρατά εκεί. Στη «Διαφορά», + είναι πιο αργά από τον γύρο αναφοράς· διακεκομμένη γραμμή: κατά εκτίμηση.',
     zin: '+', zout: '−', zinA: 'Ζουμ πιο κοντά', zoutA: 'Ζουμ πιο μακριά', all: 'Όλος ο γύρος',
     mapH: 'Χάρτης', readNone: 'Άγγιξε το γράφημα για τον δείκτη', readMouse: 'Πέρνα το ποντίκι πάνω από το γράφημα για τον δείκτη', unitM: 'm', delta: 'Δ',
     mapHint: 'Άγγιξε ή σύρε το δάχτυλο πάνω στη γραμμή της πίστας: ο δείκτης πάει εκεί.', mapMouse: 'Κλικ ή σύρσιμο πάνω στη γραμμή της πίστας: ο δείκτης πάει εκεί.',
@@ -9394,8 +9528,8 @@ const KPH = (() => {
     offlineC: 'Offline: this session\'s telemetry did not load. Press "Again" when you have internet.',
     err: 'The data did not load. Try again.', none: 'This session\'s data was not found in the cloud.', retry: 'Again', bad: 'No laps come out of this data.',
     lapsH: 'Laps', lapsHint: 'Tap a lap to compare it, again to make it the reference.', lap: 'L', ref: 'reference', cmp: 'compared', best: 'best',
-    plotH: 'Plots', dragHint: 'Drag a finger sideways on the plot: the cursor moves the dot on the map. Up and down scrolls the page. In "Delta", + is slower than the reference lap.',
-    dragMouse: 'Move the mouse over the plot: the cursor moves the dot on the map. A click or a drag keeps it there. In "Delta", + is slower than the reference lap.',
+    plotH: 'Plots', dragHint: 'Drag a finger sideways on the plot: the cursor moves the dot on the map. Up and down scrolls the page. In "Delta", + is slower than the reference lap; a dashed line is an estimate.',
+    dragMouse: 'Move the mouse over the plot: the cursor moves the dot on the map. A click or a drag keeps it there. In "Delta", + is slower than the reference lap; a dashed line is an estimate.',
     zin: '+', zout: '−', zinA: 'Zoom in', zoutA: 'Zoom out', all: 'Whole lap',
     mapH: 'Map', readNone: 'Touch the plot for the cursor', readMouse: 'Move the mouse over the plot for the cursor', unitM: 'm', delta: 'Delta',
     mapHint: 'Touch or drag a finger along the track line: the cursor goes there.', mapMouse: 'Click or drag along the track line: the cursor goes there.',
@@ -9866,18 +10000,19 @@ const KPH = (() => {
     const tk = v => (typeof trackKey === 'function' ? trackKey(v || '') : String(v || ''));
     return tk(d.track) === tk(S.doc && S.doc.track) && Math.abs(fx.len / l.len - 1) <= 0.03 ? cur : null;
   }
+  const trk = t => TRF.track(t && typeof trackLabel === 'function' ? trackLabel(t) : t);   // a session's track as its page names it
   function xCands() {
     const cur = layId(); if (!cur || !S.lay) return null;
     const docs = (typeof kartList === 'function' ? kartList() : []).concat(typeof kartRivals === 'function' ? kartRivals() : []);
     const list = docs.filter(d => d && d._id !== S.id && !d.dupOf && isObj(d.fx) && d.fx.sid && isObj(d.trace)).map(d => Object.assign({
       id: d._id, date: d.date, time: String(d.time || '').slice(0, 5), best: typeof lapSec === 'function' ? lapSec(d.best) : null, own: d.rival ? 'other' : 'mine',
-      lay: docLay(d, cur), racer: d.racer || d.driver || '' }, condOf(d)));
+      lay: docLay(d, cur), racer: d.racer || d.driver || '', track: trk(d.track) }, condOf(d)));
     return KMEAS.refCands(list, { id: S.id, date: S.doc && S.doc.date, lay: cur, cond: condOf(S.doc).cond });
   }
   function xSheet() {
     if (!xLive() || !S.ctx) return;
     const c = xCands();
-    KMEASUI.refSheet({ lay: (S.lay && S.lay.name) || (S.doc && S.doc.track) || '', cands: c, noLay: !c, phone: true, pick: id => xFrom(id) });
+    KMEASUI.refSheet({ lay: trk(S.doc && S.doc.track) || (S.lay && S.lay.name) || '', cands: c, noLay: !c, phone: true, pick: id => xFrom(id) });
   }
   async function xFrom(id) {
     const docs = (typeof kartList === 'function' ? kartList() : []).concat(typeof kartRivals === 'function' ? kartRivals() : []);
@@ -10217,12 +10352,12 @@ const KMEAS_TXT = LANG.live({
   unkH: 'Χωρίς οδηγό ακόμα', unkNote: 'Δεν έχεις πει ποιος οδηγούσε σε αυτά τα αρχεία: πες το στη λίστα των sessions.',
   otherNote: 'Τα αρχεία άλλων οδηγών μένουν χωριστά: δεν γράφεται τίποτα στα δικά σου.',
   coachNote: 'Γύρος του Δήμου: δεν υπάρχει στα δεδομένα. Αν ο υπολογιστής περάσει αρχείο του, θα φανεί στους άλλους οδηγούς.',
-  noneMine: 'Κανένα άλλο δικό σου session σε αυτή τη διάταξη.', noneOther: 'Κανένα αρχείο άλλου οδηγού σε αυτή τη διάταξη.',
+  noneMine: 'Κανένα άλλο δικό σου session με τηλεμετρία σε αυτή τη διάταξη.', noneOther: 'Κανένα session άλλου οδηγού με τηλεμετρία σε αυτή τη διάταξη.',
   noneOtherPh: 'Κανένα αρχείο άλλου οδηγού με τηλεμετρία στο cloud σε αυτή τη διάταξη.',
   noLay: 'Χωρίς διάταξη οι γύροι δεν μπαίνουν στις ίδιες στροφές: διάλεξε πρώτα διάταξη (Τηλεμετρία → Χάρτης).',
-  co: { mineH: 'Sessions του Στέφανου', noneMine: 'Κανένα άλλο session του Στέφανου με τηλεμετρία σε αυτή τη διάταξη.', otherH: 'Άλλων οδηγών' },
+  co: { mineH: 'Sessions του Στέφανου', noneMine: 'Κανένα άλλο session του Στέφανου με τηλεμετρία σε αυτή τη διάταξη.', otherH: 'Άλλων οδηγών', noLay: 'Αυτό το session δεν έχει ακόμα διάταξη: χωρίς αυτήν οι γύροι άλλου session δεν μπαίνουν στις ίδιες στροφές.' },
   more: '+{n} ακόμα, πιο αργά', cmp: { same: 'ίδιες συνθήκες', other: 'άλλες συνθήκες', unk: 'συνθήκες άγνωστες', unkHere: 'εδώ άγνωστες' },
-  sameDay: 'ίδια μέρα', other: 'άλλος οδηγός',
+  sameDay: 'ίδια μέρα', other: 'άλλος οδηγός', names: 'Όπου γράφει άλλο όνομα πίστας, το GPS δείχνει την ίδια διαδρομή: μόνο το όνομα στο MyChron διαφέρει.',
   refLine: 'Αναφορά από άλλο session: {lap} · {when} · {cond}', refOff: 'Βγάλ\' την', refOffA: 'Η αναφορά γυρίζει σε γύρο αυτού του session',
   loading: 'Φορτώνω τον γύρο…', loadErr: 'Ο γύρος δεν φόρτωσε. Δοκίμασε ξανά.', noLaps: 'Αυτό το session δεν έχει μετρημένο γύρο.',
   said: 'Αναφορά: {lap} · {when}', full: 'Ως 6 sessions ανοιχτά μαζί: κλείσε ένα πρώτα.',
@@ -10256,12 +10391,12 @@ const KMEAS_TXT = LANG.live({
   unkH: 'Driver not set yet', unkNote: 'You have not said who drove in these files: set it in the sessions list.',
   otherNote: 'Other drivers\' files stay apart: nothing is written into yours.',
   coachNote: 'A lap of your coach: none in the data. If the computer brings in a file of his, it shows under other drivers.',
-  noneMine: 'No other session of yours on this layout.', noneOther: 'No other driver\'s file on this layout.',
+  noneMine: 'No other session of yours with telemetry on this layout.', noneOther: 'No other driver\'s session with telemetry on this layout.',
   noneOtherPh: 'No other driver\'s file with telemetry in the cloud on this layout.',
   noLay: 'Without a layout the laps do not line up corner by corner: pick a layout first (Telemetry → Map).',
-  co: { mineH: 'Stefanos\' sessions', noneMine: 'No other session of Stefanos with telemetry on this layout.', otherH: 'Other drivers' },
+  co: { mineH: 'Stefanos\' sessions', noneMine: 'No other session of Stefanos with telemetry on this layout.', otherH: 'Other drivers', noLay: 'This session has no layout yet: without one, laps of another session do not line up corner by corner.' },
   more: '+{n} more, slower', cmp: { same: 'same conditions', other: 'other conditions', unk: 'conditions unknown', unkHere: 'unknown here' },
-  sameDay: 'same day', other: 'another driver',
+  sameDay: 'same day', other: 'another driver', names: 'Where another track name stands, the GPS shows the same line: only the name on the MyChron differs.',
   refLine: 'Reference from another session: {lap} · {when} · {cond}', refOff: 'Remove it', refOffA: 'The reference goes back to a lap of this session',
   loading: 'Loading the lap…', loadErr: 'The lap did not load. Try again.', noLaps: 'This session has no timed lap.',
   said: 'Reference: {lap} · {when}', full: 'Up to 6 sessions open at once: close one first.',
@@ -10370,19 +10505,21 @@ const KMEASUI = (() => {
   };
   function refSheet(o) {
     onPick = typeof o.pick === 'function' ? o.pick : null;
+    const alias = it => !!it.track && !!o.lay && it.track !== o.lay;   // v151: the same layout under another of the logger's names («Daytona Raceway V1» on a session of V2)
     const item = it => {
       const c = it.cmp, cls = c === 'other' ? 'kms-cother' : c === 'unk' ? 'kms-cunk' : 'kms-csame';
-      const cp = condParts(it), who = it.own === 'other' ? `<span class="kms-who">${esc(it.racer || T.other)}</span>` : '';
+      const cp = condParts(it), who = (it.own === 'other' ? `<span class="kms-who">${esc(it.racer || T.other)}</span>` : '') + (alias(it) ? `<span class="kms-trk">${esc(it.track)}</span>` : '');
       return `<li><button class="kms-pick" data-act="kms-ref" data-v="${esc(it.id)}"><b>${esc(lapFmt(Math.round(it.best * 1000) / 1000))}</b><span>${esc(when(it))}${it.day ? '' : ` · ${esc(T.sameDay)}`}</span>${who}`
         + `${cp.lab ? `<span class="kms-cond">${esc(cp.lab)}</span>` : ''}<span class="kms-cmp ${cls}">${esc(cp.cmp)}</span></button></li>`;
     };
     const grp = (h, list, n, none, note) => `<h3 class="kms-gh">${esc(h)}</h3>${note ? `<p class="hint">${esc(note)}</p>` : ''}`
       + (list.length ? `<ul class="kms-list">${list.map(item).join('')}</ul>${n > list.length ? `<p class="hint">${esc(fill(T.more, { n: n - list.length }))}</p>` : ''}` : `<p class="hint">${esc(none)}</p>`);
     const c = o.cands || { mine: [], other: [], unk: [], nMine: 0, nOther: 0, nUnk: 0 }, unk = c.unk || [], co = typeof Auth !== 'undefined' && Auth.coach === true, W = co ? Object.assign({}, T, T.co) : T;
-    const body = o.noLay ? `<p class="hint">${esc(T.noLay)}</p>`
+    const body = o.noLay ? `<p class="hint">${esc(W.noLay)}</p>`
       : grp(W.mineH, c.mine, c.nMine || 0, W.noneMine, '') + grp(W.otherH, c.other, c.nOther || 0, o.phone ? T.noneOtherPh : T.noneOther, co ? '' : T.otherNote)
-        + (unk.length ? grp(T.unkH, unk, c.nUnk || 0, '', co ? '' : T.unkNote) : '') + (co ? '' : `<p class="hint kms-coach">${esc(T.coachNote)}</p>`);
+        + (unk.length ? grp(T.unkH, unk, c.nUnk || 0, '', co ? '' : T.unkNote) : '') + (c.mine.concat(c.other, unk).some(alias) ? `<p class="hint kms-names">${esc(T.names)}</p>` : '') + (co ? '' : `<p class="hint kms-coach">${esc(T.coachNote)}</p>`);
     UI.sheet(`<div class="kms-sheet"><h2 class="sh-title">${esc(T.refH)}</h2>${o.noLay ? '' : `<p class="sh-sub">${esc(fill(T.refSub, { lay: o.lay || '' }))}</p>`}${body}</div>`, { id: 'kms-ref' });
+    if (!o.phone) { const b = document.querySelector('#sheet .kms-pick'); if (b) b.focus({ preventScroll: true }); }
   }
   function picked(id) { const f = onPick; onPick = null; UI.closeSheet(); if (f && id) f(id); }
   const lapT = (name, t) => [name, fin(t) && t > 0 ? lapFmt(Math.round(t * 1000) / 1000) : ''].filter(Boolean).join(' · ');
@@ -10402,14 +10539,19 @@ const KPL_TXT = LANG.live({
 });
 const KPLAYUI = (() => {
   const T = KPL_TXT;
-  const P = { host: '', on: false, t: 0, speed: 1, x: null, raf: 0, last: 0, hosts: {} };
+  const P = { host: '', key: '', on: false, t: 0, speed: 1, x: null, raf: 0, last: 0, hosts: {} };
   const fin = v => typeof v === 'number' && Number.isFinite(v);
   const sp = v => LANG.dec(String(v));
   const hostOf = h => P.hosts[h] || null;
   const refOf = h => { const a = hostOf(h); try { return a ? a.ref() : null; } catch (e) { return null; } };
+  const tOf = (h, ref) => {
+    if (P.host === h && P.key === ref.key) return P.t;
+    const a = hostOf(h); let c = null; try { c = a && a.cur ? a.cur() : null; } catch (e) { c = null; }
+    const t = c && c.pin && fin(c.x) ? KPLAY.tAt(ref, c.x) : null; return fin(t) ? t : 0;
+  };
   function html(h) {
     const ref = refOf(h); if (!KPLAY.ok(ref)) return '';
-    const on = P.on && P.host === h, t = P.host === h ? P.t : 0;
+    const on = P.on && P.host === h, t = tOf(h, ref);
     return `<span class="kpl" data-kpl="${h}"><button class="ws-seg kpl-play" data-act="kpl-play" data-v="${h}" aria-pressed="${on}" title="${on ? T.pause : T.play}" aria-label="${on ? T.pause : T.play}">${on ? '❚❚' : '▶'}</button>`
       + `<span class="kpl-sp" role="group" aria-label="${T.speed}">${KPLAY.SPEEDS.map(v => `<button class="ws-seg kpl-x" data-act="kpl-speed" data-v="${v}" aria-pressed="${v === P.speed}">${T.x.replace('{v}', sp(v))}</button>`).join('')}</span>`
       + `<span class="kpl-t" title="${T.time}">${KPLAY.clock(t, ref.time, LANG.dec('.'))}</span></span>`;
@@ -10419,7 +10561,7 @@ const KPLAYUI = (() => {
       const a = hostOf(h), r = a && a.root ? a.root() : null, el = r ? r.querySelector(`.kpl[data-kpl="${h}"]`) : null; if (!el) return;
       const on = P.on && P.host === h, ref = refOf(h), b = el.querySelector('.kpl-play'), c = el.querySelector('.kpl-t');
       if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-pressed', String(on)); b.title = on ? T.pause : T.play; b.setAttribute('aria-label', b.title); }
-      if (c && ref) c.textContent = KPLAY.clock(P.host === h ? P.t : 0, ref.time, LANG.dec('.'));
+      if (c && ref) c.textContent = KPLAY.clock(tOf(h, ref), ref.time, LANG.dec('.'));
       el.querySelectorAll('.kpl-x').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === P.speed)));
     });
   }
@@ -10428,7 +10570,7 @@ const KPLAYUI = (() => {
     P.raf = 0;
     if (!P.on) return;
     const a = hostOf(P.host), ref = refOf(P.host), r = a && a.root ? a.root() : null;
-    if (!a || !KPLAY.ok(ref) || !shown(r)) { stop(); return; }
+    if (!a || !KPLAY.ok(ref) || !shown(r) || ref.key !== P.key) { stop(); return; }
     const ms = P.last ? now - P.last : 0; P.last = now;
     const st = KPLAY.step({ t: P.t, speed: P.speed, time: ref.time }, ms);
     P.t = st.t;
@@ -10440,7 +10582,7 @@ const KPLAYUI = (() => {
   }
   function start(h, cur) {
     const ref = refOf(h); if (!KPLAY.ok(ref)) return false;
-    if (P.host !== h) { P.host = h; P.t = 0; }
+    if (P.host !== h || P.key !== ref.key) { P.host = h; P.key = ref.key; P.t = 0; }
     const tc = cur && fin(cur.x) ? KPLAY.tAt(ref, cur.x) : null;
     if (P.t >= ref.time - 1e-6) P.t = 0;
     else if (fin(tc) && Math.abs(tc - P.t) > 0.05) P.t = tc >= ref.time - 1e-6 ? 0 : tc;
@@ -10451,8 +10593,11 @@ const KPLAYUI = (() => {
   }
   function stop() { P.on = false; P.x = null; if (P.raf) cancelAnimationFrame(P.raf); P.raf = 0; paint(); }
   function heard(h, cur) {
-    if (!P.on || P.host !== h) return;
-    if (!cur || !fin(cur.x) || P.x === null || Math.abs(cur.x - P.x) > 1e-6 || !cur.pin) stop();
+    const at = !!cur && fin(cur.x);
+    if (P.on && P.host === h) { if (at && P.x !== null && Math.abs(cur.x - P.x) <= 1e-6 && cur.pin) return; stop(); }
+    if (P.on || !at || !cur.pin) return;
+    const ref = refOf(h), t = KPLAY.ok(ref) ? KPLAY.tAt(ref, cur.x) : null; if (!fin(t)) return;
+    P.host = h; P.key = ref.key; P.t = t; paint();
   }
   function bind(h, a) { P.hosts[h] = a; if (P.host === h && P.on) stop(); }
   function toggle(h) { if (P.on && P.host === h) stop(); else { const a = hostOf(h); let cur = null; try { cur = a && a.cur ? a.cur() : null; } catch (e) { cur = null; } start(h, cur); } }
@@ -10614,6 +10759,7 @@ const App = {
   home() { return DESK.on ? 'kart/ws' : 'kart/data'; },
   render() {
     clearTimeout(CT.timer); CT.late = false;
+    const open = !DESK.on && Auth.session && location.hash === '#kart/ws' ? WS.here() : ''; if (open) history.replaceState({ ws: 1 }, '', `#kart/data/${encodeURIComponent(open)}`);
     const root = document.getElementById('app'), id = ctId(), desk = DESK.on && !!Auth.session, wide = ctWide() && !desk, y = scrollY, focus = ctFocus(root);
     ctMark(); this.wide = ctWide();
     let html;
