@@ -7016,7 +7016,7 @@ const KREP = (() => {
         if (!b || r.best < b.t) b = { t: r.best, date: r.date || '', time: r.time || '', docId: r.docId || null, sid: r.sid };
       });
     }
-    if (b) b.since = !!b.date && b.date > ((doc && doc.date) || row.date || '');
+    if (b) { const at = doc || row; b.since = !!b.date && `${b.date} ${b.time}` > `${at.date || ''} ${at.time || ''}`; }
     REC.key = key; REC.v = b;
     return b;
   }
