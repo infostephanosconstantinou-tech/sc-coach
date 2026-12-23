@@ -76,6 +76,12 @@ b, strong{font-weight: 600;}
 .block.flat{background: transparent; border: 0; padding: 4px 4px 0; margin-bottom: 14px;}
 .block h2{font-size: 22.5px; line-height: 1.12;}
 .cat{font-size: 20px; margin: 0 0 6px; color: var(--ink);}
+.fold summary{list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;}
+.fold summary::-webkit-details-marker{display: none;}
+.fold summary::after{content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 4px 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s;}
+.fold summary::after{color: var(--ink2);}
+.fold[open] summary::after{transform: rotate(-135deg); margin: 4px 4px 0 0;}
+.fold[open] summary{margin-bottom: 12px;}
 .dots{margin: 0; padding-left: 18px;}
 .dots li{margin: 5px 0;}
 .dots li::marker{color: var(--ink3);}
@@ -302,6 +308,7 @@ input:focus, textarea:focus, select:focus{border-color: var(--pit);}
 .sp[aria-pressed="true"]{border-color: rgba(110, 231, 168, .45); background: var(--good-bg); color: var(--good);}
 .sp[aria-pressed="true"] .ic{color: var(--good); stroke-width: 2.4;}
 .sp:active{transform: scale(.97);}
+.vh{position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%);}
 @keyframes spin{ to { transform: rotate(360deg); } }
 #toast{top: calc(var(--sat-v) + 10px); bottom: auto; transform: translateY(-12px); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .8);}
 @keyframes numsettle{ 0% { opacity: .2; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
@@ -422,11 +429,189 @@ html[data-desk] #screen:has(.desk-stage-host) .top-mid{display: flex; align-item
 html[data-desk] #screen:has(.desk-stage-host) .dtitle{font-size: 22px;}
 html[data-desk] #screen:has(.desk-stage-host) .dsub{margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 html[data-desk] #screen:has(.desk-stage-host) .seg.sub{margin-bottom: 10px;}
+html[data-desk] .kimp{display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 16px; align-items: start; max-width: 1240px; padding: 4px 0 8px; font-size: 16px; line-height: 1.45; color: var(--ink);}
+html[data-desk] .kimp .btn{min-height: 42px; white-space: nowrap; cursor: pointer;}
+html[data-desk] .kimp .btn.sm{min-height: 34px;}
+html[data-desk] .kimp .btn:disabled{opacity: .45; cursor: default;}
+html[data-desk] .kimp .btn:focus-visible, html[data-desk] .kimp .linkbtn:focus-visible{outline: 2px solid var(--pit); outline-offset: 2px;}
+html[data-desk] .kimp .linkbtn{cursor: pointer;}
+@media (max-width: 1180px){html[data-desk] .kimp{grid-template-columns: minmax(0, 1fr);}}
+html[data-desk] .ws-root{display: flex; flex-direction: column; gap: 8px; height: 100%; min-width: 0; font-size: 14px; line-height: 1.3; color: var(--ink);}
 html[data-desk] .desk-stage:focus-visible{outline: 0;}
+html[data-desk] .ws-bar{flex: 0 0 auto; display: flex; align-items: center; gap: 12px; min-height: 32px; min-width: 0;}
+html[data-desk] .ws-views{display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 2px; border-radius: 10px; background: var(--board2);}
+html[data-desk] .ws-wide .ws-views{display: none;}
 html[data-desk] .ws-seg{height: 28px; padding: 0 12px; border-radius: 8px; white-space: nowrap; color: var(--ink2); font-weight: 600; font-size: 13.5px;}
-html[data-desk] .ws-seg:hover:not(:disabled){color: var(--ink);}
+html[data-desk] .ws-seg:hover:not(:disabled):not([aria-pressed="true"]){color: var(--ink);}
 html[data-desk] .ws-seg[aria-pressed="true"]{background: var(--board3); color: var(--ink);}
 html[data-desk] .ws-seg:disabled{opacity: .45;}
+html[data-desk] .ws-bar > .ws-seg{flex: 0 0 auto; border: 1px solid var(--edge2);}
+html[data-desk] .ws-nums{flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; overflow: hidden; color: var(--ink2);}
+html[data-desk] .ws-nums > i{font-style: normal; color: var(--ink3);}
+html[data-desk] .ws-nums b{font: 700 16px/1 var(--f-display); font-variant-numeric: tabular-nums; color: var(--ink);}
+html[data-desk] .ws-num-s{color: var(--ink); font-weight: 600;}
+html[data-desk] .ws-one{min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--pit);}
+html[data-desk] .ws-lapbar{flex: 0 0 auto; display: flex; gap: 10px; min-width: 0; overflow-x: auto; scrollbar-width: thin;}
+html[data-desk] .ws-closed .ws-lapbar{display: none;}
+html[data-desk] .ws-sess{flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 6px 10px; border: 1px solid var(--edge); border-radius: var(--r-sm); background: var(--panel);}
+html[data-desk] .ws-sess.other{border-style: dashed; border-color: var(--edge2);}
+html[data-desk] .ws-sess-h{display: flex; align-items: center; gap: 8px; height: 20px; font-size: 12.5px; white-space: nowrap; color: var(--ink2);}
+html[data-desk] .ws-sess-h b{color: var(--ink); font-weight: 600;}
+html[data-desk] .ws-sess-who{color: var(--so);}
+html[data-desk] .ws-sess-t{flex: 1 1 auto;}
+html[data-desk] .ws-x{display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--ink3);}
+html[data-desk] .ws-x:hover{background: var(--board3); color: var(--ink);}
+html[data-desk] .ws-x svg{width: 14px; height: 14px;}
+html[data-desk] .ws-laps{display: flex; align-items: flex-end; gap: 3px; height: 62px;}
+html[data-desk] .ws-lap{position: relative; flex: 0 0 auto; width: 30px; height: 100%;}
+html[data-desk] .ws-lap.cut{width: 62px;}
+html[data-desk] .ws-lap-b{display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 2px; width: 100%; height: 100%; padding: 0; border-radius: 6px;}
+html[data-desk] .ws-lap-b i{display: block; height: calc(var(--h, 50%) * .68); min-height: 6px; border-radius: 4px 4px 2px 2px; background: var(--board3); border: 1px solid var(--edge2);}
+html[data-desk] .ws-lap-b span{height: 16px; font: 600 12px/16px var(--f-display); font-variant-numeric: tabular-nums; text-align: center; color: var(--ink2);}
+html[data-desk] .ws-lap-b:hover:not(:disabled) i{border-color: var(--ink2);}
+html[data-desk] .ws-lap.best .ws-lap-b i{border-color: var(--best);}
+html[data-desk] .ws-lap.best .ws-lap-b span{color: var(--best);}
+html[data-desk] .ws-lap.sel .ws-lap-b i{background: var(--c, var(--ink)); border-color: var(--c, var(--ink));}
+html[data-desk] .ws-lap.sel .ws-lap-b span{color: var(--ink);}
+html[data-desk] .ws-lap.sel.other .ws-lap-b i{background: repeating-linear-gradient(135deg, var(--c, var(--ink)) 0 4px, transparent 4px 7px);}
+html[data-desk] .ws-lap.ref .ws-lap-b span{color: var(--pit-ink); background: var(--ink); border-radius: 4px;}
+html[data-desk] .ws-lap.grey .ws-lap-b i{background: transparent; border-style: dashed;}
+html[data-desk] .ws-lap.grey .ws-lap-b span{color: var(--ink3);}
+html[data-desk] .ws-lap-b:disabled{cursor: default;}
+html[data-desk] .ws-lap-r{position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: 1; display: none; height: 18px; padding: 0 5px; border-radius: 5px; background: var(--ink); color: var(--pit-ink); font-size: 10.5px; font-weight: 700; line-height: 18px; white-space: nowrap;}
+html[data-desk] .ws-lap:hover .ws-lap-r, html[data-desk] .ws-lap:focus-within .ws-lap-r{display: block;}
+html[data-desk] .ws-body{flex: 1 1 0; min-height: 0; display: flex; gap: 12px;}
+html[data-desk] .ws-browse{position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--edge); border-radius: var(--r-md); background: var(--panel); overflow: hidden;}
+html[data-desk] .ws-an{position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; gap: 10px;}
+html[data-desk] .ws-root[data-view="browse"]:not(.ws-wide) .ws-an{display: none;}
+html[data-desk] .ws-root[data-view="analyse"]:not(.ws-wide) .ws-browse{display: none;}
+html[data-desk] .ws-wide .ws-browse{flex: 0 0 clamp(450px, 30vw, 600px);}
+html[data-desk] .ws-find{flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 8px;}
+html[data-desk] .ws-q{flex: 1 1 200px; width: auto; min-width: 0; min-height: 0; height: 32px; font-size: 14px; padding: 0 12px; border: 1px solid var(--ctl-edge); border-radius: 16px; background: var(--board2); color: var(--ink); font: inherit;}
+html[data-desk] .ws-q::placeholder{color: var(--ink3);}
+html[data-desk] .ws-filt{flex: 100 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0;}
+html[data-desk] .ws-chips, html[data-desk] .ws-sels{display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;}
+html[data-desk] .ws-chip{display: inline-grid; place-items: center; height: 30px; padding: 0 12px; border: 1px solid var(--edge2); border-radius: 15px; white-space: nowrap; color: var(--ink2); font-weight: 600; font-size: 13px;}
+html[data-desk] .ws-chip:hover{color: var(--ink);}
+html[data-desk] .ws-chip[aria-pressed="true"]{background: var(--ink); border-color: var(--ink); color: var(--pit-ink);}
+html[data-desk] .ws-chip.star{padding: 0 8px;}
+html[data-desk] .ws-chip svg{width: 15px; height: 15px;}
+html[data-desk] .ws-sel{width: auto; min-height: 0; height: 30px; max-width: 150px; padding: 0 8px; border: 1px solid var(--edge2); border-radius: 8px; background: var(--board2); color: var(--ink); font: inherit; font-size: 13px;}
+html[data-desk] .ws-link{color: var(--pit); font-weight: 600; font-size: 13px; white-space: nowrap;}
+html[data-desk] .ws-link:hover{text-decoration: underline;}
+html[data-desk] .ws-head, html[data-desk] .ws-row{display: flex; align-items: center; height: 34px; padding: 0 6px 0 8px;}
+html[data-desk] .ws-head{flex: 0 0 auto; height: 24px; border-bottom: 1px solid var(--edge); font-size: 12px; color: var(--ink3); padding-right: 76px;}
+html[data-desk] .ws-ck{flex: 0 0 24px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;}
+html[data-desk] button.ws-ck{width: 18px; height: 18px; flex: 0 0 18px; margin: 0 3px; border: 1px solid var(--ctl-edge); border-radius: 5px;}
+html[data-desk] button.ws-ck[aria-pressed="true"]{background: var(--ink); border-color: var(--ink); color: var(--pit-ink);}
+html[data-desk] .ws-ck svg{width: 13px; height: 13px;}
+html[data-desk] .ws-cells{flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 46px 40px 66px minmax(0, 1.12fr) minmax(0, 0.85fr) minmax(0, 1.23fr) minmax(0, 1.02fr); align-items: center; gap: 8px; height: 100%; padding: 0 6px; text-align: left;}
+html[data-desk] .ws-cells > span{min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+html[data-desk] .ws-cells > span:nth-child(2), html[data-desk] .ws-cells > span:nth-child(3){text-align: right; font-variant-numeric: tabular-nums;}
+html[data-desk] .ws-row .ws-cells > span:nth-child(1){font-variant-numeric: tabular-nums; color: var(--ink2);}
+html[data-desk] .ws-row .ws-cells > span:nth-child(3){font-family: var(--f-display); font-weight: 600;}
+html[data-desk] .ws-row .ws-cells > span:nth-child(n+5){color: var(--ink2);}
+html[data-desk] .ws-row .ws-cells i{font-style: normal; color: var(--warn); margin-left: 3px;}
+html[data-desk] .ws-row{border-radius: 8px;}
+html[data-desk] .ws-row:hover{background: var(--board2);}
+html[data-desk] .ws-row.on{background: var(--board3);}
+html[data-desk] .ws-row.other .ws-cells > span:nth-child(4){color: var(--so);}
+html[data-desk] .ws-row.doc{color: var(--ink2); padding-right: 0;}
+html[data-desk] .ws-row.doc .ws-cells{grid-template-columns: 46px 40px 66px minmax(0, 1.12fr) minmax(0, 0.85fr) minmax(0, 1.23fr) minmax(0, 1.02fr) 66px;}
+html[data-desk] .ws-row.doc .ws-cells em{font-style: normal; font-size: 12px; color: var(--ink3); white-space: nowrap;}
+html[data-desk] .ws-star, html[data-desk] .ws-more{flex: 0 0 34px; display: grid; place-items: center; width: 34px; height: 30px; border-radius: 8px; color: var(--ink3);}
+html[data-desk] .ws-star svg{width: 16px; height: 16px;}
+html[data-desk] .ws-star{opacity: .35;}
+html[data-desk] .ws-row:hover .ws-star, html[data-desk] .ws-star:focus-visible{opacity: 1;}
+html[data-desk] .ws-star[aria-pressed="true"]{opacity: 1; color: var(--warn);}
+html[data-desk] .ws-star:hover, html[data-desk] .ws-more:hover{background: var(--board3); color: var(--ink);}
+html[data-desk] .ws-more{font-size: 18px; line-height: 1;}
+html[data-desk] .ws-browse{container: ws-browse / inline-size;}
+@container ws-browse (max-width: 540px){html[data-desk] .ws-browse .ws-cells, html[data-desk] .ws-browse .ws-row.doc .ws-cells{grid-template-columns: 44px 36px 66px minmax(0, 1fr) minmax(0, 1.2fr) 66px;}
+html[data-desk] .ws-browse .ws-cells > span:nth-child(5), html[data-desk] .ws-browse .ws-row.doc .ws-cells > span:nth-child(7){display: none;}
+html[data-desk] .ws-browse .ws-head{padding-right: 0;}
+html[data-desk] .ws-browse .ws-row{position: relative; padding-right: 0;}
+html[data-desk] .ws-browse .ws-star, html[data-desk] .ws-browse .ws-more{position: absolute; top: 2px; opacity: 0; background: var(--board2);}
+html[data-desk] .ws-browse .ws-star{right: 38px;}
+html[data-desk] .ws-browse .ws-more{right: 4px;}
+html[data-desk] .ws-browse .ws-row.on .ws-star, html[data-desk] .ws-browse .ws-row.on .ws-more{background: var(--board3);}
+html[data-desk] .ws-browse .ws-row:hover .ws-star, html[data-desk] .ws-browse .ws-row:hover .ws-more, html[data-desk] .ws-browse .ws-row:focus-within .ws-star, html[data-desk] .ws-browse .ws-row:focus-within .ws-more{opacity: 1;}
+html[data-desk] .ws-browse .ws-star[aria-pressed="true"]{right: 4px; width: 26px; opacity: 1; background: none;}
+html[data-desk] .ws-browse .ws-row:hover .ws-star[aria-pressed="true"], html[data-desk] .ws-browse .ws-row:focus-within .ws-star[aria-pressed="true"]{right: 38px; width: 34px; background: var(--board2);}
+html[data-desk] .ws-browse .ws-row:has(> .ws-star[aria-pressed="true"]) .ws-cells{padding-right: 28px;}}
+html[data-desk] .ws-list{position: relative; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 4px; scrollbar-width: thin;}
+html[data-desk] .ws-pad{position: relative;}
+html[data-desk] .ws-win{position: absolute; top: 0; left: 0; right: 0;}
+html[data-desk] .ws-dayrow{display: flex; align-items: flex-end; gap: 10px; height: 34px; padding: 0 12px 5px; border-bottom: 1px solid var(--edge); font-size: 12.5px; color: var(--ink3); white-space: nowrap;}
+html[data-desk] .ws-dayrow b{color: var(--ink); font-weight: 700; font-size: 13.5px;}
+html[data-desk] .ws-foldrow, html[data-desk] .ws-noterow{display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; white-space: nowrap; overflow: hidden;}
+html[data-desk] .ws-foldrow{border-top: 1px solid var(--edge);}
+html[data-desk] .ws-foldbtn{color: var(--ink2); font-weight: 600;}
+html[data-desk] .ws-foldbtn::before{content: '▸'; display: inline-block; width: 16px;}
+html[data-desk] .ws-foldbtn[aria-expanded="true"]::before{content: '▾';}
+html[data-desk] .ws-foldbtn:hover{color: var(--ink);}
+html[data-desk] .ws-noterow{color: var(--ink2); font-size: 13px;}
+html[data-desk] .ws-noterow span{min-width: 0; overflow: hidden; text-overflow: ellipsis;}
+html[data-desk] .ws-nomatch{flex: 0 0 auto; margin: 0; padding: 14px 16px; color: var(--ink2);}
+html[data-desk] .ws-nomatch[hidden]{display: none;}
+html[data-desk] .ws-first{display: none;}
+html[data-desk] .ws-empty .ws-first{flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; max-width: 520px; margin: 0 auto; padding: 24px;}
+html[data-desk] .ws-first h2{margin: 0; font: 700 24px/1.2 var(--f-display);}
+html[data-desk] .ws-first-p{margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink2);}
+html[data-desk] .ws-empty .ws-find, html[data-desk] .ws-empty .ws-head, html[data-desk] .ws-empty .ws-list{display: none;}
+html[data-desk] .ws-btn{height: 40px; padding: 0 20px; border-radius: 20px; background: var(--pit); color: var(--pit-ink); font-weight: 700; font-size: 15px;}
+html[data-desk] .ws-btn:hover{filter: brightness(1.1);}
+html[data-desk] .ws-pop{position: absolute; z-index: 3; display: flex; flex-direction: column; min-width: 170px; padding: 4px; border: 1px solid var(--edge2); border-radius: var(--r-sm); background: var(--board2);}
+html[data-desk] .ws-pop[hidden]{display: none;}
+html[data-desk] .ws-pop button{height: 32px; padding: 0 10px; border-radius: 7px; text-align: left; white-space: nowrap;}
+html[data-desk] .ws-pop button:hover{background: var(--board3);}
+html[data-desk] .ws-pop button[aria-pressed="true"]::after{content: '✓'; float: right; margin-left: 12px; color: var(--pit);}
+html[data-desk] .ws-slot{position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--edge); border-radius: var(--r-md); background: var(--panel);}
+html[data-desk] .ws-left{flex: 1.55 1 0; min-height: 240px;}
+html[data-desk] .ws-side{flex: 1 1 0; min-width: 300px; min-height: 0; display: flex; flex-direction: column; gap: 10px;}
+html[data-desk] .ws-right{flex: 1 1 0; min-height: 200px;}
+html[data-desk] .ws-rep{flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px;}
+html[data-desk] .ws-tabs{flex: 0 0 auto; display: flex; flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: thin;}
+html[data-desk] .ws-tabs.ws-tabs-l{-webkit-mask-image: linear-gradient(to right, transparent, black 36px); mask-image: linear-gradient(to right, transparent, black 36px);}
+html[data-desk] .ws-tab{flex: 0 0 auto; height: 26px; padding: 0 8px; border-radius: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); font-weight: 600; font-size: 12.5px;}
+html[data-desk] .ws-tab:hover{color: var(--ink); background: var(--board2);}
+html[data-desk] .ws-tab[aria-pressed="true"]{background: var(--board3); color: var(--ink);}
+html[data-desk] .ws-bottom{flex: 1 1 0; overflow: auto;}
+html[data-desk] .ws-copy{flex: 0 0 auto; margin: 0; font-size: 11.5px; line-height: 16px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+html[data-desk] .ws-copy[hidden], html[data-desk] .ws-none .ws-copy{display: none;}
+html[data-desk] .ws-side{position: relative;}
+html[data-desk] .ws-right{flex: 0.85 1 0;}
+html[data-desk] .ws-bigbtn{position: sticky; right: 0; background: var(--asphalt); box-shadow: -8px 0 8px var(--asphalt); margin-left: auto; width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center;}
+html[data-desk] .ws-bigbtn svg{width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
+html[data-desk] .ws-big1 .ws-rep, html[data-desk] .ws-big2 .ws-rep{position: absolute; inset: 0; z-index: 2; background: var(--asphalt);}
+html[data-desk] .ws-big2 .ws-side{position: static;}
+html[data-desk] .ws-nopanel{display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; color: var(--ink3); font-size: 13px;}
+html[data-desk] .ws-nopanel b{color: var(--ink2); font-size: 14px;}
+html[data-desk] .ws-idle{display: none;}
+html[data-desk] .ws-none .ws-idle{position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 1px dashed var(--edge2); border-radius: var(--r-md); background: var(--panel); color: var(--ink2); font-size: 16px;}
+html[data-desk] .ws-idle p{margin: 0;}
+html[data-desk] .ws-wide .ws-idle .ws-btn{display: none;}
+@media (max-height: 700px){html[data-desk] .ws-root{gap: 6px;}
+html[data-desk] .ws-sess{flex-direction: row; align-items: flex-end; gap: 10px; padding: 4px 6px 4px 10px;}
+html[data-desk] .ws-sess-h{flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1px; height: auto; position: relative; padding-right: 24px;}
+html[data-desk] .ws-sess-h .ws-x{position: absolute; top: -2px; right: 0;}
+html[data-desk] .ws-laps{height: 44px;}
+html[data-desk] .ws-side{gap: 6px;}
+html[data-desk] .ws-tabs{flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;}
+html[data-desk] .ws-tab{height: 24px; padding: 0 6px; font-size: 12px;}}
+html[data-desk] .ws-row .ws-cells > span.ws-c-wet{color: var(--c-train);}
+html[data-desk] .ws-row .ws-cells > span.ws-c-unk{color: var(--ink3);}
+html[data-desk] .ws-load{color: var(--pit); font-weight: 600;}
+html[data-desk] .ws-row.busy{background: var(--board2); animation: ws-busy 1.2s ease-in-out infinite;}
+@keyframes ws-busy{ 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce){html[data-desk] .ws-row.busy{animation: none;}}
+html[data-desk] .ws-doc{position: absolute; inset: 0; z-index: 4; overflow-y: auto; padding: 0 18px 24px; border: 1px solid var(--edge); border-radius: var(--r-md); background: var(--panel); scrollbar-width: thin;}
+html[data-desk] .ws-doc[hidden]{display: none;}
+html[data-desk] .ws-doc-h{position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 0 -18px 12px; padding: 8px 10px 8px 18px; border-bottom: 1px solid var(--edge); background: var(--panel);}
+html[data-desk] .ws-doc-h b{flex: 1 1 0; min-width: 0; font-size: 15px;}
+html[data-desk] .ws-doc-h .ws-x{flex: 0 0 auto; width: 32px; height: 32px;}
+html[data-desk] .ws-doc .lpv{margin: 0; padding: 0; border: 0; background: none;}
+html[data-desk] .ws-docon .ws-lapbar{display: none;}
 html[data-desk] .wsp-root, .kph .wsp-root{--wsp-grid: var(--edge); --wsp-zero: var(--ctl-edge); --wsp-cur: var(--ink); --wsp-tick: var(--ink3); --wsp-tag: var(--ink2); --wsp-bg: var(--panel);
   position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; font-size: 13px; line-height: 1.3; color: var(--ink); user-select: none; -webkit-user-select: none;}
 html[data-desk] .wsp-head, .kph .wsp-head{flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 5px 10px 3px; min-width: 0;}
@@ -553,6 +738,9 @@ html[data-desk] .wsm-sw-loss, .kph .wsm-sw-loss{background: var(--wsm-loss);}
 html[data-desk] .wsm-sw-slow, .kph .wsm-sw-slow{background: var(--wsm-slow); box-shadow: 0 0 0 1px var(--wsm-edge);}
 @container (max-width: 470px){html[data-desk] .wsm-root .wsm-seg button, .kph .wsm-root .wsm-seg button{padding: 0 6px; font-size: 12px;}
 html[data-desk] .wsm-root .wsm-head, .kph .wsm-root .wsm-head{gap: 6px; padding-left: 6px; padding-right: 6px;}}
+@container (max-width: 400px){html[data-desk] .wsm-root .wsm-seg button{padding: 0 4px;}}
+html[data-desk] .wsm-root .wsm-head{height: auto; min-height: 36px; flex-wrap: wrap; row-gap: 5px;}
+html[data-desk] .wsm-root .wsm-editbtn{margin-left: auto;}
 html[data-desk] .wsm-lg-note, .kph .wsm-lg-note{flex: 1 1 100%; min-width: 0; color: var(--ink3);}
 html[data-desk] .wsm-empty, .kph .wsm-empty{flex: 1 1 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--ink3); font-size: 13.5px;}
 html[data-desk] .wsm-empty[hidden], .kph .wsm-empty[hidden]{display: none;}
@@ -747,6 +935,7 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph-hint{margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink2);}
 .kph-src{margin: 0; font-size: 13px; color: var(--ink2);}
 .kph-chips{display: flex; gap: 8px; min-width: 0; overflow-x: auto; padding: 2px 1px 4px; scrollbar-width: none;}
+@media (min-width: 700px){.kph-chips{flex-wrap: wrap; overflow: visible;}}
 .kph-chip{flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 76px; min-height: 52px; padding: 6px 11px; border: 1px solid var(--edge2); border-radius: 12px; background: var(--board2); color: var(--ink2); text-align: left;}
 .kph-chip b{font-size: 15px; font-weight: 700; color: var(--ink);}
 .kph-chip span{font-size: 14px; font-variant-numeric: tabular-nums;}
@@ -901,6 +1090,7 @@ html[data-desk] .gear-pred th:first-child, html[data-desk] .gear-pred td:first-c
 .kcsv-row[hidden]{display: none;}
 html[data-desk] .kspl-seg, .kph .kspl-seg{align-items: center;}
 html[data-desk] .kspl-lab, .kph .kspl-lab{padding: 0 6px 0 9px; font-size: 11.5px; font-weight: 700; color: var(--ink3); white-space: nowrap;}
+html[data-desk] .kspl-n{font-size: 11.5px; color: var(--ink3); font-weight: 600;}
 html[data-desk] .kgg-root, .kph .kgg-root{min-width: 0;}
 html[data-desk] .kgg-scroll, .kph .kgg-scroll{display: flex; flex-direction: column; gap: 8px; padding: 4px 0 12px;}
 html[data-desk] .kgg-chips, html[data-desk] .kgg-chans, .kph .kgg-chips, .kph .kgg-chans{display: flex; flex-wrap: wrap; gap: 5px; min-width: 0;}
@@ -995,6 +1185,8 @@ html[data-desk] .kms-refline, .kph .kms-refline{display: flex; flex-wrap: wrap; 
 html[data-desk] .kms-refline .kms-cother, .kph .kms-refline .kms-cother{color: var(--warn);}
 .kph .kms-refrow{display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0;}
 .kph .kms-refrow .btn{min-height: 44px;}
+html[data-desk] .kms-refbtn{height: 22px; padding: 0 8px; border: 1px solid var(--edge2); border-radius: 11px; color: var(--ink2); font-size: 11.5px; font-weight: 600; white-space: nowrap;}
+html[data-desk] .kms-refbtn:hover{color: var(--ink); border-color: var(--ctl-edge);}
 .kms-sheet .kms-gh{margin: 14px 0 6px; font-size: 15px;}
 .kms-sheet .kms-list{margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px;}
 .kms-sheet .kms-pick{width: 100%; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 6px 12px; border: 1px solid var(--edge2); border-radius: var(--r-sm); background: var(--board2); color: var(--ink); text-align: left; font: inherit;}
@@ -1006,6 +1198,8 @@ html[data-desk] .kms-refline .kms-cother, .kph .kms-refline .kms-cother{color: v
 .kms-sheet .kms-cother{color: var(--warn);}
 .kms-sheet .kms-cunk{color: var(--ink3);}
 .kms-sheet .kms-csame{color: var(--good);}
+html[data-desk] .kms-refline-ws{color: var(--ink2); font-weight: 600;}
+html[data-desk] .kms-refline-ws.kms-cother{color: var(--warn);}
 html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]){color-scheme: light;
   --asphalt: #eceef2; --board: #ffffff; --board2: #f3f5f8; --board3: #e6e9ee; --edge: #d3d8df; --edge2: #b3bac5; --panel: #ffffff; --pot-top: #ffffff; --pit-soft: #e6e9ee;
   --ink: #121418; --ink2: #454b56; --ink3: #575d68; --ctl-edge: #8b929d;
@@ -1059,6 +1253,7 @@ html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom:
 .lpv-sec{margin: 0 0 16px; min-width: 0;}
 .lpv-h{margin: 0 0 8px; font-size: 16px;}
 .lpv-chart{display: block; width: 100%; max-width: 760px; height: auto;}
+.lpv-chart.lpv-wide{max-width: 1250px;}
 .lpv-grid{stroke: var(--edge2); stroke-width: 1;}
 .lpv-ax{fill: var(--ink2); font-size: 10px; font-variant-numeric: tabular-nums;}
 .lpv-line{fill: none; stroke-width: 1.6; stroke-linejoin: round;}
@@ -1160,13 +1355,20 @@ html.ct-wide body{overflow-y: scroll;}
 .ct-wide .kph-k{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .ct-wide .kph-s{overflow-wrap: anywhere;}
 @media (min-width: 1500px){.ct-grid{grid-template-columns: 360px minmax(0, 1fr);}
-.ct-wide .kph-nums, .ct-wide .lpv-nums{grid-template-columns: repeat(6, minmax(0, 1fr));}}</style>
+.ct-wide .kph-nums, .ct-wide .lpv-nums{grid-template-columns: repeat(6, minmax(0, 1fr));}}
+html[data-desk]{--desk-side: 0px;}
+.ct-dtop{display: flex; align-items: center; gap: 8px 16px; min-width: 0;}
+.ct-dtop .top-mid{flex: 0 1 auto; min-width: 0; text-align: left;}
+.ct-dtop .ct-err{flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.ct-dtools{flex: none; display: flex; align-items: center; gap: 12px; margin-left: auto;}
+.ct-dtools .ct-lang .lang-b, .ct-dtools .ct-home{min-height: 34px;}
+.ct-dtools .ct-home{display: inline-flex; align-items: center;}</style>
 </head>
 <body>
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="150">{}</script>
+<script id="ct-build" type="application/json" data-version="151">{}</script>
 <script>
 (function () {
 'use strict';
@@ -2254,7 +2456,7 @@ const DESK_TXT = LANG.live({
 });
 const DESK = {
   MIN: 1024, live: false,
-  get on() { return deskOn && Auth.who === 'stefanos'; },
+  get on() { return deskOn && (Auth.who === 'stefanos' || Auth.coach === true); },
   sub: Object.create(null),
   get ktabs() { return [['kart/ws', DESK_TXT.ws], ['kart/import', DESK_TXT.imp]]; },
   panels: {},
@@ -2307,7 +2509,10 @@ const DESK = {
   touchAt: 0,
   touch() { DESK.touchAt = Date.now(); },
   idle(ms) { return Date.now() - DESK.touchAt >= ms; },
-  want() { return innerWidth >= DESK.MIN && Auth.who === 'stefanos' && LS.get('rc-desk') !== 'off' && deskHost(); },
+  want() {
+    if (Auth.coach === true) return innerWidth >= DESK.MIN && !!Auth.session && deskMouse();
+    return innerWidth >= DESK.MIN && Auth.who === 'stefanos' && LS.get('rc-desk') !== 'off' && deskHost();
+  },
   apply() {
     if (!DESK.live) return;
     const want = DESK.want();
@@ -2325,6 +2530,7 @@ function deskPlatform() {
   if (deskPlat === undefined) { const v = NATIVE ? nat.version() : null; deskPlat = NATIVE ? String((v && v.platform) || '') : 'none'; }
   return deskPlat;
 }
+function deskMouse() { return typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches; }
 function deskHost() { const p = deskPlatform(); return p === 'none' || p === 'windows' || p === 'web'; }
 function deskAttr(on) { const el = document.documentElement; if (el.hasAttribute('data-desk') !== on) el.toggleAttribute('data-desk', on); }
 function deskFoot() {
@@ -2368,7 +2574,7 @@ MOD.rendered.push(view => {
     deskFoot();
     if (!deskHashOn) {
       deskHashOn = true;
-      window.addEventListener('hashchange', () => { const r = (location.hash || '').replace(/^#/, ''); if (DESK.on && DESK_ROUTE.test(r)) LS.set('rc-desk-route', r); });
+      window.addEventListener('hashchange', () => { const r = (location.hash || '').replace(/^#/, ''); if (DESK.on && Auth.who === 'stefanos' && DESK_ROUTE.test(r)) LS.set('rc-desk-route', r); });
     }
   } else deskHint(view);
   deskPlace();
@@ -2387,7 +2593,7 @@ Object.assign(MOD.expose, { DESK, isDesk });
 deskOn = DESK.want();
 deskAttr(deskOn);
 DESK.bare = !location.hash;
-if (deskOn && !location.hash) {
+if (deskOn && Auth.who === 'stefanos' && !location.hash) {
   const deskLast = LS.get('rc-desk-route');
   if (typeof deskLast === 'string' && DESK_ROUTE.test(deskLast)) history.replaceState(null, '', `#${deskLast}`);
 }
@@ -2712,10 +2918,10 @@ const LAPV = (() => {
   }
 
   const SER = Object.freeze({ a: 'lpv-a', b: 'lpv-b' });
-  function chart(A, B) {
+  function chart(A, B, px) {
     const ser = [A, B].filter(s => s && s.L.length && s.st);
     if (!ser.length) return '';
-    const W = 340, H = 168, L0 = 56, R = 10, T = 12, Bt = 22, n = Math.max(...ser.map(s => s.L.length));
+    const W = px > 0 ? Math.round(Math.max(340, Math.min(px / 1.45, 860))) : 340, H = 168, L0 = 56, R = 10, T = 12, Bt = 22, n = Math.max(...ser.map(s => s.L.length));
     const lo = Math.min(...ser.map(s => s.st.best)), hiC = Math.max(...ser.map(s => Math.max(...s.L.filter(x => x <= s.st.best * 1.07 + E))));
     const span = Math.max(0.5, hiC - lo), top = lo + span * 1.08, bot = lo - span * 0.06;
     const X0 = L0 + 8, xs = i => (n === 1 ? (L0 + W - R) / 2 : X0 + i * (W - X0 - R) / (n - 1)), ys = t => T + (H - T - Bt) * (top - Math.max(bot, Math.min(t, top))) / (top - bot);
@@ -2737,7 +2943,7 @@ const LAPV = (() => {
       });
     });
     chart.last = pts;
-    return `<svg class="lpv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${TXT.chartA}: ${TXT.best} ${lapFmt(A.st.best)} (${fill(TXT.onLap, { n: A.st.bi + 1 })})`)}">${g}</svg>`;
+    return `<svg class="lpv-chart${W > 340 ? ' lpv-wide' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${TXT.chartA}: ${TXT.best} ${lapFmt(A.st.best)} (${fill(TXT.onLap, { n: A.st.bi + 1 })})`)}">${g}</svg>`;
   }
 
   const S = { cmp: {} };
@@ -2776,7 +2982,7 @@ const LAPV = (() => {
       + `${tile(TXT.table, st.table !== null ? `${d3(st.table)} s` : '—', st.table !== null ? fill(TXT.tableS, { n: fL0(st.clean) }) : '')}${tile(TXT.laps, fL0(st.n), [n1(st.clean, 'lapsS1', 'lapsS'), st.cut ? n1(st.cut, 'cutS1', 'cutS') : ''].filter(Boolean).join(' · '))}</div>`;
     const cid = S.cmp[id], C = cands(d, all, cid), cd = cid ? findDoc(cid) : null, cL = cd ? lapsOf(cd) : [], cst = cL.length ? statsOf(cd) : null;
     const A = { L: L.map(x => x.t), st }, B = cst ? { L: cL.map(x => x.t), st: cst } : null;
-    h += `<div class="lpv-sec"><h3 class="lpv-h">${TXT.chartH}</h3>${chart(A, B)}<p class="hint">${TXT.chartHint}${st.cut || (B && cst.cut) ? ` ${TXT.cutHint}` : ''}${B ? ` ${TXT.cmpHint}` : ''}</p>${legend()}</div>`;
+    h += `<div class="lpv-sec"><h3 class="lpv-h">${TXT.chartH}</h3>${chart(A, B, o.w || (typeof innerWidth === 'number' && innerWidth >= 1024 ? innerWidth - 440 : 0))}<p class="hint">${TXT.chartHint}${st.cut || (B && cst.cut) ? ` ${TXT.cutHint}` : ''}${B ? ` ${TXT.cmpHint}` : ''}</p>${legend()}</div>`;
     const nameOf = x => (typeof trackKey === 'function' ? trackKey(x.track) : x.track), mine = nameOf(d);   // the track's name only where it is another one
     const opt = x => `<option value="${esc(x._id)}"${x._id === cid ? ' selected' : ''}>${x === C.fastest ? '★ ' : ''}${esc(label(x, nameOf(x) !== mine))}${x === C.fastest ? ` (${esc(TXT.fastest)})` : ''}</option>`;
     const group = (t, A) => (A.length ? `<optgroup label="${esc(t)}">${A.map(opt).join('')}</optgroup>` : '');
@@ -3215,7 +3421,7 @@ const KS = (() => {
         n: l.n, no: l.n + shift, kind, time: Math.round(l.t1 - l.t0) / 1000, hz, N, i0, tOff: i0 / hz - l.t0 / 1000, d, len, gps: gpsOk,
         spd: view('spd'), rpm: view('rpm'), lat: view('lat'), lon: view('lon'), gx: view('gx'), gy: view('gy'), egt: view('egt'), water: view('water'), ch,
         sid: sess.sid, key: `${sess.sid}:${l.n}`, gap: gpsOk && holes.some(r => r[0] < i1 && r[1] >= i0),
-        cut: !!l.cut,
+        cut: !!l.cut, next: !!l.next,
       };
     });
     if (key && gpsOk) { const T = out.filter(L => L.kind === 'lap'), F = cutFlags(T.map(L => L.time), T.map(L => (L.gap ? null : L.len)), key); T.forEach((L, i) => { if (!L.gap) L.cut = F[i]; }); }
@@ -3376,7 +3582,8 @@ const KS = (() => {
         for (let i = 0; i < end - p.g0; i++) ch.d[p.g0 + i] = off + (i < N ? L.d[i] : len);
         off += len;
       }
-      laps.push(Object.assign({ n: L.n, k: 'full', t0: Math.round(p.g0 * step), t1: Math.round(p.g0 * step + L.time * 1000) }, L.cut ? { cut: true } : {}));
+      const next = q > 0 && place[q - 1].L.n === L.n - 1;   // v151: driven right after the one before it (their times don't touch on this grid): KM.sectors' rolling lap goes from one into the other
+      laps.push(Object.assign({ n: L.n, k: 'full', t0: Math.round(p.g0 * step), t1: Math.round(p.g0 * step + L.time * 1000) }, L.cut ? { cut: true } : {}, next ? { next: true } : {}));
     });
     const t = String(o.time || tr.time || ''), meta = {
       racer: '', vehicle: '', champ: '', stype: '', venue: clean(o.venue || tr.venue || '', 30), date: o.date || tr.date || '',
@@ -3625,7 +3832,7 @@ const KM = (() => {
     list.forEach(l => byNum.set(`${l.sid}|${l.n}`, l));
     const rows = list.map(l => {
       const s = splits(l, line, gates), p = byNum.get(`${l.sid}|${l.n - 1}`);
-      const follows = !!p && p !== l && !(l.from > 0) && !(p.from > 0) && Math.abs(start(p) + p.time - start(l)) <= K.seq;   // from: KL.laps put the start line first, so the file's order is not the lap's
+      const follows = !!p && p !== l && !(l.from > 0) && !(p.from > 0) && (l.next === true || Math.abs(start(p) + p.time - start(l)) <= K.seq);   // from: KL.laps put the start line first, so the file's order is not the lap's; next: KS.fromTrace knows it
       return { key: l.key, n: l.n, kind: l.kind, cut: !!l.cut, whole: oneLap(l, line), gps: l.gps !== false, time: l.time, t: s.t, est: s.est, len: s.len, part: s.part, gest: s.gest,
         after: follows ? p.key : null, clean: o.clean && typeof o.cleanOf === 'function' ? !!o.cleanOf(l) : true };
     });
@@ -4417,14 +4624,14 @@ const KL = (() => {
     if (!n || JSON.stringify({ v: 1, layouts: next }).length > DOC_CHARS) return 0;
     try { return (await Store.swap('settings', 'klayouts', Object.assign({}, doc, { v: 1, layouts: next }))) ? n : 0; } catch (e) { if (e.kind !== 'network') console.warn('mend', e); return 0; }
   }
-  function oneOn(lk, one) {
-    const l = lk ? all()[lk] : null; if (!isObj(one) || !l) return one || null;
+  function oneOn(lk, one, id) {
+    const l = lk ? all()[lk] : null; if (!l) return Object.assign({}, one, { own: id });
     const i = l.corners.findIndex(c => String(c.id) === String(one.corner));
     return i < 0 ? null : Object.assign({}, one, { i, name: l.corners[i].name || '' });
   }
   function sumOf(d) {
     const s = isObj(d) && isObj(d.trace) && isObj(d.trace.sum) ? d.trace.sum : null;
-    return s && isObj(s.one) && isObj(d.fx) ? Object.assign({}, s, { one: oneOn(d.fx.lk, s.one) }) : s;
+    return s && isObj(s.one) ? Object.assign({}, s, { one: oneOn(isObj(d.fx) ? d.fx.lk : null, s.one, d._id) }) : s;
   }
   function of(row) { return (row && row.lk && all()[row.lk]) || null; }
 
@@ -5052,6 +5259,1025 @@ const KSURF = (() => {
   return { STEP, MIN_LAPS, MAX_LAPS, KART_HALF, MIN_W, MAX_W, clean, stations, build };
 })();
 MOD.expose.KSURF = KSURF;
+
+const WSRC = (() => {
+  const FAV_MAX = 300, KEEP = 8;
+  const S = { ver: null, rows: [], bySid: new Map(), byDoc: new Map(), fav: null }, L = new Map(), WHY = new Map();
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), fin = v => typeof v === 'number' && Number.isFinite(v);
+  const coach = () => Auth.coach === true, favKey = () => (coach() ? 'scc-ws-fav' : 'rc-ws-fav'), UI_KEY = 'scc-ws-ui';   // SC and the coach's page can be open in one browser, at one address: each has its own
+  const tele = d => !!(d && isObj(d.fx) && d.fx.sid && isObj(d.trace));
+  const atOf = d => (d && isObj(d.trace) ? String(d.trace.at || '') : '');
+  const asked = id => !!(KLIST.askOf && KLIST.askOf.has(id));
+  function docs() { const a = kartList(); return a.concat(Array.isArray(KLIST.asked) ? KLIST.asked : [], typeof kartRivals === 'function' ? kartRivals() : []).filter(d => d && d._id); }
+  const kartName = id => { const k = id ? ((Store.get('settings', 'kart') || {}).karts || {})[id] : null; return isObj(k) ? String(k.name || k.engine || '') : ''; };
+  function track(row, doc, lay) {
+    const L = [doc && doc.track, row && row.venue, lay && lay.name].map(x => String(x || '').trim()).filter(Boolean), t = L.find(x => !/^auto[ _]?track$/i.test(x)) || L[0] || '';
+    return t && typeof trackLabel === 'function' ? trackLabel(t) : t;
+  }
+  function favs() {
+    if (!S.fav) { let a = []; try { a = LS.get(favKey()); } catch (e) { a = []; } S.fav = new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, FAV_MAX) : []); }
+    return S.fav;
+  }
+  function rowOf(d) {
+    const fx = d.fx, best = lapSec(d.best);
+    return { sid: fx.sid, cloudy: true, v: 1, docId: d._id, doc: 'done', date: d.date || '', time: d.time || '', racer: String(d.racer || ''), vehicle: kartName(d.kart) || String(d.vehicle || ''), venue: d.trackRaw || d.track || '',
+      stype: typeof TRF === 'object' && TRF ? TRF.type(d) : '', champ: '', who: d.rival ? 'other' : asked(d._id) ? 'unknown' : 'mine', lk: fx.lk || null,
+      nTimed: Array.isArray(d.lapTimes) ? d.lapTimes.length : +d.laps || 0, best: fin(best) ? best : null, bestN: null, laps: [], st: { len: [] }, flen: fin(fx.len) ? fx.len : null, hz: fx.hz, fav: favs().has(fx.sid), at: atOf(d) };
+  }
+  const newest = (a, b) => { const x = `${a.date} ${a.time}`, y = `${b.date} ${b.time}`; return x < y ? 1 : x > y ? -1 : a.sid < b.sid ? 1 : a.sid > b.sid ? -1 : 0; };
+  const SAID = ['docId', 'date', 'time', 'racer', 'vehicle', 'stype', 'who', 'lk', 'fav', 'flen'];
+  function cloud() {
+    const ver = `${Store.cr('kart')}|${Store.cr('settings')}|${Auth.who}`;
+    if (S.ver === ver) return S.rows;
+    const bySid = new Map(), byDoc = new Map();
+    docs().forEach(d => { if (tele(d) && !bySid.has(d.fx.sid)) { const r = rowOf(d); bySid.set(r.sid, r); byDoc.set(r.docId, r); } });
+    Object.assign(S, { ver, bySid, byDoc, rows: [...bySid.values()].sort(newest) });
+    L.forEach((o, sid) => { const r = bySid.get(sid); if (r) SAID.forEach(k => { o.row[k] = r[k]; }); });
+    return S.rows;
+  }
+  function all() {
+    const loc = KDB.all(), c = cloud();
+    if (!loc.length) return c.slice();
+    if (!c.length) return loc;
+    const sids = new Set(), ids = new Set(); loc.forEach(r => { sids.add(r.sid); if (r.docId) ids.add(r.docId); });
+    const more = c.filter(r => !sids.has(r.sid) && !ids.has(r.docId)); if (!more.length) return loc;
+    const out = []; let i = 0, j = 0;
+    while (i < loc.length || j < more.length) out.push(j >= more.length || (i < loc.length && newest(loc[i], more[j]) <= 0) ? loc[i++] : more[j++]);
+    return out;
+  }
+  function get(key) {
+    if (!key) return null;
+    const loc = KDB.get(key); if (loc) return loc;
+    cloud();
+    const r = S.bySid.get(key) || S.byDoc.get(key); if (!r) return null;
+    if (!S.bySid.has(key)) { const f = KDB.all().find(x => x.docId === key); if (f) return f; }
+    const o = L.get(r.sid); return o ? o.row : r;
+  }
+  const docOf = r => (r && r.docId ? docs().find(d => d._id === r.docId) || null : null);
+  async function session(sid) {
+    const no = w => { WHY.set(sid, w); return null; };
+    if (KDB.get(sid)) return (await KDB.session(sid)) || no('read');
+    cloud(); const r = S.bySid.get(sid), d = docOf(r); if (!d) return no('none');
+    const had = L.get(sid);
+    if (had && had.at === atOf(d)) { L.delete(sid); L.set(sid, had); return had.sess; }
+    let tr = null;
+    try { tr = await KPH.load(d._id); } catch (e) { return had ? had.sess : no(e && e.status === 0 ? 'offline' : 'net'); }
+    const at = tr && TRS.cache[d._id] === tr ? KPH.at(d._id) : null;   // the date of the copy that came (KPH.at): an older one while the network hangs; its newer one comes in behind ('ktrace')
+    if (had && had.at === at && at !== null) return had.sess;
+    const w = tr ? KPH.read(d._id, d, tr) : null; if (!w) return no(tr ? 'bad' : 'none');
+    const row = Object.assign(w.row, { cloudy: true, venue: r.venue || w.row.venue, best: fin(w.row.best) ? w.row.best : r.best, at });
+    SAID.forEach(k => { row[k] = r[k]; });
+    L.delete(sid); L.set(sid, { at, sess: w.sess, row, rp: w.rp, gear: isObj(tr.gear) ? tr.gear : null, pc: null });
+    [...L.keys()].slice(0, Math.max(0, L.size - KEEP)).forEach(k => L.delete(k));
+    return w.sess;
+  }
+  function pc(sid, lay) {
+    const o = L.get(sid); if (!o || KDB.get(sid)) return null;
+    const key = `${KREP.laySig(lay)}|${typeof KSPL !== 'undefined' ? KSPL.mode() : ''}`;
+    if (o.pc && o.pc.key === key) return o.pc;
+    let v = null; try { v = KREP.data(o.sess, o.row, lay, { rep: o.rp, split: true }); } catch (e) { console.error(e); }
+    o.pc = Object.assign({ key, rp: o.rp }, KREP.pcKeep(v, o.rp, o.gear, lay));
+    return o.pc;
+  }
+  function patch(sid, p) {
+    if (KDB.get(sid)) return KDB.patchRow(sid, p);
+    cloud(); const r = S.bySid.get(sid), o = L.get(sid); if (!r) return Promise.resolve(false);
+    [r, o && o.row].forEach(x => { if (x) Object.assign(x, p); });
+    if ('fav' in p) { const f = favs(); f.delete(sid); if (p.fav) f.add(sid); LS.set(favKey(), [...f].slice(-FAV_MAX)); }
+    return Promise.resolve(true);
+  }
+  function stale(sid) { const o = L.get(sid); if (!o || KDB.get(sid)) return false; cloud(); const r = S.bySid.get(sid); return !!r && r.at !== o.at; }
+  function drop() { L.clear(); WHY.clear(); Object.assign(S, { ver: null, rows: [], bySid: new Map(), byDoc: new Map(), fav: null }); if (coach()) { LS.del(favKey()); LS.del(UI_KEY); } }
+
+  return {
+    tele, docs, all, get, session, pc, patch, stale, drop, kartName, track, asked,
+    cloudy: sid => !KDB.get(sid) && !!(cloud() && S.bySid.get(sid)),
+    why: sid => WHY.get(sid) || '',
+    files: () => KDB.all().length,
+    get err() { return cloud().length ? '' : KDB.err; },
+    ready: () => (coach() ? Promise.resolve(true) : KDB.ready()),
+    ui: () => (coach() ? Promise.resolve(LS.get(UI_KEY) || null) : KDB.kv('ui')),
+    uiSet: v => { if (coach()) { LS.set(UI_KEY, v); return Promise.resolve(true); } return KDB.ok ? KDB.kvSet('ui', v) : Promise.resolve(false); },
+  };
+})();
+Object.assign(MOD.expose, { WSRC });
+
+const WS = (() => {
+  const TXT = LANG.live({
+    title: 'Τηλεμετρία',
+    phone: 'Η ανάλυση τηλεμετρίας είναι για υπολογιστή', phoneBtn: 'Δεδομένα',
+    firstH: 'Πρώτη φορά εδώ',
+    firstP: 'Πέρασε τα αρχεία του MyChron σε αυτόν τον υπολογιστή μία φορά. Μετά τα sessions σου είναι εδώ και ανοίγουν αμέσως, και χωρίς ίντερνετ.',
+    firstBtn: 'Εισαγωγή',
+    away: 'Τα αρχεία του MyChron δεν είναι σε αυτόν τον υπολογιστή: τα sessions ανοίγουν από το cloud, με ίντερνετ την πρώτη φορά.',
+    awayS: 'Από το cloud. Έχεις εδώ τα αρχεία του Race Studio;',
+    co: { me: 'Στέφανος', who: { mine: 'Του Στέφανου', all: 'Όλα', other: 'Άλλοι' }, h: 'Δεν υπάρχουν ακόμα sessions', p: 'Έρχονται από τα αρχεία του MyChron που περνά το SC του Στέφανου.' },
+    load: 'Φορτώνει {s}…',
+    lapsOnly: 'μόνο χρόνοι', docX: 'Κλείσιμο', all: '{n} sessions · {t} με τηλεμετρία', all1: '1 session · {t} με τηλεμετρία',
+    reopen: 'Μια νεότερη έκδοση του SC άνοιξε σε άλλο παράθυρο: κλείσε το και άνοιξε ξανά το SC',
+    q: 'Αναζήτηση…', qA: 'Αναζήτηση: ημερομηνία, πίστα, οδηγός, όχημα, είδος, σημείωση. Μένουν όσα έχουν όλες τις λέξεις',
+    who: { mine: 'Δικά μου', all: 'Όλα', other: 'Άλλοι' }, fav: 'Αγαπημένα',
+    anyTrack: 'Κάθε πίστα', anyKart: 'Κάθε όχημα', anyYear: 'Κάθε χρονιά',
+    trackA: 'Πίστα', kartA: 'Όχημα', yearA: 'Χρονιά', clear: 'Καθάρισμα',
+    cols: { t: 'ώρα', n: 'γύροι', b: 'καλύτερος', d: 'οδηγός', v: 'όχημα', p: 'πίστα' },
+    none: 'Κανένα session με αυτά τα φίλτρα', showAll: 'Δείξε όλα',
+    daySess: ['session', 'sessions'], lapWord: ['γύρος', 'γύροι'],
+    fold: 'Χωρίς τηλεμετρία ακόμα', importIt: 'Εισαγωγή',
+    lone: 'Μόνο οι χρόνοι των γύρων: το αρχείο τους δεν πέρασε ακόμα από κανέναν υπολογιστή.', lapsA: 'Άνοιγμα των χρόνων των γύρων',
+    unknown: 'άγνωστος οδηγός', unkMark: '?', other: 'άλλος οδηγός', otherS: 'άλλος',
+    addA: 'Άνοιγμα μαζί με τα ανοιχτά', favA: 'Αγαπημένο', menuA: 'Περισσότερα',
+    mine: 'Δικό μου', others: 'Άλλου οδηγού', rep: 'Αναφορά',
+    saidMine: 'Γράφτηκε ως δικό σου', saidOther: 'Γράφτηκε ως άλλου οδηγού', undo: 'Αναίρεση',
+    views: { browse: 'Sessions', analyse: 'Ανάλυση' },
+    count: ['session σε αυτόν τον υπολογιστή', 'sessions σε αυτόν τον υπολογιστή'],
+    best: 'Καλύτερος', theo: 'ιδανικός', gap: 'χάνεις {v}', one: 'Το ένα πράγμα',
+    xmode: { d: 'Άξονας: απόσταση', t: 'Άξονας: χρόνος' }, xmodeA: 'Αλλαγή άξονα: απόσταση ή χρόνος (πλήκτρο D)',
+    idle: 'Διάλεξε ένα session από τη λίστα', idleBtn: 'Sessions',
+    notYet: 'Δεν υπάρχει ακόμα',
+    panel: { plot: 'Γραφήματα', map: 'Χάρτης', laps: 'Γύροι', sectors: 'Sectors', channels: 'Κανάλια', corners: 'Πού χάνεις', hist: 'RPM', vals: 'Τιμές', gear: 'Γρανάζια', gg: 'g-g', chist: 'Ιστόγραμμα' },
+    lap: 'Γ', refBtn: 'Αναφ.', refA: 'Γύρος αναφοράς (πλήκτρο R)', refMark: 'γύρος αναφοράς', bestMark: 'ο καλύτερος',
+    cut: 'κομμένος', out: 'έξοδος', inn: 'είσοδος', outS: 'έξ.', inS: 'είσ.', closeA: 'Κλείσιμο του session',
+    fresh: 'Νέο session', openIt: 'Άνοιγμα',
+    copy: 'Από το cloud: 10 δείγματα το δευτερόλεπτο', copyN: 'Από το cloud: οι {n} πιο γρήγοροι από τους {m} γύρους, 10 δείγματα το δευτερόλεπτο',
+    copyA: 'Οι πίνακες και τα γραφήματα μετρούν στο αντίγραφο που ανέβηκε: μικρές διαφορές από το αρχείο (λίγα χιλιοστά του δευτερολέπτου, λίγα δέκατα του km/h) είναι φυσικές.',
+    big: ['Μεγάλωσε τον πίνακα: όλη η δεξιά στήλη', 'Ακόμα πιο μεγάλος: όλη η ανάλυση', 'Μικρός ξανά (Esc)'],
+  }, {
+    title: 'Telemetry',
+    phone: 'Telemetry analysis is for the computer', phoneBtn: 'Data',
+    firstH: 'First time here',
+    firstP: 'Bring the MyChron files onto this computer once. After that your sessions are here and open at once, even offline.',
+    firstBtn: 'Import',
+    away: 'The MyChron files are not on this computer: the sessions open from the cloud, with internet the first time.',
+    awayS: 'From the cloud. Do you have Race Studio\'s files here?',
+    co: { me: 'Stefanos', who: { mine: 'Stefanos\'', all: 'All', other: 'Others' }, h: 'No sessions yet', p: 'They come from the MyChron files Stefanos\' SC reads.' },
+    load: 'Loading {s}…',
+    lapsOnly: 'times only', docX: 'Close', all: '{n} sessions · {t} with telemetry', all1: '1 session · {t} with telemetry',
+    reopen: 'A newer version of SC opened in another window: close this one and open SC again',
+    q: 'Search…', qA: 'Search: date, track, driver, kart, type, note. Shows those that have every word',
+    who: { mine: 'Mine', all: 'All', other: 'Others' }, fav: 'Favourites',
+    anyTrack: 'Any track', anyKart: 'Any kart', anyYear: 'Any year',
+    trackA: 'Track', kartA: 'Kart', yearA: 'Year', clear: 'Clear',
+    cols: { t: 'Time', n: 'Laps', b: 'Best', d: 'Driver', v: 'Kart', p: 'Track' },
+    none: 'No session with these filters', showAll: 'Show all',
+    daySess: ['session', 'sessions'], lapWord: ['lap', 'laps'],
+    fold: 'No telemetry yet', importIt: 'Import',
+    lone: 'Their lap times only: their file has not come in on any computer yet.', lapsA: 'Open the lap times',
+    unknown: 'unknown driver', unkMark: '?', other: 'another driver', otherS: 'other',
+    addA: 'Open alongside the open ones', favA: 'Favourite', menuA: 'More',
+    mine: 'Mine', others: 'Another driver', rep: 'Report',
+    saidMine: 'Marked as yours', saidOther: 'Marked as another driver', undo: 'Undo',
+    views: { browse: 'Sessions', analyse: 'Analysis' },
+    count: ['session on this computer', 'sessions on this computer'],
+    best: 'Best', theo: 'ideal', gap: '{v} to find', one: 'Focus',
+    xmode: { d: 'Axis: distance', t: 'Axis: time' }, xmodeA: 'Switch axis: distance or time (key D)',
+    idle: 'Pick a session from the list', idleBtn: 'Sessions',
+    notYet: 'Not available yet',
+    panel: { plot: 'Plots', map: 'Map', laps: 'Laps', sectors: 'Sectors', channels: 'Channels', corners: 'Time loss', hist: 'RPM', vals: 'Values', gear: 'Gearing', gg: 'g-g', chist: 'Histogram' },
+    lap: 'L', refBtn: 'Ref', refA: 'Reference lap (key R)', refMark: 'reference lap', bestMark: 'best lap',
+    cut: 'cut', out: 'out lap', inn: 'in lap', outS: 'out', inS: 'in', closeA: 'Close the session',
+    fresh: 'New session', openIt: 'Open',
+    copy: 'From the cloud: 10 samples a second', copyN: 'From the cloud: the {n} fastest of {m} laps, 10 samples a second',
+    copyA: 'The tables and the plots count on the copy that was put up: small differences from the file (a few thousandths of a second, a few tenths of a km/h) are normal.',
+    big: ['Enlarge the table: the whole right column', 'Larger still: the whole analysis', 'Small again (Esc)'],
+  });
+
+  const MAX_SESS = 6, MAX_LAPS = 8;
+  const ROW = 34, BUF = 20;
+  const WIDE = 1240;                 // px of the page itself from which the list is a column beside the analysis (SC: a window of 1500 px, its sidebar and margins take 260; the coach's page has no sidebar)
+  const SAVE_MS = 500, BUSY_MS = 150, ZOOM_MIN = 20, FALL_SPLITS = 8;
+  const SLOTS = ['left', 'right', 'bottom'];
+  const TABS = ['laps', 'sectors', 'channels', 'corners', 'hist', 'vals', 'gear', 'gg', 'chist'];
+  const WHATS = ['layout', 'laps', 'opts', 'chans', 'mode', 'zoom', 'size'];
+  const BAR = { mid: 50, gain: 400, lo: 16, hi: 100 };   // a lap's bar: the session's median at 50%, 1% slower = 4 points higher
+
+  const fresh = () => ({
+    open: [], laps: [], ref: null, xmode: 'd', zoom: null, cur: null, chans: ['spd', 'rpm'],
+    panels: { left: 'plot', right: 'map', bottom: 'laps' }, view: 'browse',
+    filter: { q: '', track: '', who: 'mine', kart: '', year: '', fav: false, cond: '' },
+    mapBy: 'spd', deltaMode: 'pos', opts: { incOutIn: false, clean: false, cut: false }, fold: false,
+  });
+  const S = {
+    s: fresh(), st: null, dom: null, built: false, loaded: false, starting: null, on: false,
+    sess: new Map(), byKey: new Map(), bySid: new Map(), ctx: null, h: {}, layOver: null, top: 0, big: 0,
+    items: [], win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), kartVer: null, setVer: null,
+    lines: new WeakMap(), found: new WeakMap(), nums: null, numT: 0, saveT: 0, listT: 0, sizeT: 0, openGen: 0, hot: null, pop: null, opts: '', xpick: null,
+    doc: null, busy: new Set(), again: new Set(), back: null,   // v151: the session whose lap times lie over the analysis (its kart doc's id); the sessions on their way from the cloud; the ones read once more; what was open here last time, until it is open again
+    ms: { open: null, list: null, filter: null, start: null, ready: null },
+  };
+
+  const clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
+  const fin = v => typeof v === 'number' && Number.isFinite(v);
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const fold = v => String(v === null || v === undefined ? '' : v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const hhmm = t => String(t || '').slice(0, 5);
+  const dmy = d => { const p = String(d || '').split('-'); return p.length === 3 ? `${+p[2]}/${+p[1]}/${p[0]}` : ''; };
+  const trackName = v => (v && typeof trackLabel === 'function' ? trackLabel(v) : v || '');
+  const mine = () => DESK.on;
+  const coach = () => Auth.coach === true;   // the coach's telemetry page: he reads, he changes nothing
+  const flat = () => !WSRC.files();
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const ownerOf = (row, doc) => (typeof KIMP !== 'undefined' && KIMP && typeof KIMP.owner === 'function' ? KIMP.owner(row, doc || null)
+    : doc && doc.own === true ? 'mine' : doc && doc.rival ? 'other' : (row && row.who) || 'unknown');
+  const lapNo = l => (l.no !== undefined ? l.no : l.n);
+  const lapName = (l, row) => `${TXT.lap}${lapNo(l)} · ${dm(row.date)} ${hhmm(row.time)}`;
+  const selectable = l => (l.kind === 'lap' ? !l.cut || S.s.opts.cut : S.s.opts.incOutIn);
+  const refocus = () => { const a = document.activeElement; if (S.on && S.st && (!a || a === document.body)) { try { S.st.el.focus({ preventScroll: true }); } catch (e) { /* not focusable yet */ } } };
+  const onPage = () => { const r = Route.get(); return r.view === 'kart' && r.args[0] === 'ws'; };
+
+  function docs() {
+    const ver = Store.cr('kart');
+    if (S.docVer === ver) return S.docMap;
+    const m = new Map();
+    WSRC.docs().forEach(k => m.set(k._id, k));
+    S.docVer = ver; S.docMap = m;
+    return m;
+  }
+  const docOf = row => (row && row.docId ? docs().get(row.docId) || null : null);
+  function infoOf(r) {
+    const gen = `${Store.cr('kart')}|${KL.ver()}|${LANG.code}`;
+    if (S.infoGen !== gen) { S.infoGen = gen; S.info = new Map(); }
+    const had = S.info.get(r.sid);
+    if (had && had.r === r) return had;
+    const doc = docOf(r), track = WSRC.track(r, doc, KL.of(r));
+    const v = {
+      r, own: r.cloudy ? r.who : ownerOf(r, doc), track, year: String(r.date || '').slice(0, 4), kart: r.vehicle || '',
+      cond: KCOND.grp(doc), cs: doc ? KCOND.short(doc) : KCOND.TXT.unk, cl: doc ? KCOND.label(doc) : KCOND.TXT.unk,
+      hay: fold([r.date, dmy(r.date), track, r.venue, r.racer, r.vehicle, r.stype, r.champ, doc && doc.note, doc && doc.type].filter(Boolean).join(' ')),
+    };
+    S.info.set(r.sid, v);
+    return v;
+  }
+  const DOCHAY = new WeakMap();
+  const docHay = k => { let h = DOCHAY.get(k); if (h === undefined) { h = fold([k.date, dmy(k.date), k.track, k.trackRaw, k.type, k.note].filter(Boolean).join(' ')); DOCHAY.set(k, h); } return h; };
+
+  const when = x => `${x.date || ''} ${hhmm(x.time)}`;
+  function loneDocs(rows) {
+    const linked = new Set(); rows.forEach(r => { if (r.docId) linked.add(r.docId); });
+    const L = []; docs().forEach((k, id) => { if (!linked.has(id)) L.push(k); });
+    return L.sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
+  }
+  function listItems() {
+    const f = S.s.filter, words = fold(f.q).split(/\s+/).filter(Boolean), rows = WSRC.all(), out = [], one = flat();
+    const hit = hay => words.every(w => hay.includes(w));
+    const L = rows.filter(r => {
+      const i = infoOf(r);
+      if (f.who === 'mine' ? i.own === 'other' || (r.cloudy && i.own === 'unknown') : f.who === 'other' ? i.own !== 'other' : false) return false;
+      return !((f.fav && !r.fav) || (f.kart && i.kart !== f.kart) || (f.year && i.year !== f.year) || (f.track && i.track !== f.track) || (f.cond && i.cond !== f.cond) || !hit(i.hay));
+    });
+    const lone = f.fav ? [] : loneDocs(rows).filter(k => {
+      if (f.who === 'mine' ? !!k.rival || WSRC.asked(k._id) : f.who === 'other' ? !k.rival : false) return false;
+      if (f.kart && WSRC.kartName(k.kart) !== f.kart) return false;
+      return !((f.year && String(k.date || '').slice(0, 4) !== f.year) || (f.track && trackName(k.track) !== f.track && k.track !== f.track) || (f.cond && KCOND.grp(k) !== f.cond) || !hit(docHay(k)));
+    });
+    let head = null;
+    const put = (x, it) => { if (!head || head.date !== x.date) { head = { t: 'day', date: x.date, n: 0 }; out.push(head); } head.n++; out.push(it); };
+    if (one && !coach()) out.push({ t: 'away' });
+    const base = out.length;
+    let j = 0;
+    L.forEach(r => { if (one) while (j < lone.length && when(lone[j]) > when(r)) { put(lone[j], { t: 'doc', k: lone[j] }); j++; } put(r, { t: 'row', r, i: infoOf(r) }); });
+    if (one) for (; j < lone.length; j++) put(lone[j], { t: 'doc', k: lone[j] });
+    S.shown = out.length - base;
+    if (!one && lone.length) {
+      out.push({ t: 'fold', n: lone.length });
+      if (S.s.fold) { out.push({ t: 'note' }); head = null; lone.forEach(k => put(k, { t: 'doc', k })); }
+    }
+    return out;
+  }
+  const trkCell = name => `<span title="${esc(name)}">${esc(String(name || '').replace(/^(Daytona) Raceway (?=\S)/, '$1 '))}</span>`;
+  const unk = () => `<i title="${TXT.unknown}">${TXT.unkMark}</i>`;
+  function itemHtml(it) {
+    if (it.t === 'day') return `<div class="ws-dayrow"><b>${esc(`${longDateL(it.date)} ${String(it.date).slice(0, 4)}`)}</b><span>${pluralL(it.n, TXT.daySess[0], TXT.daySess[1])}</span></div>`;
+    if (it.t === 'fold') return `<div class="ws-foldrow"><button class="ws-foldbtn" data-act="ws-fold" aria-expanded="${!!S.s.fold}">${TXT.fold} (${fL0(it.n)})</button></div>`;
+    if (it.t === 'note') return `<div class="ws-noterow"><span title="${esc(TXT.lone)}">${esc(TXT.lone)}</span><button class="ws-link" data-act="go" data-v="kart/import">${TXT.importIt}</button></div>`;
+    if (it.t === 'away') return `<div class="ws-noterow"><span title="${esc(TXT.away)}">${esc(TXT.awayS)}</span><button class="ws-link" data-act="go" data-v="kart/import">${TXT.importIt}</button></div>`;
+    if (it.t === 'doc') {
+      const k = it.k, on = S.doc === k._id, n = Array.isArray(k.lapTimes) && k.lapTimes.length ? k.lapTimes.length : +k.laps || 0;
+      return `<div class="ws-row doc${on ? ' on' : ''}${k.rival ? ' other' : ''}" data-doc="${esc(k._id)}"><span class="ws-ck"></span><button class="ws-cells" data-act="ws-doc" data-v="${esc(k._id)}" title="${esc(TXT.lapsA)}"><span>${esc(hhmm(k.time))}</span><span>${fL0(n)}</span><span>${esc(k.best || '—')}</span>`
+        + `<span>${esc(k.racer || (k.rival ? TXT.otherS : coach() && !WSRC.asked(k._id) ? TXT.co.me : '—'))}${WSRC.asked(k._id) ? unk() : ''}</span><span>${esc(WSRC.kartName(k.kart) || k.vehicle || '')}</span>${trkCell(trackName(k.track))}<span class="ws-c-${KCOND.grp(k)}" title="${esc(KCOND.label(k))}">${esc(KCOND.short(k))}</span><em>${esc(TXT.lapsOnly)}</em></button></div>`;
+    }
+    const r = it.r, i = it.i, open = S.s.open.includes(r.sid), sid = esc(r.sid), menu = !coach() || r.docId;
+    const tag = i.own === 'unknown' ? unk() : '';
+    return `<div class="ws-row${open ? ' on' : ''}${i.own === 'other' ? ' other' : ''}${S.busy.has(r.sid) ? ' busy' : ''}" data-sid="${sid}">`
+      + `<button class="ws-ck" data-act="ws-add" data-v="${sid}" aria-pressed="${open}" aria-label="${TXT.addA}" title="${TXT.addA}">${open ? icon('check') : ''}</button>`
+      + `<button class="ws-cells" data-act="ws-open" data-v="${sid}"><span>${esc(hhmm(r.time))}</span><span>${fL0(r.nTimed || 0)}</span><span>${fin(r.best) ? lapFmt(r.best) : '—'}</span><span>${esc(r.racer || (coach() && i.own === 'mine' ? TXT.co.me : '—'))}${tag}</span><span>${esc(r.vehicle || '')}</span>${trkCell(i.track)}<span class="ws-c-${i.cond}" title="${esc(i.cl)}">${esc(i.cs)}</span></button>`
+      + `<button class="ws-star" data-act="ws-fav" data-v="${sid}" aria-pressed="${!!r.fav}" aria-label="${TXT.favA}" title="${TXT.favA}">${icon('star')}</button>`
+      + (menu ? `<button class="ws-more" data-act="ws-menu" data-v="${sid}" aria-label="${TXT.menuA}" title="${TXT.menuA}">⋯</button></div>` : '</div>');
+  }
+  function paintList(force) {
+    const d = S.dom; if (!d) return;
+    const n = S.items.length, top = d.list.scrollTop, vh = d.list.clientHeight || 0;
+    const first = Math.max(0, Math.floor(top / ROW) - BUF / 2), last = Math.min(n, Math.ceil((top + vh) / ROW) + BUF / 2);
+    if (!force && first === S.win[0] && last === S.win[1]) return;
+    S.win = [first, last];
+    const h = `${n * ROW}px`; if (d.pad.style.height !== h) d.pad.style.height = h;
+    d.win.style.transform = `translateY(${first * ROW}px)`;
+    d.win.innerHTML = S.items.slice(first, last).map(itemHtml).join('');
+    refocus();
+  }
+  function paintFilters() {
+    const d = S.dom, f = S.s.filter, rows = WSRC.all(), tr = new Set(), ka = new Set(), ye = new Set(), W = coach() ? TXT.co.who : TXT.who;
+    rows.forEach(r => { const i = infoOf(r); if (i.track) tr.add(i.track); if (i.kart) ka.add(i.kart); if (i.year) ye.add(i.year); });
+    if (flat()) loneDocs(rows).forEach(k => { const t = trackName(k.track), n = WSRC.kartName(k.kart), y = String(k.date || '').slice(0, 4); if (t) tr.add(t); if (n) ka.add(n); if (y) ye.add(y); });
+    const sel = (key, any, set, lab, desc) => { const vals = [...set].sort(); if (desc) vals.reverse(); if (f[key] && !set.has(f[key])) vals.unshift(f[key]);
+      return `<select class="ws-sel" data-wsf="${key}" aria-label="${lab}"><option value="">${any}</option>${vals.map(v => `<option value="${esc(v)}"${f[key] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`; };
+    const dirty = !!(f.q || f.track || f.kart || f.year || f.fav || f.cond);
+    const ct = KCOND.TXT.f, csel = `<select class="ws-sel" data-wsf="cond" aria-label="${esc(KCOND.TXT.fA)}" title="${esc(KCOND.TXT.fA)}">${[['', ct.all], ['dry', ct.dry], ['wet', ct.wet], ['unk', ct.unk]].map(([v, t]) => `<option value="${v}"${(f.cond || '') === v ? ' selected' : ''}>${esc(v ? t : `${KCOND.TXT.col}: ${t}`)}</option>`).join('')}</select>`;
+    const html = `<span class="ws-chips">${['mine', 'all', 'other'].map(w => `<button class="ws-chip" data-act="ws-filter" data-k="who" data-v="${w}" aria-pressed="${f.who === w}">${esc(W[w])}</button>`).join('')}`
+      + `<button class="ws-chip star" data-act="ws-filter" data-k="fav" aria-pressed="${!!f.fav}" aria-label="${TXT.fav}" title="${TXT.fav}">${icon('star')}</button></span>`
+      + `<span class="ws-sels">${sel('track', TXT.anyTrack, tr, TXT.trackA)}${sel('kart', TXT.anyKart, ka, TXT.kartA)}${sel('year', TXT.anyYear, ye, TXT.yearA, true)}${csel}`
+      + `${dirty ? `<button class="ws-link" data-act="ws-clear">${TXT.clear}</button>` : ''}</span>`;
+    if (S.opts === html || (d.filt.contains(document.activeElement) && document.activeElement.tagName === 'SELECT')) return;
+    S.opts = html; d.filt.innerHTML = html;
+  }
+  function refreshList(top) {
+    const d = S.dom; if (!d || !S.loaded) return;
+    const t0 = now(), rows = WSRC.all().length || docs().size, err = WSRC.err;
+    closePop();
+    d.root.classList.toggle('ws-empty', !rows);
+    if (!rows) {
+      d.empty.innerHTML = coach() ? `<h2>${TXT.co.h}</h2><p class="ws-first-p">${TXT.co.p}</p>` : err && err !== 'nostore' ? `<p class="ws-first-p">${TXT.reopen}</p>`
+        : err ? `<p class="ws-first-p">${esc(KS.msg('nostore'))}</p>`
+          : `<h2>${TXT.firstH}</h2><p class="ws-first-p">${TXT.firstP}</p><button class="ws-btn" data-act="go" data-v="kart/import">${TXT.firstBtn}</button>`;
+      S.items = []; S.shown = 0;
+    } else { S.items = listItems(); paintFilters(); }
+    d.nomatch.hidden = !(rows && !S.shown);
+    if (top) { d.list.scrollTop = 0; S.top = 0; }
+    paintList(true);
+    S.ms.list = now() - t0;
+    paintBar();
+  }
+  function listSoon() { clearTimeout(S.listT); S.listT = setTimeout(() => refreshList(false), 120); }
+
+  function closePop() { if (S.pop && S.dom) { S.dom.pop.hidden = true; S.pop = null; } }
+  function openPop(el, sid) {
+    const d = S.dom, r = WSRC.get(sid); if (!r) return;
+    if (S.pop === sid) { closePop(); return; }
+    const own = infoOf(r).own, v = esc(sid);
+    d.pop.innerHTML = (coach() ? '' : `<button data-act="ws-who" data-v="${v}" data-w="mine" aria-pressed="${own === 'mine'}">${TXT.mine}</button>`
+      + `<button data-act="ws-who" data-v="${v}" data-w="other" aria-pressed="${own === 'other'}">${TXT.others}</button>`)
+      + `<button data-act="ws-rep" data-v="${v}">${TXT.rep}</button>`;
+    const b = el.getBoundingClientRect(), box = d.browse.getBoundingClientRect();
+    d.pop.hidden = false; S.pop = sid;
+    const ph = d.pop.offsetHeight, top = b.bottom - box.top + ph > box.height ? b.top - box.top - ph : b.bottom - box.top;
+    d.pop.style.top = `${Math.max(0, Math.round(top))}px`; d.pop.style.right = `${Math.max(0, Math.round(box.right - b.right))}px`;
+  }
+
+  function layoutOf(row) {
+    const stored = KL.of(row); if (stored) return stored;
+    const all = KL.all(), o = S.layOver;
+    if (o && o.sid === row.sid) { const id = o.layout.lid || KL.lid(o.layout); if (id && all[id]) { linkRow(row, id); return all[id]; } return o.layout; }
+    const sess = S.sess.get(row.sid); if (!sess) return null;
+    const ver = KL.ver(), had = S.found.get(sess);
+    if (had && had.ver === ver) return (had.lid && all[had.lid]) || null;
+    let lid = null;
+    try { const q = KL.probe(sess); lid = q ? KL.match(all, q) : null; } catch (e) { console.error(e); lid = null; }
+    S.found.set(sess, { ver, lid });
+    if (lid && all[lid]) { linkRow(row, lid); return all[lid]; }
+    return null;
+  }
+  function linkRow(row, lid) { if (row.lk !== lid && KDB.get(row.sid)) KDB.patchRow(row.sid, { lk: lid }).catch(() => {}); }
+  function fallOf(ref) {
+    let v = S.lines.get(ref); if (v) return v;
+    let line = null;
+    if (ref.gps && ref.lat && ref.lon && ref.N >= 8) { const pts = []; for (let j = 0; j < ref.N; j++) pts.push([ref.lat[j], ref.lon[j]]); try { line = KL.line(KL.enc(pts)); } catch (e) { console.error(e); line = null; } }
+    const len = line && line.len > 0 ? line.len : ref.len, gates = [];
+    for (let k = 1; k < FALL_SPLITS; k++) gates.push({ id: `g${k}`, d: Math.round(len * k / FALL_SPLITS * 10) / 10, est: true });
+    v = { line, gates }; S.lines.set(ref, v);
+    return v;
+  }
+  function derive() {
+    const s = S.s, c = S.ctx;
+    s.open = s.open.filter(sid => S.sess.has(sid) && WSRC.get(sid));
+    const rows = s.open.map(sid => WSRC.get(sid)), sess = s.open.map(sid => S.sess.get(sid)), first = rows[0] || null;
+    const layout = first ? layoutOf(first) : null;
+    S.byKey = new Map(); S.bySid = new Map();
+    rows.forEach((row, i) => {
+      const laps = KL.laps(sess[i], i === 0 ? layout : KL.beside(sess[i], row, first, layout)), own = infoOf(row).own;
+      S.bySid.set(row.sid, laps);
+      laps.forEach(l => S.byKey.set(l.key, { lap: l, row, own }));
+    });
+    s.laps = s.laps.filter(k => S.byKey.has(k) && selectable(S.byKey.get(k).lap)).slice(0, MAX_LAPS);
+    if (!s.ref || !s.laps.includes(s.ref)) s.ref = s.laps[0] || null;
+    const laps = (s.ref ? [s.ref].concat(s.laps.filter(k => k !== s.ref)) : []).map(k => S.byKey.get(k).lap), ref = laps[0] || null;
+    if (typeof KMCHUI !== 'undefined') KMCHUI.apply([].concat(...Array.from(S.bySid.values())), ref);
+    let line = layout ? KL.line(layout) : null, gates = [], corners = [], split = null;
+    if (line) { split = typeof KSPL !== 'undefined' ? KSPL.pick(layout) : null; gates = split ? split.gates : (layout.gates || []).slice(); corners = (layout.corners || []).slice(); }
+    else if (ref) { const f = fallOf(ref); line = f.line; gates = f.gates; }
+    const L = ref ? ref.len : 0;
+    if (s.zoom && !(ref && s.zoom[0] < L)) s.zoom = null;
+    if (s.zoom) { s.zoom = [clamp(s.zoom[0], 0, L), clamp(s.zoom[1], 0, L)]; if (!(s.zoom[1] - s.zoom[0] > 0) || (s.zoom[0] <= 0 && s.zoom[1] >= L)) s.zoom = null; }
+    if (s.cur && !ref) s.cur = null;
+    if (s.cur && s.cur.x > L) s.cur = { x: L, pin: s.cur.pin };
+    const pc = first && first.cloudy && s.open.length === 1 ? WSRC.pc(first.sid, line && layout ? layout : null) : null;
+    Object.assign(c, { rep: pc ? pc.rep : null, gear: pc ? pc.gear : null, ro: coach(),
+      sess, rows, laps, ref, layout: line && layout ? layout : null, line, gates, corners, split, zoom: s.zoom ? s.zoom.slice() : null, cur: s.cur,
+      xmode: s.xmode, chans: s.chans.slice(), mapBy: s.mapBy, deltaMode: s.deltaMode, opts: Object.assign({}, s.opts), compact: false,
+    });
+  }
+  function makeCtx() {
+    S.ctx = DESK.ctx({
+      onSet: p => set(p),
+      cursor: (x, pin) => cursor(x, pin),
+      slot: key => { const i = S.ctx.laps.findIndex(l => l.key === key); return i < 0 ? 0 : Math.min(MAX_LAPS - 1, i); },
+      who: key => { const e = S.byKey.get(key); return e && e.own === 'other' ? 'other' : 'mine'; },
+      label: key => { const e = S.byKey.get(key); return !e ? '' : S.ctx.sess.length > 1 ? lapName(e.lap, e.row) : `${TXT.lap}${lapNo(e.lap)}`; },
+    });
+  }
+
+  const titleOf = id => (DESK.panels[id] && DESK.panels[id].title) || TXT.panel[id] || id;
+  function unmount(slot) {
+    const m = S.h[slot]; if (!m) return;
+    if (m.h && typeof m.h.destroy === 'function') { try { m.h.destroy(); } catch (e) { console.error(e); } }
+    delete S.h[slot];
+    if (S.dom) S.dom[slot].innerHTML = '';
+  }
+  function mountAll() {
+    const made = [], want = S.ctx.laps.length > 0;
+    SLOTS.forEach(slot => {
+      const id = S.s.panels[slot], m = S.h[slot];
+      if (!want) { unmount(slot); return; }
+      if (m && m.id === id && (m.h || !DESK.panels[id])) return;
+      unmount(slot);
+      const host = S.dom[slot], h = DESK.mount(id, host, S.ctx);
+      if (!h) host.innerHTML = `<div class="ws-nopanel"><b>${esc(titleOf(id))}</b><span>${TXT.notYet}</span></div>`;
+      S.h[slot] = { id, h };
+      made.push(slot);
+    });
+    return made;
+  }
+  function tell(list, skip) {
+    SLOTS.forEach(slot => {
+      const m = S.h[slot]; if (!m || !m.h || typeof m.h.update !== 'function' || (skip && skip.includes(slot))) return;
+      WHATS.forEach(w => { if (list.includes(w)) { try { m.h.update(S.ctx, w); } catch (e) { console.error(e); } } });
+    });
+  }
+  function apply(list) {
+    if (!S.built) return;
+    derive();
+    const made = mountAll();
+    tell(list, made);
+    const s = S.s, d = S.dom;
+    if (S.doc && !docs().has(S.doc)) S.doc = null;
+    if (!s.open.length && !S.doc && s.view !== 'browse') s.view = 'browse';
+    d.root.dataset.view = s.view;
+    d.root.classList.toggle('ws-docon', !!S.doc);
+    paintDoc();
+    d.root.classList.toggle('ws-none', !S.ctx.laps.length);
+    d.root.classList.toggle('ws-closed', !s.open.length);
+    if (list.includes('laps') || list.includes('opts') || list.includes('layout')) { paintStrip(); paintList(true); numsSoon(); }
+    paintTabs(); paintBar();
+    if (list.includes('view')) { if (s.view === 'browse' && d.list.scrollTop !== S.top) d.list.scrollTop = S.top; paintList(true); sizeSoon(); }
+    save();
+  }
+
+  function paintStrip() {
+    const d = S.dom, s = S.s;
+    d.strip.innerHTML = s.open.map(sid => {
+      const row = WSRC.get(sid), laps = S.bySid.get(sid) || [], own = infoOf(row).own;
+      const timed = laps.filter(l => l.kind === 'lap' && !l.cut).map(l => l.time).sort((a, b) => a - b), med = timed.length ? timed[timed.length >> 1] : null;
+      const best = timed.length ? timed[0] : null;
+      const bars = laps.map(l => {
+        const slot = s.laps.includes(l.key) ? S.ctx.slot(l.key) : -1, isRef = s.ref === l.key, ok = selectable(l), isBest = l.kind === 'lap' && !l.cut && l.time === best;
+        const h = med ? Math.round(clamp(BAR.mid + (l.time / med - 1) * BAR.gain, BAR.lo, BAR.hi)) : BAR.mid;
+        const kind = l.cut ? TXT.cut : l.kind === 'out' ? TXT.out : l.kind === 'in' ? TXT.inn : '';
+        const tip = [`${TXT.lap}${lapNo(l)}`, lapFmt(l.time), kind, isBest ? TXT.bestMark : '', isRef ? TXT.refMark : ''].filter(Boolean).join(' · ');
+        const cls = `ws-lap${slot >= 0 ? ' sel' : ''}${isRef ? ' ref' : ''}${isBest ? ' best' : ''}${ok && !l.cut && l.kind === 'lap' ? '' : ' grey'}${l.cut ? ' cut' : ''}${own === 'other' ? ' other' : ''}`;
+        const k = esc(l.key);
+        return `<div class="${cls}" data-k="${k}" style="--h:${h}%${slot >= 0 ? `;--c:var(--desk-l${slot + 1})` : ''}">`
+          + (ok && !isRef ? `<button class="ws-lap-r" data-act="ws-ref" data-k="${k}" title="${TXT.refA}">${TXT.refBtn}</button>` : '')
+          + `<button class="ws-lap-b" data-act="ws-lap" data-k="${k}" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${slot >= 0}"${ok ? '' : ' disabled'}><i></i><span>${l.cut ? TXT.cut : l.kind === 'out' ? TXT.outS : l.kind === 'in' ? TXT.inS : lapNo(l)}</span></button></div>`;
+      }).join('');
+      const who = own === 'other' ? `<span class="ws-sess-who">${esc(row.racer || TXT.other)}</span>` : '';
+      const rx = sid === s.open[0] && typeof KMEASUI !== 'undefined' ? `<button class="kms-refbtn" data-act="ws-refx" title="${esc(KMEASUI.TXT.refxA)}">${esc(KMEASUI.TXT.refx)}</button>` : '';
+      return `<div class="ws-sess${own === 'other' ? ' other' : ''}"><div class="ws-sess-h"><b>${esc(`${dm(row.date)} ${hhmm(row.time)}`)}</b>${who}<span class="ws-sess-t">${esc(infoOf(row).track)}</span>${rx}`
+        + `<button class="ws-x" data-act="ws-close" data-v="${esc(sid)}" aria-label="${TXT.closeA}" title="${TXT.closeA}">${icon('close')}</button></div><div class="ws-laps">${bars}</div></div>`;
+    }).join('');
+    refocus();
+  }
+
+  function numsSoon() {
+    const sid = S.s.open[0]; if (!sid) { clearTimeout(S.numT); S.nums = null; return; }
+    const lay = S.ctx.layout, key = `${sid}|${lay ? lay.lid || KL.lid(lay) : ''}|${lay ? lay.at || '' : ''}|${typeof KSPL !== 'undefined' ? KSPL.mode() : ''}`;
+    if (S.nums && S.nums.key === key) return;
+    clearTimeout(S.numT);
+    S.nums = { key, v: null };
+    if (typeof KREP === 'undefined' || !KREP || typeof KREP.data !== 'function') return;
+    S.numT = setTimeout(() => {
+      const sess = S.sess.get(sid), row = WSRC.get(sid), pc = row && row.cloudy ? WSRC.pc(sid, lay) : null;
+      if (!S.nums || S.nums.key !== key) return;
+      if (!sess || !row) { S.nums = null; return; }
+      try { S.nums.v = KREP.data(sess, row, lay, { split: true, rep: pc ? pc.rp : null }) || null; } catch (e) { console.error(e); }
+      paintBar();
+    }, 30);
+  }
+  function rowLay(r, cur) {
+    if (r.lk) return r.lk;
+    const lay = cur && cur.layout; if (!lay || !(lay.len > 0)) return null;
+    if (trackCircuit(infoOf(r).track) !== trackCircuit(cur.track)) return null;   // v151: his loggers' five names for Daytona are one circuit
+    const lens = ((r.st && r.st.len) || []).filter((v, i) => v > 0 && r.laps && r.laps[i] && r.laps[i].k === 'full').sort((a, b) => a - b);
+    const med = lens.length ? lens[lens.length >> 1] : fin(r.flen) ? r.flen : null;
+    return med && Math.abs(med / lay.len - 1) <= 0.03 ? cur.lid : null;
+  }
+  function refBest(r, lay) {
+    const open = S.bySid.get(r.sid);
+    if (open && open.length) { const b = KMEAS.fastest(open); return b ? b.time : null; }
+    if (r.cloudy) return fin(r.best) ? r.best : null;
+    const L = lay && lay.len > 0 ? lay.len : 0, lens = (r.st && r.st.len) || [], cut = KS.CUT_LEN || 0.9;
+    let best = null;
+    (r.laps || []).forEach((l, i) => {
+      if (!l || l.k !== 'full' || l.cut || !fin(l.t0) || !fin(l.t1)) return;
+      if (L && fin(lens[i]) && lens[i] < cut * L) return;
+      const t = Math.round(l.t1 - l.t0) / 1000;
+      if (t > 0 && (best === null || t < best)) best = t;
+    });
+    return best;
+  }
+  function condOfRow(r) { const d = docOf(r); return { cond: typeof KCOND !== 'undefined' ? KCOND.kind(d) : 'unk', condLabel: typeof KCOND !== 'undefined' ? (d ? KCOND.label(d) : KCOND.TXT.unk) : '' }; }
+  function refCands() {
+    const first = WSRC.get(S.s.open[0]), lay = S.ctx.layout;
+    if (!first || !lay) return { cur: null, cands: null };
+    const lid = first.lk || lay.lid || KL.lid(lay), cur = { id: first.sid, date: first.date, lay: lid, cond: condOfRow(first).cond, layout: lay, lid, track: infoOf(first).track };
+    const list = WSRC.all().map(r => Object.assign({ id: r.sid, date: r.date, time: hhmm(r.time), best: refBest(r, lay), own: infoOf(r).own, lay: rowLay(r, cur), racer: r.racer || '' }, condOfRow(r)));
+    return { cur, cands: KMEAS.refCands(list, cur) };
+  }
+  function refSheet() {
+    if (typeof KMEASUI === 'undefined' || !S.ctx) return;
+    const q = refCands(), lay = S.ctx.layout;
+    KMEASUI.refSheet({ lay: lay ? lay.name || infoOf(WSRC.get(S.s.open[0])).track : '', cands: q.cands, noLay: !q.cur, pick: sid => refPick(sid) });
+  }
+  function refPick(sid) {
+    const go = () => {
+      const b = typeof KMEAS !== 'undefined' ? KMEAS.fastest(S.bySid.get(sid) || []) : bestOf(sid), r = WSRC.get(sid);
+      if (!b) { UI.toast(KMEASUI.TXT.noLaps); return; }
+      const was = S.xpick; S.xpick = b.key;
+      if (!setRef(b.key) && S.s.ref !== b.key) { S.xpick = was; return; }
+      if (S.s.ref === b.key) paintBar();
+      S.hot = b.key;
+      UI.toast(KMEASUI.TXT.said.replace('{lap}', KMEASUI.lapT(`${TXT.lap}${lapNo(b)}`, b.time)).replace('{when}', r ? `${dmy(r.date)} ${hhmm(r.time)}` : ''));
+    };
+    if (S.s.open.includes(sid)) { go(); return; }
+    if (S.s.open.length >= MAX_SESS) { UI.toast(KMEASUI.TXT.full); return; }
+    openSession(sid, true).then(ok => { if (ok) go(); });
+  }
+  function refElse() {
+    if (typeof KMEASUI === 'undefined' || !S.ctx || !S.ctx.ref) return null;
+    const e = S.byKey.get(S.ctx.ref.key), first = WSRC.get(S.s.open[0]);
+    if (!e || !first || e.row.sid === first.sid || S.ctx.ref.key !== S.xpick) return null;
+    const c = condOfRow(e.row), mine = condOfRow(first).cond;
+    return { lap: `${TXT.lap}${lapNo(e.lap)}`, lt: e.lap.time, date: e.row.date, time: hhmm(e.row.time), cond: c.cond, condLabel: c.condLabel, cmp: KMEAS.condCmp(mine, c.cond) };
+  }
+  function paintBar() {
+    const d = S.dom; if (!d) return;
+    const s = S.s, sid = s.open[0], row = sid ? WSRC.get(sid) : null, v = S.nums && S.nums.v, parts = [];
+    const wait = [...S.busy.keys()].map(k => WSRC.get(k)).filter(Boolean);
+    if (wait.length) parts.push(`<span class="ws-load" role="status">${esc(TXT.load.replace('{s}', wait.map(r => `${dm(r.date)} ${hhmm(r.time)}`).join(', ')))}</span>`);
+    const dk = S.doc ? docs().get(S.doc) : null;
+    if (dk) {
+      parts.push(`<span class="ws-num-s">${esc(`${dm(dk.date)} ${hhmm(dk.time)}`)}</span>`);
+      if (dk.best) parts.push(`<span>${TXT.best} <b>${esc(dk.best)}</b></span>`);
+      parts.push(`<span>${TXT.lapsOnly}</span>`);
+    } else if (row) {
+      const best = v && fin(v.best) ? v.best : row.best;
+      parts.push(`<span class="ws-num-s">${esc(`${dm(row.date)} ${hhmm(row.time)}`)}</span>`);
+      if (fin(best)) parts.push(`<span>${TXT.best} <b>${lapFmt(best)}</b></span>`);
+      if (v && fin(v.theo)) parts.push(`<span>${TXT.theo} <b>${lapFmt(v.theo)}</b>${typeof KSPLUI !== 'undefined' && v.theoN > 0 ? ` <small class="kspl-n">(${esc(KSPLUI.nSec(v.theoN))})</small>` : ''}</span>`);
+      if (v && fin(v.gap)) parts.push(`<span>${TXT.gap.replace('{v}', `<b>${lapFmt(v.gap)}</b>`)}</span>`);
+      if (v && v.one) parts.push(`<span class="ws-one">${TXT.one}: ${esc(KREP.oneText(v.one))}</span>`);
+      const xr = refElse(); if (xr) parts.push(`<span class="kms-refline-ws${xr.cmp === 'other' ? ' kms-cother' : ''}">${esc(KMEASUI.refLine(xr))}</span>`);
+    } else if (flat()) {
+      const n = docs().size, t = fL0(WSRC.all().length); if (n) parts.push(`<span>${esc((n === 1 ? TXT.all1 : TXT.all).replace('{n}', fL0(n)).replace('{t}', t))}</span>`);
+    } else { const n = WSRC.files(); if (n) parts.push(`<span>${pluralL(n, TXT.count[0], TXT.count[1])}</span>`); }
+    const html = `<span class="ws-views">${['browse', 'analyse'].map(k => `<button class="ws-seg" data-act="ws-view" data-v="${k}" aria-pressed="${s.view === k}"${k === 'analyse' && !s.open.length && !S.doc ? ' disabled' : ''}>${TXT.views[k]}</button>`).join('')}</span>`
+      + `<span class="ws-nums">${parts.join('<i>·</i>')}</span>`
+      + (s.open.length && !dk ? `<button class="ws-seg" data-act="ws-xmode" title="${TXT.xmodeA}">${TXT.xmode[s.xmode]}</button>` : '')
+      + (s.open.length && !dk && typeof KPLAYUI !== 'undefined' ? playBar() : '');
+    if (d.bar._html !== html) { d.bar.innerHTML = html; d.bar._html = html; refocus(); }
+    paintCopy();
+  }
+  function paintCopy() {
+    const el = S.dom.copy, sid = S.s.open[0], v = S.nums && S.nums.v, on = S.s.open.some(k => WSRC.cloudy(k)), n = on && WSRC.cloudy(sid) ? (S.bySid.get(sid) || []).filter(l => l.kind === 'lap' && !l.cut).length : 0;
+    const t = !on ? '' : n && v && v.laps > n ? TXT.copyN.replace('{n}', n).replace('{m}', v.laps) : TXT.copy;
+    if (el.textContent !== t) el.textContent = t;
+    el.title = on ? TXT.copyA : ''; el.hidden = !on;
+  }
+  function playBar() {
+    if (!S.kpl) { S.kpl = true; KPLAYUI.bind('ws', { ref: () => (S.ctx ? S.ctx.ref : null), cur: () => S.s.cur, set: x => setCur({ x, pin: true }), root: () => (S.dom ? S.dom.bar : null) }); }
+    return KPLAYUI.html('ws');
+  }
+  function setBig(n) { S.big = n; if (S.dom) paintTabs(); }
+  function paintTabs() {
+    const d = S.dom, on = S.s.panels.bottom;
+    const big = S.big || 0;
+    const html = TABS.map((id, i) => `<button class="ws-tab" data-act="ws-tab" data-v="${id}" aria-pressed="${on === id}" title="${i + 1}">${esc(titleOf(id))}</button>`).join('')
+      + `<button class="ws-tab ws-bigbtn" data-act="ws-big" aria-pressed="${big > 0}" title="${TXT.big[big]}" aria-label="${TXT.big[big]}"><svg viewBox="0 0 16 16" aria-hidden="true">${big === 2 ? '<path d="M6 2v4H2M10 14v-4h4M6 6 2 2M10 10l4 4"/>' : '<path d="M2 6V2h4M14 10v4h-4M2 2l4 4M14 14l-4-4"/>'}</svg></button>`;
+    if (d.tabs._html !== html) {
+      d.tabs.innerHTML = html; d.tabs._html = html; refocus();
+      const b = d.tabs.querySelector('.ws-tab[aria-pressed="true"]:not(.ws-bigbtn)'), big = d.tabs.querySelector('.ws-bigbtn');
+      if (b) { const r = d.tabs.getBoundingClientRect(), q = b.getBoundingClientRect(), right = r.right - (big ? big.offsetWidth + 8 : 0);
+        if (q.left < r.left) d.tabs.scrollLeft += q.left - r.left - 4; else if (q.right > right) d.tabs.scrollLeft += q.right - right + 4; }
+    }
+    tabEdge();
+    const an = d.tabs.closest('.ws-an');
+    if (an) { an.classList.toggle('ws-big1', big === 1); an.classList.toggle('ws-big2', big === 2); }
+  }
+  function tabEdge() {
+    const t = S.dom && S.dom.tabs; if (!t) return;
+    t.classList.toggle('ws-tabs-l', t.scrollLeft > 1 && t.scrollWidth > t.clientWidth + 1);
+  }
+
+  const keyOf = v => (typeof v === 'string' ? v : v && typeof v.key === 'string' ? v.key : null);
+  function set(patch) {
+    const p = patch || {}, s = S.s, list = [];
+    if ('laps' in p && Array.isArray(p.laps)) { s.laps = p.laps.map(keyOf).filter(Boolean).slice(0, MAX_LAPS); list.push('laps'); }
+    if ('ref' in p) { const k = keyOf(p.ref); if (k && S.byKey.has(k) && selectable(S.byKey.get(k).lap)) { if (!s.laps.includes(k)) s.laps.push(k); s.ref = k; list.push('laps'); } }
+    if ('zoom' in p) { const z = p.zoom; s.zoom = Array.isArray(z) && fin(z[0]) && fin(z[1]) && z[1] > z[0] ? [z[0], z[1]] : null; list.push('zoom'); }
+    if ('chans' in p && Array.isArray(p.chans)) { s.chans = p.chans.filter(k => typeof k === 'string').slice(0, 12); list.push('chans'); }
+    if (p.xmode === 'd' || p.xmode === 't') { s.xmode = p.xmode; list.push('mode'); }
+    if (typeof p.mapBy === 'string') { s.mapBy = p.mapBy; list.push('mode'); }
+    if (typeof p.deltaMode === 'string') { s.deltaMode = p.deltaMode; list.push('mode'); }
+    if (isObj(p.opts)) { s.opts = { incOutIn: !!('incOutIn' in p.opts ? p.opts.incOutIn : s.opts.incOutIn), clean: !!('clean' in p.opts ? p.opts.clean : s.opts.clean), cut: !!('cut' in p.opts ? p.opts.cut : s.opts.cut) }; list.push('opts'); }
+    if ('layout' in p) { S.layOver = isObj(p.layout) && s.open[0] ? { sid: s.open[0], layout: p.layout } : null; list.push('layout'); }
+    if (isObj(p.panels)) { SLOTS.forEach(k => { if (typeof p.panels[k] === 'string') s.panels[k] = p.panels[k]; }); }
+    if (p.view === 'browse' || p.view === 'analyse') { s.view = p.view; list.push('view'); }
+    if ('cur' in p) { const c = p.cur; if (c && fin(c.x)) setCur({ x: c.x, pin: !!c.pin }); else setCur(null); }
+    apply(list);
+  }
+  function setCur(cur) { DESK.bus.emit('cur', cur); }
+  function onCur(cur) {
+    if (!S.built) return;
+    const c = cur && fin(cur.x) ? { x: cur.x, pin: !!cur.pin } : null;
+    S.s.cur = c; S.ctx.cur = c;
+    if (typeof KPLAYUI !== 'undefined') KPLAYUI.heard('ws', c);
+    SLOTS.forEach(slot => { const m = S.h[slot]; if (m && m.h && typeof m.h.cursor === 'function') { try { m.h.cursor(c); } catch (e) { console.error(e); } } });
+    save();
+  }
+  function cursor(x, pin) {
+    const s = S.s, ref = S.ctx && S.ctx.ref;
+    if (x === null || x === undefined) { if (!(s.cur && s.cur.pin)) setCur(null); return; }
+    if (!fin(x) || !ref) return;
+    const v = clamp(x, 0, ref.len);
+    if (pin) setCur({ x: v, pin: !(s.cur && s.cur.pin) });
+    else if (!(s.cur && s.cur.pin)) setCur({ x: v, pin: false });
+  }
+  function step(n, end) {
+    const ref = S.ctx.ref, s = S.s; if (!ref || !ref.N) return;
+    const z = s.zoom || [0, ref.len], d = ref.d;
+    let x;
+    if (end) x = end < 0 ? z[0] : z[1];
+    else {
+      const x0 = s.cur ? s.cur.x : z[0];
+      let lo = 0, hi = ref.N - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (d[m] < x0) lo = m + 1; else hi = m; }
+      if (lo > 0 && x0 - d[lo - 1] < d[lo] - x0) lo--;
+      x = d[clamp(lo + n, 0, ref.N - 1)];
+    }
+    setCur({ x, pin: !!(s.cur && s.cur.pin) });
+    if (s.zoom && (x < s.zoom[0] || x > s.zoom[1])) { const w = s.zoom[1] - s.zoom[0], m0 = clamp(x < s.zoom[0] ? x : x - w, 0, Math.max(0, ref.len - w)); set({ zoom: [m0, m0 + w] }); }
+  }
+  function zoomBy(f) {
+    const ref = S.ctx.ref, s = S.s; if (!ref) return;
+    const L = ref.len, z = s.zoom || [0, L], w0 = z[1] - z[0], w = Math.max(Math.min(ZOOM_MIN, L), w0 * f);
+    if (w >= L) { set({ zoom: null }); return; }
+    const c = s.cur && s.cur.x >= z[0] && s.cur.x <= z[1] ? s.cur.x : (z[0] + z[1]) / 2, m0 = clamp(c - (c - z[0]) / w0 * w, 0, L - w);
+    set({ zoom: [m0, m0 + w] });
+  }
+  function lapStep(n) {
+    const ref = S.ctx.ref, s = S.s; if (!ref) return;
+    const list = (S.bySid.get(ref.sid) || []).filter(selectable), nx = list[list.findIndex(l => l.key === ref.key) + n];
+    if (!nx || list.findIndex(l => l.key === ref.key) < 0) return;
+    if (!s.laps.includes(nx.key)) s.laps = s.laps.map(k => (k === ref.key ? nx.key : k));
+    s.ref = nx.key;
+    apply(['laps']);
+  }
+  function toggleLap(key) {
+    const s = S.s, e = S.byKey.get(key); if (!e || !selectable(e.lap)) return false;
+    if (s.laps.includes(key)) { s.laps = s.laps.filter(k => k !== key); if (s.ref === key) s.ref = s.laps[0] || null; }
+    else if (s.laps.length >= MAX_LAPS) { UI.toast(KS.msg('limit')); return false; }
+    else { s.laps.push(key); if (!s.ref) s.ref = key; }
+    apply(['laps']);
+    return true;
+  }
+  function setRef(key) {
+    const s = S.s, e = S.byKey.get(key); if (!e || !selectable(e.lap) || s.ref === key) return false;
+    if (!s.laps.includes(key)) { if (s.laps.length >= MAX_LAPS) { UI.toast(KS.msg('limit')); return false; } s.laps.push(key); }
+    s.ref = key;
+    apply(['laps']);
+    return true;
+  }
+  function away(key) {
+    const k = docs().get(key) || [...docs().values()].find(d => isObj(d.fx) && d.fx.sid === key) || null;
+    if (k) openDoc(k._id); else UI.toast(coach() ? LAPV.TXT.noDoc : KS.msg('nothere'));
+  }
+  const bestOf = sid => (S.bySid.get(sid) || []).filter(l => l.kind === 'lap' && !l.cut).sort((a, b) => a.time - b.time)[0] || null;
+  function waiting(sid, p) {
+    const t = setTimeout(() => { S.busy.add(sid); paintBar(); paintList(true); }, BUSY_MS), end = () => { clearTimeout(t); if (S.busy.delete(sid)) { paintBar(); paintList(true); } };
+    return p.then(v => { end(); return v; }, e => { end(); throw e; });
+  }
+  function saidNo(row, add) {
+    const w = WSRC.why(row.sid), K = KPH.TXT, net = w === 'offline' || w === 'net';
+    UI.toast(w === 'offline' ? (coach() ? K.offlineC : K.offline) : w === 'net' ? K.err : w === 'none' ? K.none : w === 'bad' ? K.bad : KS.msg('readerr', { name: (row.file && row.file.name) || '' }),
+      net ? { act: add ? 'ws-add' : 'ws-open', v: row.sid, label: K.retry } : null);
+  }
+  function openSession(sid, add) {
+    const t0 = now(), gen = ++S.openGen;
+    return start().then(() => {
+      const s = S.s, row = WSRC.get(sid);
+      if (!row) { away(sid); return false; }
+      const has = s.open.includes(sid);
+      if (add && has) return true;
+      if (add && s.open.length >= MAX_SESS) { UI.toast(KS.msg('limitsess')); return false; }
+      return waiting(sid, WSRC.session(sid)).then(sess => {
+        if (!S.loaded || (gen !== S.openGen && !add) || (add && s.open.includes(sid))) return false;
+        if (!sess) { saidNo(row, add); return false; }
+        S.back = null; if (gen === S.openGen) S.doc = null;
+        if (!add) { [...S.sess.keys()].forEach(k => { if (k !== sid) S.sess.delete(k); }); s.open = [sid]; s.laps = []; s.ref = null; s.zoom = null; s.cur = null; S.layOver = null; S.ctx.cur = null; }
+        else s.open.push(sid);
+        S.sess.set(sid, sess);
+        derive();
+        const b = bestOf(sid);
+        if (b && !s.laps.includes(b.key)) { if (s.laps.length < MAX_LAPS) s.laps.push(b.key); else UI.toast(KS.msg('limit')); }
+        if (!add) s.view = 'analyse';
+        apply(['layout', 'laps', 'zoom', 'view']);
+        S.ms.open = now() - t0;
+        return true;
+      });
+    });
+  }
+  function renew() {
+    S.s.open.filter(sid => WSRC.stale(sid) && !S.again.has(sid)).forEach(sid => {
+      S.again.add(sid);
+      WSRC.session(sid).then(sess => {
+        S.again.delete(sid);
+        if (!sess || !S.loaded || !S.s.open.includes(sid) || S.sess.get(sid) === sess) return;
+        S.sess.set(sid, sess); S.nums = null; apply(['layout', 'laps']);
+      }, () => S.again.delete(sid));
+    });
+  }
+  function openDoc(id) {
+    if (!S.doc) S.docFrom = S.s.view;
+    S.openGen++; S.doc = id; S.s.view = 'analyse';
+    apply(['view']);
+    S.dom.doc.scrollTop = 0;
+  }
+  function closeDoc() { if (!S.doc) return; S.doc = null; if (S.docFrom === 'browse' || !S.s.open.length) S.s.view = 'browse'; apply(['view']); }
+  function paintDoc() {
+    const el = S.dom.doc, id = S.doc;
+    el.hidden = !id;
+    const h = id ? LAPV.view(id, { desk: !coach(), w: el.parentElement.clientWidth - 40, head: sub => `<div class="ws-doc-h"><b>${esc(sub)}</b><button class="ws-x" data-act="ws-docx" aria-label="${TXT.docX}" title="${TXT.docX}">${icon('close')}</button></div>` }) : '';
+    if (el._html !== h) { el.innerHTML = h; el._html = h; refocus(); }
+  }
+  function closeSession(sid) {
+    const s = S.s; if (!s.open.includes(sid)) return;
+    s.open = s.open.filter(k => k !== sid); S.sess.delete(sid);
+    s.laps = s.laps.filter(k => k.slice(0, k.lastIndexOf(':')) !== sid);
+    if (S.layOver && S.layOver.sid === sid) S.layOver = null;
+    apply(['layout', 'laps', 'view']);
+  }
+  function filter(patch, keepTop) {
+    const t0 = now();
+    Object.assign(S.s.filter, patch);
+    refreshList(!keepTop);
+    S.ms.filter = now() - t0;
+    save();
+  }
+
+  function save() {
+    if (!S.loaded) return;
+    clearTimeout(S.saveT);
+    S.saveT = setTimeout(flush, SAVE_MS);
+  }
+  function flush() {
+    clearTimeout(S.saveT); S.saveT = 0;
+    if (!S.loaded || !mine()) return;
+    WSRC.uiSet(JSON.parse(JSON.stringify(S.back ? Object.assign({}, S.s, S.back) : S.s))).catch(() => {});
+  }
+  function restore(ui) {
+    const s = fresh(), u = isObj(ui) ? ui : {};
+    const strs = (a, n) => (Array.isArray(a) ? a.filter(v => typeof v === 'string').slice(0, n) : []);
+    s.open = strs(u.open, MAX_SESS); s.laps = strs(u.laps, MAX_LAPS); s.ref = typeof u.ref === 'string' ? u.ref : null;
+    if (u.xmode === 't') s.xmode = 't';
+    if (Array.isArray(u.zoom) && fin(u.zoom[0]) && fin(u.zoom[1]) && u.zoom[1] > u.zoom[0]) s.zoom = [u.zoom[0], u.zoom[1]];
+    if (isObj(u.cur) && fin(u.cur.x)) s.cur = { x: u.cur.x, pin: !!u.cur.pin };
+    if (Array.isArray(u.chans) && u.chans.length) s.chans = strs(u.chans, 12);
+    if (isObj(u.panels)) { if (TABS.includes(u.panels.bottom)) s.panels.bottom = u.panels.bottom; }
+    if (u.view === 'analyse') s.view = 'analyse';
+    if (isObj(u.filter)) { const f = u.filter; ['q', 'track', 'kart', 'year'].forEach(k => { if (typeof f[k] === 'string') s.filter[k] = f[k].slice(0, 80); }); if (['mine', 'all', 'other'].includes(f.who)) s.filter.who = f.who; s.filter.fav = !!f.fav; s.filter.cond = ['dry', 'wet', 'unk'].includes(f.cond) ? f.cond : ''; }
+    if (typeof u.mapBy === 'string') s.mapBy = u.mapBy.slice(0, 12);
+    if (typeof u.deltaMode === 'string') s.deltaMode = u.deltaMode.slice(0, 12);
+    if (isObj(u.opts)) s.opts = { incOutIn: !!u.opts.incOutIn, clean: !!u.opts.clean, cut: !!u.opts.cut };
+    s.fold = !!u.fold;
+    return s;
+  }
+
+  function coachFirst(s) { s.filter.who = 'all'; }
+
+  function build() {
+    if (S.built) return;
+    const el = S.st.el;
+    el.tabIndex = 0;
+    el.innerHTML = `<div class="ws-root" data-view="browse"><div class="ws-bar"></div><div class="ws-lapbar"></div><div class="ws-body">`
+      + `<section class="ws-browse" aria-label="${TXT.views.browse}"><div class="ws-find"><input id="ws-q" class="ws-q" type="search" autocomplete="off" spellcheck="false" placeholder="${TXT.q}" aria-label="${TXT.qA}" title="${TXT.qA}"><div class="ws-filt"></div></div>`
+      + `<div class="ws-head"><span class="ws-ck"></span><span class="ws-cells">${['t', 'n', 'b', 'd', 'v', 'p'].map(k => `<span>${TXT.cols[k]}</span>`).join('')}<span class="ws-colc">${esc(KCOND.TXT.col)}</span></span></div>`
+      + `<div class="ws-list"><div class="ws-pad"><div class="ws-win"></div></div></div>`
+      + `<p class="ws-nomatch" hidden>${TXT.none} <button class="ws-link" data-act="ws-clear" data-v="all">${TXT.showAll}</button></p>`
+      + `<div class="ws-first"></div><div class="ws-pop" hidden></div></section>`
+      + `<section class="ws-an" aria-label="${TXT.views.analyse}"><div class="ws-idle"><p>${TXT.idle}</p><button class="ws-btn" data-act="ws-view" data-v="browse">${TXT.idleBtn}</button></div>`
+      + `<div class="ws-slot ws-left" data-slot="left"></div><div class="ws-side"><div class="ws-slot ws-right" data-slot="right"></div>`
+      + `<div class="ws-rep"><nav class="ws-tabs"></nav><div class="ws-slot ws-bottom" data-slot="bottom"></div><p class="ws-copy" hidden></p></div></div><div class="ws-doc" hidden></div></section></div></div>`;
+    const q = sel => el.querySelector(sel);
+    S.dom = { root: q('.ws-root'), bar: q('.ws-bar'), strip: q('.ws-lapbar'), browse: q('.ws-browse'), q: q('#ws-q'), filt: q('.ws-filt'), list: q('.ws-list'), pad: q('.ws-pad'), win: q('.ws-win'),
+      nomatch: q('.ws-nomatch'), empty: q('.ws-first'), pop: q('.ws-pop'), left: q('.ws-left'), right: q('.ws-right'), bottom: q('.ws-bottom'), copy: q('.ws-copy'), tabs: q('.ws-tabs'), doc: q('.ws-doc') };
+    makeCtx();
+    S.built = true;
+    el.addEventListener('keydown', onKey);
+    S.dom.list.addEventListener('scroll', () => { if (S.dom.list.clientHeight) S.top = S.dom.list.scrollTop; closePop(); paintList(false); }, { passive: true });
+    S.dom.strip.addEventListener('pointerover', e => { const b = e.target.closest ? e.target.closest('[data-k]') : null; if (b) S.hot = b.dataset.k; });
+    el.addEventListener('pointerdown', e => { if (S.pop && !(e.target.closest && e.target.closest('.ws-pop, .ws-more'))) closePop(); });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(sizeSoon).observe(el);
+    S.dom.tabs.addEventListener('scroll', tabEdge, { passive: true });
+    S.dom.tabs.addEventListener('wheel', e => { const t = S.dom.tabs; if (t.scrollWidth > t.clientWidth + 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { t.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    wide();
+  }
+  function wide() {
+    if (!S.dom) return;
+    const w = S.st.el.clientWidth || (S.st.el.isConnected && S.dom.root.classList.contains('ws-wide') ? WIDE : innerWidth - (coach() ? 40 : 260));
+    S.dom.root.classList.toggle('ws-wide', w >= WIDE);
+  }
+  function sizeSoon() { clearTimeout(S.sizeT); S.sizeT = setTimeout(() => { if (!S.built) return; wide(); paintList(true); tabEdge(); tell(['size']); }, 60); }
+  function start() {
+    if (S.starting) return S.starting;
+    if (!S.st) S.st = DESK.stage('ws');
+    build();
+    const t0 = now();
+    const kept = S.keepUi; S.keepUi = null;
+    S.starting = WSRC.ready().then(ok => { S.ms.ready = now() - t0; return ok ? WSRC.ui().catch(() => null) : null; }).then(ui => {
+      if (!mine()) { S.starting = null; return; }
+      S.s = restore(kept || ui);
+      if (coach() && !kept && !isObj(ui)) coachFirst(S.s);
+      const s = S.s, want = { open: s.open.filter(sid => WSRC.get(sid)), laps: s.laps, ref: s.ref, zoom: s.zoom, cur: s.cur, view: s.view };
+      s.open = []; s.laps = []; s.ref = null;
+      S.back = want.open.length ? want : null;
+      S.loaded = true;
+      S.dom.q.value = s.filter.q;
+      refreshList(true); apply(['view']);
+      S.ms.start = now() - t0;
+      if (!want.open.length) return;
+      const all = Promise.all(want.open.map(sid => waiting(sid, WSRC.session(sid)))).then(list => {
+        if (S.s.open.length || S.back !== want || !mine()) return;
+        if (!list.some(Boolean) && want.open.some(sid => ['offline', 'net'].includes(WSRC.why(sid)))) return;
+        S.back = null;
+        list.forEach((sess, i) => { if (sess) { S.sess.set(want.open[i], sess); S.s.open.push(want.open[i]); } });
+        Object.assign(S.s, { laps: want.laps, ref: want.ref, zoom: want.zoom, cur: want.cur, view: S.doc ? S.s.view : want.view });
+        derive();
+        if (!S.s.laps.length && S.s.open[0]) { const b = bestOf(S.s.open[0]); if (b) S.s.laps.push(b.key); }
+        apply(['layout', 'laps', 'zoom', 'view']);
+      });
+      return want.open.some(sid => WSRC.cloudy(sid)) ? undefined : all;
+    });
+    return S.starting;
+  }
+  function reset() {
+    clearTimeout(S.saveT); clearTimeout(S.numT); clearTimeout(S.listT);
+    S.openGen++;
+    SLOTS.forEach(unmount);
+    if (S.st) S.st.el.innerHTML = '';
+    Object.assign(S, { s: fresh(), dom: null, built: false, loaded: false, starting: null, sess: new Map(), byKey: new Map(), bySid: new Map(), ctx: null, h: {}, layOver: null, big: 0,
+      items: [], win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), nums: null, hot: null, pop: null, opts: '', doc: null, busy: new Set(), again: new Set(), back: null });
+  }
+
+  function onKey(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || !S.loaded) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+    const c = e.code, n = e.shiftKey ? 10 : 1;
+    let done = true;
+    if (c === 'ArrowRight') step(n); else if (c === 'ArrowLeft') step(-n);
+    else if (c === 'ArrowUp') lapStep(-1); else if (c === 'ArrowDown') lapStep(1);
+    else if (c === 'Home') step(0, -1); else if (c === 'End') step(0, 1);
+    else if (c === 'Equal' || c === 'NumpadAdd') zoomBy(0.5); else if (c === 'Minus' || c === 'NumpadSubtract') zoomBy(2);
+    else if (c === 'Digit0' || c === 'Numpad0') set({ zoom: null });
+    else if (c === 'KeyD') set({ xmode: S.s.xmode === 'd' ? 't' : 'd' });
+    else if (c === 'KeyR') { if (S.hot) setRef(S.hot); }
+    else if (/^Digit[1-9]$/.test(c)) set({ panels: { bottom: TABS[+c.slice(5) - 1] } });
+    else if (c === 'Escape') { if (S.pop) closePop(); else if (S.doc) closeDoc(); else if (S.big) setBig(0); else if (S.s.cur && S.s.cur.pin) setCur({ x: S.s.cur.x, pin: false }); else if (S.s.zoom) set({ zoom: null }); else done = false; }
+    else done = false;
+    if (done) e.preventDefault();
+  }
+
+  function whoSay(sid, w) {
+    const r = WSRC.get(sid); if (!r || coach() || (w !== 'mine' && w !== 'other')) return;
+    const before = infoOf(r).own;
+    const p = typeof KIMP !== 'undefined' && KIMP && typeof KIMP.setWho === 'function' ? KIMP.setWho(r.cloudy ? r.docId : sid, w) : WSRC.patch(sid, { who: w });
+    return Promise.resolve(p).then(() => { refreshList(false); if (S.s.open.includes(sid)) apply(['laps']); return before; });
+  }
+  Object.assign(MOD.act, {
+    'ws-open'(el, ev) { const sid = el.dataset.v; if (!sid || !mine()) return; if (!onPage()) Route.go('kart/ws'); openSession(sid, !!(ev && (ev.ctrlKey || ev.metaKey))); },
+    'ws-add'(el) { const sid = el.dataset.v; if (!sid) return; if (S.s.open.includes(sid)) closeSession(sid); else openSession(sid, true); },
+    'ws-close'(el) { closeSession(el.dataset.v); },
+    'ws-doc'(el) { if (mine() && S.loaded && docs().has(el.dataset.v)) openDoc(el.dataset.v); },
+    'ws-docx'() { closeDoc(); },
+    'ws-lap'(el) { S.hot = el.dataset.k; toggleLap(el.dataset.k); },
+    'ws-ref'(el) { S.hot = el.dataset.k; setRef(el.dataset.k); },
+    'ws-refx'() { refSheet(); },
+    'ws-fav'(el) { const r = WSRC.get(el.dataset.v); if (r) WSRC.patch(r.sid, { fav: !r.fav }).then(() => refreshList(false), () => {}); },
+    'ws-view'(el) { set({ view: el.dataset.v }); },
+    'ws-tab'(el) { set({ panels: { bottom: el.dataset.v } }); },
+    'ws-big'() { setBig(((S.big || 0) + 1) % 3); },
+    'ws-xmode'() { set({ xmode: S.s.xmode === 'd' ? 't' : 'd' }); },
+    'ws-filter'(el) { const k = el.dataset.k; if (k === 'who') filter({ who: el.dataset.v }); else if (k === 'fav') filter({ fav: !S.s.filter.fav }); },
+    'ws-clear'(el) { S.dom.q.value = ''; S.opts = ''; filter(Object.assign({ q: '', track: '', kart: '', year: '', fav: false, cond: '' }, el.dataset.v === 'all' ? { who: 'all' } : {})); },
+    'ws-fold'() { S.s.fold = !S.s.fold; refreshList(false); save(); },
+    'ws-menu'(el) { openPop(el, el.dataset.v); },
+    'ws-who'(el) {
+      const v = String(el.dataset.v || '').split('|'), sid = v[0], w = el.dataset.w || v[1], undo = !el.dataset.w;
+      closePop();
+      const p = whoSay(sid, w);
+      if (p && !undo) p.then(before => {
+        if (before === w) return;
+        const wt = typeof KIMP !== 'undefined' && KIMP && typeof KIMP.waiting === 'function' ? KIMP.waiting() : null, r = WSRC.get(sid);
+        const held = wt && wt.why && wt.who && r && r.docId ? ` · ${KS.msg(wt.why === 'raceday' ? 'heldraceday' : 'heldwait')}` : '';
+        UI.toast(`${w === 'mine' ? TXT.saidMine : TXT.saidOther}${held}`, before === 'mine' || before === 'other' ? { act: 'ws-who', v: `${sid}|${before}`, label: TXT.undo } : null);
+      });
+    },
+    'ws-rep'(el) { closePop(); const r = WSRC.get(el.dataset.v); if (r) Route.go(r.cloudy ? `kart/${coach() ? 'rep' : 'data'}/${r.docId}` : `kart/rep/${r.sid}`); },
+  });
+  MOD.input.push(el => { if (!DESK.on) return false; if (el.id !== 'ws-q') return false; filter({ q: el.value.slice(0, 80) }); return true; });
+  MOD.change.push(el => { if (!DESK.on) return false; if (!el.dataset.wsf || !S.dom || !S.dom.filt.contains(el)) return false; S.opts = ''; filter({ [el.dataset.wsf]: el.value }); return true; });
+
+  DESK.sub.ws = args => {
+    if (!DESK.reader()) return '';
+    if (!DESK.on) return `${kartHead('kart/data', TXT.title)}<section class="block"><p class="note">${TXT.phone}</p><button class="btn" data-act="go" data-v="kart/data">${TXT.phoneBtn}</button></section>`;
+    if (!S.st) S.st = DESK.stage('ws');
+    S.arg = args && args[1] ? String(args[1]) : '';
+    return `${coach() ? '' : kartHead('kart/ws', TXT.title)}<div class="desk-stage-host desk-wide" id="ws-host"></div>`;   // the coach's page has its own line on top (coach/tele/app.js)
+  };
+  function takeArg() {
+    if (!S.arg || !S.loaded || !S.on) return;
+    const key = S.arg, r = WSRC.get(key); S.arg = '';
+    history.replaceState(null, '', '#kart/ws');
+    if (r) openSession(r.sid, false); else away(key);
+  }
+  DESK.bus.on('stage', m => {
+    if (!m || m.id !== 'ws') return;
+    S.on = !!m.on;
+    if (m.on) { start().then(() => { takeArg(); refocus(); sizeSoon(); }); return; }
+    flush();
+    if (!DESK.reader()) reset();
+  });
+  DESK.bus.on('cur', onCur);
+  DESK.bus.on('ksplit', () => { if (S.built && S.ctx) { S.nums = null; apply(['layout']); } });
+  DESK.bus.on('kdb', m => {
+    if (!S.loaded) return;
+    if (m && (m.op === 'wipe' || m.op === 'gone')) { S.sess = new Map(); apply(['layout', 'laps', 'view']); }
+    listSoon();
+  });
+  DESK.bus.on('ktrace', () => { if (S.loaded) renew(); });
+  DESK.bus.on('kimp-new', m => {
+    if (!DESK.on || !m || !m.sid) return;
+    const r = KDB.get(m.sid); if (!r) return;
+    if (m.open) { if (!onPage()) Route.go('kart/ws'); openSession(r.sid, false); return; }
+    UI.toast(`${TXT.fresh} ${hhmm(r.time)} · ${pluralL(r.nTimed || 0, TXT.lapWord[0], TXT.lapWord[1])}`, { act: 'ws-open', v: r.sid, label: TXT.openIt });
+  });
+  function verCheck() {
+    const kv = Store.cr('kart'), sv = KL.ver();
+    if (S.kartVer === kv && S.setVer === sv) return;
+    const lay = S.setVer !== sv && S.setVer !== null;
+    S.kartVer = kv; S.setVer = sv;
+    refreshList(false); renew(); if (S.doc) apply(['view']);
+    if (lay && S.s.open.length) { const was = S.ctx.layout; derive(); if (S.ctx.layout !== was) apply(['layout', 'laps']); }
+  }
+  DESK.bus.on('kimp', m => { if (m && m.what === 'held' && DESK.on && S.loaded && S.on) verCheck(); });
+  MOD.rendered.push(() => {
+    if (!DESK.on) { if (S.built && !DESK.reader()) reset(); return; }
+    if (!S.loaded || !S.on) return;
+    takeArg();
+    verCheck();
+    if (S.doc) paintDoc();   // the second session of the lap times' comparison (LAPV draws through App.render)
+    refocus();
+  });
+  LANG.on(() => {
+    if (!S.built) return;
+    const keep = S.loaded ? JSON.parse(JSON.stringify(S.s)) : null;
+    if (S.loaded) flush();
+    reset(); S.keepUi = keep;
+    if (S.on && DESK.on && mine()) start().then(() => { refocus(); sizeSoon(); });
+  });
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+
+  return {
+    get el() { return S.st ? S.st.el : null; },
+    get s() { return S.s; },
+    TXT, MAX_SESS, MAX_LAPS, ROW,
+    ctx() { return S.ctx; },
+    set, cursor, openSession, closeSession, toggleLap, setRef, filter, refCands, refPick, refElse, reset,
+    state() { return JSON.parse(JSON.stringify(S.s)); },
+    probe() {
+      return { loaded: S.loaded, on: S.on, doc: S.doc, busy: [...S.busy], wide: !!S.dom && S.dom.root.classList.contains('ws-wide'), items: S.items.length, rows: S.items.filter(i => i.t === 'row').length, win: S.win.slice(), hot: S.hot,
+        panels: SLOTS.reduce((o, k) => { o[k] = S.h[k] ? { id: S.h[k].id, real: !!S.h[k].h } : null; return o; }, {}), ms: Object.assign({}, S.ms) };
+    },
+  };
+})();
+Object.assign(MOD.expose, { WS });
 
 const WSP = (() => {
   const WSP_TXT = LANG.live({
@@ -6210,7 +7436,7 @@ const WSM = (() => {
   }
 
   function build(P) {
-    const T = WSM_TXT, E = T.ed, cp = !!P.ctx.compact, tch = !!P.ctx.touch;
+    const T = WSM_TXT, E = T.ed, cp = !!P.ctx.compact, tch = !!P.ctx.touch || !!P.ctx.ro;   // a phone (v123) and the coach's workstation (v151): the colours to choose, no split editor
     const head = cp ? '' : `<div class="wsm-head"><span class="wsm-seg" role="group" aria-label="${T.byA}" title="${T.byA}">${BYS.map(k => `<button data-act="wsm-mapby" data-v="${k}" aria-pressed="false">${T.by[k]}</button>`).join('')}</span>`
       + `<span class="wsm-gap"></span>${tch ? '' : `<button class="wsm-btn wsm-editbtn" data-act="wsm-edit" aria-pressed="false" title="${T.editA}">${T.edit}</button>`}</div>`;
     const ed = cp || tch ? '' : '<div class="wsm-ed" hidden>'
@@ -6687,7 +7913,7 @@ const WSM = (() => {
     sync(P, true); paintOver(P);
   }
   function toggleEdit(P) {
-    const ed = P.ed; if (P.ctx.compact || P.ctx.touch) return;
+    const ed = P.ed; if (P.ctx.compact || P.ctx.touch || P.ctx.ro) return;
     ed.on = !ed.on; ed.sel = null; ed.drag = null;
     if (ed.on) { ed.msg = ''; ed.bad = false; }
     sync(P, true);
@@ -7159,7 +8385,7 @@ const WSR = (() => {
   }
   function mCorners(P) {
     const c = P.ctx, name = namer(c), m = KM.K.minLaps, dirty = Object.keys(P.names).length > 0;
-    const tools = c.touch ? copyBtn() : `<button class="wsr-btn wsr-save" data-act="wsr-cname-save" title="${esc(T.saveA)}"${dirty ? '' : ' hidden'}>${esc(T.save)}</button>${copyBtn()}`;
+    const ro = c.touch || c.ro, tools = ro ? copyBtn() : `<button class="wsr-btn wsr-save" data-act="wsr-cname-save" title="${esc(T.saveA)}"${dirty ? '' : ' hidden'}>${esc(T.save)}</button>${copyBtn()}`;
     if (!c.layout || !c.line || !c.corners.length) return { tools: copyBtn(), note: fill(T.noLayout, { m }), head: [], rows: [], meta: { corners: 0, ids: [], ok: false, rank: [] } };
     const cs = c.corners.slice().sort((a, b) => a.d0 - b.d0), idx = {}; cs.forEach((x, i) => { idx[x.id] = i; });
     const all = lapsAll(c), byKey = new Map(); all.forEach(e => byKey.set(e.lap.key, e.lap));
@@ -7184,7 +8410,7 @@ const WSR = (() => {
         const p = per[j], first = j === 0;
         rows.push({ cls: first ? 'wsr-first' : '', cells: [
           first ? { t: label, c: 'wsr-corner', a: `rowspan="${c.laps.length}"`, h: `<button class="wsr-hb" data-act="wsr-zoom" data-c="${id}" aria-pressed="${P.st.zc === x.id}" title="${esc(T.cornerZoomA)}">${T.corner}${i + 1}</button>`
-            + (c.touch ? (x.name ? `<span class="wsr-cnt">${esc(x.name)}</span>` : '') : `<input class="wsr-cn" id="wsr-cn-${id}" data-wsrc="${id}" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(typed)}" placeholder="${esc(T.cname)}" aria-label="${esc(fill(T.cnameA, { c: `${T.corner}${i + 1}` }))}">`) } : { t: label, skip: true },
+            + (ro ? (x.name ? `<span class="wsr-cnt">${esc(x.name)}</span>` : '') : `<input class="wsr-cn" id="wsr-cn-${id}" data-wsrc="${id}" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(typed)}" placeholder="${esc(T.cname)}" aria-label="${esc(fill(T.cnameA, { c: `${T.corner}${i + 1}` }))}">`) } : { t: label, skip: true },
           { t: name(l), c: 'wsr-name', h: `${dot(c.slot(l.key))}${esc(name(l))}` }, num(unC('spd', p.vIn), 1), num(unC('spd', p.vMin), 1), num(unC('spd', p.vOut), 1),
           p.brk === null ? T.none : num(x.dA - p.brk, 0), p.thr === null ? T.none : num(p.thr - x.dA, 0), { t: (p.est ? T.est : '') + tm(p.t), c: `wsr-time${j === bi ? ' wsr-best' : ''}` }] });
       });
@@ -7887,6 +9113,13 @@ const KREP = (() => {
     LAY.set(sess, { ver, v, made: v.learnt ? v.lay : had && had.made });
     return v;
   }
+  function pcKeep(v, rp, g, lay) {
+    const sig = laySig(lay && lay.len > 0 ? lay : null), f = x => (fin(x) ? x : null), o = v && v.one;
+    return {
+      rep: v && rp && rp.v === 1 && typeof rp.ls === 'string' && rp.ls === sig ? { best: f(v.best), theo: f(v.theo), gap: f(v.gap), one: o && o.corner && fin(o.loss) ? { corner: o.corner, kind: o.kind, loss: o.loss, m: f(o.m), v: f(o.v) } : null } : null,
+      gear: g && g.v === 1 && typeof g.ls === 'string' && g.ls === sig ? g : null,
+    };
+  }
   function fallOf(ref) {
     let line = null;
     if (ref.gps && ref.lat && ref.lon && ref.N >= 8) { const pts = []; for (let j = 0; j < ref.N; j++) pts.push([ref.lat[j], ref.lon[j]]); try { line = KL.line(KL.enc(pts)); } catch (e) { console.error(e); line = null; } }
@@ -7951,7 +9184,7 @@ const KREP = (() => {
   }
   function paintHead(row, lay) {
     const doc = row.docId && typeof kartList === 'function' ? kartList().find(k => k._id === row.docId) || null : null, own = ownerOf(row, doc);
-    const track = (lay && lay.name) || (row.venue && typeof trackLabel === 'function' ? trackLabel(row.venue) : row.venue) || '';
+    const track = typeof WSRC !== 'undefined' ? WSRC.track(row, doc, lay) : (lay && lay.name) || row.venue || '';
     const who = own === 'other' ? (row.racer || T.other) : own === 'unknown' ? (row.racer || T.unknown) : '';
     const KC = typeof KCOND !== 'undefined' ? KCOND : null;
     const sub = [track, row.vehicle, who, row.stype, KC ? (doc ? KC.label(doc) : KC.TXT.unk) : ''].filter(Boolean).join(' · ');
@@ -8127,7 +9360,7 @@ const KREP = (() => {
   });
 
   return {
-    TXT: KREP_TXT, PANELS, data, recOf, condRec, lapRows, lapsCsv, reset, summary, sumOld, cornersOf, oneText, turnNote, layoutFor, laySig, fallOf,
+    TXT: KREP_TXT, PANELS, data, recOf, condRec, lapRows, lapsCsv, reset, summary, sumOld, cornersOf, oneText, turnNote, layoutFor, laySig, fallOf, pcKeep,
     get el() { return S.st ? S.st.el : null; },
     ctx() { return S.ctx; },
     cur() { return S.on && S.sess && S.row ? { sess: S.sess, row: S.row, lay: S.lay || null, v: S.v || null, sid: S.sid } : null; },
@@ -8176,8 +9409,9 @@ const KPH = (() => {
   const READ = [['spd', 0], ['rpm', 0]];
   const STRIP_H = 104, PLOT_CHROME = 82;
   const DB = 'sc-ktrace', DB_STORE = 't', KPH_KEEP = 40, NET_MS = 20000, KPH_COACH_DB = 'sc-coach-ktrace';
+  const KPH_V = 2, OLD_MS = 4000, MEM_KEEP = 24;
 
-  const blank = () => ({ id: null, want: null, gen: 0, doc: null, tr: null, src: '', sess: null, row: null, lay: null, learnt: false, v: null, rep: null, gear: null, laps: [], refShown: null, ctx: null, h: {}, tab: 'sectors', state: '', ms: {}, keep: null, xref: null, xgen: 0 });
+  const blank = () => ({ id: null, want: null, gen: 0, doc: null, tr: null, src: '', sess: null, row: null, lay: null, learnt: false, v: null, rep: null, gear: null, laps: [], refShown: null, ctx: null, h: {}, tab: 'sectors', state: '', ms: {}, keep: null, xref: null, xgen: 0, hold: false, due: false });
   const S = Object.assign({ el: null, dom: null }, blank());
   const fin = v => typeof v === 'number' && Number.isFinite(v);
   const UN = typeof KUNIT !== 'undefined' ? KUNIT : null;
@@ -8190,7 +9424,7 @@ const KPH = (() => {
   const tm = v => (fin(v) ? lapFmt(Math.round(v * 1000) / 1000) : '—');
   const sec3 = v => (fin(v) ? (Math.round(v * 1000) / 1000).toFixed(3) : '—');
   const lapNo = l => (l.no !== undefined ? l.no : l.n);
-  const docOf = id => (typeof kartList === 'function' ? kartList().find(k => k._id === id) || (typeof kartRivals === 'function' ? kartRivals().find(k => k._id === id) : null) || null : null);
+  const docOf = id => (typeof kartList === 'function' ? kartList().find(k => k._id === id) || (typeof kartRivals === 'function' ? kartRivals().find(k => k._id === id) : null) || (Array.isArray(KLIST.asked) ? KLIST.asked.find(k => k._id === id) : null) || null : null);
 
   const MOUSE = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
   function wants(id) {
@@ -8219,12 +9453,35 @@ const KPH = (() => {
     const d = await db(); if (!d) return null;
     return new Promise(res => { try { const q = d.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } });
   }
+  const AT = new WeakMap(), ASKED = new Map(), dateOf = id => { const d = docOf(id); return d && isObj(d.trace) ? String(d.trace.at || '') : ''; };
+  const pending = id => { if (typeof TR_PENDING === 'undefined') return false; const q = LS.get(TR_PENDING, {}); return !!(q && q[id]); };
+  function at(id) { const t = TRS.cache[id]; if (!t) return null; const a = AT.get(t); return a !== undefined ? a : pending(id) ? dateOf(id) : null; }
+  const fresh = id => { const a = at(id); return a !== null && a === dateOf(id); };
+  function mem(id, tr, when) {
+    if (when !== null) AT.set(tr, when); else AT.delete(tr);
+    delete TRS.cache[id]; TRS.cache[id] = tr;
+    const ks = Object.keys(TRS.cache), stay = [id, S.id, S.xref && S.xref.id];
+    if (ks.length > MEM_KEEP) ks.filter(k => !stay.includes(k) && !pending(k)).slice(0, ks.length - MEM_KEEP).forEach(k => { delete TRS.cache[k]; });
+    return tr;
+  }
+  async function kept(id) {
+    const c = TRS.cache[id] ? null : await cacheGet(id);
+    if (c && c.data && !TRS.cache[id]) mem(id, c.data, c.v === KPH_V ? String(c.at || '') : null);
+    return TRS.cache[id] || null;
+  }
+  async function fetchNew(id) {
+    const when = dateOf(id); ASKED.set(id, when);
+    const tr = await fetchTrace(id);
+    if (ASKED.get(id) !== when) return TRS.cache[id] || tr;
+    if (tr) { mem(id, tr, when); cachePut(id, when, tr); DESK.bus.emit('ktrace', { id }); }
+    return tr;
+  }
   async function cachePut(id, at, data) {
     const d = await db(); if (!d) return false;
     return new Promise(res => {
       try {
         const tx = d.transaction(DB_STORE, 'readwrite'), st = tx.objectStore(DB_STORE);
-        st.put({ id, at: at || '', data, seen: new Date().toISOString() });
+        st.put({ id, at: at || '', v: KPH_V, data, seen: new Date().toISOString() });
         const all = st.getAll();
         all.onsuccess = () => {
           const rows = (all.result || []).filter(r => r.id !== id).sort((a, b) => (a.seen < b.seen ? 1 : a.seen > b.seen ? -1 : 0));
@@ -8241,14 +9498,12 @@ const KPH = (() => {
   }
 
   async function load(id) {
-    const d = docOf(id), at = d && d.trace ? String(d.trace.at || '') : '';
-    if (TRS.cache[id]) return TRS.cache[id];
-    const c = await cacheGet(id);
-    if (c && c.data && c.at === at) { TRS.cache[id] = c.data; return c.data; }
-    let tr;
-    try { tr = await fetchTrace(id); } catch (e) { if (c && c.data) { TRS.cache[id] = c.data; return c.data; } throw e; }
-    if (tr) { TRS.cache[id] = tr; cachePut(id, at, tr); }
-    return tr || (c && c.data) || null;
+    const old = await kept(id);
+    if (old && fresh(id)) return old;
+    const net = fetchNew(id);
+    if (!old) return net;
+    let t; const lim = new Promise(res => { t = setTimeout(() => res(null), OLD_MS); });
+    try { return (await Promise.race([net, lim])) || TRS.cache[id] || old; } catch (e) { return old; } finally { clearTimeout(t); net.catch(() => {}); }
   }
 
   function drop() {
@@ -8260,8 +9515,9 @@ const KPH = (() => {
   function view(id) {
     const d = docOf(id), KC = d && typeof KCOND !== 'undefined' && w3() && KCOND.kind(d) !== 'unk' ? KCOND : null;   // W3 B4: the session's conditions, where somebody said them (v150: a lone «άγνωστο» in a header says nothing)
     const dsub = d ? [d.date ? `${dowL(d.date)} ${dm(d.date)} ${String(d.date).slice(0, 4)}` : '', d.time, TRF.track(d.track), TRF.type(d), KC ? KC.label(d) : ''].filter(Boolean).join(' · ') : KPH_TXT.title;   // v149: with the year and «Αγώνας», like the lap times' header
-    const head = `${kartHead('kart/data', dsub)}<p class="kph-backrow"><button class="btn ghost small" data-act="go" data-v="kart/data">${KPH_TXT.back}</button></p>`;
-    if (DESK.on && S.id !== id) {
+    const ws = DESK.on && DESK.sub.ws ? ` <button class="btn small" data-act="go" data-v="kart/ws/${esc(id)}">${esc(T().ws || '')}</button>` : '';
+    const head = `${kartHead('kart/data', dsub)}<p class="kph-backrow"><button class="btn ghost small" data-act="go" data-v="kart/data">${KPH_TXT.back}</button>${ws}</p>`;
+    if (DESK.on && Auth.coach !== true && S.id !== id) {
       if (KDB.opening) { if (!S.wait) { S.wait = true; KDB.ready().catch(() => false).then(() => { S.wait = false; App.schedule('kdb'); }); } return `${head}<section class="block"><p class="muted">${KPH_TXT.load}</p></section>`; }
       const r = EVTUI.rowOf(d);
       if (r) { history.replaceState(null, '', `#kart/rep/${r.sid}`); return DESK.sub.rep(['rep', r.sid]); }
@@ -8285,6 +9541,7 @@ const KPH = (() => {
       + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.mapH}</h3><div class="kph-map"></div><p class="kph-hint">${MOUSE ? KPH_TXT.mapMouse : KPH_TXT.mapHint}</p></section>`
       + `<section class="kph-sec"><h3 class="kph-h">${KPH_TXT.more}</h3><nav class="kph-tabs" aria-label="${KPH_TXT.moreA}"></nav><p class="kph-hint">${KPH_TXT.moreHint}</p><div class="kph-pans"></div></section>`
       + '<p class="kph-src" hidden></p></div>';
+    el.addEventListener('pointerdown', () => { S.hold = true; }, { capture: true, passive: true });
     const q = s => el.querySelector(s);
     S.dom = { msg: q('.kph-msg'), body: q('.kph-body'), nums: q('.kph-nums'), one: q('.kph-one'), notes: q('.kph-notes'), chips: q('.kph-chips'), fastest: q('.kph-fastest'), read: q('.kph-read'),
       plot: q('.kph-plot'), map: q('.kph-map'), tabs: q('.kph-tabs'), pans: q('.kph-pans'), tab: null, src: q('.kph-src'), meas: q('.kms-box'), refrow: q('.kms-refrow'), refline: q('.kms-refline') };
@@ -8320,30 +9577,39 @@ const KPH = (() => {
     unmountAll();
     Object.assign(S, { id, doc: docOf(id), tr: null, src: '', sess: null, row: null, lay: null, v: null, rep: null, gear: null, laps: [], refShown: null, state: 'load', ms: { open: null, got: null, built: null } });
     S.dom.body.hidden = true; S.dom.msg.hidden = false; put(S.dom.msg, `<p class="muted">${KPH_TXT.load}</p>`);
-    const at = S.doc && S.doc.trace ? String(S.doc.trace.at || '') : '';
     let tr = TRS.cache[id] || null, src = tr ? 'mem' : '';
-    if (!tr) { const c = await cacheGet(id); if (gen !== S.gen) return; if (c && c.data) { tr = c.data; src = 'cache'; if (c.at !== at) refresh(id, gen, at); } }
+    if (!tr) { tr = await kept(id); if (gen !== S.gen) return; if (tr) src = 'cache'; }
     if (!tr) {
-      try { tr = await fetchTrace(id); src = 'net'; } catch (e) {
+      try { tr = await fetchNew(id); src = 'net'; } catch (e) {
         if (gen !== S.gen) return;
         S.state = 'err'; say(e && e.status === 0 ? (Auth.coach === true ? KPH_TXT.offlineC : KPH_TXT.offline) : KPH_TXT.err, true); return;
       }
       if (gen !== S.gen) return;
       if (!tr) { S.state = 'none'; say(KPH_TXT.none, true); return; }
-      cachePut(id, at, tr);
-    } else if (src === 'mem') cachePut(id, at, tr);
-    TRS.cache[id] = tr;
+    } else if (src === 'mem' && fresh(id)) cachePut(id, at(id), tr);
     S.ms.got = now() - t0;
     show(tr, src);
     S.ms.open = now() - t0;
+    if (src !== 'net') refresh();
   }
-  function refresh(id, gen, at) {
-    fetchTrace(id).then(tr => {
-      if (!tr) return;
-      cachePut(id, at, tr); TRS.cache[id] = tr;
-      if (gen === S.gen && S.id === id && S.state === 'ok') show(tr, 'net');
-    }, () => {});
+  function refresh() {
+    const id = S.id, d = id ? dateOf(id) : '';
+    if (!id || !S.tr || !d || AT.get(S.tr) === d || S.again === `${id}|${d}` || pending(id)) return;
+    S.again = `${id}|${d}`;
+    if (TRS.cache[id] && TRS.cache[id] !== S.tr && fresh(id)) { redraw(); return; }
+    fetchNew(id).catch(() => { if (S.again === `${id}|${d}`) S.again = ''; });
   }
+  function redraw() {
+    if (S.hold) { S.due = true; return; }
+    const tr = TRS.cache[S.id], c = S.ctx, y = window.scrollY, m = S.h.plot && typeof WSP !== 'undefined' && WSP.probe ? WSP.probe(S.h.plot) : null;
+    if (!tr || tr === S.tr || !['ok', 'bad'].includes(S.state) || S.xref || (m && m.meas)) return;
+    const cur = c && c.cur ? Object.assign({}, c.cur) : null;
+    if (c) S.keep = { id: S.id, laps: c.laps.map(l => l.key), ref: c.ref ? c.ref.key : null, zoom: c.zoom ? c.zoom.slice() : null };
+    unmountAll(); S.doc = docOf(S.id) || S.doc; show(tr, 'net');
+    if (cur && S.ctx) S.ctx.cursor(cur.x, cur.pin);
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  }
+  ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => { if (!S.hold) return; S.hold = false; if (S.due) { S.due = false; setTimeout(redraw, 60); } }, { capture: true, passive: true }));
   function read(id, d, tr) {
     const fx = d.fx || {}, sess = KS.fromTrace(tr, { sid: fx.sid, date: d.date, time: tr.time || d.time, venue: tr.venue || d.track });
     if (!sess || sess.err) return null;
@@ -8357,16 +9623,13 @@ const KPH = (() => {
       one: o && o.corner !== null && o.corner !== undefined && fin(o.loss) ? { corner: o.corner, kind: o.kind, loss: o.loss, i: o.i, name: o.name || '', m: fin(o.m) ? o.m : null, v: fin(o.v) ? o.v : null } : null };
   }
   function show(tr, src) {
-    const t0 = now(), d = S.doc || {}, w = read(S.id, d, tr);
+    const t0 = now(), d = S.doc || {}, w = read(S.id, d, tr); Object.assign(S, { tr, src });
     if (!w) { S.state = 'bad'; say(KPH_TXT.bad, false); return; }
     const { sess, row, L, lay, rp } = w;
     let v;
     try { v = KREP.data(sess, row, lay, { rep: rp, split: true }); } catch (e) { console.error(e); v = { best: null, laps: 0, one: null, few: true, gps: true }; }
-    const same = rp && rp.v === 1 && typeof rp.ls === 'string' && rp.ls === KREP.laySig(lay);
-    const rep = same ? { best: fin(v.best) ? v.best : null, theo: fin(v.theo) ? v.theo : null, gap: fin(v.gap) ? v.gap : null,
-      one: v.one && v.one.corner && fin(v.one.loss) ? { corner: v.one.corner, kind: v.one.kind, loss: v.one.loss, m: fin(v.one.m) ? v.one.m : null, v: fin(v.one.v) ? v.one.v : null } : null } : null;
-    const gear = isObj(tr.gear) && tr.gear.v === 1 && typeof tr.gear.ls === 'string' && tr.gear.ls === KREP.laySig(lay) ? tr.gear : null;
-    Object.assign(S, { tr, src, sess, row, lay, learnt: !!L.learnt, v, rep, gear, state: 'ok' });
+    const { rep, gear } = KREP.pcKeep(v, rp, isObj(tr.gear) ? tr.gear : null, lay);
+    Object.assign(S, { sess, row, lay, learnt: !!L.learnt, v, rep, gear, state: 'ok' });
     S.dom.msg.hidden = true; S.dom.body.hidden = false;
     paintNums(v);
     S.dom.src.hidden = src !== 'cache'; S.dom.src.textContent = KPH_TXT.cached;
@@ -8679,9 +9942,13 @@ const KPH = (() => {
     const host = view === 'kart' && DESK.reader() ? document.getElementById('kph-host') : null;
     if (!host) { if (S.id) leave(); return; }
     make();
-    if (S.el.parentNode !== host) host.appendChild(S.el);
-    if (S.want && S.want !== S.id) open(S.want);
+    if (S.el.parentNode !== host) {
+      host.appendChild(S.el);
+      const y = S.id && S.want === S.id && App.scroll ? App.scroll[App.lastRoute] : 0; if (y && window.scrollY !== y) window.scrollTo(0, y);
+    }
+    if (S.want && S.want !== S.id) open(S.want); else refresh();
   });
+  DESK.bus.on('ktrace', m => { if (m && m.id === S.id && S.tr) redraw(); });
   Object.assign(MOD.act, {
     'kph-lap'(el) { if (!DESK.ok(el)) return; tapLap(el.dataset.k); nat.haptic('tick'); },
     'kph-tab'(el) {
@@ -8700,7 +9967,7 @@ const KPH = (() => {
   });
 
   return {
-    TXT: KPH_TXT, PANELS, wants, view, load, numbers, drop, xCands, xFrom, xOff,
+    TXT: KPH_TXT, PANELS, wants, view, load, at, read, numbers, drop, xCands, xFrom, xOff,
     get el() { return S.el; },
     ctx() { return S.ctx; },
     handles() { return S.h; },
@@ -9233,15 +10500,21 @@ const CT = { busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, at: 
 const ctFill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
 const ctWide = () => innerWidth >= CT_WIDE;
 const ctHome = () => location.pathname.replace(/[^/]*$/, '');
-const ctId = () => { const r = Route.get(); if (r.view !== 'kart' || r.args[0] !== 'data' || !r.args[1]) return null; try { return decodeURIComponent(r.args[1]); } catch (e) { return null; } };
+const ctId = () => { const r = Route.get(); if (r.view !== 'kart' || !['data', 'rep', 'ws'].includes(r.args[0]) || !r.args[1]) return null; try { return decodeURIComponent(r.args[1]); } catch (e) { return null; } };
 const ctWhen = at => { const d = new Date(at); return Number.isFinite(d.getTime()) ? `${d.getDate()}/${d.getMonth() + 1} ${hm(at)}` : '—'; };
 
 const ctLang = () => `<div class="lang-sw ct-lang" role="group" aria-label="Γλώσσα / Language">${[['el', 'ΕΛ'], ['en', 'EN']].map(([c, t]) => `<button class="chip lang-b" data-act="lang-set" data-v="${c}" lang="${c}" aria-label="${LANG.names[c]}" aria-pressed="${LANG.code === c}">${t}</button>`).join('')}</div>`;
 function kartHead(active, sub) {
   if (active === 'kart/data' && sub && KLIST.askOf.has(ctId())) sub += ` · ${CT_TXT.asked}`;   // a session that waits for his «whose?» says so where another driver's has his name
+  if (DESK.on) return ctTop(sub || CT_TXT.title, sub ? `${CT_TXT.title} · ${CT_TXT.who}` : CT_TXT.who);
   if (active === 'kart/data' && ctWide()) return `<header class="top ct-top"><div class="top-mid left"><h1 class="dtitle">${esc(sub || CT_TXT.title)}</h1><p class="dsub">${sub ? `${CT_TXT.title} · ` : ''}${CT_TXT.who}</p></div></header>`;   // a computer: the session's own title beside the list
   return `<header class="top ct-top"><div class="top-row"><div class="top-mid left"><h1 class="dtitle">${CT_TXT.title}</h1><p class="dsub">${esc(sub || CT_TXT.who)}</p></div>`
     + `<div class="ct-tools"><a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a>${ctLang()}</div></div></header>`;
+}
+function ctTop(title, sub) {
+  const note = !CT.loaded ? '' : CT.err ? CT_TXT[CT.err] : CT.off ? ctFill(CT_TXT.fromCache, { when: ctWhen(CT.at) }) : '';
+  return `<header class="top ct-dtop"><div class="top-mid"><h1 class="dtitle">${esc(title)}</h1><p class="dsub">${esc(sub)}</p></div>${note ? `<p class="hint ct-err" title="${esc(note)}">${esc(note)}</p>` : ''}`
+    + `<div class="ct-dtools">${CT.loaded ? `<button class="linkbtn ct-ref" data-act="ct-refresh"${CT.busy ? ' disabled' : ''}>${CT.busy ? CT_TXT.refreshing : CT_TXT.refresh}</button>` : ''}${ctLang()}<a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a></div></header>`;
 }
 const ctUp = k => k && k.fx && typeof k.fx === 'object' && k.fx.sid && k.trace && typeof k.trace === 'object';
 const CT_ALL = { rev: null, L: [] };
@@ -9290,6 +10563,13 @@ function ctOne(id) {
   if (ctUp(d)) return KPH.view(id);
   return LAPV.view(id, { head: sub => kartHead('kart/data', sub), back: 'kart/data' });
 }
+function ctDesk(id) {
+  if (!CT.loaded) return kartHead('') + ctList(null);
+  if (id && Route.get().args[0] === 'rep') return ctOne(id);
+  const wait = !!id && CT.busy && !WSRC.get(id) && !ctDoc(id);
+  if (!id && location.hash !== '#kart/ws') history.replaceState(null, '', '#kart/ws');
+  return kartHead('') + DESK.sub.ws(['ws', wait ? '' : id || '']) + (wait ? '<i class="ct-wait" hidden></i>' : '');
+}
 function ctSignin() {
   return `<section class="block ct-signin"><h2>${CT_TXT.signin}</h2><p class="hint">${CT_TXT.signinSub}</p><a class="btn" href="${esc(ctHome())}">${CT_TXT.signinBtn}</a></section>`;
 }
@@ -9331,13 +10611,14 @@ function ctFocus(root) {
 
 const App = {
   navDepth: 0, pendingRender: false, wide: null,
-  home() { return 'kart/data'; },
+  home() { return DESK.on ? 'kart/ws' : 'kart/data'; },
   render() {
     clearTimeout(CT.timer); CT.late = false;
-    const root = document.getElementById('app'), id = ctId(), wide = ctWide(), y = scrollY, focus = ctFocus(root);
-    ctMark(); this.wide = wide;
+    const root = document.getElementById('app'), id = ctId(), desk = DESK.on && !!Auth.session, wide = ctWide() && !desk, y = scrollY, focus = ctFocus(root);
+    ctMark(); this.wide = ctWide();
     let html;
     if (!Auth.session) { html = kartHead('', CT_TXT.who) + ctSignin(); if (id) ctAfter(location.hash); }
+    else if (desk) html = ctDesk(id);
     else if (wide) html = `<div class="ct-grid"><aside class="ct-side">${kartHead('', CT_TXT.who)}${ctList(id)}</aside><section class="ct-main">${id && CT.loaded ? ctOne(id) : `${CT.loaded ? `<p class="hint ct-pick">${CT_TXT.pick}</p>` : ''}`}</section></div>`;
     else html = id && CT.loaded ? ctOne(id) : kartHead('', CT_TXT.who) + ctList(null);
     root.innerHTML = `<main class="screen ct${wide ? ' ct-wide' : ''}" id="screen" data-view="kart">${html}</main>`;
@@ -9347,7 +10628,7 @@ const App = {
   },
   schedule(ms) { clearTimeout(CT.timer); CT.timer = setTimeout(() => this.render(), ms > 0 ? ms : 30); },
   afterSheet() {},
-  signedOut() { Object.assign(CT, { loaded: false, off: false, readAt: 0 }); ctDrop(); this.render(); },
+  signedOut() { Object.assign(CT, { loaded: false, off: false, readAt: 0 }); ctDrop(); WS.reset(); WSRC.drop(); this.render(); },
 };
 
 const own = (rows, c) => (Array.isArray(rows) ? rows : []).filter(r => r && (r.collection === undefined || r.collection === c));
@@ -9441,7 +10722,7 @@ function ctGoAfter() {
 
 function ctSet(k, v) { CT.f[k] = v; if (CT.f.who === 'other') CT.f.kart = ''; CT.shown = CT_PAGE; CT_POS.top = true; App.render(); }
 const CT_ACT = {
-  go(el) { const v = el.dataset.v; if (v !== App.home() || !ctId()) Route.go(v); else if (history.state && history.state.ct) history.back(); else Route.go(v, true); },
+  go(el) { const v = el.dataset.v; if ((v !== App.home() && v !== 'kart/data') || !ctId()) Route.go(v); else if (history.state && history.state.ct) history.back(); else Route.go(App.home(), true); },
   'sheet-close'() { UI.closeSheet(); },
   'ct-refresh'() { ctLoad(); },
   'ct-more'() { CT.shown += CT_MORE; App.render(); },
@@ -9453,11 +10734,13 @@ document.addEventListener('change', ev => {
   if (!el) { if (ev.target) MOD.change.some(fn => { try { return fn(ev.target) === true; } catch (e) { console.error(e); return false; } }); return; }   // v149: LAPV's second session
   ctSet(el.dataset.ct, el.value);
 });
+document.addEventListener('input', ev => { if (ev.target) MOD.input.some(fn => { try { return fn(ev.target, ev) === true; } catch (e) { console.error(e); return false; } }); });   // v151: the workstation's search
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, fn = CT_ACT[a] || MOD.act[a];
   if (typeof fn === 'function') { ev.preventDefault(); try { fn(el, ev); } catch (e) { console.error(e); } }
 });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') UI.closeSheet(); });
 window.addEventListener('hashchange', () => {
   if (ctId() && CT_POS.id === null && !history.state) history.replaceState({ ct: 1 }, '');
   App.navDepth++; UI.closeSheet(); App.render();
@@ -9472,12 +10755,12 @@ function ctBack() {
 document.addEventListener('visibilitychange', ctBack);
 window.addEventListener('pageshow', ev => { if (ev.persisted) ctBack(); });
 window.addEventListener('online', () => { if (!CT.loaded || CT.off) ctLoad(); });
-window.__ct = { App, CT, Store, KPH, LAPV, KREP, WSP, WSM, WSR, KS, KM, KL, DESK, sessions: ctSessions, load: ctLoad };
+window.__ct = { App, CT, Store, KPH, LAPV, KREP, WS, WSRC, WSP, WSM, WSR, KS, KM, KL, DESK, sessions: ctSessions, load: ctLoad };
 
 if (!location.hash) history.replaceState(null, '', `#${App.home()}`);
 if (Auth.session) ctGoAfter();
 App.render();
-if (!Auth.session) ctDrop();
+if (!Auth.session) { ctDrop(); WSRC.drop(); }
 else ctKept().then(ctUse).then(ctLoad, ctLoad);
 
 })();

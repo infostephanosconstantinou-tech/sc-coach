@@ -1127,6 +1127,8 @@ const f1 = v => dec(Number(v).toFixed(1));
 const addD = (d, n) => { const [y, m, dd] = d.split('-').map(Number), x = new Date(y, m - 1, dd + n, 12); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
 /** the layout of a track's name, as SC's trackKey: «DaytonaK V1» and «Daytona Raceway V1» are one, «ECARS» is Daytona's too */
 const layoutKey = t => { const raw = String(t || '').trim().replace(/\s+/g, ' '), m = /^(?:daytona(?:k|\s+raceway|\s+kart(?:ing)?)?(?:\s+(.+))?|(ecars))$/i.exec(raw), lay = m ? m[1] || m[2] || '' : ''; return (m ? `daytona raceway${lay ? ` ${lay}` : ''}` : raw).toLowerCase(); };
+/** v151: the circuit a corner's number counts on, as SC's dashboard has it (31kd-dash.js roundOf): his loggers' names for Daytona are one, but for V3: its beacon is elsewhere, so its corners are numbered from another place */
+const circuitKey = t => layoutKey(t).replace(/^daytona raceway (?:v1|v2|stef|ecars)$/, 'daytona raceway');
 const median = xs => { const a = xs.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
 function bestsBy(lk, kart) { return S.sessions.filter(k => k.a && k.a.L.length >= 3 && k.kart === kart && layoutKey(k.track) === lk).map(k => ({ s: k.a.best, d: k.date })); }
 function racePrep(r) {
@@ -1170,11 +1172,18 @@ const DB_PH = { brake: Lg('στο φρενάρισμα', 'under braking'), mid: 
 const DB_KART = { under: Lg('υποστροφή', 'understeer'), over: Lg('υπερστροφή', 'oversteer'), grip: Lg('δεν κρατούσε', 'no grip'), bog: Lg('έπεφτε η μηχανή', 'engine bogging'), top: Lg('χωρίς τελική', 'no top speed'), brakes: Lg('φρένα', 'brakes'), bounce: Lg('χοροπηδούσε', 'bouncing') };
 const DB_ST = { 1: Lg('σταθερός', 'consistent'), 2: Lg('έτσι κι έτσι', 'so-so'), 3: Lg('όχι σταθερός', 'not consistent') };
 const dbNew = k => { const e = (S.deb || {})[k._id]; return e && typeof e === 'object' && !e.off ? e : null; };
+/** v151: a corner of it as it is called today, by its id on the session's layout, in this page's language; `was` = what SC wrote when he shared it: it stands
+    where that layout is not known here, and as his own name of a corner that is none any more. '' = neither a number nor a name to say */
+const dbCorner = (k, id, was) => {
+  const cs = layCorners(k), i = cs.findIndex(c => String(c.id) === String(id));
+  return i >= 0 ? cs[i].name || `${PN.corner} ${i + 1}` : String(was || '').replace(cs.length ? /^(?:Στροφή|Corner)(?: .*)?$/ : /^(?:Στροφή|Corner)(?: c\d+)?$/, '');
+};
 function dbNewHtml(k) {
   const e = dbNew(k); if (!e) return '';
   const g = e.guess || {}, a = e.ans || {}, nm = e.names || {}, num = v => (typeof v === 'number' && isFinite(v) ? v : null);
-  const thought = [num(g.lap) !== null ? `${Lg('καλύτερος', 'best')} ${lapFmt(g.lap)}` : '', nm.where ? `${Lg('έχασε στη', 'lost most at')} ${nm.where}` : '', DB_PH[g.phase] || '', DB_ST[g.steady] || '', Array.isArray(g.kart) && g.kart.length ? `${Lg('το καρτ:', 'the kart:')} ${g.kart.map(c => DB_KART[c]).filter(Boolean).join(', ')}` : ''].filter(Boolean).join(' · ');
-  const data = [num(a.best) !== null ? `${Lg('καλύτερος', 'best')} ${lapFmt(a.best)}` : '', nm.data ? `${Lg('χάνει στη', 'loses most at')} ${nm.data}` : '', DB_PH[a.phase] || '', DB_ST[a.steady] ? `${DB_ST[a.steady]}${num(a.sd) !== null ? ` (±${f3(a.sd)})` : ''}` : '', a.of ? `${Lg('το βρήκε', 'found it')} ${a.hits}/${a.of}` : ''].filter(Boolean).join(' · ');
+  const at = dbCorner(k, g.where, nm.where), lost = dbCorner(k, a.where, nm.data);
+  const thought = [num(g.lap) !== null ? `${Lg('καλύτερος', 'best')} ${lapFmt(g.lap)}` : '', at ? `${Lg('έχασε στη', 'lost most at')} ${at}` : g.where ? Lg('έχασε σε μία στροφή', 'lost most at one corner') : '', DB_PH[g.phase] || '', DB_ST[g.steady] || '', Array.isArray(g.kart) && g.kart.length ? `${Lg('το καρτ:', 'the kart:')} ${g.kart.map(c => DB_KART[c]).filter(Boolean).join(', ')}` : ''].filter(Boolean).join(' · ');
+  const data = [num(a.best) !== null ? `${Lg('καλύτερος', 'best')} ${lapFmt(a.best)}` : '', lost ? `${Lg('χάνει στη', 'loses most at')} ${lost}` : '', DB_PH[a.phase] || '', DB_ST[a.steady] ? `${DB_ST[a.steady]}${num(a.sd) !== null ? ` (±${f3(a.sd)})` : ''}` : '', a.of ? `${Lg('το βρήκε', 'found it')} ${a.hits}/${a.of}` : ''].filter(Boolean).join(' · ');
   return `<div class="note db kdb-coach"><span class="kind">${Lg('Πριν από τα νούμερα', 'Before the numbers')}</span>${thought ? `<span>${Lg('Νόμιζε:', 'He thought:')} ${esc(thought)}</span>` : ''}${data ? `<span>${Lg('Τα δεδομένα:', 'The data:')} ${esc(data)}</span>` : ''}${e.well ? `<span>${Lg('Πήγε καλά:', 'Went well:')} ${esc(e.well)}</span>` : ''}${e.change ? `<span>${Lg('Αλλάζει:', 'Changing:')} ${esc(e.change)}</span>` : ''}${e.focus ? `<span>${Lg('Για το επόμενο:', 'For next time:')} ${esc(e.focus)}</span>` : ''}</div>`;
 }
 /* v150: what somebody said of a session, by SC's own rules, so that Dimos and his engineer read what Stefanos and his read.
@@ -1224,7 +1233,7 @@ const mondayOf = d => { const [y, m, dd] = d.split('-').map(Number); return addD
     more (two of them lay on the straight) is not said. */
 const sumOf = k => {
   const s = k && k.trace && typeof k.trace === 'object' && k.trace.sum && typeof k.trace.sum === 'object' ? k.trace.sum : null, o = s && s.one, cs = o ? layCorners(k) : [];
-  if (!cs.length) return s;
+  if (!cs.length) return o ? Object.assign({}, s, { one: Object.assign({}, o, { own: k._id }) }) : s;   // v151: numbered along that session's own line, as KL.sumOf
   const i = cs.findIndex(c => String(c.id) === String(o.corner));
   return Object.assign({}, s, { one: i < 0 ? null : Object.assign({}, o, { i, name: cs[i].name || '' }) });
 };
@@ -1246,17 +1255,19 @@ function setInfo(ss) {
   const best = as.length ? as.reduce((m, k) => (k.a.best < m.a.best ? k : m)) : null;
   const steady = as.filter(k => k.a.clean.length >= 5).sort((x, y) => x.a.sd - y.a.sd)[0] || null;
   const theo = tele.filter(k => fin(sumOf(k).theo)).sort((x, y) => sumOf(x).theo - sumOf(y).theo)[0] || null;
-  const by = {}; tele.forEach(k => { const o = sumOf(k).one; if (!o || !fin(o.loss)) return; const key = `${o.i | 0}|${o.name || ''}`; (by[key] = by[key] || []).push({ k, o }); });
-  const corners = Object.values(by).sort((x, y) => y.length - x.length || Math.max(...y.map(z => z.o.loss)) - Math.max(...x.map(z => z.o.loss)));
+  // v151: which corner it is, and which comes first, as SC's dashboard has it (31kd-dash.js corner; web/test/unit/coachcorners.test.mjs holds the two together)
+  const by = {}; tele.forEach(k => { const o = sumOf(k).one; if (!o || !fin(o.loss) || o.loss <= 0) return; const key = o.own ? `|${o.own}` : `${circuitKey(k.track)}|${o.i | 0}|${o.name || ''}`; (by[key] = by[key] || []).push({ k, o }); });
+  const cost = g => g.reduce((s, z) => s + z.o.loss, 0), corners = Object.values(by).sort((x, y) => y.length - x.length || cost(y) - cost(x));
   const groups = {}; as.forEach(k => { const key = `${trackLabel(k.track)}|${k.kart || ''}`; (groups[key] = groups[key] || []).push(k); });
   const dbs = ss.filter(hasDebrief), feel = dbs.filter(k => fin(+k.debrief.feel) && k.debrief.feel >= 1);
   return { ss, as, tele, best, steady, theo, corners, groups, laps: as.reduce((n, k) => n + k.a.L.length, 0), dbs, feel: feel.length ? feel.reduce((s, k) => s + +k.debrief.feel, 0) / feel.length : null };
 }
 const tile = (k, v, s, cls) => `<div class="tile${cls ? ` ${cls}` : ''}"><span class="k">${esc(k)}</span><span class="v t">${v}</span>${s ? `<span class="s">${esc(s)}</span>` : ''}</div>`;
-/** «Στροφές για δουλειά»: the corner each session's telemetry says costs most, the most frequent first */
+/** «Στροφές για δουλειά»: the corner each session's telemetry says costs most, the most frequent first. v151: out of the sessions on its circuit, which is named when they were on more than one */
 function cornerLines(I, of) {
   if (!I.tele.length) return '';
-  return I.corners.slice(0, 3).map(g => { const top = g.reduce((m, z) => (z.o.loss > m.o.loss ? z : m)); return `<li>${esc(oneSay(top.o))}${I.tele.length > 1 ? ` <span class="muted small">${Lg('(σε', '(in')} ${g.length} ${Lg('από', 'of')} ${I.tele.length} ${of})</span>` : ''}</li>`; }).join('') || '<li class="muted">' + Lg('Καμία στροφή δεν ξεχωρίζει: οι γύροι του μοιάζουν μεταξύ τους.', 'No corner stands out: his laps look alike.') + '</li>';
+  const there = k => I.tele.filter(x => circuitKey(x.track) === circuitKey(k.track)).length;
+  return I.corners.slice(0, 3).map(g => { const top = g.reduce((m, z) => (z.o.loss > m.o.loss ? z : m)), n = there(top.k); return `<li>${n < I.tele.length ? `${esc(trackLabel(top.k.track))} · ` : ''}${esc(oneSay(top.o))}${n > 1 ? ` <span class="muted small">${Lg('(σε', '(in')} ${g.length} ${Lg('από', 'of')} ${n} ${of})</span>` : ''}</li>`; }).join('') || '<li class="muted">' + Lg('Καμία στροφή δεν ξεχωρίζει: οι γύροι του μοιάζουν μεταξύ τους.', 'No corner stands out: his laps look alike.') + '</li>';
 }
 /* v142 (Stefanos 20/12/2026, «Κάνε τα όλα», to two of Dimos's answers of 16/12: what he works on each track day, and his rest
    on the track day): coach/share, kept by Stefanos' SC only while his yes stands. focus {id, title, cues} = his «Αυτό
@@ -1510,17 +1521,49 @@ const PN = EN ? {
 const isPin = n => !!(n && n.sid && ((typeof n.lapT === 'number' && n.lapT > 0) || n.corner));
 const pinsOf = k => S.notes.filter(n => isPin(n) && n.sid === k._id);
 const pinnedLap = (k, t) => pinsOf(k).some(n => typeof n.lapT === 'number' && Math.abs(n.lapT - t) <= 0.0015);
-function pinLabel(n) { return isPin(n) ? [typeof n.lapT === 'number' && n.lapT > 0 ? `${PN.lap}${n.lap ? ` ${n.lap}` : ''} ${lapFmt(n.lapT)}` : '', n.corner ? n.cname || PN.corner : ''].filter(Boolean).join(' · ') : ''; }
-function pinHtml(n) { const l = pinLabel(n); return l ? `<b class="pin-l">${esc(l)}</b> ` : ''; }
-/** the corners of the layout a session is on (settings/klayouts, fx.lk), in track order, as they stand there; [] when it is not known here */
-function layCorners(k) {
-  const lk = k && k.fx && typeof k.fx.lk === 'string' ? k.fx.lk : '', lay = lk && S.layouts ? S.layouts[lk] : null;
-  return lay && Array.isArray(lay.corners) ? lay.corners.filter(c => c && c.id && typeof c.d0 === 'number').slice().sort((a, b) => a.d0 - b.d0) : [];
+/** corner i of a layout as this page writes it: «Σ4 Φουρκέτα» */
+const csName = (c, i) => `${PN.cs}${i + 1}${c.name ? ` ${c.name}` : ''}`;
+/** v151: the corner a note is pinned to, by its number and name of today on the note's own layout, as his telemetry and SC say it (the circuit's
+    corners were found again: the one pinned as Σ3 is Σ4). One that is no corner any more has no number, only the name it was given, if any;
+    the words it was written with (cname) stand only where that layout is not known here. */
+function pinCorner(n) {
+  const cs = layOf(n.lk), i = cs.findIndex(c => String(c.id) === String(n.corner)), was = String(n.cname || '');
+  return i >= 0 ? csName(cs[i], i) : (cs.length ? was.replace(/^Σ\d+\s*/, '') : was) || PN.corner;
 }
+function pinLabel(n) { return isPin(n) ? [typeof n.lapT === 'number' && n.lapT > 0 ? `${PN.lap}${n.lap ? ` ${n.lap}` : ''} ${lapFmt(n.lapT)}` : '', n.corner ? pinCorner(n) : ''].filter(Boolean).join(' · ') : ''; }
+function pinHtml(n) { const l = pinLabel(n); return l ? `<b class="pin-l">${esc(l)}</b> ` : ''; }
+/* v151: the nine corners of Daytona Raceway on the line of each layout stored before v150, in metres (top speed before it / slowest point /
+   way out). The same table as KL.MEASURED in SC (web/src/31yc-klayout.js): a unit test (web/test/unit/coachcorners.test.mjs) keeps the two equal. */
+const MEASURED = {
+  'l7ih175iw-105': '84/146/186 244/296/334 362/392/406 414/454/474 482/514/550 574/608/630 642/688/732 760/804/852 932/996/1026',
+  'l7ih075iw-103': '82/140/188 242/290/330 358/384/398 406/448/470 478/506/538 562/598/622 636/674/712 740/784/834 914/976/1004',
+  'l7ih175iw-109': '86/146/186 244/308/344 372/392/426 430/470/488 496/534/572 596/624/646 658/714/764 792/838/884 966/1032/1066',
+  'l7igt75iv-104': '42/84/128 206/268/314 408/468/504 562/618/650 678/708/724 732/768/786 794/830/862 886/916/936 948/998/1020',
+  'l7igu75j5-103': '1/36/78 134/184/220 248/276/292 298/338/358 366/396/432 456/490/514 526/570/606 634/680/728 808/868/910',
+};
+/** the corners of a stored layout (settings/klayouts), in track order, as SC reads them (KL.all); [] when it is not known here. A layout from
+    before v150 holds the corners the speed of one lap gave (one missing, two on a straight) until a device of Stefanos's with v150 and signal
+    writes the right ones there (KL.mend). Until then they are the nine above: a stored corner that lies in one of them gives it its id (the
+    notes' pins and trace.sum go by the id), one that had none gets the next free id. A layout v150 wrote (cr 2) or he changed himself (his
+    own borders, a name) is read as it stands. */
+function layOf(lk) {
+  const lay = lk && S.layouts ? S.layouts[lk] : null, C = lay && Array.isArray(lay.corners) ? lay.corners.filter(c => c && c.id && typeof c.d0 === 'number') : [];
+  const his = lay && (lay.ed || lay.preset === 'custom' || lay.preset === 'lens' || [].concat(lay.gates || [], lay.corners || []).some(x => x && x.name));
+  if (!lay || lay.cr >= 2 || his || !MEASURED[lk]) return C.sort((a, b) => a.d0 - b.d0);
+  let top = 0; C.forEach(c => { const m = /^c(\d+)$/.exec(c.id); if (m && +m[1] > top) top = +m[1]; });
+  const took = new Set();
+  return MEASURED[lk].split(' ').map(x => {
+    const [d0, dA, d1] = x.split('/').map(Number), c = C.filter(q => !took.has(q) && q.dA >= d0 && q.dA <= d1).sort((p, q) => Math.abs(p.dA - dA) - Math.abs(q.dA - dA))[0];
+    if (c) took.add(c);
+    return { id: c ? c.id : `c${++top}`, d0, dA, d1 };
+  });
+}
+/** the corners of the layout a session is on (fx.lk) */
+function layCorners(k) { return layOf(k && k.fx && typeof k.fx.lk === 'string' ? k.fx.lk : ''); }
 /** the session's corners in track order: [{ id, label, cname }] (the layout SC linked the session to, fx.lk); label in this
     page's language, cname as SC names it («Σ3 Φουρκέτα»), stored with the note */
 function cornersOf(k) {
-  return layCorners(k).map((c, i) => ({ id: String(c.id), label: `${PN.cs}${i + 1}${c.name ? ` ${c.name}` : ''}`, cname: `Σ${i + 1}${c.name ? ` ${c.name}` : ''}` }));
+  return layCorners(k).map((c, i) => ({ id: String(c.id), label: csName(c, i), cname: `Σ${i + 1}${c.name ? ` ${c.name}` : ''}` }));
 }
 function pinBlock(k) {
   const a = k.a, cs = cornersOf(k), mine = pinsOf(k), id = esc(k._id);
