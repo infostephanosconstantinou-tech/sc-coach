@@ -1243,9 +1243,9 @@ const todayIso = () => { const t = LS.get('scc-today', null); if (/^\d{4}-\d\d-\
 const mondayOf = d => { const [y, m, dd] = d.split('-').map(Number); return addD(d, -((new Date(y, m - 1, dd, 12).getDay() + 6) % 7)); };
 /** trace.sum of a session, the corner that costs most with its number of today: v150 found the circuit's corners again by the shape of
     the road (settings/klayouts), and a summary put up before that knows the corner's id and its old number. A corner that is none any
-    more (two of them lay on the straight) is not said. */
+    more (two of them lay on the straight) is not said. v153: nor anything of a copy no lap of which is one (fx.n 0, KIMP.lapsRest). */
 const sumOf = k => {
-  const s = k && k.trace && typeof k.trace === 'object' && k.trace.sum && typeof k.trace.sum === 'object' ? k.trace.sum : null, o = s && s.one, cs = o ? layCorners(k) : [];
+  const s = k && k.trace && typeof k.trace === 'object' && k.trace.sum && typeof k.trace.sum === 'object' && !(k.fx && k.fx.n === 0) ? k.trace.sum : null, o = s && s.one, cs = o ? layCorners(k) : [];
   if (!cs.length) return o ? Object.assign({}, s, { one: Object.assign({}, o, { own: k._id }) }) : s;   // v151: numbered along that session's own line, as KL.sumOf
   const at = cornerId(k.fx.lk, o.corner), i = cs.findIndex(c => String(c.id) === at);
   return Object.assign({}, s, { one: i < 0 ? null : Object.assign({}, o, { corner: at, i, name: cs[i].name || '' }, !(k.trace.v >= 3) && oneClose(cs, cs[i]) ? { kind: '' } : null) });

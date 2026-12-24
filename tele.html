@@ -1405,7 +1405,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="152">{}</script>
+<script id="ct-build" type="application/json" data-version="153">{}</script>
 <script>
 (function () {
 'use strict';
@@ -3345,11 +3345,17 @@ const KS = (() => {
   function readerStats(st) {
     if (!st || !(st.bytes > 0)) return null;
     const bad = st.badBytes || 0, first = Number.isFinite(st.firstBad) ? st.firstBad : -1;
-    return { bytes: st.bytes, bad, at: !bad ? null : first >= 0 && first + bad >= st.bytes - TAIL_SLACK && bad <= TAIL_SHARE * st.bytes ? 'tail' : 'mid', unk: st.unknownUnits || 0, nodec: st.noDecoder || 0 };
+    return Object.assign({ bytes: st.bytes, bad, at: !bad ? null : first >= 0 && first + bad >= st.bytes - TAIL_SLACK && bad <= TAIL_SHARE * st.bytes ? 'tail' : 'mid', unk: st.unknownUnits || 0, nodec: st.noDecoder || 0 }, bad && st.lastBad >= st.bytes - TAIL_SLACK ? { end: 1 } : {});
   }
   function fromXrk(x) {
     if (x && typeof x === 'object' && x.err === 'toobig') return { err: 'toobig' };
     try { return fromXrkImpl(x); } catch (e) { return { err: 'parseerr' }; }
+  }
+  const GUESS = { n: 3, off: 0.25, min: 5 };
+  function guessed(x) {
+    if (!(x.warnings || []).some(w => /^no LAP messages/.test(w))) return false;
+    const t = x.laps.filter(l => l && l.type === 'full').map(l => (l.end - l.start) / 1000).filter(v => v > 0).sort((a, b) => a - b), m = t.length ? t[t.length >> 1] : 0;
+    return m < GUESS.min || t.filter(v => Math.abs(v - m) <= GUESS.off * m).length < GUESS.n;
   }
   function fromXrkImpl(x) {
     if (!x || typeof x !== 'object' || !x.meta || !x.channels || !Array.isArray(x.laps)) return { err: 'parseerr' };
@@ -3359,7 +3365,7 @@ const KS = (() => {
     const xm = x.meta;
     if (!/^\d{4}-\d\d-\d\d$/.test(xm.date || '') || !/^\d\d:\d\d:\d\d$/.test(xm.time || '')) return { err: 'nometa' };
     const C = x.channels, exact = name => C[name] || null;
-    const laps0 = x.laps.filter(l => l && Number.isFinite(l.start) && Number.isFinite(l.end) && l.end > l.start);
+    const laps0 = guessed(x) ? [] : x.laps.filter(l => l && Number.isFinite(l.start) && Number.isFinite(l.end) && l.end > l.start);
     const zero = laps0.length ? Math.min(0, laps0[0].start) : 0;
 
     const gSpd = nativeOf(exact('GPS Speed'), zero), hasGps = !!(gSpd && gSpd.n > 1 && nativeOf(exact('GPS Latitude'), zero));
@@ -3480,7 +3486,7 @@ const KS = (() => {
         cut: !!l.cut, next: !!l.next,
       };
     });
-    if (key && gpsOk) { const T = out.filter(L => L.kind === 'lap'), F = cutFlags(T.map(L => L.time), T.map(L => (L.gap ? null : L.len)), key); T.forEach((L, i) => { if (!L.gap) L.cut = F[i]; }); }
+    if (key && gpsOk && !sess.none) { const T = out.filter(L => L.kind === 'lap'), F = cutFlags(T.map(L => L.time), T.map(L => (L.gap ? null : L.len)), key); T.forEach((L, i) => { if (!L.gap) L.cut = F[i]; }); }
     per.set(key, out);
     return out;
   }
@@ -3639,14 +3645,15 @@ const KS = (() => {
         for (let i = 0; i < end - p.g0; i++) ch.d[p.g0 + i] = off + (i < N ? L.d[i] : len);
         off += len;
       }
+      const no = L.cut || o.none;
       const next = q > 0 && place[q - 1].L.n === L.n - 1;   // v151: driven right after the one before it (their times don't touch on this grid): KM.sectors' rolling lap goes from one into the other
-      laps.push(Object.assign({ n: L.n, k: 'full', t0: Math.round(p.g0 * step), t1: Math.round(p.g0 * step + L.time * 1000) }, L.cut ? { cut: true } : {}, next ? { next: true } : {}));
+      laps.push(Object.assign({ n: L.n, k: 'full', t0: Math.round(p.g0 * step), t1: Math.round(p.g0 * step + L.time * 1000) }, no ? { cut: true } : {}, next ? { next: true } : {}));
     });
     const t = String(o.time || tr.time || ''), meta = {
       racer: '', vehicle: '', champ: '', stype: '', venue: clean(o.venue || tr.venue || '', 30), date: o.date || tr.date || '',
       time: /^\d\d:\d\d:\d\d$/.test(t) ? t : /^\d\d:\d\d/.test(t) ? `${t.slice(0, 5)}:00` : '', loggerId: null, model: null, comment: '',
     };
-    return { v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: {}, warn: gps ? [] : ['nogps'] };
+    return Object.assign({ v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: {}, warn: gps ? [] : ['nogps'] }, o.none ? { none: true } : {});
   }
 
   return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, wayOff, lapsPart, rowCuts, row, lapsOf, holesIn, pack, unpack, trace, fromTrace, model };
@@ -4757,7 +4764,7 @@ const KL = (() => {
     const q = corner(isObj(d.fx) ? d.fx.lk : null, o.corner); return !!q && KM.close(q.c, twins().all[q.lk].corners);
   }
   function sumOf(d) {
-    const s = isObj(d) && isObj(d.trace) && isObj(d.trace.sum) ? d.trace.sum : null; if (!s || !isObj(s.one)) return s;
+    const s = isObj(d) && isObj(d.trace) && isObj(d.trace.sum) && !(isObj(d.fx) && d.fx.n === 0) ? d.trace.sum : null; if (!s || !isObj(s.one)) return s;
     const one = oneOn(isObj(d.fx) ? d.fx.lk : null, s.one, d._id);
     return Object.assign({}, s, { one: one && oneOld(d) ? Object.assign({}, one, { kind: '' }) : one });
   }
@@ -5472,7 +5479,7 @@ MOD.expose.KSURF = KSURF;
 
 const WSRC = (() => {
   const FAV_MAX = 300, KEEP = 8;
-  const S = { ver: null, rows: [], bySid: new Map(), byDoc: new Map(), fav: null }, L = new Map(), WHY = new Map();
+  const S = { ver: null, rows: [], bySid: new Map(), byDoc: new Map(), ofSid: new Map(), fav: null }, L = new Map(), WHY = new Map(), STOOD = new Set();
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), fin = v => typeof v === 'number' && Number.isFinite(v);
   const coach = () => Auth.coach === true, favKey = () => (coach() ? 'scc-ws-fav' : 'rc-ws-fav'), UI_KEY = 'scc-ws-ui';   // SC and the coach's page can be open in one browser, at one address: each has its own
   const tele = d => !!(d && isObj(d.fx) && d.fx.sid && isObj(d.trace));
@@ -5488,6 +5495,7 @@ const WSRC = (() => {
     if (!S.fav) { let a = []; try { a = LS.get(favKey()); } catch (e) { a = []; } S.fav = new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, FAV_MAX) : []); }
     return S.fav;
   }
+  function star(sid, on) { S.fav = null; const f = favs(); f.delete(sid); if (on) f.add(sid); LS.set(favKey(), [...f].slice(-FAV_MAX)); }
   function rowOf(d) {
     const fx = d.fx, best = lapSec(d.best);
     return { sid: fx.sid, cloudy: true, v: 1, docId: d._id, doc: 'done', date: d.date || '', time: d.time || '', racer: String(d.racer || ''), vehicle: kartName(d.kart) || String(d.vehicle || ''), venue: d.trackRaw || d.track || '',
@@ -5499,14 +5507,17 @@ const WSRC = (() => {
   function cloud() {
     const ver = `${Store.cr('kart')}|${Store.cr('settings')}|${Auth.who}`;
     if (S.ver === ver) return S.rows;
-    const bySid = new Map(), byDoc = new Map();
-    docs().forEach(d => { if (tele(d) && !bySid.has(d.fx.sid)) { const r = rowOf(d); bySid.set(r.sid, r); byDoc.set(r.docId, r); } });
-    Object.assign(S, { ver, bySid, byDoc, rows: [...bySid.values()].sort(newest) });
+    const bySid = new Map(), byDoc = new Map(), ofSid = new Map();
+    docs().forEach(d => { if (tele(d) && !bySid.has(d.fx.sid)) { const r = rowOf(d); bySid.set(r.sid, r); byDoc.set(r.docId, r); ofSid.set(r.sid, d); } });
+    Object.assign(S, { ver, bySid, byDoc, ofSid, rows: [...bySid.values()].sort(newest) });
     L.forEach((o, sid) => { const r = bySid.get(sid); if (r) SAID.forEach(k => { o.row[k] = r[k]; }); });
     return S.rows;
   }
+  const half = r => { const d = S.ofSid.get(r.sid); return !!d && typeof KIMP !== 'undefined' && KIMP.half(r, d); };
+  const file = sid => { cloud(); const r = KDB.get(sid); return r && !half(r) ? r : null; };
   function all() {
-    const loc = KDB.all(), c = cloud();
+    const here = KDB.all(), c = cloud(), cutOnes = here.filter(half), loc = cutOnes.length ? here.filter(r => !half(r)) : here;
+    cutOnes.forEach(r => { if (r.fav) [S.bySid.get(r.sid), (L.get(r.sid) || {}).row].forEach(q => { if (q) q.fav = true; }); });
     if (!loc.length) return c.slice();
     if (!c.length) return loc;
     const sids = new Set(), ids = new Set(); loc.forEach(r => { sids.add(r.sid); if (r.docId) ids.add(r.docId); });
@@ -5517,24 +5528,25 @@ const WSRC = (() => {
   }
   function get(key) {
     if (!key) return null;
-    const loc = KDB.get(key); if (loc) return loc;
-    cloud();
-    if (!S.bySid.has(key)) { const f = KDB.all().find(x => x.docId === key); if (f) return f; }
+    const loc = file(key); if (loc) return loc;
+    if (!S.bySid.has(key)) { const f = KDB.all().find(x => x.docId === key); if (f && !half(f)) return f; }
     const r = S.bySid.get(key) || S.byDoc.get(key); if (!r) return null;
     const o = L.get(r.sid); return o ? o.row : r;
   }
   const docOf = r => (r && r.docId ? docs().find(d => d._id === r.docId) || null : null);
+  const stand = async sid => { const s = KDB.get(sid) ? await KDB.session(sid) : null; if (s) STOOD.add(sid); return s; };
   async function session(sid) {
     const no = w => { WHY.set(sid, w); return null; };
-    if (KDB.get(sid)) return (await KDB.session(sid)) || no('read');
-    cloud(); const r = S.bySid.get(sid), d = docOf(r); if (!d) return no('none');
+    if (file(sid)) { STOOD.delete(sid); return (await KDB.session(sid)) || no('read'); }
+    const r = S.bySid.get(sid), d = docOf(r); if (!d) return no('none');
     const had = L.get(sid);
     if (had && had.at === atOf(d)) { L.delete(sid); L.set(sid, had); return had.sess; }
     let tr = null;
-    try { tr = await KPH.load(d._id); } catch (e) { return had ? had.sess : no(e && e.status === 0 ? 'offline' : 'net'); }
+    try { tr = await KPH.load(d._id); } catch (e) { return had ? had.sess : (await stand(sid)) || no(e && e.status === 0 ? 'offline' : 'net'); }
     const at = tr && TRS.cache[d._id] === tr ? KPH.at(d._id) : null;   // the date of the copy that came (KPH.at): an older one while the network hangs; its newer one comes in behind ('ktrace')
     if (had && had.at === at && at !== null) return had.sess;
-    const w = tr ? KPH.read(d._id, d, tr) : null; if (!w) return no(tr ? 'bad' : 'none');
+    const w = tr ? KPH.read(d._id, d, tr) : null; if (!w) return (await stand(sid)) || no(tr ? 'bad' : 'none');
+    STOOD.delete(sid);
     const row = Object.assign(w.row, { cloudy: true, venue: r.venue || w.row.venue, best: fin(w.row.best) ? w.row.best : r.best, at });
     SAID.forEach(k => { row[k] = r[k]; });
     L.delete(sid); L.set(sid, { at, sess: w.sess, row, rp: w.rp, gear: isObj(tr.gear) ? tr.gear : null, pc: null });
@@ -5542,7 +5554,7 @@ const WSRC = (() => {
     return w.sess;
   }
   function pc(sid, lay) {
-    const o = L.get(sid); if (!o || KDB.get(sid)) return null;
+    const o = L.get(sid); if (!o || file(sid)) return null;
     const key = `${KREP.laySig(lay)}|${typeof KSPL !== 'undefined' ? KSPL.mode() : ''}`;
     if (o.pc && o.pc.key === key) return o.pc;
     let v = null; try { v = KREP.data(o.sess, o.row, lay, { rep: o.rp, split: true }); } catch (e) { console.error(e); }
@@ -5550,12 +5562,14 @@ const WSRC = (() => {
     return o.pc;
   }
   function patch(sid, p) {
-    if (KDB.get(sid)) return KDB.patchRow(sid, p);
-    cloud(); const r = S.bySid.get(sid), o = L.get(sid); if (!r) return Promise.resolve(false);
+    if (file(sid)) return KDB.patchRow(sid, p);
+    const r = S.bySid.get(sid), o = L.get(sid); if (!r) return Promise.resolve(false);
     [r, o && o.row].forEach(x => { if (x) Object.assign(x, p); });
-    if ('fav' in p) { S.fav = null; const f = favs(); f.delete(sid); if (p.fav) f.add(sid); LS.set(favKey(), [...f].slice(-FAV_MAX)); }
-    return Promise.resolve(true);
+    if (!('fav' in p)) return Promise.resolve(true);
+    star(sid, p.fav);
+    return KDB.get(sid) ? KDB.patchRow(sid, { fav: p.fav }) : Promise.resolve(true);
   }
+  if (typeof DESK !== 'undefined') DESK.bus.on('kdb', m => { if (m && m.op === 'put' && favs().has(m.sid)) KDB.patchRow(m.sid, { fav: true }).then(r => { if (r) star(m.sid, false); }, () => {}); });
   const fold = v => String(v === null || v === undefined ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const DAY = /^(\d{1,2})[./-](\d{1,2})(?:([./-])(\d{0,4}))?$/, MONTH = /^(\d{1,2})[./-](20\d\d|2[2-9]|3\d)$/, HOUR = /^(\d{1,2})[.,](\d{2})$/;
   function hay(p) {
@@ -5577,12 +5591,13 @@ const WSRC = (() => {
     });
     return h => T.every(a => a.some(x => h.includes(x)));
   }
-  function stale(sid) { const o = L.get(sid); if (!o || KDB.get(sid)) return false; cloud(); const r = S.bySid.get(sid); return !!r && r.at !== o.at; }
-  function drop() { L.clear(); WHY.clear(); Object.assign(S, { ver: null, rows: [], bySid: new Map(), byDoc: new Map(), fav: null }); if (coach()) { LS.del(favKey()); LS.del(UI_KEY); } }
+  function stale(sid) { const o = L.get(sid); if (!o || file(sid)) return false; const r = S.bySid.get(sid); return !!r && r.at !== o.at; }
+  function drop() { L.clear(); WHY.clear(); STOOD.clear(); Object.assign(S, { ver: null, rows: [], bySid: new Map(), byDoc: new Map(), ofSid: new Map(), fav: null }); if (coach()) { LS.del(favKey()); LS.del(UI_KEY); } }
 
   return {
     tele, docs, all, get, session, pc, patch, stale, drop, kartName, track, asked, hay, finder,
-    cloudy: sid => !KDB.get(sid) && !!(cloud() && S.bySid.get(sid)),
+    cloudy: sid => !file(sid) && S.bySid.has(sid),
+    stood: sid => STOOD.has(sid),
     why: sid => WHY.get(sid) || '',
     files: () => KDB.all().length,
     get err() { return cloud().length ? '' : KDB.err; },
@@ -5676,7 +5691,7 @@ const WS = (() => {
     big: ['Enlarge the table: the whole right column', 'Larger still: the whole analysis', 'Small again (Esc)'],
   });
 
-  const MAX_SESS = 6, MAX_LAPS = 8;
+  const MAX_SESS = 6, MAX_LAPS = 8, WAIT = { stand: 30000 };
   const ROW = 34, BUF = 20;
   const WIDE = 1240;                 // px of the page itself from which the list is a column beside the analysis (SC: a window of 1500 px, its sidebar and margins take 260; the coach's page has no sidebar)
   const SAVE_MS = 500, BUSY_MS = 150, ZOOM_MIN = 20, FALL_SPLITS = 8;
@@ -5697,7 +5712,7 @@ const WS = (() => {
     items: [], nAll: 0, nDoc: 0, win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), kartVer: null, setVer: null,
     lines: new WeakMap(), found: new WeakMap(), nums: null, numT: 0, saveT: 0, listT: 0, sizeT: 0, hot: null, pop: null, opts: '', xpick: null, count: 0,
     solo: 0, docGen: 0, opening: null,
-    doc: null, busy: new Set(), again: new Set(), back: null, came: '', left: '', keepTop: 0,   // v151: the session whose lap times lie over the analysis (its kart doc's id); the sessions on their way from the cloud; the ones read once more; what was open here last time, until it is open again; the lap times whose telemetry opened by itself; the list's place through a change of language
+    doc: null, busy: new Set(), again: new Set(), put: new Set(), back: null, came: '', left: '', keepTop: 0,   // v151: the session whose lap times lie over the analysis (its kart doc's id); the sessions on their way from the cloud; the ones read once more; the ones whose file came anew since they were asked for (v153); what was open here last time, until it is open again; the lap times whose telemetry opened by itself; the list's place through a change of language
     ms: { open: null, list: null, filter: null, start: null, ready: null },
   };
 
@@ -6260,6 +6275,7 @@ const WS = (() => {
       if (!row) { away(sid); return false; }
       if (add && S.s.open.includes(sid)) return true;
       if (add && S.s.open.length >= MAX_SESS) { UI.toast(KS.msg('limitsess')); return false; }
+      S.put.delete(sid);
       return waiting(sid, WSRC.session(sid)).then(sess => (before ? before.then(() => sess) : sess)).then(sess => {
         const s = S.s;
         if (!S.loaded || solo !== S.solo || (!add && dg !== S.docGen) || (add && s.open.includes(sid)) || (still && !still())) return false;
@@ -6275,6 +6291,7 @@ const WS = (() => {
         if (!add) s.view = 'analyse';
         apply(['layout', 'laps', 'zoom', 'view']);
         S.ms.open = now() - t0;
+        anew();
         return true;
       });
     });
@@ -6282,14 +6299,27 @@ const WS = (() => {
     return p;
   }
   function renew() {
-    S.s.open.filter(sid => WSRC.stale(sid) && !S.again.has(sid)).forEach(sid => {
-      S.again.add(sid);
+    S.s.open.filter(sid => (S.put.has(sid) || WSRC.stale(sid)) && !S.again.has(sid)).forEach(sid => {
+      S.again.add(sid); S.put.delete(sid);
       WSRC.session(sid).then(sess => {
         S.again.delete(sid);
         if (!sess || !S.loaded || !S.s.open.includes(sid) || S.sess.get(sid) === sess) return;
-        S.sess.set(sid, sess); S.nums = null; apply(['layout', 'laps']);
-      }, () => S.again.delete(sid));
+        const none = !(S.bySid.get(sid) || []).some(l => l.kind === 'lap'), s = S.s;
+        S.sess.set(sid, sess); S.nums = null;
+        if (none) { derive(); const b = bestOf(sid); if (b && !s.laps.includes(b.key) && s.laps.length < MAX_LAPS) s.laps.push(b.key); }
+        apply(['layout', 'laps']);
+      }, () => S.again.delete(sid)).then(anew);
     });
+  }
+  function anew() {
+    if (!S.loaded) return;
+    if (!S.standT && S.s.open.some(sid => WSRC.stood(sid))) S.standT = setTimeout(stood, WAIT.stand);
+    if (S.s.open.some(sid => S.put.has(sid))) renew();
+  }
+  function stood() {
+    clearTimeout(S.standT); S.standT = 0;
+    if (S.loaded && !document.hidden && navigator.onLine !== false) S.s.open.forEach(sid => { if (WSRC.stood(sid)) S.put.add(sid); });
+    anew();
   }
   function openDoc(id) {
     if (!S.doc) S.docFrom = S.s.view;
@@ -6414,6 +6444,7 @@ const WS = (() => {
       risen();
       S.ms.start = now() - t0;
       if (!want.open.length) return;
+      S.put.clear();
       const all = Promise.all(want.open.map(sid => waiting(sid, WSRC.session(sid)))).then(list => {
         if (S.s.open.length || S.back !== want || !mine()) return;
         if (!list.some(Boolean) && want.open.some(sid => ['offline', 'net'].includes(WSRC.why(sid)))) return;
@@ -6423,18 +6454,19 @@ const WS = (() => {
         derive();
         if (!S.s.laps.length && S.s.open[0]) { const b = bestOf(S.s.open[0]); if (b) S.s.laps.push(b.key); }
         apply(['layout', 'laps', 'zoom', 'view']);
+        anew();
       });
       return want.open.some(sid => WSRC.cloudy(sid)) ? undefined : all;
     });
     return S.starting;
   }
   function reset() {
-    clearTimeout(S.saveT); clearTimeout(S.numT); clearTimeout(S.listT);
+    clearTimeout(S.saveT); clearTimeout(S.numT); clearTimeout(S.listT); clearTimeout(S.standT); S.standT = 0;
     S.solo++; S.docGen++;
     SLOTS.forEach(unmount);
     if (S.st) S.st.el.innerHTML = '';
     Object.assign(S, { s: fresh(), dom: null, built: false, loaded: false, starting: null, sess: new Map(), byKey: new Map(), bySid: new Map(), ctx: null, h: {}, layOver: null, big: 0,
-      items: [], nAll: 0, nDoc: 0, win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), nums: null, hot: null, pop: null, opts: '', doc: null, busy: new Set(), again: new Set(), back: null, came: '', left: '', opening: null });
+      items: [], nAll: 0, nDoc: 0, win: [-1, -1], info: new Map(), infoGen: '', docVer: null, docMap: new Map(), nums: null, hot: null, pop: null, opts: '', doc: null, busy: new Set(), again: new Set(), put: new Set(), back: null, came: '', left: '', opening: null });
   }
 
   function onKey(e) {
@@ -6540,9 +6572,11 @@ const WS = (() => {
   DESK.bus.on('kdb', m => {
     if (!S.loaded) return;
     if (m && (m.op === 'wipe' || m.op === 'gone')) { S.sess = new Map(); apply(['layout', 'laps', 'view']); }
+    if (m && m.op === 'put') { S.put.add(m.sid); anew(); }
     listSoon();
   });
   DESK.bus.on('ktrace', () => { if (S.loaded) renew(); });
+  window.addEventListener('online', stood);
   DESK.bus.on('kimp-new', m => {
     if (!DESK.on || !m || !m.sid) return;
     const r = KDB.get(m.sid); if (!r) return;
@@ -6578,7 +6612,7 @@ const WS = (() => {
   return {
     get el() { return S.st ? S.st.el : null; },
     get s() { return S.s; },
-    TXT, MAX_SESS, MAX_LAPS, ROW,
+    TXT, MAX_SESS, MAX_LAPS, ROW, WAIT,
     ctx() { return S.ctx; },
     set, cursor, openSession, closeSession, toggleLap, setRef, filter, refCands, refPick, refElse, reset, here,
     state() { return JSON.parse(JSON.stringify(S.s)); },
@@ -7603,7 +7637,7 @@ const WSM = (() => {
     const list = kartList(), me = docId ? list.find(k => k._id === docId) : null, kart = me && me.kart ? me.kart : '';
     const per = {}; let n = 0;
     list.forEach(k => {
-      const sum = k && isObj(k.trace) && isObj(k.trace.sum) ? k.trace.sum : null, cv = sum && isObj(sum.cv) ? sum.cv : null;
+      const sum = k && isObj(k.trace) && isObj(k.trace.sum) && !(isObj(k.fx) && k.fx.n === 0) ? k.trace.sum : null, cv = sum && isObj(sum.cv) ? sum.cv : null;
       if (!cv || !Array.isArray(cv.c)) return;
       const own = String(cv.lid || ''), f = own === lid ? null : own && KL.main(own) === lid ? KL.onto(own, lid) : undefined; if (f === undefined) return;
       if ((docId && k._id === docId) || (isObj(k.fx) && lap.sid && k.fx.sid === lap.sid)) return;
@@ -9344,7 +9378,7 @@ const KREP = (() => {
     return KCSV.deliver(t, KCSV.fileName('laps', row && row.date, row && row.time));
   }
   function data(sess, row, layout, o) {
-    const opt = o || {}, c = withRep(core(sess, layout), opt.rep, layout);
+    const opt = o || {}, c = withRep(core(sess, layout), sess.none ? null : opt.rep, layout);
     const rec = 'rec' in opt ? (fin(opt.rec) ? { t: opt.rec, date: '', time: '', docId: null, sid: null } : null) : recOf(row);
     const v = Object.assign({}, c, { rec, record: fin(c.best) && !!rec && c.best < rec.t - REC_EPS });
     splitOver(v, sess, layout, !!opt.split);
@@ -9390,7 +9424,7 @@ const KREP = (() => {
   const SIG = { ver: null, m: {} };
   function sumOld(d) {
     const t = d && d.trace, own = d && d.fx ? d.fx.lk : null;
-    if (!t || !t.sum || typeof t.sum !== 'object') return false;
+    if (!t || !t.sum || typeof t.sum !== 'object' || (d.fx && d.fx.n === 0)) return false;
     if (!(t.v >= 2) || KL.oneOld(d)) return true;
     const ver = KL.ver(), lk = own ? KL.main(own) : null, l = lk ? KL.all()[lk] : null; if (SIG.ver !== ver) { SIG.ver = ver; SIG.m = {}; }
     return !!l && t.sum.ls !== (SIG.m[lk] || (SIG.m[lk] = laySig(l)));
@@ -9589,9 +9623,9 @@ const KREP = (() => {
     }
     const sid = S.arg;
     if (!sid) { say('pick', T.pick, 'go', 'kart/ws', T.pickBtn); return; }
-    const row = KDB.get(sid);
+    const file = KDB.get(sid), d = file && file.docId ? Store.get('kart', file.docId) : null, away = !!d && navigator.onLine !== false && KIMP.half(file, d), row = away ? null : file;
     if (!row) {
-      const id = EVTUI.cloudOf(sid);
+      const id = away ? file.docId : EVTUI.cloudOf(sid);
       if (id) { Route.go(`kart/data/${id}`, true); return; }
       if (!KDB.ok && KDB.err) say('nostore', KS.msg('nostore'), 'go', 'kart/ws', T.pickBtn);
       else say('nothere', KS.msg('nothere'), 'go', 'kart/import', (KS.MSG.nothere || {}).act || T.importBtn);
@@ -9599,7 +9633,7 @@ const KREP = (() => {
     }
     const key = `${sid}|${laySig(KL.of(row))}|${Store.cr('kart')}|${KL.ver()}`;
     if (S.view === 'rep' && S.key === key && S.row === row) return;
-    const same = S.view === 'rep' && S.sid === sid;
+    const same = S.view === 'rep' && S.sid === sid && !!S.row && S.row.at === row.at;
     S.key = key;
     if (!same) { open(sid, row); return; }
     S.row = row;
@@ -9670,6 +9704,7 @@ const KREP = (() => {
     if (m.on) show(); else if (Auth.who !== 'stefanos') reset();
   });
   DESK.bus.on('kdb', () => { if (S.on && S.built) soon(); });
+  if (typeof window !== 'undefined') window.addEventListener('online', () => { if (S.on && S.built) soon(); });
   DESK.bus.on('ksplit', () => { if (S.on && S.built && S.sess && S.row && S.view === 'rep') fillIn(S.sess, S.row); });
   let unSeen = UN ? UN.sig() : '';
   DESK.bus.on('kplot', () => { const u = UN ? UN.sig() : ''; if (u === unSeen) return; unSeen = u; if (S.built && S.sess && S.row && S.view === 'rep') fillIn(S.sess, S.row); });
@@ -9931,7 +9966,7 @@ const KPH = (() => {
   }
   ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => { if (!S.hold) return; S.hold = false; if (S.due) { S.due = false; setTimeout(redraw, 60); } }, { capture: true, passive: true }));
   function read(id, d, tr) {
-    const fx = d.fx || {}, sess = KS.fromTrace(tr, { sid: fx.sid, date: d.date, time: tr.time || d.time, venue: tr.venue || d.track });
+    const fx = d.fx || {}, sess = KS.fromTrace(tr, { sid: fx.sid, date: d.date, time: tr.time || d.time, venue: tr.venue || d.track, none: fx.n === 0 });
     if (!sess || sess.err) return null;
     const row = Object.assign(KS.row(sess), { docId: id, lk: fx.lk || null, who: 'mine' }), L = KREP.layoutFor(sess, row);
     return { sess, row, L, lay: L.lay && L.lay.len > 0 ? L.lay : null, rp: isObj(tr.rep) ? tr.rep : repOfDoc(d, id) };
@@ -10208,7 +10243,7 @@ const KPH = (() => {
     let tr = null;
     try { tr = await load(id); } catch (e) { tr = null; }
     if (gen !== S.gen || xg !== S.xgen || !S.ctx) return;
-    const sess = tr ? KS.fromTrace(tr, { sid: d.fx.sid, date: d.date, time: tr.time || d.time, venue: tr.venue || d.track }) : null;
+    const sess = tr ? KS.fromTrace(tr, { sid: d.fx.sid, date: d.date, time: tr.time || d.time, venue: tr.venue || d.track, none: d.fx.n === 0 }) : null;
     if (!sess || sess.err) { UI.toast(KMEASUI.TXT.loadErr); return; }
     const lap = KMEAS.fastest(KL.laps(sess, S.lay));
     if (!lap) { UI.toast(KMEASUI.TXT.noLaps); return; }
