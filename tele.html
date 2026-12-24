@@ -532,7 +532,7 @@ html[data-desk] .ws-row .ws-cells > span:nth-child(n+5){color: var(--ink2);}
 html[data-desk] .ws-row .ws-cells i{font-style: normal; color: var(--warn); margin-left: 3px;}
 html[data-desk] .ws-row{border-radius: 8px;}
 html[data-desk] .ws-row:hover{background: var(--board2);}
-html[data-desk] .ws-row.on{background: var(--board3);}
+html[data-desk] .ws-row.on{background: var(--board3); --ink3: var(--ink2);}
 html[data-desk] .ws-row.other .ws-cells > span:nth-child(4){color: var(--so);}
 html[data-desk] .ws-row.doc{color: var(--ink2); padding-right: 0;}
 html[data-desk] .ws-row.doc .ws-cells{grid-template-columns: 41px 31px 60px minmax(64px, 64fr) minmax(0, 98fr) minmax(104px, 104fr) minmax(86px, 86fr) 68px;}
@@ -658,7 +658,7 @@ html[data-desk] .wsp-pop[hidden], .kph .wsp-pop[hidden]{display: none;}
 html[data-desk] .wsp-chs, .kph .wsp-chs{display: grid; grid-template-columns: 1fr 1fr; gap: 4px;}
 html[data-desk] .wsp-ch, .kph .wsp-ch{display: flex; align-items: baseline; gap: 6px; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; text-align: left; white-space: nowrap; color: var(--ink2); font-size: 13px;}
 html[data-desk] .wsp-ch b, .kph .wsp-ch b{min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600;}
-html[data-desk] .wsp-ch i, .kph .wsp-ch i{font-style: normal; font-size: 11.5px; color: var(--ink3);}
+html[data-desk] .wsp-ch i, .kph .wsp-ch i{font-style: normal; font-size: 11.5px; color: var(--ink2);}
 html[data-desk] .wsp-ch:hover:not(:disabled), .kph .wsp-ch:hover:not(:disabled){background: var(--board3); color: var(--ink);}
 html[data-desk] .wsp-ch[aria-pressed="true"], .kph .wsp-ch[aria-pressed="true"]{border-color: var(--ctl-edge); background: var(--board3); color: var(--ink);}
 html[data-desk] .wsp-ch:disabled, .kph .wsp-ch:disabled{color: var(--ink3); cursor: default;}
@@ -807,6 +807,7 @@ html[data-desk] .wsr-t tbody tr[data-act]:hover td, .kph .wsr-t tbody tr[data-ac
 html[data-desk] .wsr-t tr.wsr-sel td, .kph .wsr-t tr.wsr-sel td{color: var(--ink);}
 html[data-desk] .wsr-t tbody td, .kph .wsr-t tbody td{color: var(--ink2);}
 html[data-desk] .wsr-t tr.wsr-grey td, html[data-desk] .wsr-t td.wsr-part, .kph .wsr-t tr.wsr-grey td, .kph .wsr-t td.wsr-part{color: var(--ink3);}
+html[data-desk] .wsr-t tbody tr[data-act]:hover, .kph .wsr-t tbody tr[data-act]:hover{--ink3: var(--ink2);}
 html[data-desk] .wsr-t tr.wsr-off, .kph .wsr-t tr.wsr-off{cursor: default;}
 html[data-desk] .wsr-t tr td.wsr-time, .kph .wsr-t tr td.wsr-time{font-weight: 600;}
 html[data-desk] .wsr-t tr td.wsr-best, html[data-desk] .wsr-t tr td.wsr-lbest, html[data-desk] .wsr-t tr.wsr-isbest td.wsr-time, .kph .wsr-t tr td.wsr-best, .kph .wsr-t tr td.wsr-lbest, .kph .wsr-t tr.wsr-isbest td.wsr-time{color: var(--best); font-weight: 700;}
@@ -830,7 +831,7 @@ html[data-desk] .wsr-s7, .kph .wsr-s7{--wsr-c: var(--desk-l7);}
 html[data-desk] .wsr-s8, .kph .wsr-s8{--wsr-c: var(--desk-l8);}
 html[data-desk] .wsr-lapb, .kph .wsr-lapb{font: inherit; color: inherit; font-weight: 600; text-align: left;}
 html[data-desk] .wsr-lapb:hover, .kph .wsr-lapb:hover{text-decoration: underline;}
-html[data-desk] .wsr-refb, html[data-desk] .wsr-ref, .kph .wsr-refb, .kph .wsr-ref{margin-left: 8px; padding: 1px 7px; border: 1px solid var(--edge2); border-radius: 9px; font-size: 10.5px; font-weight: 600; color: var(--ink3);}
+html[data-desk] .wsr-refb, html[data-desk] .wsr-ref, .kph .wsr-refb, .kph .wsr-ref{margin-left: 8px; padding: 1px 7px; border: 1px solid var(--edge2); border-radius: 9px; font-size: 11px; font-weight: 600; color: var(--ink3);}
 html[data-desk] .wsr-refb, .kph .wsr-refb{visibility: hidden;}
 html[data-desk] .wsr-t tr:hover .wsr-refb, html[data-desk] .wsr-refb:focus-visible, .kph .wsr-t tr:hover .wsr-refb, .kph .wsr-refb:focus-visible{visibility: visible;}
 html[data-desk] .wsr-refb:hover, .kph .wsr-refb:hover{color: var(--ink); border-color: var(--ctl-edge);}
@@ -884,15 +885,18 @@ html[data-desk] .krep-root[data-view="msg"] .krep-rep, html[data-desk] .krep-roo
 html[data-desk] .krep-rep{display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 0 4px 16px 0;}
 html[data-desk] .krep-msg{margin: auto; display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 520px; padding: 32px 16px; text-align: center;}
 html[data-desk] .krep-msg p{margin: 0; font-size: 17px; color: var(--ink2); text-wrap: balance;}
-html[data-desk] .krep-head{display: flex; align-items: center; gap: 14px; min-width: 0;}
+html[data-desk] .krep-head{display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-width: 0;}
 html[data-desk] .krep-back{flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 8px; border: 1px solid var(--edge2); border-radius: 18px; color: var(--ink2); font-weight: 600; font-size: 13px; white-space: nowrap;}
 html[data-desk] .krep-back svg{width: 18px; height: 18px;}
 html[data-desk] .krep-back:hover{color: var(--ink); border-color: var(--ctl-edge);}
-html[data-desk] .krep-what{flex: 1 1 0; min-width: 0;}
+html[data-desk] .krep-what{flex: 1 1 340px; min-width: 0;}
 html[data-desk] .krep-what h2{margin: 0; font-family: var(--f-display); font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 html[data-desk] .krep-what p{margin: 2px 0 0; font-size: 13px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 html[data-desk] .krep-what p:empty{display: none;}
-html[data-desk] .krep-acts{flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;}
+html[data-desk] .krep-acts{flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0;}
+html[data-desk] .krep-msg .krep-acts{justify-content: center;}
+html[data-desk] .krep-head .kdb-nudge{flex: 0 1 auto; margin: 0;}
+html[data-desk] .krep-head .kdb-nudge .btn{height: 32px; min-height: 0; padding: 0 14px; font-size: 13px;}
 html[data-desk] .krep-btn{height: 36px; padding: 0 16px; border: 1px solid var(--pit); border-radius: 18px; background: var(--pit); color: var(--pit-ink); font-weight: 700; font-size: 13px; white-space: nowrap;}
 html[data-desk] .krep-btn.ghost{background: none; border-color: var(--edge2); color: var(--ink); font-weight: 600;}
 html[data-desk] .krep-btn:hover{filter: brightness(1.1);}
@@ -905,6 +909,7 @@ html[data-desk] .krep-v b{font-family: var(--f-display); font-size: 26px; font-w
 html[data-desk] .krep-v i{font-style: normal; font-size: 12px; color: var(--ink2);}
 html[data-desk] .krep-s{min-height: 17px; font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 html[data-desk] .krep-tile.best{border-color: var(--edge2); background: var(--board2);}
+html[data-desk] .krep-tile.best .krep-s{white-space: normal; text-wrap: balance;}
 html[data-desk] .krep-tile.best .krep-v b{display: inline-flex; align-items: center; gap: 12px; font-size: 44px; line-height: 1.05;}
 html[data-desk] .krep-tile.theo .krep-v b{font-size: 32px;}
 html[data-desk] .krep-rec{font-family: var(--f-body); font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 1; padding: 5px 9px; border-radius: 10px; background: var(--best-bg); color: var(--best);}
@@ -929,6 +934,8 @@ html[data-desk] .krep-nopanel{display: grid; place-items: center; height: 100%; 
 @media (min-width: 1700px){html[data-desk] .krep-grid{grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) minmax(0, 0.9fr); grid-template-areas: "laps sectors map" "laps sectors hist" "gear gear gear"; grid-template-rows: 300px 300px auto;}
 html[data-desk] .krep-card{height: auto;}
 html[data-desk] .krep-nums{grid-template-columns: minmax(320px, 1.7fr) minmax(220px, 1.2fr) repeat(4, minmax(0, 1fr));}}
+@media (max-width: 1400px){html[data-desk] .krep-head .krep-btn{padding: 0 14px;}
+html[data-desk] .krep-tile{padding-left: 12px; padding-right: 10px;}}
 @media (max-width: 1180px){html[data-desk] .krep-nums{grid-template-columns: minmax(230px, 1.6fr) minmax(160px, 1.1fr) repeat(2, minmax(0, 1fr));}
 html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-tile.theo{grid-row: span 2; justify-content: center;}}
 .kph{--desk-l1: var(--ink);
@@ -1187,7 +1194,7 @@ html[data-desk] .kms-set h4:first-child, .kph .kms-set h4:first-child{margin-top
 html[data-desk] .kms-chs, .kph .kms-chs{margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px;}
 html[data-desk] .kms-ch, .kph .kms-ch{display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;}
 html[data-desk] .kms-cn, .kph .kms-cn{min-width: 110px; flex: 1 1 110px;}
-html[data-desk] .kms-cn i, .kph .kms-cn i{font-style: normal; color: var(--ink3);}
+html[data-desk] .kms-cn i, .kph .kms-cn i{font-style: normal; color: var(--ink2);}
 html[data-desk] .kms-ord, html[data-desk] .kms-sc, html[data-desk] .kms-row, .kph .kms-ord, .kph .kms-sc, .kph .kms-row{display: flex; flex-wrap: wrap; align-items: center; gap: 4px;}
 html[data-desk] .kms-set .wsp-btn[aria-pressed="true"], .kph .kms-set .wsp-btn[aria-pressed="true"]{background: var(--board3); border-color: var(--ctl-edge); color: var(--ink);}
 html[data-desk] .kms-set .wsp-btn:disabled, .kph .kms-set .wsp-btn:disabled{opacity: 0.4;}
@@ -1405,7 +1412,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="155">{}</script>
+<script id="ct-build" type="application/json" data-version="156">{}</script>
 <script>
 (function () {
 'use strict';
@@ -3506,6 +3513,25 @@ const KS = (() => {
     return out.sort((x, y) => x[0] - y[0]);
   }
 
+  const TITLE = /^(.+)_[a-z]_\d{1,6}(?:\s*(?:\(\d+\)|-.*|\d+))?$/i;
+  const flat = s => clean(s, 200).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  function titleOf(file, venue) {
+    const M = TITLE.exec(clean(String(file || '').replace(/^.*[\\/]/, '').replace(/\.xr[kz]$/i, ''), 200)); if (!M) return null;
+    const P = M[1].split('_'), v = flat(venue);
+    for (let i = P.length - 1; v && i >= 0; i--) if (flat(P.slice(i).join('')) === v) return { w: P.slice(0, i), sure: true };   // from the end: a track's name may have a «_» of its own (AUTO_TRACK)
+    return { w: P, sure: false };
+  }
+  function nameOf(file, m, not) {
+    const T = titleOf(file, m && m.venue), name = T && T.w.length ? clean(T.w[0], 24) : '', f = flat(name);
+    if (f.replace(/[^\p{L}]/gu, '').length < 2 || f === 'auto' || (T.w.length === 1 && (f === flat(m && m.vehicle) || (not && not.has(f))))) return null;
+    return { name, sure: T.sure };
+  }
+  function kartWords(rows) {
+    const out = new Set();
+    (Array.isArray(rows) ? rows : []).forEach(r => { if (!r) return; const T = titleOf(r.file && r.file.name, r.venue); [r.vehicle, r.venue].concat(T && T.sure ? T.w.slice(1) : []).forEach(x => { const f = flat(x); if (f) out.add(f); }); });
+    return out;
+  }
+
   function row(sess, file) {
     const laps = lapsOf(sess), nul = () => laps.map(() => null), st = { top: nul(), min: nul(), rpm: nul(), rpmMin: nul(), water: nul(), egt: nul(), len: nul(), gyMax: nul(), gxMin: nul() };
     const mm = a => { if (!a || !a.length) return null; let lo = Infinity, hi = -Infinity, ab = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; if (v < lo) lo = v; if (v > hi) hi = v; if (Math.abs(v) > ab) ab = Math.abs(v); } return { lo, hi, ab }; };
@@ -3660,7 +3686,7 @@ const KS = (() => {
     return Object.assign({ v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: {}, warn: gps ? [] : ['nogps'] }, o.none ? { none: true } : {});
   }
 
-  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, wayOff, lapsPart, rowCuts, row, lapsOf, holesIn, pack, unpack, trace, fromTrace, model };
+  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, flat, titleOf, nameOf, kartWords, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, wayOff, lapsPart, rowCuts, row, lapsOf, holesIn, pack, unpack, trace, fromTrace, model };
 })();
 Object.assign(MOD.expose, { XRK, KS });
 
@@ -9548,7 +9574,7 @@ const KREP = (() => {
     const sub = [track, row.vehicle, who, row.stype, KC ? (doc ? KC.label(doc) : KC.TXT.unk) : ''].filter(Boolean).join(' · ');
     put(S.dom.head, `<button class="krep-back" data-act="krep-back" aria-label="${T.backA}" title="${T.backA}">${icon('back')}<span>${T.back}</span></button>`
       + `<div class="krep-what"><h2>${esc(`${longDateL(row.date)} ${String(row.date || '').slice(0, 4)} · ${hhmm(row.time)}`)}</h2><p>${esc(sub)}</p></div>`
-      + `<div class="krep-acts">${doc && typeof KCONDUI !== 'undefined' ? KCONDUI.button(doc._id, 'krep-btn ghost') : ''}${typeof KCSV !== 'undefined' ? `<button class="krep-btn ghost" data-act="krep-csv" title="${esc(KCSV.hint())}" aria-label="${esc(KCSV.hint())}">${esc(KCSV.label())}</button>` : ''}<button class="krep-btn ghost" data-act="krep-best">${T.bestBtn}</button>`
+      + `<div class="krep-acts">${doc && typeof KCONDUI !== 'undefined' ? KCONDUI.button(doc._id, 'krep-btn ghost') : ''}${doc && own !== 'other' && typeof KREVUI !== 'undefined' ? KREVUI.button(doc._id, 'krep-btn ghost') : ''}${typeof KCSV !== 'undefined' ? `<button class="krep-btn ghost" data-act="krep-csv" title="${esc(KCSV.hint())}" aria-label="${esc(KCSV.hint())}">${esc(KCSV.label())}</button>` : ''}<button class="krep-btn ghost" data-act="krep-best">${T.bestBtn}</button>`
       + `${doc && own !== 'other' && typeof KDEBUI !== 'undefined' ? KDEBUI.headBtn(doc._id, 'krep-btn ghost') : ''}${typeof KPRN !== 'undefined' ? KPRN.button('sess', row.sid, 'krep-btn ghost') : ''}`
       + `<button class="krep-btn" data-act="krep-ws">${T.ws}</button></div>`
       + `${doc && own !== 'other' && typeof KDEBUI !== 'undefined' ? KDEBUI.nudge(doc._id) : ''}`);
