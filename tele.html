@@ -1405,7 +1405,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="153">{}</script>
+<script id="ct-build" type="application/json" data-version="155">{}</script>
 <script>
 (function () {
 'use strict';
@@ -1668,7 +1668,8 @@ const trackLabel = t => trackOf(t).label;
 const trackKey = t => trackOf(t).key;
 const trackBaseKey = t => trackOf(t).base;
 const TRK_ONE = new Set(['', 'V1', 'V2', 'V3', 'STEF', 'ECARS']);
-const trackCircuit = t => { const v = trackOf(t); return v.base === 'daytona raceway' && TRK_ONE.has(v.parts.layout) ? v.base : v.key; };
+const trackMany = t => { const v = trackOf(t); return v.base === 'daytona raceway' && TRK_ONE.has(v.parts.layout); };
+const trackCircuit = t => (trackMany(t) ? trackOf(t).base : trackOf(t).key);
 const ICON = {
   day: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/>',
   wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 10.5c2.6-.8 5.4-1.1 8.2-1.1s5.6.3 8.2 1.1M10.3 13.8l-3.6 6.2M13.7 13.8l3.6 6.2"/>',
@@ -1775,14 +1776,14 @@ const Route = {
     if (replace) App.render();
   },
 };
-const KLIST = { rev: -1, list: [], rivals: [], asked: [], askOf: new Map(), pace: {} };
+const KLIST = { rev: -1, list: [], rivals: [], asked: [], askOf: new Map(), pace: {}, road: {} };
 const kRival = k => !!(k && k.rival);
 function kartList() {
   if (KLIST.rev === Store.cr('kart') && KLIST.who === Auth.who) return KLIST.list;
   const kt = k => `${k.date || ''} ${k.time || ''} ${k.createdAt || ''}`;
   const all = Object.entries(Store.list('kart')).filter(([, v]) => !(v && v.dupOf && Store.get('kart', v.dupOf)));
-  const C = kCutsAll(all.map(([, v]) => v), v => trackKey(v.track)), at = new Map(all.map(([id], i) => [id, i]));
-  KLIST.pace = C.pace;
+  const C = kCutsAll(all.map(([, v]) => v), v => trackKey(v.track), v => trackCircuit(v.track)), at = new Map(all.map(([id], i) => [id, i]));
+  KLIST.pace = C.pace; KLIST.road = C.road;
   const row = ([id, v]) => {
     const o = Object.assign({ _id: id }, v, v && v.track ? { track: trackLabel(v.track), trackRaw: v.track } : {}), A = kLapNums(o.lapTimes), n = A.filter(x => x !== null).length;
     if (!n) { const sec = lapSec(o.best), f = C.floor[trackKey(o.track)] || 0; if (sec !== null && sec < f) { o.bestRaw = v.best; o.best = ''; } return o; }
@@ -1799,11 +1800,11 @@ function kartList() {
   return KLIST.list;
 }
 function kartRivals() { kartList(); return KLIST.rivals; }
-function kPace(track) { kartList(); return KLIST.pace[trackKey(track)] || 0; }
+function kPace(track) { kartList(); return KLIST.pace[trackKey(track)] || KLIST.road[trackCircuit(track)] || 0; }
 const KT_W = LANG.dict({ 'Καινούργια': 'New', 'Μεταχειρισμένα': 'Used', 'Βρόχινα': 'Wets', 'Προπόνηση': 'Practice', 'Ελεύθερες': 'Free practice', 'Κατατακτήριες': 'Qualifying',
   'Προκριματικός': 'Heat', 'Τελικός': 'Final', 'Στεγνή': 'Dry', 'Βρεγμένη': 'Wet', 'Μικτή': 'Mixed', 'Προτελικός': 'Pre-final', 'Αγώνας': 'Race' });
 const mean = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
-const kSameRecAs = (k, s) => trackKey(k.track) === trackKey(s.track) && (k.kart || '') === (s.kart || '');
+const kSameRecAs = (k, s) => trackCircuit(k.track) === trackCircuit(s.track) && (k.kart || '') === (s.kart || '');
 const KM_FROM = '2026-11-05';
 const kRaw = k => String((k && (k.trackRaw || k.track)) || '').trim();
 const kAutoName = n => !n || /^auto_?track$/i.test(n);   // a MyChron's name for a track it does not know yet: nobody's
@@ -1947,7 +1948,7 @@ const T_31x = LANG.live({
   out: "Έξοδος",
   in: "Είσοδος",
   l: "Γ",
-  record: "Ρεκόρ",
+  hisBest: "Καλύτερος",
   anotherSession: "Άλλο session",
   pick: "διάλεξε…",
   close: "κλείσε",
@@ -2054,7 +2055,7 @@ const T_31x = LANG.live({
   out: "Out",
   in: "In",
   l: "L",
-  record: "Record",
+  hisBest: "Best",
   anotherSession: "Another session",
   pick: "pick…",
   close: "close",
@@ -2464,15 +2465,18 @@ function kProven(L) {
   const med = kLowMed(L), ok = L.filter(x => x >= med * KFAKE), b = ok.filter((x, i) => ok.some((y, j) => j !== i && Math.abs(y - x) <= x * 0.01));
   return b.length ? Math.min(...b) : null;
 }
-function kCutsAll(docs, keyOf) {
-  const pv = {}, pace = {}, floor = {}, ref = {}, T = docs.map(d => kLapNums(d && d.lapTimes)), K = docs.map(d => (d && d.track ? keyOf(d) : '')), G = docs.map(kGpsCuts);
-  T.forEach((A, i) => { const p = K[i] ? kProven(A.filter((x, j) => x !== null && !(G[i] && G[i][j]))) : null; if (p === null) return; const q = pv[K[i]] || (pv[K[i]] = { n: 0, t: Infinity }); q.n++; q.t = Math.min(q.t, p); });
-  Object.keys(pv).forEach(k => { if (pv[k].n >= KPACE_MIN) { pace[k] = pv[k].t; floor[k] = pv[k].t * KFAKE; } });
+function kCutsAll(docs, keyOf, roadOf) {
+  const pv = {}, rv = {}, pace = {}, road = {}, floor = {}, ref = {}, T = docs.map(d => kLapNums(d && d.lapTimes)), G = docs.map(kGpsCuts), of = fn => docs.map(d => (d && d.track && fn ? fn(d) : '')), K = of(keyOf), R = of(roadOf);
+  const add = (m, k, p) => { if (!k) return; const q = m[k] || (m[k] = { n: 0, t: Infinity }); q.n++; q.t = Math.min(q.t, p); }, proven = (m, out) => Object.keys(m).forEach(k => { if (m[k].n >= KPACE_MIN) out[k] = m[k].t; });
+  T.forEach((A, i) => { const p = K[i] ? kProven(A.filter((x, j) => x !== null && !(G[i] && G[i][j]))) : null; if (p === null) return; add(pv, K[i], p); add(rv, R[i], p); });
+  proven(pv, pace); proven(rv, road);
+  K.forEach((k, i) => { if (k && !pace[k] && road[R[i]]) pace[k] = road[R[i]]; });
+  Object.keys(pace).forEach(k => { floor[k] = pace[k] * KFAKE; });
   const cuts = T.map((A, i) => G[i] || kCuts(A, pace[K[i]]));
   T.forEach((A, i) => { if (!K[i] || pace[K[i]] || A.filter(x => x !== null).length < 3) return; const ok = A.filter((x, j) => x !== null && !cuts[i][j]); if (ok.length) (ref[K[i]] = ref[K[i]] || []).push(Math.min(...ok)); });
   Object.keys(ref).forEach(k => { if (ref[k].length >= 5) floor[k] = kLowMed(ref[k]) * KFAKE; });
   T.forEach((A, i) => { if (G[i] || pace[K[i]] || !floor[K[i]] || A.filter(x => x !== null).length >= 3) return; cuts[i] = A.map(x => x !== null && x < floor[K[i]]); });
-  return { cuts, pace, floor };
+  return { cuts, pace, floor, road };
 }
 function kLapAnalysis(laps, cut) {
   const A = kLapNums(laps), at = A.map((x, i) => i).filter(i => A[i] !== null), L = at.map(i => A[i]);
@@ -10218,7 +10222,7 @@ const KPH = (() => {
   function docLay(d, cur) {
     const fx = d.fx || {}; if (fx.lk) return KL.main(fx.lk);
     const l = S.lay; if (!l || !(l.len > 0) || !fin(fx.len)) return null;
-    const tk = v => (typeof trackKey === 'function' ? trackKey(v || '') : String(v || ''));
+    const tk = v => (typeof trackCircuit === 'function' ? trackCircuit(v || '') : String(v || ''));
     return tk(d.track) === tk(S.doc && S.doc.track) && Math.abs(fx.len / l.len - 1) <= 0.03 ? cur : null;
   }
   const trk = t => TRF.track(t && typeof trackLabel === 'function' ? trackLabel(t) : t);   // a session's track as its page names it
