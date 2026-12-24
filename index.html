@@ -254,14 +254,15 @@ const dm = s => { const [y, m, d] = String(s || '').split('-').map(Number); if (
 /** a time as it is written («48.129», «1:02,5») in seconds, or null, as SC's lapSec */
 const dmY = s => `${dm(s)}${s && String(s).slice(0, 4) !== todayIso().slice(0, 4) ? ` ${String(s).slice(0, 4)}` : ''}`;   // years are named where a day can be an old one: a record, the list of days, a note
 const lapSec = s => { const m = s ? /^(?:(\d+):)?(\d{1,2}(?:\.\d{1,3})?)$/.exec(String(s).trim().replace(',', '.')) : null; return m ? (m[1] ? +m[1] * 60 : 0) + parseFloat(m[2]) : null; };
-const lapFmt = v => { if (v === null || v === undefined || !isFinite(v)) return '—'; v = +Number(v).toFixed(3); const m = Math.floor(v / 60), s = v - m * 60; return (m ? `${m}:${s.toFixed(3).padStart(6, '0')}` : v.toFixed(3)).replace('.', EN ? '.' : ','); };
-const f3 = v => dec(v.toFixed(3));
+const lapFmt = v => { if (v === null || v === undefined || !isFinite(v)) return '—'; v = +Number(v).toFixed(3); const m = Math.floor(v / 60), s = v - m * 60; return m ? `${m}:${s.toFixed(3).padStart(6, '0')}` : v.toFixed(3); };
+const f3 = v => v.toFixed(3);   // v157: thousandths have the MyChron's dot in both languages, as in SC and on his telemetry page (03-model.js lapFmt)
 const KART = { iame: 'IAME', rotax: 'Rotax' };
 const SETUP_F = [['gear', 'Γρανάζια'], ['pc', 'Πίεση κρύα'], ['ph', 'Πίεση ζεστή'], ['tyres', 'Λάστιχα'], ['jet', 'Ζιγκλέρ'], ['air', 'Αέρας °C'], ['axle', 'Άξονας'], ['rear', 'Πίσω πλάτος'], ['front', 'Μπροστά πλάτος']];
 const KIND = { setup: 'Setup', pressure: 'Πιέσεις', tech: 'Τεχνική', comment: 'Σχόλιο', rating: 'Βαθμός' };   // rating (v133): made on a session, not in «Νέα σημείωση»; KIND and SETUP_F stay Greek (sent to the engineer), KIND_S / SETUP_S are shown
 const KIND_S = EN ? { setup: 'Setup', pressure: 'Pressures', tech: 'Technique', comment: 'Comment', rating: 'Rating' } : KIND;
 const SETUP_S = EN ? [['gear', 'Gearing'], ['pc', 'Cold pressure'], ['ph', 'Hot pressure'], ['tyres', 'Tyres'], ['jet', 'Jet'], ['air', 'Air °C'], ['axle', 'Axle'], ['rear', 'Rear width'], ['front', 'Front width']] : SETUP_F;
-const trackLabel = t => String(t || Lg('Πίστα;', 'Track?')).replace(/^DaytonaK\s*/i, 'Daytona ').replace(/^DAYTONA$/, 'Daytona').replace(/^Daytona STEF$/i, 'Daytona (STEF)');
+const trackAuto = t => /^(?:auto[ _]?track|άγνωστη πίστα|unknown track)$/i.test(String(t || '').trim().replace(/\s+/g, ' '));   // a MyChron's word for a track it does not know (SC's TRK_AUTO)
+const trackLabel = t => (trackAuto(t) ? Lg('Άγνωστη πίστα', 'Unknown track') : String(t || Lg('Πίστα;', 'Track?'))).replace(/^DaytonaK\s*/i, 'Daytona ').replace(/^DAYTONA$/, 'Daytona').replace(/^Daytona STEF$/i, 'Daytona (STEF)');
 const nowIso = () => { const d = new Date(), o = -d.getTimezoneOffset(), s = o >= 0 ? '+' : '-'; return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${s}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
 const hm = s => { const d = new Date(s); return isNaN(d) ? '' : `${d.getDate()}/${d.getMonth() + 1} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
@@ -472,8 +473,8 @@ const TR = (() => {
   const CH = { spd: [T_31x.speed, 'km/h', 0], rpm: [T_31x.rpm, 'rpm', 0], gy: [T_31x.lateralG, 'g', 2], gx: [T_31x.brakeThrottleG, 'g', 2], egt: ['EGT', '°C', 0], water: [T_31x.water, '°C', 0] };
   LANG.bind(CH.spd, { 0: () => T_31x.speed }); LANG.bind(CH.rpm, { 0: () => T_31x.rpm }); LANG.bind(CH.gy, { 0: () => T_31x.lateralG }); LANG.bind(CH.gx, { 0: () => T_31x.brakeThrottleG }); LANG.bind(CH.water, { 0: () => T_31x.water });
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fx = (v, n) => v === null || v === undefined || !Number.isFinite(v) ? '—' : LANG.dec(v.toFixed(n));
-  const lapT = s => { if (s === null || s === undefined || !Number.isFinite(s)) return '—'; const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m}:${r.toFixed(3).padStart(6, '0')}` : r.toFixed(3); };
+  const fx = (v, n) => { if (v === null || v === undefined || !Number.isFinite(v)) return '—'; const t = v.toFixed(n).replace(/^-(?=0(\.0*)?$)/, ''); return n === 3 ? t : LANG.dec(t); };   // nothing is «-0.000»
+  const lapT = s => { if (s === null || s === undefined || !Number.isFinite(s)) return '—'; s = +s.toFixed(3); const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m}:${r.toFixed(3).padStart(6, '0')}` : r.toFixed(3); };
   const secT = s => !Number.isFinite(s) ? '—' : s.toFixed(3);
 
   /* ---- encoding ---- */
@@ -780,9 +781,11 @@ const Auth = {
   },
   out() { this.s = null; LS.del('scc-session'); try { ['sc-coach-list', 'sc-coach-ktrace'].forEach(n => indexedDB.deleteDatabase(n)); } catch (e) {} },   // the Τηλεμετρία's copy on this device (tele.html) goes with the sign-in
 };
+/** JSON as the server takes it (SC's own rule, web/src/01-core.js): half an emoji, from a text cut in the middle of one, and a NUL are left out; with them the whole save is refused */
+const wire = s => (/\\u(?:d[89a-f]|0000)/.test(s) ? s.replace(/\\(?:u(?:d[89a-f][0-9a-f]{2}|0000)|.)/g, m => (m.length > 2 ? '' : m)) : s);
 let KA = 0;   // bytes on their way with keepalive: such a save goes on when he leaves the page, and the browser allows 64 KiB for all of them together
 async function api(path, opts = {}) {
-  const tok = await Auth.fresh(opts.bad), method = opts.method || 'GET', body = opts.body ? JSON.stringify(opts.body) : undefined;
+  const tok = await Auth.fresh(opts.bad), method = opts.method || 'GET', body = opts.body ? wire(JSON.stringify(opts.body)) : undefined;
   const size = body && !opts.wait ? new Blob([body]).size : 0, ka = size && KA + size <= 60000 ? size : 0;
   let r; KA += ka;
   try { r = await fetchT(SB_URL + path, { method, keepalive: ka > 0, headers: Object.assign({ apikey: SB_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' }, opts.prefer ? { Prefer: opts.prefer } : {}), body }, opts.wait || (method === 'GET' ? WAIT.read : WAIT.write)); } finally { KA -= ka; }
@@ -861,6 +864,9 @@ function kGpsCuts(d) {
   const c = d && d.fx && Array.isArray(d.fx.cut) ? d.fx.cut : null;
   return c ? kLapNums(d.lapTimes).map(x => x !== null && c.some(t => Math.abs(t - x) < 0.0025)) : null;
 }
+/** kLapNos(doc) → the number of each of its lapTimes as the MyChron counts them. A list leaves laps out (Race Studio's the slow ones, ours those that are none), and its sixth lap was
+    the telemetry's L7 in 27 of his 238 sessions with both: where the numbers are not the places in the list, the PC writes them (fx.no, v157: 31ye-kimport.js) */
+const kLapNos = d => { const A = Array.isArray(d && d.lapTimes) ? d.lapTimes : [], N = d && d.fx && Array.isArray(d.fx.no) && d.fx.no.length === A.length ? d.fx.no : null; return A.map((x, i) => (N && N[i] > 0 ? N[i] : i + 1)); };
 /** the fastest lap a session proves for its layout: 5+ laps, not 3% under their median, with a second lap within 1% of it; or null */
 function kProven(L) {
   if (L.length < 5) return null;
@@ -884,6 +890,32 @@ function kCutsAll(docs, keyOf, roadOf) {
   Object.keys(ref).forEach(k => { if (ref[k].length >= 5) floor[k] = kLowMed(ref[k]) * KFAKE; });
   T.forEach((A, i) => { if (G[i] || pace[K[i]] || !floor[K[i]] || A.filter(x => x !== null).length >= 3) return; cuts[i] = A.map(x => x !== null && x < floor[K[i]]); });
   return { cuts, pace, floor, road };
+}
+/** kAutoTracks(docs, roadOf) → Map(index → name): the track of a session whose MyChron did not know it («AUTO_TRACK», a track on no circuit: roadOf ''). v157: two of his, each within
+    ten minutes of that day's others. Said by the GPS where the PC wrote its layout (fx.lk): that of the sessions with a name that drove the same one, all on one circuit. Else by its
+    own day, and there only one session nobody named (a MyChron that does not know a variant knows it in none of its sessions) beside others of the same driver (his, or another's:
+    rival), all on one circuit, one of them within two hours of it: its best lap is no more than 10% slower than the middle one of theirs and no more than 2% faster than any (a
+    shorter variant beside it: the one wrong answer of 1.822 tries on his list), its laps are as long as theirs (3%) where the PC wrote how long, and the GPS does not put it
+    elsewhere (a layout that has no session of that circuit, where theirs have one or it has others). The name is the one most of them have, that day's first. Else it stays unknown. */
+function kAutoTracks(docs, roadOf) {
+  const out = new Map(), road = docs.map(d => (d && d.track && roadOf(d)) || ''), todo = docs.map((d, i) => i).filter(i => docs[i] && docs[i].track && !road[i]);
+  if (!todo.length) return out;
+  const mid = L => (L.length ? kLowMed(L) : 0), len = d => (d.fx && +d.fx.len > 0 ? +d.fx.len : 0), lk = d => (d.fx && d.fx.lk) || '', at = d => { const m = /^(\d{1,2}):(\d{2})/.exec(String(d.time || '')); return m ? m[1] * 60 + +m[2] : NaN; };
+  const best = d => { const A = kLapNums(d.lapTimes), cut = kGpsCuts(d) || kCuts(A), L = A.filter((x, i) => x !== null && !cut[i]); return L.length ? Math.min(...L) : 0; };
+  const one = J => (new Set(J.map(j => road[j])).size === 1 ? J : []), away = (i, j) => { const m = Math.abs(at(docs[j]) - at(docs[i])); return m >= 0 ? m : Infinity; };
+  const put = (i, L) => { const n = {}; L.forEach(j => { n[docs[j].track] = (n[docs[j].track] || 0) + 1; }); out.set(i, docs[L.sort((x, y) => n[docs[y].track] - n[docs[x].track] || away(i, x) - away(i, y))[0]].track); };
+  const by = f => { const m = new Map(); docs.forEach((d, j) => { const k = d && d.track ? f(d, j) : ''; if (k) (m.get(k) || m.set(k, []).get(k)).push(j); }); return m; };
+  const GPS = by((d, j) => (road[j] ? lk(d) : '')), DAY = by(d => d.date), on = i => GPS.get(lk(docs[i])) || [], day = i => DAY.get(docs[i].date) || [];
+  todo.forEach(i => { const L = one(on(i)), that = L.length ? day(i).filter(j => road[j] === road[L[0]]) : []; if (L.length) put(i, that.length ? that : L); });
+  const left = new Set(todo.filter(i => !out.has(i)));
+  left.forEach(i => {
+    const d = docs[i], own = day(i).filter(j => !docs[j].rival === !d.rival), L = one(own.filter(j => road[j])), G = on(i), b = best(d), B = L.map(j => best(docs[j])).filter(Boolean), l = mid(L.map(j => len(docs[j])).filter(Boolean));
+    if (!b || !B.length || own.some(j => j !== i && left.has(j))) return;
+    if (G.length ? !G.some(j => road[j] === road[L[0]]) : lk(d) && L.some(j => lk(docs[j]))) return;
+    if (Math.min(...L.map(j => away(i, j))) > 120 || b > mid(B) * 1.1 || b < Math.min(...B) * 0.98 || (l && len(d) && Math.abs(len(d) / l - 1) > 0.03)) return;
+    put(i, L);
+  });
+  return out;
 }
 /* klaps:end */
 /* kask:start: coach/index.html holds the lines between the two marks word for word (the unit test kask keeps the two equal) */
@@ -918,14 +950,14 @@ function kAskFind(list) {
 }
 /* kask:end */
 /** cuts: which of the laps the beacon cut (kCutsAll, one flag per lap) */
-function analyse(laps, cuts) {
+function analyse(laps, cuts, nos) {   // nos: kLapNos, the number of each
   const A = kLapNums(laps), at = A.map((x, i) => i).filter(i => A[i] !== null), L = at.map(i => A[i]), fake = at.map(i => !!(cuts || [])[i]);
   const real = L.filter((x, i) => !fake[i]);
   if (!real.length) return null;
   const best = Math.min(...real), bi = L.findIndex((x, i) => !fake[i] && x === best), clean = real.filter(x => x <= best * 1.07 + 1e-6);
   const avg = clean.reduce((s, x) => s + x, 0) / clean.length;
   const sd = clean.length > 1 ? Math.sqrt(clean.reduce((s, x) => s + (x - avg) ** 2, 0) / (clean.length - 1)) : 0;
-  return { L, fake, best, bi, clean, avg, sd, cls: L.map((x, i) => fake[i] ? 'fake' : i === bi ? 'b' : x > best * 1.07 + 1e-6 ? 'slow' : '') };
+  return { L, no: at.map(i => (nos ? nos[i] : i + 1)), fake, best, bi, clean, avg, sd, cls: L.map((x, i) => fake[i] ? 'fake' : i === bi ? 'b' : x > best * 1.07 + 1e-6 ? 'slow' : '') };
 }
 
 /* ---------- state ---------- */
@@ -936,11 +968,12 @@ async function load() {
   try {
     const [kart, coach, settings] = (await Promise.all([pageAll('kart'), pageAll('coach'), api('/rest/v1/docs?select=id,data,updated_at&collection=eq.settings&id=in.(kart,klayouts)')])).map((rows, i) => newest(['kart', 'coach', 'settings'][i], rows || [], began));   // gap plan W7 (B8): klayouts for the corners a note can be pinned to
     const kartIds = new Set(kart.map(r => r.id));   // SC PC release 1: a twin of an imported session (dupOf) is hidden while its keeper exists
-    const every = kart.filter(r => r.data && !(r.data.dupOf && kartIds.has(r.data.dupOf))), C = kCutsAll(every.map(r => r.data), d => layoutKey(d.track), d => circuitKey(d.track));   // v149: the opponents' laps prove a layout's pace too, as in SC
+    const every = kart.filter(r => r.data && !(r.data.dupOf && kartIds.has(r.data.dupOf))), docs = every.map(r => r.data), at = kAutoTracks(docs, d => circuitKey(d.track));   // v157: the track of a session whose MyChron did not know it is that day's, as in SC (trackRaw = what it wrote)
+    const every2 = every.map((r, i) => (at.has(i) ? Object.assign({}, r, { data: Object.assign({}, r.data, { track: at.get(i), trackRaw: r.data.track }) }) : r)), C = kCutsAll(every2.map(r => r.data), d => (trackAuto(d.track) ? '' : layoutKey(d.track)), d => circuitKey(d.track));   // v149: the opponents' laps prove a layout's pace too, as in SC
     const kt = k => `${k.date || ''} ${k.time || ''} ${k.createdAt || ''}`;   // newest first, as SC's kartList
     // sec: the best lap as SC's list has it (23-train.js kartList): of the laps once there are three or the beacon cut one, else as it is written; one typed without laps unless no kart does it there
     const bestOf = (d, a, n, cuts) => { const w = lapSec(d.best); return !n ? (w !== null && w >= (C.floor[layoutKey(d.track)] || 0) ? w : null) : n >= 3 || cuts.some(Boolean) ? (a ? a.best : null) : w; };
-    const his = every.map((r, i) => { const d = r.data, a = analyse(d.lapTimes, C.cuts[i]), n = kLapNums(d.lapTimes).filter(x => x !== null).length, sec = bestOf(d, a, n, C.cuts[i]); return Object.assign({ _id: r.id }, d, { a, n, sec }, sec === null ? { best: '' } : {}); })
+    const his = every2.map((r, i) => { const d = r.data, a = analyse(d.lapTimes, C.cuts[i], kLapNos(d)), n = kLapNums(d.lapTimes).filter(x => x !== null).length, sec = bestOf(d, a, n, C.cuts[i]); return Object.assign({ _id: r.id }, d, { a, n, sec }, sec === null ? { best: '' } : {}); })
       .filter(k => !k.rival)   // SC v83: an opponent's session (rival: true) is never his
       .sort((a, b) => (kt(a) < kt(b) ? 1 : kt(a) > kt(b) ? -1 : 0));
     const ask = kAskFind(his); S.asked = his.filter(k => ask.has(k._id)); S.sessions = his.filter(k => k.date && !ask.has(k._id));   // SC v118: another MyChron's sessions count nowhere before Stefanos says whose they are (waitLine says how many)
@@ -1171,10 +1204,11 @@ const f1 = v => dec(Number(v).toFixed(1));
 const addD = (d, n) => { const [y, m, dd] = d.split('-').map(Number), x = new Date(y, m - 1, dd + n, 12); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
 const addDays = addD;   // the name SC's lines above call it by (kAskFind)
 /** the layout of a track's name, as SC's trackKey: «DaytonaK V1» and «Daytona Raceway V1» are one, «ECARS» is Daytona's too */
-const layoutKey = t => { const raw = String(t || '').trim().replace(/\s+/g, ' '), m = /^(?:daytona(?:k|\s+raceway|\s+kart(?:ing)?)?(?:\s+(.+))?|(ecars))$/i.exec(raw), lay = m ? m[1] || m[2] || '' : ''; return (m ? `daytona raceway${lay ? ` ${lay}` : ''}` : raw).toLowerCase(); };
+const layoutKey = t => { if (trackAuto(t)) return 'auto_track'; const raw = String(t || '').trim().replace(/\s+/g, ' '), m = /^(?:daytona(?:k|\s+raceway|\s+kart(?:ing)?)?(?:\s+(.+))?|(ecars))$/i.exec(raw), lay = m ? m[1] || m[2] || '' : ''; return (m ? `daytona raceway${lay ? ` ${lay}` : ''}` : raw).toLowerCase(); };
 /** the circuit of a track's name, as SC's trackCircuit: his loggers' names for Daytona are one. A corner's number counts on it (v151, v152: V3 too, read from the road's own start line
-    since), and since v155 a record, the progress, the setup by weather and a race's times do. circuitName = SC's circuitLabel: the name it goes by there */
-const circuitKey = t => layoutKey(t).replace(/^daytona raceway (?:v1|v2|v3|stef|ecars)$/, 'daytona raceway');
+    since), and since v155 a record, the progress, the setup by weather and a race's times do. circuitName = SC's circuitLabel: the name it goes by there.
+    v157: a track nobody knows is on no circuit ('': no record, progress or corner goes by it) */
+const circuitKey = t => (trackAuto(t) ? '' : layoutKey(t)).replace(/^daytona raceway (?:v1|v2|v3|stef|ecars)$/, 'daytona raceway');
 const circuitName = t => (circuitKey(t) === 'daytona raceway' ? 'Daytona Raceway' : trackLabel(t));
 /** what some sessions of one circuit call it: their own name when they have one, else the circuit's (SC's kTrackOf) */
 const nameOfSet = ks => (new Set(ks.map(k => layoutKey(k.track))).size > 1 ? circuitName(ks[0].track) : trackLabel(ks[0].track));
@@ -1187,17 +1221,17 @@ function oneNote(ks) {
 }
 /** v152: the layout a session's corners are numbered on (roadId), '' where it is not known here; and whether two sessions count on one: by that, else by the circuit's name, as DASH.build does */
 const roundKey = k => (layCorners(k).length ? roadId(k.fx.lk) : '');
-const sameRound = (a, b) => { const x = roundKey(a), y = roundKey(b); return x && y ? x === y : circuitKey(a.track) === circuitKey(b.track); };
+const sameRound = (a, b) => { const x = roundKey(a), y = roundKey(b), c = circuitKey(a.track); return x && y ? x === y : a === b || (!!c && c === circuitKey(b.track)); };
 const median = xs => { const a = xs.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
 /** his sessions on a circuit with a kart that have a time, as SC's records count them */
-function bestsBy(ck, kart) { return S.sessions.filter(k => k.sec !== null && (k.kart || '') === (kart || '') && circuitKey(k.track) === ck).map(k => ({ s: k.sec, d: k.date })); }
+function bestsBy(ck, kart) { return (ck ? S.sessions : []).filter(k => k.sec !== null && (k.kart || '') === (kart || '') && circuitKey(k.track) === ck).map(k => ({ s: k.sec, d: k.date })); }
 function racePrep(r) {
   const ck = circuitKey(r.track), other = r.kart === 'iame' ? 'rotax' : 'iame';
   const own = bestsBy(ck, r.kart), oth = bestsBy(ck, other);
   const ob = own.length ? own.reduce((m, x) => x.s < m.s ? x : m) : null, xb = oth.length ? oth.reduce((m, x) => x.s < m.s ? x : m) : null;
   // the other tracks where he has driven both, 5+ sessions with each, as SC's race card (31d-kday.js kRaceStats): the ratio of his bests there, the median of them
   const on = (c, kart) => S.sessions.filter(k => circuitKey(k.track) === c && k.kart === kart).length, least = xs => Math.min(...xs.map(x => x.s));
-  const ratios = [...new Set(S.sessions.map(k => circuitKey(k.track)))].filter(c => c !== ck && on(c, r.kart) >= 5 && on(c, other) >= 5).map(c => ({ c, r: least(bestsBy(c, r.kart)) / least(bestsBy(c, other)) })).filter(x => x.r > 0 && isFinite(x.r)).sort((a, b) => a.r - b.r);
+  const ratios = [...new Set(S.sessions.map(k => circuitKey(k.track)))].filter(c => c && c !== ck && on(c, r.kart) >= 5 && on(c, other) >= 5).map(c => ({ c, r: least(bestsBy(c, r.kart)) / least(bestsBy(c, other)) })).filter(x => x.r > 0 && isFinite(x.r)).sort((a, b) => a.r - b.r);
   const at = ratios.map(x => circuitName(S.sessions.find(k => circuitKey(k.track) === x.c).track)), ratio = ratios.length ? ratios[Math.floor((ratios.length - 1) / 2)].r : null, est = ratio && xb ? xb.s * ratio : null;
   const ref = [ob && ob.s, est].filter(Boolean), target = ref.length ? Math.min(...ref) : null;
   const rows = [`<li>${Lg('Με το', 'With the')} ${esc(KART[r.kart])} ${Lg('εδώ:', 'here:')} <b class="t">${ob ? lapFmt(ob.s) : '—'}</b> <span class="muted small">${ob ? `${esc(dmY(ob.d))}, ${sessN(own.length)}` : Lg('δεν έχει τρέξει ακόμα', 'not driven yet')}</span></li>`];
@@ -1277,11 +1311,12 @@ function condHtml(k) {
 }
 function sessHtml(k) {
   const a = k.a, setup = k.setup ? Object.entries({ gear: Lg('γρανάζια', 'gearing'), jet: Lg('ζιγκλέρ', 'jet'), pc: Lg('κρύα', 'cold'), ph: Lg('ζεστή', 'hot'), tyres: Lg('λάστιχα', 'tyres'), air: Lg('αέρας °', 'air °') }).filter(([f]) => k.setup[f]).map(([f, t]) => `${t} ${k.setup[f]}`).join(', ') : '';
-  const rt = rateOf(k._id);
+  // v157: as SC's sheet: one clean lap is no average, and two no consistency («±0.000»)
+  const rt = rateOf(k._id), c = a ? a.clean.length : 0, avg = [c > 1 ? `${Lg('Μέσος καθαρών', 'Clean average')} <span class="t">${lapFmt(a.avg)}</span>` : '', c > 2 ? `${Lg('σταθερότητα', 'consistency')} <span class="t">±${f3(a.sd)}</span>` : ''].filter(Boolean).join(' · ');
   return `<details class="sess" data-d="s:${esc(k._id)}"><summary><span><b>${esc(k.time || '')}</b> <span class="muted small">${k.n ? `${k.n} ${k.n === 1 ? Lg('γύρος', 'lap') : Lg('γύροι', 'laps')}` : ''}${k.kart ? ` · ${esc(KART[k.kart] || k.kart)}` : ''}${hasDebrief(k) || dbNew(k) ? ' · debrief' : ''}${rt ? ` ${Lg('· βαθμός', '· rating')} ${esc(String(rt.rate))}/5` : ''}</span></span><span class="lap t">${fin(k.sec) ? lapFmt(k.sec) : '—'}</span></summary>
     ${condHtml(k)}${debriefHtml(k)}${dbNewHtml(k)}
-    ${a ? `<p class="small">${Lg('Μέσος καθαρών', 'Clean average')} <span class="t">${lapFmt(a.avg)}</span> ${Lg('· σταθερότητα', '· consistency')} <span class="t">±${f3(a.sd)}</span></p>
-    <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}${pinnedLap(k, x) ? ' pin' : ''}">${i + 1}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
+    ${a ? `${avg ? `<p class="small">${avg}</p>` : ''}
+    <div class="laps t">${a.L.map((x, i) => `<span class="${a.cls[i]}${pinnedLap(k, x) ? ' pin' : ''}">${a.no[i]}: ${lapFmt(x)}</span>`).join('')}</div>` : ''}
     ${verdict(k)}
     ${hasTele(k) ? `<a class="btn tele-btn" href="tele.html#kart/data/${encodeURIComponent(k._id)}">${Lg('Τηλεμετρία του session', 'Session telemetry')}</a>` : k.trace ? `<button class="btn" data-trace="${esc(k._id)}">${Lg('Δεδομένα: γράφημα, sectors, χάρτης', 'Data: plot, sectors, map')}</button>` : k.n ? `<a class="btn ghost laps-btn" href="tele.html#kart/data/${encodeURIComponent(k._id)}">${Lg('Χρόνοι γύρων ›', 'Lap times ›')}</a>` : ''}
     ${k.n && !a ? `<p class="muted small">${Lg('Τους γύρους του τους έκοψε το beacon του MyChron στη μέση: δεν μετράνε.', 'The MyChron\'s beacon cut its laps short: they do not count.')}</p>` : a && a.fake.some(Boolean) ? `<p class="muted small">${Lg('Διαγραμμένος: γύρος που έκοψε το beacon, δεν μετράει.', 'Crossed out: a lap the beacon cut; it does not count.')}</p>` : ''}
@@ -1330,14 +1365,16 @@ function setInfo(ss) {
   const as = ss.filter(k => k.a), timed = ss.filter(k => k.sec !== null), tele = ss.filter(k => sumOf(k));
   const best = timed.length ? timed.reduce((m, k) => (k.sec < m.sec ? k : m)) : null;   // v155: as a record counts it, a best typed without its laps too
   const steady = as.filter(k => k.a.clean.length >= 5).sort((x, y) => x.a.sd - y.a.sd)[0] || null;
-  const theo = tele.filter(k => fin(sumOf(k).theo)).sort((x, y) => sumOf(x).theo - sumOf(y).theo)[0] || null;
+  // v157: of the best one's circuit and kart, and never slower than it (its session may have no telemetry), as SC's dashboard and its page of the day have it (31kd-dash.js ideal)
+  const alike = k => !best || k === best || (!!circuitKey(k.track) && circuitKey(k.track) === circuitKey(best.track) && (k.kart || '') === (best.kart || ''));
+  const low = tele.filter(k => fin(sumOf(k).theo) && alike(k)).sort((x, y) => sumOf(x).theo - sumOf(y).theo)[0] || null, slow = !!(low && best && sumOf(low).theo > best.sec + 0.0005), theo = slow ? null : low;
   // v151: which corner it is, and which comes first, as SC's dashboard has it (31kd-dash.js corner; web/test/unit/coachcorners.test.mjs holds the two together)
-  const by = {}; tele.forEach(k => { const o = sumOf(k).one; if (!o || !fin(o.loss) || o.loss <= 0) return; const key = o.own ? `|${o.own}` : `${roundKey(k) || circuitKey(k.track)}|${o.i | 0}|${o.name || ''}`; (by[key] = by[key] || []).push({ k, o }); });
+  const by = {}; tele.forEach(k => { const o = sumOf(k).one; if (!o || !fin(o.loss) || o.loss <= 0) return; const key = o.own ? `|${o.own}` : `${roundKey(k) || circuitKey(k.track) || k._id}|${o.i | 0}|${o.name || ''}`; (by[key] = by[key] || []).push({ k, o }); });
   const cost = g => g.reduce((s, z) => s + z.o.loss, 0), corners = Object.values(by).sort((x, y) => y.length - x.length || cost(y) - cost(x));
   const by2 = {}; (timed.length ? timed : ss).forEach(k => { const key = `${circuitKey(k.track)}|${k.kart || ''}`; (by2[key] = by2[key] || []).push(k); });
   const groups = Object.values(by2).map(ks => ({ name: nameOfSet(ks), kart: ks[0].kart || '', ks }));
   const dbs = ss.filter(hasDebrief), feel = dbs.filter(k => fin(+k.debrief.feel) && k.debrief.feel >= 1);
-  return { ss, as, tele, best, steady, theo, corners, groups, laps: as.reduce((n, k) => n + k.a.L.length, 0), dbs, feel: feel.length ? feel.reduce((s, k) => s + +k.debrief.feel, 0) / feel.length : null };
+  return { ss, as, tele, best, steady, theo, slow, corners, groups, laps: ss.reduce((n, k) => n + (k.n || +k.laps || 0), 0), dbs, feel: feel.length ? feel.reduce((s, k) => s + +k.debrief.feel, 0) / feel.length : null };
 }
 const tile = (k, v, s, cls) => `<div class="tile${cls ? ` ${cls}` : ''}"><span class="k">${esc(k)}</span><span class="v t">${v}</span>${s ? `<span class="s">${esc(s)}</span>` : ''}</div>`;
 /** «Στροφές για δουλειά»: the corner each session's telemetry says costs most, the most frequent first. v151: out of the sessions on its circuit, which is named when they were on more than one */
@@ -1373,7 +1410,7 @@ function lastDayCard() {
   const rec = b ? recordOf(b) : null, recLine = b && rec !== null ? (b.sec < rec - 0.0005 ? `<p class="small ok"><b>${Lg('Νέο ρεκόρ', 'New record')}</b> ${Lg('σε αυτή τη διάταξη με αυτό το καρτ (πριν', 'on this layout with this kart (before')} ${lapFmt(rec)})</p>` : `<p class="small muted">+${f3(b.sec - rec)} ${Lg('από το ρεκόρ του εδώ με αυτό το καρτ (', 'off his record here with this kart (')}${lapFmt(rec)})</p>`) : '';
   const tiles = [
     b ? tile(Lg('Καλύτερος', 'Best'), lapFmt(b.sec), b.time || '', 'best') : '',
-    th ? tile(Lg('Ιδανικός', 'Ideal'), lapFmt(sumOf(th).theo), `${th.time ? `${th.time} · ` : ''}${Lg('από τα sectors', 'from the sectors')}`) : tile(Lg('Ιδανικός', 'Ideal'), '—', Lg('θέλει τηλεμετρία', 'needs telemetry')),
+    th ? tile(Lg('Ιδανικός', 'Ideal'), lapFmt(sumOf(th).theo), `${th.time ? `${th.time} · ` : ''}${Lg('από τα sectors', 'from the sectors')}`) : tile(Lg('Ιδανικός', 'Ideal'), '—', I.slow ? Lg('ο καλύτερος γύρος δεν είναι στην τηλεμετρία', 'the best lap is not in the telemetry') : Lg('θέλει τηλεμετρία', 'needs telemetry')),
     st ? tile(Lg('Σταθερότητα', 'Consistency'), `±${f3(st.a.sd)}`, `${st.time ? `${st.time} · ` : ''}${st.a.clean.length} ${Lg('καθαροί', 'clean')}`) : tile(Lg('Σταθερότητα', 'Consistency'), '—', Lg('θέλει 5+ καθαρούς', 'needs 5+ clean')),
   ].join('');
   const marked = I.ss.filter(k => (k.corner || '').trim());
@@ -1408,7 +1445,7 @@ function weekCard() {
     lines.push(`<li>${esc(t)}${kt ? ` · ${esc(KART[kt] || kt)}` : ''}${Lg(': καλύτερος', ': best')} <b class="t">${lapFmt(b.sec)}</b> <span class="muted small">${esc(dm(b.date))} ${esc(b.time || '')}</span>${rec === null ? '' : b.sec < rec - 0.0005 ? ` · <span class="ok">${Lg('νέο ρεκόρ', 'new record')}</span> <span class="muted small">${Lg('(πριν', '(before')} ${lapFmt(rec)})</span>` : ` · <span class="t">+${f3(b.sec - rec)}</span> <span class="muted small">${Lg('από το ρεκόρ του (', 'off his record (')}${lapFmt(rec)})</span>`}</li>`);
   });
   if (I.steady) lines.push(`<li>${Lg('Πιο σταθερό session:', 'Most consistent session:')} <b class="t">±${f3(I.steady.a.sd)}</b> <span class="muted small">${esc(dm(I.steady.date))} ${esc(I.steady.time || '')}, ${I.steady.a.clean.length} ${Lg('καθαροί γύροι', 'clean laps')}</span></li>`);
-  if (I.theo) lines.push(`<li>${Lg('Ιδανικός γύρος:', 'Ideal lap:')} <b class="t">${lapFmt(sumOf(I.theo).theo)}</b> <span class="muted small">${esc(dm(I.theo.date))} ${esc(I.theo.time || '')}</span></li>`);
+  if (I.theo) lines.push(`<li>${Lg('Ιδανικός γύρος:', 'Ideal lap:')} <b class="t">${lapFmt(sumOf(I.theo).theo)}</b> <span class="muted small">${I.groups.length > 1 ? `${esc(trackLabel(I.theo.track))}${I.theo.kart ? ` · ${esc(KART[I.theo.kart] || I.theo.kart)}` : ''} · ` : ''}${esc(dm(I.theo.date))} ${esc(I.theo.time || '')}</span></li>`);
   const set = W.ss.filter(k => k.setup && SETUP_F.some(([f]) => k.setup[f]));
   const vals = SETUP_S.map(([f, tt]) => { const xs = [...new Set(set.map(k => String(k.setup[f] || '').trim()).filter(Boolean))]; return xs.length ? `${tt} ${xs.slice(0, 3).join(' / ')}` : ''; }).filter(Boolean);
   const rates = S.notes.filter(n => n.kind === 'rating' && n.d >= W.a && n.d <= W.z && fin(n.rate)), notes = S.notes.filter(n => n.kind !== 'rating' && n.d && n.d >= W.a && n.d <= W.z);
@@ -1457,8 +1494,9 @@ function viewDays() {
     ${days.length > S.days ? `<button class="btn ghost" id="more">${Lg('Περισσότερες μέρες (', 'More days (')}${days.length - S.days})</button>` : ''}</section>`;
 }
 function viewRecords() {
+  const noK = S.sessions.filter(k => !k.kart && k.date).map(k => k.date).sort().pop();   // the last day with a session that has no kart: the page says it, never a month written here
   const g = {};
-  S.sessions.forEach(k => { if (k.sec === null || !k.track) return; const key = `${circuitKey(k.track)}|${k.kart || ''}`; (g[key] = g[key] || []).push(k); });
+  S.sessions.forEach(k => { if (k.sec === null || !circuitKey(k.track)) return; const key = `${circuitKey(k.track)}|${k.kart || ''}`; (g[key] = g[key] || []).push(k); });
   const G = Object.values(g).filter(xs => xs.length >= 3), one = oneNote(G.flat()), rows = G.map(xs => {   // 3+ sessions, as SC's «Ρεκόρ»
     const track = circuitName(xs[0].track), kart = xs[0].kart || '', bests = xs.map(k => k.sec).sort((a, b) => a - b), rec = xs.reduce((m, k) => k.sec < m.sec ? k : m, xs[0]);
     return { track, kart, n: xs.length, best: bests[0], med: bests[Math.floor(bests.length / 2)], recD: rec.date, last: xs[0].date };
@@ -1466,16 +1504,20 @@ function viewRecords() {
   return `<section class="card"><h2>${Lg('Ρεκόρ ανά διάταξη και καρτ', 'Records by layout and kart')}</h2><p class="muted small">${Lg('Καθαροί γύροι, διατάξεις με 3+ sessions, όπως στο SC του Στέφανου. «Τυπικός» = ο διάμεσος των καλύτερων γύρων.', 'Clean laps, layouts with 3+ sessions, as in Stefanos\' SC. "Typical" = the median of the best laps.')}</p>
     <div class="tbl"><table><thead><tr><th>${Lg('Διάταξη', 'Layout')}</th><th>${Lg('Καρτ', 'Kart')}</th><th class="r">Sessions</th><th class="r">${Lg('Καλύτερος', 'Best')}</th><th class="r">${Lg('Τυπικός', 'Typical')}</th><th>${Lg('Ρεκόρ', 'Record')}</th><th>${Lg('Τελευταία', 'Last')}</th></tr></thead>
     <tbody>${rows.map(r => `<tr><td>${esc(r.track)}</td><td>${esc(KART[r.kart] || (r.kart ? r.kart : '—'))}</td><td class="r t">${r.n}</td><td class="r t best">${lapFmt(r.best)}</td><td class="r t">${lapFmt(r.med)}</td><td class="t">${esc(dmY(r.recD))}</td><td class="t">${esc(dmY(r.last))}</td></tr>`).join('')}</tbody></table></div>
-    ${one ? `<p class="muted small" id="one-track">${esc(one)}</p>` : ''}<p class="muted small">${Lg('Πριν από 11/2025 τα sessions δεν έχουν σημειωμένο καρτ (—).', 'Before 11/2025 the sessions have no kart marked (—).')}</p></section>`;
+    ${one ? `<p class="muted small" id="one-track">${esc(one)}</p>` : ''}${noK ? `<p class="muted small" id="no-kart">${esc(Lg(`Τα sessions χωρίς σημειωμένο καρτ (—) είναι ως τις ${dmY(noK)}.`, `The sessions with no kart marked (—) go up to ${dmY(noK)}.`))}</p>` : ''}</section>`;
 }
+/** his best there of all time with that kart: what SC's sheet of a session compares it with (31-kart.js kSessBest). v157: this page took the best of the days
+    before it (recordOf, which the last day's card needs), and the two contradicted one another on 31 sessions */
+function bestHere(k) { const xs = bestsBy(circuitKey(k.track), k.kart).map(x => x.s); return xs.length ? Math.min(...xs) : null; }
 function recordOf(k) { const xs = bestsBy(circuitKey(k.track), k.kart).filter(x => x.d < k.date).map(x => x.s); return xs.length ? Math.min(...xs) : null; }
 function verdict(k) {
   const a = k.a; if (!a || a.clean.length < 5) return '';
-  const sd = a.sd, gap = a.avg - a.best, rec = recordOf(k), slow = rec !== null && a.best - rec > 0.3 ? a.best - rec : 0;
+  const sd = a.sd, gap = a.avg - a.best, rec = bestHere(k), slow = rec !== null && a.best - rec > 0.3 ? a.best - rec : 0, off = dec(slow.toFixed(2));
   let cls, text;
-  if (sd <= 0.06 && gap <= 0.15) { cls = 'ok'; text = slow ? `${Lg('Πολύ σταθερός, αλλά', 'Very consistent, but')} ${f3(slow)} ${Lg('πιο αργός από το ρεκόρ του εδώ: δουλειά στην ταχύτητα.', 'slower than his record here: work on speed.')}` : Lg('Πολύ σταθερός και κοντά στον καλύτερό του.', 'Very consistent and close to his best.'); }
+  if (sd <= 0.06 && gap <= 0.15) { cls = 'ok'; text = slow ? `${Lg('Πολύ σταθερός, αλλά', 'Very consistent, but')} ${off} ${Lg('δευτ. πιο αργός από το ρεκόρ του εδώ: δουλειά στην ταχύτητα.', 's slower than his record here: work on speed.')}` : Lg('Πολύ σταθερός και κοντά στον καλύτερό του.', 'Very consistent and close to his best.'); }
+  else if ((sd > 0.10 || gap > 0.25) && slow) { cls = 'warn'; text = `${Lg('Ο καλύτερός του (', 'His best (')}${lapFmt(a.best)}${Lg(') είναι', ') is')} ${off} ${Lg('δευτ. πίσω από το ρεκόρ του εδώ και δεν επαναλαμβάνεται: σε 20 γύρους χάνει περίπου', 's off his record here, and it does not repeat: over 20 laps he loses about')} ${f1(gap * 20)} ${Lg('δευτ. Πρώτα η σταθερότητα, μετά η ταχύτητα.', 's. Consistency first, then speed.')}`; }   // v157, as SC's techPaceVerdict
   else if (sd > 0.10 || gap > 0.25) { cls = 'warn'; text = `${Lg('Η ταχύτητα υπάρχει (', 'The speed is there (')}${lapFmt(a.best)}${Lg(') αλλά δεν επαναλαμβάνεται: σε 20 γύρους χάνει περίπου', ') but it does not repeat: over 20 laps he loses about')} ${f1(gap * 20)} ${Lg('δευτ. Δουλειά στη σταθερότητα.', 's. Work on consistency.')}`; }
-  else { cls = ''; text = slow ? `${Lg('Καλή σταθερότητα· το κέρδος είναι στην ταχύτητα (', 'Good consistency; the gain is in speed (')}${f3(slow)} ${Lg('από το ρεκόρ του εδώ).', 'off his record here).')}` : `${Lg('Καλή ισορροπία· σε 20 γύρους ο μέσος κοστίζει', 'Good balance; over 20 laps the average costs')} ${f1(gap * 20)} ${Lg('δευτ.', 's.')}`; }
+  else { cls = ''; text = slow ? `${Lg('Καλή σταθερότητα· το κέρδος είναι στην ταχύτητα (', 'Good consistency; the gain is in speed (')}${off} ${Lg('δευτ. από το ρεκόρ του εδώ).', 's off his record here).')}` : `${Lg('Καλή ισορροπία· σε 20 γύρους ο μέσος κοστίζει', 'Good balance; over 20 laps the average costs')} ${f1(gap * 20)} ${Lg('δευτ.', 's.')}`; }
   return `<p class="small ${cls === 'warn' ? '' : ''}" style="color:var(--${cls === 'warn' ? 'warn' : cls === 'ok' ? 'good' : 'ink2'})"><b>${Lg('Ταχύτητα ή σταθερότητα;', 'Speed or consistency?')}</b> ${esc(text)}</p>`;
 }
 function spark(list) {
@@ -1487,15 +1529,15 @@ function spark(list) {
 function viewAnalysis() {
   let h = viewRecords();
   const g = {};
-  S.sessions.forEach(k => { if (k.sec === null || !k.track || !k.kart) return; const key = `${circuitKey(k.track)}|${k.kart}`; const x = g[key] = g[key] || { name: `${circuitName(k.track)}, ${KART[k.kart] || k.kart}`, days: {}, last: '' }; x.days[k.date] = Math.min(x.days[k.date] ?? 1e9, k.sec); if (k.date > x.last) x.last = k.date; });
+  S.sessions.forEach(k => { if (k.sec === null || !circuitKey(k.track) || !k.kart) return; const key = `${circuitKey(k.track)}|${k.kart}`; const x = g[key] = g[key] || { name: `${circuitName(k.track)}, ${KART[k.kart] || k.kart}`, days: {}, last: '' }; x.days[k.date] = Math.min(x.days[k.date] ?? 1e9, k.sec); if (k.date > x.last) x.last = k.date; });
   const trends = Object.values(g).map(x => Object.assign(x, { list: Object.keys(x.days).sort().slice(-12).map(d => ({ d, s: x.days[d] })) })).filter(x => x.list.length >= 2).sort((a, b) => b.last.localeCompare(a.last)).slice(0, 4);
   if (trends.length) h += `<section class="card"><h2>${Lg('Πρόοδος ανά πίστα', 'Progress per track')}</h2><p class="muted small">${Lg('Ο καλύτερος γύρος κάθε μέρας, οι 12 τελευταίες μέρες. Πιο ψηλά = πιο γρήγορα, μωβ ο καλύτερος.', 'The best lap of each day, the last 12 days. Higher = faster, violet the best.')}</p>${trends.map(x => `<div><b>${esc(x.name)}</b> <span class="muted small">${esc(dmY(x.list[0].d))} – ${esc(dmY(x.list[x.list.length - 1].d))}</span>${spark(x.list)}</div>`).join('')}</section>`;
   const B = [['cold', Lg('Κάτω από 15 °C', 'Below 15 °C')], ['mild', '15–25 °C'], ['hot', Lg('Πάνω από 25 °C', 'Above 25 °C')], ['rain', Lg('Βροχή', 'Rain')]];
   const wxOf = k => { const c = condSaid(k), a = parseFloat(String((k.setup || {}).air || '').replace(',', '.')); return c === 'Βρεγμένη' || c === 'Μικτή' ? 'rain' : !isFinite(a) ? '' : a < 15 ? 'cold' : a > 25 ? 'hot' : 'mild'; };   // as SC's kBuckets (31-kart.js)
-  const withAir = S.sessions.filter(k => k.sec !== null && k.kart && k.setup && wxOf(k));
+  const withAir = S.sessions.filter(k => k.sec !== null && k.kart && circuitKey(k.track) && k.setup && wxOf(k));
   if (withAir.length) {
     const keyOf = k => `${circuitKey(k.track)}|${k.kart}`, keys = [...new Set(withAir.map(keyOf))].slice(0, 4);
-    h += `<section class="card"><h2>${Lg('Setup ανά καιρό', 'Setup by weather')}</h2><p class="muted small">${Lg('Το session με τον καλύτερο γύρο σε κάθε καιρό, και το setup του.', 'The session with the best lap in each weather, and its setup.')}</p>${keys.map(key => { const { track, kart: kt } = withAir.find(k => keyOf(k) === key); return `<h3>${esc(circuitName(track))}, ${esc(KART[kt] || kt)}</h3><ul class="notes" style="padding-left:18px;margin:0;display:grid;gap:4px">${B.map(([w, t]) => { const xs = withAir.filter(k => keyOf(k) === key && wxOf(k) === w); if (!xs.length) return ''; const b = xs.reduce((m, k) => k.sec < m.sec ? k : m); return `<li>${esc(t)}: <b class="t">${lapFmt(b.sec)}</b> <span class="muted small">${esc(dmY(b.date))} · ${esc(SETUP_F.filter(([f2]) => b.setup[f2]).map(([f2, t2]) => `${t2} ${b.setup[f2]}`).join(', '))}</span></li>`; }).join('')}</ul>`; }).join('')}</section>`;
+    h += `<section class="card"><h2>${Lg('Setup ανά καιρό', 'Setup by weather')}</h2><p class="muted small">${Lg('Το session με τον καλύτερο γύρο σε κάθε καιρό, και το setup του.', 'The session with the best lap in each weather, and its setup.')}</p>${keys.map(key => { const { track, kart: kt } = withAir.find(k => keyOf(k) === key); return `<h3>${esc(circuitName(track))}, ${esc(KART[kt] || kt)}</h3><ul class="notes" style="padding-left:18px;margin:0;display:grid;gap:4px">${B.map(([w, t]) => { const xs = withAir.filter(k => keyOf(k) === key && wxOf(k) === w); if (!xs.length) return ''; const b = xs.reduce((m, k) => k.sec < m.sec ? k : m); return `<li>${esc(t)}: <b class="t">${lapFmt(b.sec)}</b> <span class="muted small">${esc(dmY(b.date))} · ${esc(SETUP_S.filter(([f2]) => b.setup[f2]).map(([f2, t2]) => `${t2} ${b.setup[f2]}`).join(', '))}</span></li>`; }).join('')}</ul>`; }).join('')}</section>`;
   } else h += '<section class="card"><h2>' + Lg('Setup ανά καιρό', 'Setup by weather') + '</h2><p class="muted">' + Lg('Θέλει sessions με θερμοκρασία αέρα στο setup. Γράψε τη στο session και θα βγαίνει εδώ.', 'Needs sessions with the air temperature in the setup. Write it in the session and it shows here.') + '</p></section>';
   const corners = S.sessions.filter(k => (k.corner || '').trim()).slice(0, 8);
   if (corners.length) h += `<section class="card"><h2>${Lg('Η στροφή που δουλεύει', 'The corner he is working on')}</h2>${corners.map(k => `<p class="small"><b>${esc(dmY(k.date))}</b> ${esc(trackLabel(k.track))}: ${esc(k.corner)}</p>`).join('')}</section>`;
@@ -1614,7 +1656,13 @@ function pinCorner(n) {
   const cs = layOf(roadId(n.lk)), at = cornerId(n.lk, n.corner), i = cs.findIndex(c => String(c.id) === at), was = String(n.cname || '');
   return i >= 0 ? csName(cs[i], i) : (cs.length ? was.replace(/^Σ\d+\s*/, '') : was) || PN.corner;
 }
-function pinLabel(n) { return isPin(n) ? [typeof n.lapT === 'number' && n.lapT > 0 ? `${PN.lap}${n.lap ? ` ${n.lap}` : ''} ${lapFmt(n.lapT)}` : '', n.corner ? pinCorner(n) : ''].filter(Boolean).join(' · ') : ''; }
+/** the number of a pinned lap: the one its session's list says today (v157: the MyChron's own, once his computer has written it), what the note was written with where that session or
+    that lap is not here */
+function pinNo(n) {
+  const k = S.sessions.find(x => x._id === n.sid), at = k && k.a ? k.a.L.map((t, i) => i).filter(i => Math.abs(k.a.L[i] - n.lapT) <= 0.0015) : [];
+  return at.length ? k.a.no[at.find(i => k.a.no[i] === n.lap) ?? at[0]] : n.lap;
+}
+function pinLabel(n) { return isPin(n) ? [typeof n.lapT === 'number' && n.lapT > 0 ? `${[PN.lap, pinNo(n)].filter(Boolean).join(' ')} ${lapFmt(n.lapT)}` : '', n.corner ? pinCorner(n) : ''].filter(Boolean).join(' · ') : ''; }
 function pinHtml(n) { const l = pinLabel(n); return l ? `<b class="pin-l">${esc(l)}</b> ` : ''; }
 /* v151: the nine corners of Daytona Raceway on the line of each layout stored before v150, in metres (top speed before it / slowest point /
    way out). The same table as KL.MEASURED in SC (web/src/31yc-klayout.js): a unit test (web/test/unit/coachcorners.test.mjs) keeps the two equal. */
@@ -1664,7 +1712,7 @@ function pinBlock(k) {
   const lay = !!S.layOK;   // no klayouts here: lap pins only, and it says so
   return `${mine.length ? `<div class="pins"><span class="small muted">${esc(PN.mine)}</span>${mine.map(noteHtml).join('')}</div>` : ''}<details class="pinf" data-d="p:${id}"><summary>${esc(lay ? PN.open : PN.openLap)}</summary>
     <form class="pinform" data-sid="${id}" data-k="pin:${id}"><div class="row">
-      <label>${esc(PN.lap)}<select name="lap"><option value="">${PN.none}</option>${a ? a.L.map((x, i) => `<option value="${i + 1}">${i + 1}: ${lapFmt(x)}</option>`).join('') : ''}</select></label>
+      <label>${esc(PN.lap)}<select name="lap"><option value="">${PN.none}</option>${a ? a.L.map((x, i) => `<option value="${i + 1}">${a.no[i]}: ${lapFmt(x)}</option>`).join('') : ''}</select></label>
       ${lay ? `<label>${esc(PN.corner)}<select name="corner"><option value="">${PN.none}</option>${cs.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select></label>` : ''}</div>
       ${!lay ? `<p class="small muted pin-nolay">${esc(PN.noLay)}</p>` : cs.length ? '' : `<p class="small muted">${esc(PN.noCorners)}</p>`}
       <label>${esc(PN.text)}<textarea name="text" rows="2" maxlength="1000" placeholder="${esc(PN.ph)}"></textarea></label>
@@ -1678,7 +1726,7 @@ async function pinSave(f) {
   if (!text || (lapT === null && !c)) { say(key, 'err', 'corner' in v ? PN.need : PN.needLap); return; }
   await saving(key, { ok: PN.ok, err: PN.failed }, async () => {
     const o = once(key), note = { at: o.at, by: 'dimos', kind: 'tech', d: k.date || null, text, sid: id };
-    if (lapT !== null) { note.lapT = lapT; note.lap = li; }
+    if (lapT !== null) { note.lapT = lapT; note.lap = k.a.no[li - 1]; }
     if (c) { note.corner = c.id; note.cname = c.cname; note.lk = roadId(k.fx.lk); }
     await noteSave(o.id, note);
   });
@@ -1973,7 +2021,7 @@ function trBind() {
     const rc = svg.getBoundingClientRect(), f = Math.max(0, Math.min(1, (ev.clientX - rc.left) / rc.width));
     cur.setAttribute('x1', f * 1000); cur.setAttribute('x2', f * 1000);
     const ir = TR.idxAtFrac(ref, f), ic = cmp ? TR.idxAtFrac(cmp, f) : null, parts = [`<b>${TR.fx(f * ref.len, 0)} m</b>`];
-    if (dl) { const d = TR.valAt(dl, ir); parts.push(`${Lg('Δέλτα', 'Delta')} <b class="${d > 0 ? 'tr-slow' : 'tr-fast'}">${d > 0 ? '+' : ''}${TR.fx(d, 3)}</b>`); }
+    if (dl) { const d = TR.valAt(dl, ir); parts.push(`${Lg('Δέλτα', 'Delta')} <b class="${d > 0 ? 'tr-slow' : 'tr-fast'}">${d >= 0.0005 ? '+' : ''}${TR.fx(d, 3)}</b>`); }
     chans.forEach(c => { const [n, u, g] = TR.CH[c]; parts.push(`${n} <b class="tr-r">${TR.fx(TR.valAt(ref[c], ir), g)}</b>${cmp && cmp[c] ? ` / <b class="tr-c">${TR.fx(TR.valAt(cmp[c], ic), g)}</b>` : ''} ${u}`); });
     read.innerHTML = parts.join(' · ');
     if (map) { const p = TR.mapPoint(map, ref, ref, f); if (p) { dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); } const q = cmp ? TR.mapPoint(map, ref, cmp, f) : null; if (q) { dot2.setAttribute('cx', q[0]); dot2.setAttribute('cy', q[1]); } }

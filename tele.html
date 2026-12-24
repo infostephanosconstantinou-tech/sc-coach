@@ -463,8 +463,11 @@ html[data-desk] .ws-say{flex: 0 1 auto; min-width: 0; display: flex; align-items
 html[data-desk] .ws-say + .ws-say{flex: 1 1 170px; max-width: max-content;}
 html[data-desk] .ws-say > span{flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;}
 html[data-desk] .ws-one{color: var(--pit);}
-html[data-desk] .ws-lapbar{flex: 0 0 auto; display: flex; gap: 10px; min-width: 0; overflow-x: auto; scrollbar-width: thin;}
-html[data-desk] .ws-closed .ws-lapbar{display: none;}
+html[data-desk] .ws-laprow{flex: 0 0 auto; display: flex; align-items: center; gap: 16px; min-width: 0;}
+html[data-desk] .ws-closed .ws-laprow{display: none;}
+html[data-desk] .ws-lapbar{flex: 0 1 auto; display: flex; gap: 10px; min-width: 0; overflow-x: auto; scrollbar-width: thin;}
+html[data-desk] .ws-one2{flex: 1 1 0; min-width: 0; margin: 0; color: var(--pit);}
+html[data-desk] .ws-down .ws-say:has(.ws-one){display: none;}
 html[data-desk] .ws-sess{flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 6px 10px; border: 1px solid var(--edge); border-radius: var(--r-sm); background: var(--panel);}
 html[data-desk] .ws-sess.other{border-style: dashed; border-color: var(--edge2);}
 html[data-desk] .ws-sess-h{display: flex; align-items: center; gap: 8px; height: 20px; font-size: 12.5px; white-space: nowrap; color: var(--ink2);}
@@ -490,7 +493,7 @@ html[data-desk] .ws-lap.sel.other .ws-lap-b i{background: repeating-linear-gradi
 html[data-desk] .ws-lap.ref .ws-lap-b span{color: var(--pit-ink); background: var(--ink); border-radius: 4px;}
 html[data-desk] .ws-lap.grey .ws-lap-b i{background: transparent; border-style: dashed;}
 html[data-desk] .ws-lap.grey .ws-lap-b span{color: var(--ink3);}
-html[data-desk] .ws-lap-b:disabled{cursor: default;}
+html[data-desk] .ws-lap-b:disabled{cursor: default; opacity: 1;}
 html[data-desk] .ws-lap-r{position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: 1; display: none; height: 18px; padding: 0 5px; border-radius: 5px; background: var(--ink); color: var(--pit-ink); font-size: 10.5px; font-weight: 700; line-height: 18px; white-space: nowrap;}
 html[data-desk] .ws-lap:hover .ws-lap-r, html[data-desk] .ws-lap:focus-within .ws-lap-r{display: block;}
 html[data-desk] .ws-body{flex: 1 1 0; min-height: 0; display: flex; gap: 12px;}
@@ -1342,6 +1345,14 @@ html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom:
 .lpv-t tr.lpv-isout td, .lpv-t tr.lpv-isout td.lpv-time b{color: var(--ink2);}
 .lpv-t tr.lpv-isbest{background: var(--best-bg);}
 .lpv-warn{margin: 10px 0 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn); font-size: 14px;}
+html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)){--kw: 760px; max-width: var(--kw); margin-left: max(var(--desk-side), calc(var(--desk-side) + (100vw - var(--desk-side) - var(--kw)) / 2));}
+@media (min-width: 1340px){html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)){--kw: 1500px;}
+html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)) .lpv-cols{display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 32px; align-items: start;}
+html[data-desk] #screen[data-view="kart"] .laps{margin-top: 10px;}
+html[data-desk] #screen[data-view="kart"] .laps + .btn.block{margin-top: 12px;}
+html[data-desk] #screen[data-view="kart"] > .block > p{max-width: 900px;}
+html[data-desk] #screen[data-view="kart"] > .block > .btn.block{width: auto; min-width: 320px;}}
+@media (min-width: 2200px){html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)){--kw: 2140px;}}
 .ct{padding-bottom: calc(var(--sab-v, 0px) + 40px);}
 .ct-top .top-row{grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px;}
 .ct-tools{display: flex; flex-direction: column; align-items: flex-end; gap: 6px;}
@@ -1412,7 +1423,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="156">{}</script>
+<script id="ct-build" type="application/json" data-version="157">{}</script>
 <script>
 (function () {
 'use strict';
@@ -1480,10 +1491,15 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return iso(d); };
 const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const todayISO = () => {
+  const o = (() => { try { return localStorage.getItem('rc-today'); } catch (e) { return null; } })();
+  return o && /^\d{4}-\d\d-\d\d$/.test(o) ? o : iso(new Date());
+};
 const DOW_LONG_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const dm = s => { const d = parseD(s); return `${d.getDate()}/${d.getMonth() + 1}`; };
+const dmY = s => { const y = String(s || '').slice(0, 4); return y === todayISO().slice(0, 4) ? dm(s) : `${dm(s)}/${y.slice(2)}`; };
 const dowL = s => (LANG.en ? DOW_EN : DOW)[parseD(s).getDay()];
 const longDateL = s => { const d = parseD(s), en = LANG.en; return `${(en ? DOW_LONG_EN : DOW_LONG)[d.getDay()]} ${d.getDate()} ${(en ? MONTHS_EN : MONTHS)[d.getMonth()]}`; };
 const dow = dowL;
@@ -1504,7 +1520,8 @@ const f2 = fL2;
 const num = v => { if (v === null || v === undefined || v === '') return null; const x = parseFloat(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : null; };
 const signed = v => (v > 0.04 ? '+' : v < -0.04 ? '−' : '±') + f1(Math.abs(v));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clone = o => JSON.parse(JSON.stringify(o ?? {}));
+const wire = s => (/\\u(?:d[89a-f]|0000)/.test(s) ? s.replace(/\\(?:u(?:d[89a-f][0-9a-f]{2}|0000)|.)/g, m => (m.length > 2 ? '' : m)) : s);
+const clone = o => JSON.parse(wire(JSON.stringify(o ?? {})));
 const plural = (n, one, many) => `${f0(n)} ${n === 1 ? one : many}`;
 const pluralL = plural;
 const clip = (s, n) => {
@@ -1660,9 +1677,14 @@ function lapSec(s) {
 function lapFmt(sec) { if (sec === null || sec === undefined) return '—'; sec = +Number(sec).toFixed(3); const m = Math.floor(sec / 60), s = sec - m * 60; return m ? `${m}:${s.toFixed(3).padStart(6, '0')}` : s.toFixed(3); }
 const TRK = new Map();
 const TRK_DAYTONA = /^(?:daytona(?:k|\s+raceway|\s+kart(?:ing)?)?(?:\s+(.+))?|(ecars))$/i;
+const TRK_AUTO = /^(?:auto[ _]?track|άγνωστη πίστα|unknown track)$/i;
 function trackOf(t) {
   const key = String(t || ''); let v = TRK.get(key); if (v) return v;
   const raw = key.trim().replace(/\s+/g, ' ');
+  if (TRK_AUTO.test(raw)) {
+    const say = () => (LANG.en ? 'Unknown track' : 'Άγνωστη πίστα');
+    v = { parts: Object.freeze({ get base() { return say(); }, layout: '' }), get label() { return say(); }, key: 'auto_track', base: 'auto_track' }; TRK.set(key, v); return v;
+  }
   const m = TRK_DAYTONA.exec(raw), lay = m ? m[1] || m[2] || '' : '';
   const parts = Object.freeze(m ? { base: 'Daytona Raceway', layout: lay.toUpperCase() } : { base: raw, layout: '' });
   const label = parts.layout ? `${parts.base} ${parts.layout}` : parts.base;
@@ -1674,9 +1696,10 @@ function trackParts(t) { return trackOf(t).parts; }
 const trackLabel = t => trackOf(t).label;
 const trackKey = t => trackOf(t).key;
 const trackBaseKey = t => trackOf(t).base;
+const trackAuto = t => trackOf(t).key === 'auto_track';
 const TRK_ONE = new Set(['', 'V1', 'V2', 'V3', 'STEF', 'ECARS']);
 const trackMany = t => { const v = trackOf(t); return v.base === 'daytona raceway' && TRK_ONE.has(v.parts.layout); };
-const trackCircuit = t => (trackMany(t) ? trackOf(t).base : trackOf(t).key);
+const trackCircuit = t => (trackMany(t) ? trackOf(t).base : trackAuto(t) ? '' : trackOf(t).key);
 const ICON = {
   day: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/>',
   wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 10.5c2.6-.8 5.4-1.1 8.2-1.1s5.6.3 8.2 1.1M10.3 13.8l-3.6 6.2M13.7 13.8l3.6 6.2"/>',
@@ -1783,16 +1806,17 @@ const Route = {
     if (replace) App.render();
   },
 };
-const KLIST = { rev: -1, list: [], rivals: [], asked: [], askOf: new Map(), pace: {}, road: {} };
+const KLIST = { rev: -1, en: null, list: [], rivals: [], asked: [], askOf: new Map(), pace: {}, road: {} };
 const kRival = k => !!(k && k.rival);
 function kartList() {
-  if (KLIST.rev === Store.cr('kart') && KLIST.who === Auth.who) return KLIST.list;
+  if (KLIST.rev === Store.cr('kart') && KLIST.who === Auth.who && KLIST.en === LANG.en) return KLIST.list;
   const kt = k => `${k.date || ''} ${k.time || ''} ${k.createdAt || ''}`;
   const all = Object.entries(Store.list('kart')).filter(([, v]) => !(v && v.dupOf && Store.get('kart', v.dupOf)));
-  const C = kCutsAll(all.map(([, v]) => v), v => trackKey(v.track), v => trackCircuit(v.track)), at = new Map(all.map(([id], i) => [id, i]));
+  const docs = all.map(([, v]) => v), T = kAutoTracks(docs, v => trackCircuit(v.track)), D = T.size ? docs.map((v, i) => (T.has(i) ? Object.assign({}, v, { track: T.get(i) }) : v)) : docs;
+  const C = kCutsAll(D, v => (trackAuto(v.track) ? '' : trackKey(v.track)), v => trackCircuit(v.track)), at = new Map(all.map(([id], i) => [id, i]));
   KLIST.pace = C.pace; KLIST.road = C.road;
   const row = ([id, v]) => {
-    const o = Object.assign({ _id: id }, v, v && v.track ? { track: trackLabel(v.track), trackRaw: v.track } : {}), A = kLapNums(o.lapTimes), n = A.filter(x => x !== null).length;
+    const o = Object.assign({ _id: id }, v, v && v.track ? { track: trackLabel(T.get(at.get(id)) || v.track), trackRaw: v.track } : {}), A = kLapNums(o.lapTimes), n = A.filter(x => x !== null).length;
     if (!n) { const sec = lapSec(o.best), f = C.floor[trackKey(o.track)] || 0; if (sec !== null && sec < f) { o.bestRaw = v.best; o.best = ''; } return o; }
     o.cuts = C.cuts[at.get(id)];
     if (n >= 3 || o.cuts.some(Boolean)) { const ok = A.filter((x, i) => x !== null && !o.cuts[i]); o.bestRaw = v.best; o.best = ok.length ? lapFmt(Math.min(...ok)) : ''; }
@@ -1803,7 +1827,7 @@ function kartList() {
   const ask = typeof kAskFind === 'function' ? kAskFind(KLIST.list) : new Map();
   KLIST.askOf = ask; KLIST.asked = ask.size ? KLIST.list.filter(k => ask.has(k._id)) : [];
   if (ask.size) KLIST.list = KLIST.list.filter(k => !ask.has(k._id));
-  KLIST.rev = Store.cr('kart'); KLIST.who = Auth.who;
+  KLIST.rev = Store.cr('kart'); KLIST.who = Auth.who; KLIST.en = LANG.en;
   return KLIST.list;
 }
 function kartRivals() { kartList(); return KLIST.rivals; }
@@ -1811,7 +1835,7 @@ function kPace(track) { kartList(); return KLIST.pace[trackKey(track)] || KLIST.
 const KT_W = LANG.dict({ 'Καινούργια': 'New', 'Μεταχειρισμένα': 'Used', 'Βρόχινα': 'Wets', 'Προπόνηση': 'Practice', 'Ελεύθερες': 'Free practice', 'Κατατακτήριες': 'Qualifying',
   'Προκριματικός': 'Heat', 'Τελικός': 'Final', 'Στεγνή': 'Dry', 'Βρεγμένη': 'Wet', 'Μικτή': 'Mixed', 'Προτελικός': 'Pre-final', 'Αγώνας': 'Race' });
 const mean = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
-const kSameRecAs = (k, s) => trackCircuit(k.track) === trackCircuit(s.track) && (k.kart || '') === (s.kart || '');
+const kSameRecAs = (k, s) => !!trackCircuit(k.track) && trackCircuit(k.track) === trackCircuit(s.track) && (k.kart || '') === (s.kart || '');
 const KM_FROM = '2026-11-05';
 const kRaw = k => String((k && (k.trackRaw || k.track)) || '').trim();
 const kAutoName = n => !n || /^auto_?track$/i.test(n);   // a MyChron's name for a track it does not know yet: nobody's
@@ -1870,6 +1894,10 @@ const T_31t = LANG.live({
   theSpeedIsThere: "Η ταχύτητα υπάρχει (",
   butItIsnT: "), αλλά δεν επαναλαμβάνεται: σε 20 γύρους χάνεις περίπου",
   sWorkOnConsistency: "δευτ. Δούλεψε σταθερότητα.",
+  yourBestP: "Ο καλύτερός σου (",
+  isP: ") είναι",
+  sBehindNoRepeat: "δευτ. πίσω από το ρεκόρ σου εδώ και δεν επαναλαμβάνεται: σε 20 γύρους χάνεις περίπου",
+  sConsistencyFirst: "δευτ. Πρώτα σταθερότητα, μετά ταχύτητα.",
   goodConsistencyTheBiggest: "Καλή σταθερότητα. Το μεγαλύτερο κέρδος είναι στην ταχύτητα:",
   sOffYourRecord: "δευτ. από το ρεκόρ σου εδώ.",
   aGoodBalanceOver: "Καλή ισορροπία. Σε 20 γύρους ο μέσος σου κοστίζει",
@@ -1911,6 +1939,10 @@ const T_31t = LANG.live({
   theSpeedIsThere: "The speed is there (",
   butItIsnT: "), but it isn't repeated: over 20 laps you lose about",
   sWorkOnConsistency: "s. Work on consistency.",
+  yourBestP: "Your best (",
+  isP: ") is",
+  sBehindNoRepeat: "s off your record here, and it isn't repeated: over 20 laps you lose about",
+  sConsistencyFirst: "s. Consistency first, then speed.",
   goodConsistencyTheBiggest: "Good consistency. The biggest gain is in speed:",
   sOffYourRecord: "s off your record here.",
   aGoodBalanceOver: "A good balance. Over 20 laps your average costs",
@@ -1929,7 +1961,9 @@ function techPaceVerdict(a, rec) {
   if (sd <= 0.06 && gap <= 0.15) {
     kind = 'good'; text = slow ? `${T_31t.veryConsistentBut} ${LANG.dec(slow.toFixed(2))} ${T_31t.sSlowerThanYour}` : T_31t.veryConsistentAndClose;
   } else if (sd > 0.10 || gap > 0.25) {
-    kind = 'warn'; text = `${T_31t.theSpeedIsThere}${lapFmt(a.best)}${T_31t.butItIsnT} ${LANG.dec(cost.toFixed(1))} ${T_31t.sWorkOnConsistency}`;
+    kind = 'warn';
+    text = slow ? `${T_31t.yourBestP}${lapFmt(a.best)}${T_31t.isP} ${LANG.dec(slow.toFixed(2))} ${T_31t.sBehindNoRepeat} ${LANG.dec(cost.toFixed(1))} ${T_31t.sConsistencyFirst}`
+      : `${T_31t.theSpeedIsThere}${lapFmt(a.best)}${T_31t.butItIsnT} ${LANG.dec(cost.toFixed(1))} ${T_31t.sWorkOnConsistency}`;
   } else {
     kind = 'ok'; text = slow ? `${T_31t.goodConsistencyTheBiggest} ${LANG.dec(slow.toFixed(2))} ${T_31t.sOffYourRecord}` : `${T_31t.aGoodBalanceOver} ${LANG.dec(cost.toFixed(1))} ${T_31t.sOffTheBest}`;
   }
@@ -2022,7 +2056,7 @@ const T_31x = LANG.live({
   sessionsWithData: "Sessions με δεδομένα",
   sessionsAll: "Sessions", teleTag: "τηλεμετρία",
   fWho: { mine: "Δικά μου", all: "Όλα", other: "Άλλοι" }, fWhoL: "Ποιανού", fTrack: "Πίστα", fKart: "Όχημα", fYear: "Χρονιά", fAny: "Όλες", fAnyK: "Όλα",
-  fTele: "Με τηλεμετρία", fTeleA: "Μόνο τα sessions με πλήρη τηλεμετρία", trkAuto: "Άγνωστη πίστα", trkAll: "{t} (όλες)",
+  fTele: "Με τηλεμετρία", fTeleA: "Μόνο τα sessions με πλήρη τηλεμετρία", trkAll: "{t} (όλες)",
   kNone: "Δεν γράφτηκε ({n})", kNoneN: "Σε {n} sessions δεν γράφτηκε όχημα.", kNone1: "Σε 1 session δεν γράφτηκε όχημα.",
   fNone: "Κανένα session με αυτά τα φίλτρα.", fOf: "{n} από {all}", fMore: "Δείξε {n} ακόμα", fOther: "άλλος οδηγός",
   n1Lap: "1 γύρος",
@@ -2129,7 +2163,7 @@ const T_31x = LANG.live({
   sessionsWithData: "Sessions with data",
   sessionsAll: "Sessions", teleTag: "telemetry",
   fWho: { mine: "Mine", all: "All", other: "Others" }, fWhoL: "Whose", fTrack: "Track", fKart: "Kart", fYear: "Year", fAny: "All", fAnyK: "All",
-  fTele: "With telemetry", fTeleA: "Only the sessions with full telemetry", trkAuto: "Unknown track", trkAll: "{t} (all)",
+  fTele: "With telemetry", fTeleA: "Only the sessions with full telemetry", trkAll: "{t} (all)",
   kNone: "Not recorded ({n})", kNoneN: "{n} sessions have no kart recorded.", kNone1: "1 session has no kart recorded.",
   fNone: "No session with these filters.", fOf: "{n} of {all}", fMore: "Show {n} more", fOther: "another driver",
   n1Lap: "1 lap",
@@ -2155,8 +2189,8 @@ const TR = (() => {
   const CH = { spd: [T_31x.speed, 'km/h', 0], rpm: [T_31x.rpm, 'rpm', 0], gy: [T_31x.lateralG, 'g', 2], gx: [T_31x.brakeThrottleG, 'g', 2], egt: ['EGT', '°C', 0], water: [T_31x.water, '°C', 0] };
   LANG.bind(CH.spd, { 0: () => T_31x.speed }); LANG.bind(CH.rpm, { 0: () => T_31x.rpm }); LANG.bind(CH.gy, { 0: () => T_31x.lateralG }); LANG.bind(CH.gx, { 0: () => T_31x.brakeThrottleG }); LANG.bind(CH.water, { 0: () => T_31x.water });
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fx = (v, n) => v === null || v === undefined || !Number.isFinite(v) ? '—' : LANG.dec(v.toFixed(n));
-  const lapT = s => { if (s === null || s === undefined || !Number.isFinite(s)) return '—'; const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m}:${r.toFixed(3).padStart(6, '0')}` : r.toFixed(3); };
+  const fx = (v, n) => { if (v === null || v === undefined || !Number.isFinite(v)) return '—'; const t = v.toFixed(n).replace(/^-(?=0(\.0*)?$)/, ''); return n === 3 ? t : LANG.dec(t); };
+  const lapT = s => { if (s === null || s === undefined || !Number.isFinite(s)) return '—'; s = +s.toFixed(3); const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m}:${r.toFixed(3).padStart(6, '0')}` : r.toFixed(3); };
   const secT = s => !Number.isFinite(s) ? '—' : s.toFixed(3);
 
   function enc(arr, sc) {
@@ -2409,18 +2443,18 @@ const TR = (() => {
 })();
 const TRS = { cache: {}, busy: {}, err: {}, ui: {}, f: { who: 'mine', track: '', kart: '', year: '', tele: false }, n: 40 };   // f, n: v148, the list's filters and length (per start)
 const TRF = (() => {
-  const NOKART = '-', AUTO = /^auto_?track$/i;
+  const NOKART = '-', AUTO = 'AUTO_TRACK';
   const his = k => !k.rival && !KLIST.askOf.has(k._id), year = k => String(k.date || '').slice(0, 4);
   const chips = (k, f, up) => (f.who === 'all' || (f.who === 'other' ? !!k.rival : his(k))) && (!f.tele || !!up(k));
   const onTrack = (k, t) => !t || k.track === t || (trackKey(t) === trackBaseKey(t) && trackBaseKey(k.track) === trackKey(t));
   const onKart = (k, v) => !v || (his(k) && (v === NOKART ? !k.kart : k.kart === v));
   const rest = (k, f) => onTrack(k, f.track) && (!f.year || year(k) === f.year);
-  const uniq = a => Array.from(new Set(a.filter(Boolean))).sort((x, y) => AUTO.test(x) - AUTO.test(y) || (x < y ? -1 : 1));
-  const track = t => (AUTO.test(t || '') ? T_31x.trkAuto : t || '');
+  const uniq = a => Array.from(new Set(a.filter(Boolean))).sort((x, y) => (x === AUTO) - (y === AUTO) || (x < y ? -1 : 1));
+  const track = t => (trackAuto(t) ? trackLabel(t) : t || '');
   const without = (all, f, up) => all.filter(k => chips(k, f, up) && rest(k, f) && onKart(k, NOKART)).length;
   function tracksOf(names) {
     const by = new Map(), out = [];
-    uniq(names).forEach(t => { const b = trackBaseKey(t); by.set(b, (by.get(b) || []).concat(t)); });
+    uniq(names.map(t => (trackAuto(t) ? AUTO : t))).forEach(t => { const b = trackBaseKey(t); by.set(b, (by.get(b) || []).concat(t)); });
     by.forEach(g => {
       const base = trackParts(g[0]).base;
       if (g.length > 1) out.push([base, T_31x.trkAll.replace('{t}', base)]);
@@ -2467,6 +2501,7 @@ function kGpsCuts(d) {
   const c = d && d.fx && Array.isArray(d.fx.cut) ? d.fx.cut : null;
   return c ? kLapNums(d.lapTimes).map(x => x !== null && c.some(t => Math.abs(t - x) < 0.0025)) : null;
 }
+const kLapNos = d => { const A = Array.isArray(d && d.lapTimes) ? d.lapTimes : [], N = d && d.fx && Array.isArray(d.fx.no) && d.fx.no.length === A.length ? d.fx.no : null; return A.map((x, i) => (N && N[i] > 0 ? N[i] : i + 1)); };
 function kProven(L) {
   if (L.length < 5) return null;
   const med = kLowMed(L), ok = L.filter(x => x >= med * KFAKE), b = ok.filter((x, i) => ok.some((y, j) => j !== i && Math.abs(y - x) <= x * 0.01));
@@ -2485,6 +2520,26 @@ function kCutsAll(docs, keyOf, roadOf) {
   T.forEach((A, i) => { if (G[i] || pace[K[i]] || !floor[K[i]] || A.filter(x => x !== null).length >= 3) return; cuts[i] = A.map(x => x !== null && x < floor[K[i]]); });
   return { cuts, pace, floor, road };
 }
+function kAutoTracks(docs, roadOf) {
+  const out = new Map(), road = docs.map(d => (d && d.track && roadOf(d)) || ''), todo = docs.map((d, i) => i).filter(i => docs[i] && docs[i].track && !road[i]);
+  if (!todo.length) return out;
+  const mid = L => (L.length ? kLowMed(L) : 0), len = d => (d.fx && +d.fx.len > 0 ? +d.fx.len : 0), lk = d => (d.fx && d.fx.lk) || '', at = d => { const m = /^(\d{1,2}):(\d{2})/.exec(String(d.time || '')); return m ? m[1] * 60 + +m[2] : NaN; };
+  const best = d => { const A = kLapNums(d.lapTimes), cut = kGpsCuts(d) || kCuts(A), L = A.filter((x, i) => x !== null && !cut[i]); return L.length ? Math.min(...L) : 0; };
+  const one = J => (new Set(J.map(j => road[j])).size === 1 ? J : []), away = (i, j) => { const m = Math.abs(at(docs[j]) - at(docs[i])); return m >= 0 ? m : Infinity; };
+  const put = (i, L) => { const n = {}; L.forEach(j => { n[docs[j].track] = (n[docs[j].track] || 0) + 1; }); out.set(i, docs[L.sort((x, y) => n[docs[y].track] - n[docs[x].track] || away(i, x) - away(i, y))[0]].track); };
+  const by = f => { const m = new Map(); docs.forEach((d, j) => { const k = d && d.track ? f(d, j) : ''; if (k) (m.get(k) || m.set(k, []).get(k)).push(j); }); return m; };
+  const GPS = by((d, j) => (road[j] ? lk(d) : '')), DAY = by(d => d.date), on = i => GPS.get(lk(docs[i])) || [], day = i => DAY.get(docs[i].date) || [];
+  todo.forEach(i => { const L = one(on(i)), that = L.length ? day(i).filter(j => road[j] === road[L[0]]) : []; if (L.length) put(i, that.length ? that : L); });
+  const left = new Set(todo.filter(i => !out.has(i)));
+  left.forEach(i => {
+    const d = docs[i], own = day(i).filter(j => !docs[j].rival === !d.rival), L = one(own.filter(j => road[j])), G = on(i), b = best(d), B = L.map(j => best(docs[j])).filter(Boolean), l = mid(L.map(j => len(docs[j])).filter(Boolean));
+    if (!b || !B.length || own.some(j => j !== i && left.has(j))) return;
+    if (G.length ? !G.some(j => road[j] === road[L[0]]) : lk(d) && L.some(j => lk(docs[j]))) return;
+    if (Math.min(...L.map(j => away(i, j))) > 120 || b > mid(B) * 1.1 || b < Math.min(...B) * 0.98 || (l && len(d) && Math.abs(len(d) / l - 1) > 0.03)) return;
+    put(i, L);
+  });
+  return out;
+}
 function kLapAnalysis(laps, cut) {
   const A = kLapNums(laps), at = A.map((x, i) => i).filter(i => A[i] !== null), L = at.map(i => A[i]);
   if (!L.length) return null;
@@ -2497,7 +2552,12 @@ function kLapAnalysis(laps, cut) {
   const cls = L.map((x, i) => i === bi ? 'best' : fake[i] || x > lim + e ? 'out' : x - best <= 0.3 + e ? 'good' : x - best <= 1 + e ? 'warn' : 'slow');
   return { laps: L, n: L.length, best, bi, cut: lim, clean, avg, sd, near: clean.filter(x => x - best <= 0.2 + e).length /* LAPC.TH.g: the sheet's «N γύροι ως 0,2» is its green */, gap: avg - best, cls, fake: fake.filter(Boolean).length };
 }
-const kDocLaps = k => (k && Array.isArray(k.lapTimes) && k.lapTimes.length ? kLapAnalysis(k.lapTimes, k.cuts || kGpsCuts(k) || kPace(k.track)) : null);
+function kDocLaps(k) {
+  const a = k && Array.isArray(k.lapTimes) && k.lapTimes.length ? kLapAnalysis(k.lapTimes, k.cuts || kGpsCuts(k) || kPace(k.track)) : null; if (!a) return null;
+  const A = kLapNums(k.lapTimes); a.no = kLapNos(k).filter((n, i) => A[i] !== null);
+  return a;
+}
+const kLapNo = (a, i) => (a.no ? a.no[i] : i + 1);
 
 let deskOn = false;
 const DESK_TXT = LANG.live({
@@ -2755,7 +2815,7 @@ const LAPC = (() => {
     return { n, best: a.best, cls, sd: n > 2 ? a.sd : null, table: n > 1 ? table : null, avg: a.avg };
   }
   const ofTimes = (times, cut) => (typeof kLapAnalysis === 'function' ? of(kLapAnalysis(times, cut)) : null);
-  const s3 = x => LANG.dec(x.toFixed(3));
+  const s3 = x => x.toFixed(3);
   function line(r) {
     if (!r || r.table === null) return '';
     const parts = [];
@@ -2886,7 +2946,7 @@ const LAPV = (() => {
     dead: '— = ο αισθητήρας δεν έγραφε', cut: 'κομμένος',
     cmpH: 'Σύγκριση με άλλο session', cmpL: 'Δεύτερο session', cmpNone: 'Κανένα', topG: 'Τα {n} πιο γρήγορα εδώ', dayG: 'Την ίδια μέρα', same: 'Ίδια πίστα', sameN: 'Ίδια πίστα (τα {n} νεότερα)', others: 'Άλλες διατάξεις και πίστες', othersN: 'Άλλες διατάξεις και πίστες (τα {n} νεότερα και όσα έγιναν την ίδια μέρα)',
     fastest: 'το πιο γρήγορο από τα άλλα', otherTrack: 'Άλλη πίστα: {t}. Οι χρόνοι δεν συγκρίνονται ευθέως.', otherLay: 'Άλλη διάταξη: {t}. Οι χρόνοι δεν συγκρίνονται ευθέως.',
-    noLay: 'Το αρχείο δεν λέει σε ποια πίστα ήταν: {t}. Οι χρόνοι ίσως δεν συγκρίνονται ευθέως.', oneTrack: '{a} και {b}: η ίδια πίστα με άλλο όνομα στο MyChron (το GPS δίνει την ίδια γραμμή).', otherKart: 'Άλλο καρτ: {k}. Οι χρόνοι δεν συγκρίνονται ευθέως.',
+    noLay: 'Το αρχείο της μίας δεν λέει σε ποια πίστα ήταν. Οι χρόνοι ίσως δεν συγκρίνονται ευθέως.', oneTrack: '{a} και {b}: η ίδια πίστα με άλλο όνομα στο MyChron (το GPS δίνει την ίδια γραμμή).', otherKart: 'Άλλο καρτ: {k}. Οι χρόνοι δεν συγκρίνονται ευθέως.',
     thisOne: 'Αυτό', thatOne: 'Το άλλο', diff: 'Διαφορά', cmpHint: 'Η δεύτερη γραμμή (διακεκομμένη) είναι το άλλο session. − στους χρόνους σημαίνει ότι αυτό είναι πιο γρήγορο. Το αρχείο δεν λέει αν η πίστα ήταν βρεγμένη.',
     noLaps: 'Αυτό το session δεν έχει χρόνους ανά γύρο.', noLapsBest: 'Καλύτερος γύρος: {best}.', noDoc: 'Δεν βρέθηκε αυτό το session.',
     allCut1: 'Τον μόνο γύρο ({t}) τον έκοψε το beacon και δεν μετράει.', allCut: 'Κανένας γύρος δεν μετράει, τους έκοψε το beacon: {t}.',
@@ -2908,7 +2968,7 @@ const LAPV = (() => {
     dead: '— = the sensor was not recording', cut: 'cut',
     cmpH: 'Compare with another session', cmpL: 'Second session', cmpNone: 'None', topG: 'The {n} fastest here', dayG: 'That day', same: 'Same track', sameN: 'Same track (the newest {n})', others: 'Other layouts and tracks', othersN: 'Other layouts and tracks (the newest {n} and that day\'s)',
     fastest: 'the fastest of the others', otherTrack: 'Another track: {t}. The times do not compare directly.', otherLay: 'Another layout: {t}. The times do not compare directly.',
-    noLay: 'The file does not say which track it was: {t}. The times may not compare directly.', oneTrack: '{a} and {b}: the same track under another name in the MyChron (the GPS gives the same line).', otherKart: 'Another kart: {k}. The times do not compare directly.',
+    noLay: 'The file of one of them does not say which track it was. The times may not compare directly.', oneTrack: '{a} and {b}: the same track under another name in the MyChron (the GPS gives the same line).', otherKart: 'Another kart: {k}. The times do not compare directly.',
     thisOne: 'This one', thatOne: 'The other', diff: 'Difference', cmpHint: 'The second (dashed) line is the other session. − on the times means this one is faster. The file does not say whether the track was wet.',
     noLaps: 'This session has no times per lap.', noLapsBest: 'Best lap: {best}.', noDoc: 'This session was not found.',
     allCut1: 'The beacon cut its only lap ({t}), so it does not count.', allCut: 'No lap counts, the beacon cut them: {t}.',
@@ -2916,12 +2976,12 @@ const LAPV = (() => {
   });
   const E = 1e-6, fin = x => typeof x === 'number' && Number.isFinite(x);
   const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
-  const d3 = x => LANG.dec(x.toFixed(3)), sgn = x => `${x > E ? '+' : x < -E ? '−' : ''}${d3(Math.abs(x))}`;
+  const d3 = x => x.toFixed(3), sgn = x => `${x > E ? '+' : x < -E ? '−' : ''}${d3(Math.abs(x))}`;
 
   function lapsOf(d) {
     const L = d && Array.isArray(d.lapTimes) ? d.lapTimes : [];
-    const out = [];
-    L.forEach((v, i) => { const t = typeof v === 'string' ? lapSec(v) : Number(v); if (fin(t) && t > 0) out.push({ n: i + 1, t, i }); });
+    const out = [], N = kLapNos(d);
+    L.forEach((v, i) => { const t = typeof v === 'string' ? lapSec(v) : Number(v); if (fin(t) && t > 0) out.push({ n: N[i], t, i }); });
     return out;
   }
   function stats(times, cut) {
@@ -2952,7 +3012,7 @@ const LAPV = (() => {
     R.dead = C.some(k => L.some(x => fin((S[k] || [])[x.i]) && val(S, k, x, st.best) === null));
     return R;
   }
-  const layoutOf = x => { const t = String((x && (x.trackRaw || x.track)) || '').trim(); if (!t || /^auto[ _]?track$/i.test(t)) return ''; try { return typeof trackCircuit === 'function' ? String(trackCircuit(t)) : t.toLowerCase(); } catch (e) { return t.toLowerCase(); } };
+  const layoutOf = x => { const t = String((x && x.track) || '').trim(); try { return typeof trackCircuit === 'function' ? String(trackCircuit(t)) : t.toLowerCase(); } catch (e) { return t.toLowerCase(); } };
   const bestOf = x => { const st = statsOf(x); return st ? st.best : null; };
   const kartOf = x => { const k = x && !x.rival && x.kart && typeof Store !== 'undefined' ? ((Store.get('settings', 'kart') || {}).karts || {})[x.kart] : null; return k ? String(k.name || k.engine || '') : ''; };
   const secsOf = x => { const m = /^(\d{1,2}):(\d{2})/.exec(String((x && x.time) || '')); return m ? m[1] * 3600 + m[2] * 60 : null; };
@@ -2976,29 +3036,30 @@ const LAPV = (() => {
   function chart(A, B, px) {
     const ser = [A, B].filter(s => s && s.L.length && s.st);
     if (!ser.length) return '';
-    const W = px > 0 ? Math.round(Math.max(340, Math.min(px / 1.45, 860))) : 340, H = 168, L0 = 56, R = 10, T = 12, Bt = 22, n = Math.max(...ser.map(s => s.L.length));
+    const W = px > 0 ? Math.round(Math.max(340, Math.min(px / 1.45, 860))) : 340, H = 168, L0 = 56, R = 10, T = 12, Bt = 22;
+    const no = (s, i) => (s && s.no && s.no[i] > 0 ? s.no[i] : i + 1), n0 = Math.min(...ser.map(s => no(s, 0))), n1 = Math.max(...ser.map(s => no(s, s.L.length - 1))), n = n1 - n0 + 1;
     const lo = Math.min(...ser.map(s => s.st.best)), hiC = Math.max(...ser.map(s => Math.max(...s.L.filter(x => x <= s.st.best * 1.07 + E))));
     const span = Math.max(0.5, hiC - lo), top = lo + span * 1.08, bot = lo - span * 0.06;
-    const X0 = L0 + 8, xs = i => (n === 1 ? (L0 + W - R) / 2 : X0 + i * (W - X0 - R) / (n - 1)), ys = t => T + (H - T - Bt) * (top - Math.max(bot, Math.min(t, top))) / (top - bot);
+    const X0 = L0 + 8, xs = v => (n === 1 ? (L0 + W - R) / 2 : X0 + (v - n0) * (W - X0 - R) / (n - 1)), ys = t => T + (H - T - Bt) * (top - Math.max(bot, Math.min(t, top))) / (top - bot);
     const slow = ser.some(s => s.L.some(x => x > top + E));
     let g = '';
     [lo, (lo + top) / 2, top].forEach((v, k) => { const y = ys(v).toFixed(1); g += `<line class="lpv-grid" x1="${L0}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="lpv-ax" x="${L0 - 4}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${k === 2 && slow ? `${lapFmt(v)}+` : lapFmt(v)}</text>`; });
     const step = n <= 12 ? 1 : n <= 30 ? 5 : 10;
-    for (let i = 0; i < n; i++) if (i === 0 || (i + 1) % step === 0) g += `<text class="lpv-ax" x="${xs(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${i + 1}</text>`;
+    for (let v = n0; v <= n1; v++) if (v === n0 ? step === 1 || v % step === 0 || xs(v + step - v % step) - xs(v) >= 16 : v % step === 0) g += `<text class="lpv-ax" x="${xs(v).toFixed(1)}" y="${H - 6}" text-anchor="middle">${v}</text>`;
     const pts = [];
     ser.slice().reverse().forEach(s => {
       const k = s === A ? 'a' : 'b', kc = SER[k];
-      const P = s.L.map((t, i) => [xs(i), ys(t), t > s.st.best * 1.07 + E || s.st.cls[i] === 'out']);
+      const P = s.L.map((t, i) => [xs(no(s, i)), ys(t), t > s.st.best * 1.07 + E || s.st.cls[i] === 'out']);
       g += `<polyline class="lpv-line ${kc}" points="${P.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}"/>`;
       P.forEach((p, i) => {
         const best = i === s.st.bi, cls = k === 'a' ? (s.st.cls[i] || '') : '';
-        g += `<circle class="lpv-pt ${kc}${p[2] ? ' lpv-out' : ''}${best ? ' lpv-best' : ''}${cls ? ` ${cls}` : ''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${best ? 4.5 : 3}"><title>${TXT.lap} ${i + 1}: ${lapFmt(s.L[i])}</title></circle>`;
+        g += `<circle class="lpv-pt ${kc}${p[2] ? ' lpv-out' : ''}${best ? ' lpv-best' : ''}${cls ? ` ${cls}` : ''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${best ? 4.5 : 3}"><title>${TXT.lap} ${no(s, i)}: ${lapFmt(s.L[i])}</title></circle>`;
         if (best) g += `<circle class="lpv-ring ${kc}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8"/>`;
-        pts.push({ s: k, lap: i + 1, t: s.L[i], best, out: p[2] });
+        pts.push({ s: k, lap: no(s, i), t: s.L[i], best, out: p[2] });
       });
     });
     chart.last = pts;
-    return `<svg class="lpv-chart${W > 340 ? ' lpv-wide' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${TXT.chartA}: ${TXT.best} ${lapFmt(A.st.best)} (${fill(TXT.onLap, { n: A.st.bi + 1 })})`)}">${g}</svg>`;
+    return `<svg class="lpv-chart${W > 340 ? ' lpv-wide' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${TXT.chartA}: ${TXT.best} ${lapFmt(A.st.best)} (${fill(TXT.onLap, { n: no(A, A.st.bi) })})`)}">${g}</svg>`;
   }
 
   const S = { cmp: {} };
@@ -3037,7 +3098,8 @@ const LAPV = (() => {
       + `${tile(TXT.spread, st.sd !== null ? `±${d3(st.sd)} s` : '—', TXT.spreadS)}${tile(TXT.within, `${fL0(st.within)}`, n1(st.clean, 'withinS1', 'withinS'))}`
       + `${tile(TXT.table, st.table !== null ? `${d3(st.table)} s` : '—', st.table !== null ? fill(TXT.tableS, { n: fL0(st.clean) }) : '')}${tile(TXT.laps, fL0(st.n), [n1(st.clean, 'lapsS1', 'lapsS'), st.cut ? n1(st.cut, 'cutS1', 'cutS') : ''].filter(Boolean).join(' · '))}</div>`;
     const cid = S.cmp[id], C = cands(d, all, cid), cd = cid ? findDoc(cid) : null, cL = cd ? lapsOf(cd) : [], cst = cL.length ? statsOf(cd) : null;
-    const A = { L: L.map(x => x.t), st }, B = cst ? { L: cL.map(x => x.t), st: cst } : null;
+    const A = { L: L.map(x => x.t), no: L.map(x => x.n), st }, B = cst ? { L: cL.map(x => x.t), no: cL.map(x => x.n), st: cst } : null;
+    h += '<div class="lpv-cols"><div class="lpv-c">';
     h += `<div class="lpv-sec"><h3 class="lpv-h">${TXT.chartH}</h3>${chart(A, B, o.w || (typeof innerWidth === 'number' && innerWidth >= 1024 ? innerWidth - 440 : 0))}<p class="hint">${TXT.chartHint}${st.cut || (B && cst.cut) ? ` ${TXT.cutHint}` : ''}${B ? ` ${TXT.cmpHint}` : ''}</p>${legend()}</div>`;
     const nameOf = x => (typeof trackKey === 'function' ? trackKey(x.track) : x.track), mine = nameOf(d);   // the track's name only where it is another one
     const opt = x => `<option value="${esc(x._id)}"${x._id === cid ? ' selected' : ''}>${x === C.fastest ? '★ ' : ''}${esc(label(x, nameOf(x) !== mine))}${x === C.fastest ? ` (${esc(TXT.fastest)})` : ''}</option>`;
@@ -3047,7 +3109,7 @@ const LAPV = (() => {
       + `${group(C.more.others ? fill(TXT.othersN, { n: LIM }) : TXT.others, C.others)}</select></label>`;
     if (B) {
       const la = layoutOf(d), lb = layoutOf(cd), base = x => (typeof trackBaseKey === 'function' ? trackBaseKey(x.track) : layoutOf(x)), ka = kartOf(d), kb = kartOf(cd);
-      const w = !la || !lb ? fill(TXT.noLay, { t: (!la ? d : cd).track || '—' }) : la !== lb ? fill(base(cd) === base(d) ? TXT.otherLay : TXT.otherTrack, { t: trackTxt(cd) || '—' }) : '';
+      const w = !la || !lb ? TXT.noLay : la !== lb ? fill(base(cd) === base(d) ? TXT.otherLay : TXT.otherTrack, { t: trackTxt(cd) || '—' }) : '';
       if (w) h += `<p class="lpv-warn">${esc(w)}</p>`;
       else if (nameOf(cd) !== mine) h += `<p class="hint lpv-one">${esc(fill(TXT.oneTrack, { a: trackTxt(d), b: trackTxt(cd) }))}</p>`;
       if (ka && kb && ka !== kb) h += `<p class="lpv-warn">${esc(fill(TXT.otherKart, { k: kb }))}</p>`;
@@ -3062,12 +3124,12 @@ const LAPV = (() => {
         + row(TXT.within, `${fL0(st.within)} / ${fL0(st.clean)}`, `${fL0(cst.within)} / ${fL0(cst.clean)}`, '')
         + row(TXT.laps, fL0(st.n), fL0(cst.n), '') + '</tbody></table>';
     }
-    h += '</div>';
+    h += '</div></div><div class="lpv-c">';
     const R = rows(d), K = cols(d);
     h += `<div class="lpv-sec"><h3 class="lpv-h">${TXT.tableH}</h3><div class="lpv-tw"><table class="lpv-t"><thead><tr><th scope="col" title="${TXT.lap}" aria-label="${TXT.lap}">#</th><th scope="col"><span>${TXT.time}</span><small>${TXT.delta}</small></th>${K.map(k => `<th scope="col">${headTxt(k)}</th>`).join('')}</tr></thead><tbody>`
       + R.map(r => `<tr class="${r.cls === 'best' ? 'lpv-isbest' : r.cls === 'out' ? 'lpv-isout' : ''}"><td>${r.n}</td><td class="lpv-time"><b class="${LAPC.CLS[r.cls] || ''}">${lapFmt(r.t)}</b><small>${r.cls === 'best' ? '—' : r.cut ? TXT.cut : sgn(r.d)}</small></td>${K.map(k => `<td>${cell(k, r[k])}</td>`).join('')}</tr>`).join('')
       + `</tbody></table></div>${R.dead ? `<p class="hint">${TXT.dead}</p>` : ''}</div>`;
-    return `${h}</section>`;
+    return `${h}</div></div></section>`;
   }
   function onChange(el) {
     if (!el || !el.dataset || el.dataset.lpv !== 'cmp') return false;
@@ -3481,7 +3543,7 @@ const KS = (() => {
     let per = LAPS.get(sess); if (!per) { per = new Map(); LAPS.set(sess, per); }
     if (per.has(key)) return per.get(key);
     const hz = sess.hz, n = sess.n, D = sess.ch.d || null, dAt = distAt(sess), gpsOk = !!dAt, holes = holesOf(sess);
-    const shift = sess.laps.some(l => l.k === 'full' && l.n === 0) ? 1 : 0;
+    const shift = sess.lap0 || sess.laps.some(l => l.k === 'full' && l.n === 0) ? 1 : 0;
     const out = sess.laps.map(l => {
       const i0 = Math.min(n, Math.max(0, Math.ceil(l.t0 * hz / 1000 - 1e-9))), i1 = Math.min(n, Math.max(i0, Math.ceil(l.t1 * hz / 1000 - 1e-9))), N = i1 - i0;
       const view = k => (sess.ch[k] ? sess.ch[k].subarray(i0, i1) : null);
@@ -3656,6 +3718,7 @@ const KS = (() => {
     const hz = tr.hz > 0 && tr.hz <= HZ_MAX ? tr.hz : 10, step = 1000 / hz;
     let src; try { src = TR.lapsOf(tr).filter(L => L && L.kind === 'lap' && L.N > 1 && L.time > 0 && Number.isFinite(L.time)); } catch (e) { src = []; }
     if (!src.length) return { err: 'readerr' };
+    const rp = tr.rep && typeof tr.rep === 'object' ? tr.rep : {};   // lap0 (v157): its file starts at lap 0 and the beacon cut that lap, so it is not up here: the PC's own number of the best lap says it, and L3 was L2 here (2 of 570)
     const place = []; let g = 0;
     src.forEach(L => { place.push({ L, g0: g }); g += Math.max(1, Math.ceil(L.time * hz - 1e-9)); });
     const lastP = place[place.length - 1], n = Math.max(lastP.g0 + lastP.L.N, g + 1);
@@ -3683,7 +3746,7 @@ const KS = (() => {
       racer: '', vehicle: '', champ: '', stype: '', venue: clean(o.venue || tr.venue || '', 30), date: o.date || tr.date || '',
       time: /^\d\d:\d\d:\d\d$/.test(t) ? t : /^\d\d:\d\d/.test(t) ? `${t.slice(0, 5)}:00` : '', loggerId: null, model: null, comment: '',
     };
-    return Object.assign({ v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: {}, warn: gps ? [] : ['nogps'] }, o.none ? { none: true } : {});
+    return Object.assign({ v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: {}, warn: gps ? [] : ['nogps'] }, o.none ? { none: true } : {}, Number.isInteger(rp.bestN) && rp.bestNo === rp.bestN + 1 ? { lap0: true } : {});
   }
 
   return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, flat, titleOf, nameOf, kartWords, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, wayOff, lapsPart, rowCuts, row, lapsOf, holesIn, pack, unpack, trace, fromTrace, model };
@@ -3696,6 +3759,7 @@ const KM = (() => {
     station: 2,
     win: 0.06,
     off: 20,
+    aside: 5,        // m beside the layout's line that the usual fix of a lap may lie (the median) for its borders to count as measured
     hcos: 0.5,
     half: 15,
     sf: 15,          // m along the track a lap's end may be from the layout's start line and still begin or end on it
@@ -3776,9 +3840,9 @@ const KM = (() => {
   }
 
   const ONL = new WeakMap();
-  function onLine(lap, line) {
-    const c = ONL.get(lap); if (c && c.line === line) return c.pos;
-    const N = lap.N | 0, e = ext(lap), out = new Float32Array(N), L = line.len, kx = Math.cos(line.lat0 * RAD) * M_LON, w = K.win * L;
+  function onLineOf(lap, line) {
+    const c = ONL.get(lap); if (c && c.line === line) return c;
+    const N = lap.N | 0, e = ext(lap), out = new Float32Array(N), L = line.len, kx = Math.cos(line.lat0 * RAD) * M_LON, w = K.win * L, far = [];
     for (let j = 0; j < N; j++) {
       const guess = e.L > 0 ? clamp(e.d[j + 1] * L / e.L, 0, L) : L * e.t[j + 1] / (e.T || 1);
       out[j] = guess;
@@ -3794,10 +3858,13 @@ const KM = (() => {
         bd = dd; bp = line.d[i] + (line.d[i + 1] - line.d[i]) * u;
       }
       if (bp >= 0) out[j] = bp;
+      far.push(Math.sqrt(bd));
     }
-    ONL.set(lap, { line, pos: out });
-    return out;
+    const v = { line, pos: out, off: far.length ? median(far) : null }; ONL.set(lap, v);
+    return v;
   }
+  const onLine = (lap, line) => onLineOf(lap, line).pos;
+  const aside = (lap, line) => { const o = line && line.len > 0 && ext(lap).pos ? onLineOf(lap, line).off : null; return o !== null && o > K.aside; };
 
   function gateOf(line, dd) {
     const n = line.n, d = clamp(dd, 0, line.len), i = clamp(lowerBound(line.d, n, d), 1, n - 1), a = i - 1, w = line.d[i] - line.d[a], u = w > 0 ? clamp((d - line.d[a]) / w, 0, 1) : 0;
@@ -3838,11 +3905,11 @@ const KM = (() => {
   function splits(lap, line, gates) {
     const gs = (gates || []).slice().sort((a, b) => a.d - b.d), e = ext(lap), atT = [], gest = [];
     if (e.pos && line.len > 0 && !oneLap(lap, line)) return pieces(lap, line, gs, e);
-    let prev = 0;
+    const off = aside(lap, line); let prev = 0;
     gs.forEach(g => {
       let c = crossAt(lap, line, g.d);
       if (!(c.t > prev && c.t < e.T)) c = { t: clamp(c.est ? c.t : fallT(lap, line, g.d), prev, e.T), est: true };
-      atT.push(c.t); gest.push(c.est); prev = c.t;
+      atT.push(c.t); gest.push(c.est || off); prev = c.t;
     });
     const t = [], est = [], len = [], part = [];
     for (let k = 0; k <= gs.length; k++) {
@@ -4024,12 +4091,12 @@ const KM = (() => {
     return { lo, hi, near, close };
   }
   const close = (c, cs) => !!(c && reach(c, cs).close);
-  const RULE = 2;
+  const RULE = 3;
   function corner(lap, line, c, cs) {
     const N = lap.N | 0, hz = lap.hz, spd = lap.spd || (lap.ch && lap.ch.spd) || null, gx = lap.gx || (lap.ch && lap.ch.gx) || null;
     let a = crossAt(lap, line, c.d0), b = crossAt(lap, line, c.d1);
     if (!(b.t > a.t)) { a = { t: fallT(lap, line, c.d0), est: true }; b = { t: fallT(lap, line, c.d1), est: true }; }
-    const out = { vIn: null, vMin: null, vOut: null, brk: null, thr: null, t: b.t - a.t, est: a.est || b.est };
+    const out = { vIn: null, vMin: null, vOut: null, brk: null, thr: null, t: b.t - a.t, est: a.est || b.est || aside(lap, line) };
     if (!spd || !N) return out;
     const f0 = clamp((a.t - lap.tOff) * hz, 0, N - 1), f1 = clamp((b.t - lap.tOff) * hz, 0, N - 1);
     const val = f => { const i = Math.min(Math.max(0, N - 2), Math.floor(f)), j = Math.min(N - 1, i + 1); return spd[i] + (spd[j] - spd[i]) * (f - i); };
@@ -4114,7 +4181,7 @@ const KM = (() => {
     return Int32Array.from(keep);
   }
 
-  return { K, RULE, LTTB_PER_COL, at, idxAtD, onLine, project, delta, cross, oneLap, splits, sectors, table, corner, close, losses, chanStats, hist, lttb };
+  return { K, RULE, LTTB_PER_COL, at, idxAtD, onLine, aside, project, delta, cross, oneLap, splits, sectors, table, corner, close, losses, chanStats, hist, lttb };
 })();
 Object.assign(MOD.expose, { KM });
 
@@ -4571,7 +4638,7 @@ const KL = (() => {
     if (!p || !(p.G > 0)) return null;
     const onLine = i => p.g[i + 1] / p.G * len;
     const C = cornersIdx(ref).map((c, n) => ({ id: `c${n + 1}`, d0: r1(onLine(c.i0)), dA: r1(onLine(c.iA)), d1: r1(onLine(c.i1)), side: c.side }));
-    const hasParts = typeof trackParts === 'function' && typeof trackLabel === 'function';
+    const hasParts = typeof trackParts === 'function' && typeof trackLabel === 'function' && !trackAuto(venue);   // 03-model.js, in the page; an unknown track keeps the logger's word: what is stored has no language
     const base = { v: 1, name: cleanS(hasParts ? trackLabel(venue) : venue, NAME_LEN), base: cleanS(hasParts ? trackParts(venue).base : venue, NAME_LEN), names: [venue] };
     for (let si = 0; si < STEPS.length; si++) {
       const ln = encLL(p.lat, p.lon, STEPS[si]), k = ln && decode(ln, len);
@@ -4793,6 +4860,8 @@ const KL = (() => {
     const t = isObj(d) && isObj(d.trace) ? d.trace : null, o = t && isObj(t.sum) && !(t.v >= 3) ? t.sum.one : null; if (!isObj(o) || typeof KM === 'undefined') return false;
     const q = corner(isObj(d.fx) ? d.fx.lk : null, o.corner); return !!q && KM.close(q.c, twins().all[q.lk].corners);
   }
+  const FAR = 0.03;
+  const theoOld = d => { const t = isObj(d) && isObj(d.trace) ? d.trace : null, s = t && isObj(t.sum) && !(t.v >= 4) ? t.sum : null; return !!s && s.theo > 0 && s.gap > FAR * (s.theo + s.gap); };
   function sumOf(d) {
     const s = isObj(d) && isObj(d.trace) && isObj(d.trace.sum) && !(isObj(d.fx) && d.fx.n === 0) ? d.trace.sum : null; if (!s || !isObj(s.one)) return s;
     const one = oneOn(isObj(d.fx) ? d.fx.lk : null, s.one, d._id);
@@ -4883,7 +4952,7 @@ const KL = (() => {
     return n ? Object.assign(out, { ed: later ? from.ed : m.ed || new Date().toISOString() }) : null;
   }
 
-  return { learn, match, probe, laps, fits, beside, line, enc, detect, refit, gates, edit, pack, size, lid, all, save, mend, oneOld, sumOf, of, main, find, onto, cornerOn, corner, hold, ver, NEAR, GAP, GATES_MAX, MEASURED };
+  return { learn, match, probe, laps, fits, beside, line, enc, detect, refit, gates, edit, pack, size, lid, all, save, mend, oneOld, theoOld, sumOf, of, main, find, onto, cornerOn, corner, hold, ver, NEAR, GAP, GATES_MAX, MEASURED };
 })();
 Object.assign(MOD.expose, { KL });
 
@@ -5518,8 +5587,8 @@ const WSRC = (() => {
   function docs() { const a = kartList(); return a.concat(Array.isArray(KLIST.asked) ? KLIST.asked : [], typeof kartRivals === 'function' ? kartRivals() : []).filter(d => d && d._id); }
   const kartName = id => { const k = id ? ((Store.get('settings', 'kart') || {}).karts || {})[id] : null; return isObj(k) ? String(k.name || k.engine || '') : ''; };
   function track(row, doc, lay) {
-    const L = [doc && doc.track, row && row.venue, lay && lay.name].map(x => String(x || '').trim()).filter(Boolean), t = L.find(x => !/^auto[ _]?track$/i.test(x)) || L[0] || '';
-    return t && typeof trackLabel === 'function' ? trackLabel(t) : t;
+    const L = [doc && doc.track, row && row.venue, lay && lay.name].map(x => String(x || '').trim()).filter(Boolean), t = L.find(x => !trackAuto(x)) || L[0] || '';
+    return t && trackLabel(t);
   }
   function favs() {
     if (!S.fav) { let a = []; try { a = LS.get(favKey()); } catch (e) { a = []; } S.fav = new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, FAV_MAX) : []); }
@@ -5721,7 +5790,7 @@ const WS = (() => {
     big: ['Enlarge the table: the whole right column', 'Larger still: the whole analysis', 'Small again (Esc)'],
   });
 
-  const MAX_SESS = 6, MAX_LAPS = 8, WAIT = { stand: 30000 };
+  const MAX_SESS = 6, MAX_LAPS = 8, WAIT = { stand: 30000 }, ONE_MIN = 300;
   const ROW = 34, BUF = 20;
   const WIDE = 1240;                 // px of the page itself from which the list is a column beside the analysis (SC: a window of 1500 px, its sidebar and margins take 260; the coach's page has no sidebar)
   const SAVE_MS = 500, BUSY_MS = 150, ZOOM_MIN = 20, FALL_SPLITS = 8;
@@ -5763,7 +5832,7 @@ const WS = (() => {
     : doc && doc.own === true ? 'mine' : doc && doc.rival ? 'other' : (row && row.who) || 'unknown');
   const whoOf = (r, own) => String(r.racer || (own === 'mine' ? TXT.co.me : ''));
   const lapNo = l => (l.no !== undefined ? l.no : l.n);
-  const lapName = (l, row) => `${TXT.lap}${lapNo(l)} · ${dm(row.date)} ${hhmm(row.time)}`;
+  const lapName = (l, row) => `${TXT.lap}${lapNo(l)} · ${dmY(row.date)} ${hhmm(row.time)}`;
   const selectable = l => (l.kind === 'lap' ? !l.cut || S.s.opts.cut : S.s.opts.incOutIn);
   const refocus = () => { const a = document.activeElement; if (S.on && S.st && (!a || a === document.body)) { try { S.st.el.focus({ preventScroll: true }); } catch (e) { /* not focusable yet */ } } };
   const onPage = () => { const r = Route.get(); return r.view === 'kart' && r.args[0] === 'ws'; };
@@ -6069,10 +6138,10 @@ const WS = (() => {
       }).join('');
       const who = own === 'other' ? `<span class="ws-sess-who">${esc(row.racer || TXT.other)}</span>` : '';
       const rx = sid === s.open[0] && typeof KMEASUI !== 'undefined' ? `<button class="kms-refbtn" data-act="ws-refx" title="${esc(KMEASUI.TXT.refxA)}">${esc(KMEASUI.TXT.refx)}</button>` : '';
-      return `<div class="ws-sess${own === 'other' ? ' other' : ''}"><div class="ws-sess-h"><b>${esc(`${dm(row.date)} ${hhmm(row.time)}`)}</b>${who}<span class="ws-sess-t">${esc(trkSay(infoOf(row).track))}</span>${gone.n && !gone.bars.length ? `<span class="ws-sess-n" title="${esc(TXT.goneA)}">${esc((gone.n === 1 ? TXT.gone[0] : TXT.gone[1]).replace('{n}', gone.n))}</span>` : ''}${rx}`
+      return `<div class="ws-sess${own === 'other' ? ' other' : ''}"><div class="ws-sess-h"><b>${esc(`${dmY(row.date)} ${hhmm(row.time)}`)}</b>${who}<span class="ws-sess-t">${esc(trkSay(infoOf(row).track))}</span>${gone.n && !gone.bars.length ? `<span class="ws-sess-n" title="${esc(TXT.goneA)}">${esc((gone.n === 1 ? TXT.gone[0] : TXT.gone[1]).replace('{n}', gone.n))}</span>` : ''}${rx}`
         + `<button class="ws-x" data-act="ws-close" data-v="${esc(sid)}" aria-label="${TXT.closeA}" title="${TXT.closeA}">${icon('close')}</button></div><div class="ws-laps">${bars}</div></div>`;
     }).join('');
-    refocus();
+    refocus(); paintOne();
   }
 
   function numsSoon() {
@@ -6093,7 +6162,7 @@ const WS = (() => {
   function rowLay(r, cur) {
     if (r.lk) return KL.main(r.lk);
     const lay = cur && cur.layout; if (!lay || !(lay.len > 0)) return null;
-    if (trackCircuit(infoOf(r).track) !== trackCircuit(cur.track)) return null;   // v151: his loggers' five names for Daytona are one circuit
+    const at = trackCircuit(cur.track); if (!at || trackCircuit(infoOf(r).track) !== at) return null;   // v151: his loggers' five names for Daytona are one circuit
     const lens = ((r.st && r.st.len) || []).filter((v, i) => v > 0 && r.laps && r.laps[i] && r.laps[i].k === 'full').sort((a, b) => a - b);
     const med = lens.length ? lens[lens.length >> 1] : fin(r.flen) ? r.flen : null;
     return med && Math.abs(med / lay.len - 1) <= 0.03 ? cur.lid : null;
@@ -6123,7 +6192,7 @@ const WS = (() => {
   function refSheet() {
     if (typeof KMEASUI === 'undefined' || !S.ctx) return;
     const q = refCands(), lay = S.ctx.layout, first = WSRC.get(S.s.open[0]);
-    KMEASUI.refSheet({ lay: lay ? (first && trkSay(infoOf(first).track)) || lay.name || '' : '', cands: q.cands, noLay: !q.cur, pick: sid => refPick(sid) });
+    KMEASUI.refSheet({ lay: lay ? (first && trkSay(infoOf(first).track)) || trkSay(lay.name) : '', cands: q.cands, noLay: !q.cur, pick: sid => refPick(sid) });
   }
   function refPick(sid) {
     const go = () => {
@@ -6150,15 +6219,15 @@ const WS = (() => {
     const d = S.dom; if (!d) return;
     const s = S.s, sid = s.open[0], row = sid ? WSRC.get(sid) : null, v = S.nums && S.nums.v, parts = [], tail = [], say = (cls, t) => tail.push(`<span class="ws-say"><i>·</i><span class="${cls}" title="${esc(t)}">${esc(t)}</span></span>`);
     const wait = [...S.busy.keys()].map(k => WSRC.get(k)).filter(Boolean);
-    if (wait.length) parts.push(`<span class="ws-load" role="status">${esc(TXT.load.replace('{s}', wait.map(r => `${dm(r.date)} ${hhmm(r.time)}`).join(', ')))}</span>`);
+    if (wait.length) parts.push(`<span class="ws-load" role="status">${esc(TXT.load.replace('{s}', wait.map(r => `${dmY(r.date)} ${hhmm(r.time)}`).join(', ')))}</span>`);
     const dk = S.doc ? docs().get(S.doc) : null;
     if (dk) {
-      parts.push(`<span class="ws-num-s">${esc(`${dm(dk.date)} ${hhmm(dk.time)}`)}</span>`);
+      parts.push(`<span class="ws-num-s">${esc(`${dmY(dk.date)} ${hhmm(dk.time)}`)}</span>`);
       if (dk.best) parts.push(`<span>${TXT.best} <b>${esc(dk.best)}</b></span>`);
       if (!WSRC.get(S.doc)) parts.push(`<span>${TXT.lapsOnly}</span>`);
     } else if (row) {
       const best = v && fin(v.best) ? v.best : row.best;
-      parts.push(`<span class="ws-num-s">${esc(`${dm(row.date)} ${hhmm(row.time)}`)}</span>`);
+      parts.push(`<span class="ws-num-s">${esc(`${dmY(row.date)} ${hhmm(row.time)}`)}</span>`);
       if (fin(best)) parts.push(`<span>${TXT.best} <b>${lapFmt(best)}</b></span>`);
       if (v && fin(v.theo)) parts.push(`<span>${TXT.theo} <b>${lapFmt(v.theo)}</b>${typeof KSPLUI !== 'undefined' && v.theoN > 0 ? ` <small class="kspl-n">(${esc(KSPLUI.nSec(v.theoN))})</small>` : ''}</span>`);
       if (v && fin(v.gap)) parts.push(`<span>${TXT.gap.replace('{v}', `<b>${lapFmt(v.gap)}</b>`)}</span>`);
@@ -6172,7 +6241,13 @@ const WS = (() => {
       + (s.open.length && !dk ? `<button class="ws-seg" data-act="ws-xmode" title="${TXT.xmodeA}">${TXT.xmode[s.xmode]}</button>` : '')
       + (s.open.length && !dk && typeof KPLAYUI !== 'undefined' ? playBar() : '');
     if (d.bar._html !== html) { d.bar.innerHTML = html; d.bar._html = html; refocus(); }
-    paintCopy();
+    paintCopy(); paintOne();
+  }
+  function paintOne() {
+    const d = S.dom; d.bar.classList.remove('ws-down');
+    const up = d.bar.querySelector('.ws-one'), a = up && up.getBoundingClientRect(), b = up && up.closest('.ws-nums').getBoundingClientRect();
+    const whole = !up || !(b.width > 0) || (a.width > 0 && a.top < b.bottom - 6 && up.scrollWidth <= up.clientWidth + 1), on = !whole && d.strip.parentNode.clientWidth - d.strip.scrollWidth >= ONE_MIN;
+    d.one.textContent = on ? up.textContent : ''; d.one.hidden = !on; d.bar.classList.toggle('ws-down', on);
   }
   function paintCopy() {
     const el = S.dom.copy, sid = S.s.open[0], v = S.nums && S.nums.v, on = S.s.open.some(k => WSRC.cloudy(k)), n = on && WSRC.cloudy(sid) ? (S.bySid.get(sid) || []).filter(l => l.kind === 'lap' && !l.cut).length : 0;
@@ -6421,7 +6496,7 @@ const WS = (() => {
     if (S.built) return;
     const el = S.st.el;
     el.tabIndex = 0;
-    el.innerHTML = `<div class="ws-root" data-view="browse"><div class="ws-bar"></div><div class="ws-lapbar"></div><div class="ws-body">`
+    el.innerHTML = `<div class="ws-root" data-view="browse"><div class="ws-bar"></div><div class="ws-laprow"><div class="ws-lapbar"></div><p class="ws-one2" hidden></p></div><div class="ws-body">`
       + `<section class="ws-browse" aria-label="${TXT.views.browse}"><div class="ws-find"><input id="ws-q" class="ws-q" type="search" autocomplete="off" spellcheck="false" placeholder="${TXT.q}" aria-label="${TXT.qA}" title="${TXT.qA}"><div class="ws-filt"></div></div>`
       + `<div class="ws-head"><span class="ws-ck"></span><span class="ws-cells">${['t', 'n', 'b', 'd', 'v', 'p'].map(k => `<span>${TXT.cols[k]}</span>`).join('')}<span class="ws-colc">${esc(KCOND.TXT.col)}</span></span></div>`
       + `<p class="ws-nomatch" hidden>${TXT.none} <button class="ws-link" data-act="ws-clear" data-v="all">${TXT.showAll}</button></p>`
@@ -6431,7 +6506,7 @@ const WS = (() => {
       + `<div class="ws-slot ws-left" data-slot="left"></div><div class="ws-side"><div class="ws-slot ws-right" data-slot="right"></div>`
       + `<div class="ws-rep"><nav class="ws-tabs"></nav><div class="ws-slot ws-bottom" data-slot="bottom"></div><p class="ws-copy" hidden></p></div></div><div class="ws-doc" hidden></div></section></div></div>`;
     const q = sel => el.querySelector(sel);
-    S.dom = { root: q('.ws-root'), bar: q('.ws-bar'), strip: q('.ws-lapbar'), browse: q('.ws-browse'), q: q('#ws-q'), filt: q('.ws-filt'), list: q('.ws-list'), pad: q('.ws-pad'), win: q('.ws-win'),
+    S.dom = { root: q('.ws-root'), bar: q('.ws-bar'), strip: q('.ws-lapbar'), one: q('.ws-one2'), browse: q('.ws-browse'), q: q('#ws-q'), filt: q('.ws-filt'), list: q('.ws-list'), pad: q('.ws-pad'), win: q('.ws-win'),
       nomatch: q('.ws-nomatch'), empty: q('.ws-first'), pop: q('.ws-pop'), left: q('.ws-left'), right: q('.ws-right'), bottom: q('.ws-bottom'), copy: q('.ws-copy'), tabs: q('.ws-tabs'), doc: q('.ws-doc'), idle: q('.ws-idle') };
     makeCtx();
     S.built = true;
@@ -6449,7 +6524,7 @@ const WS = (() => {
     const w = S.st.el.clientWidth || (S.st.el.isConnected && S.dom.root.classList.contains('ws-wide') ? WIDE : innerWidth - (coach() ? 40 : 260));
     S.dom.root.classList.toggle('ws-wide', w >= WIDE);
   }
-  function sizeSoon() { clearTimeout(S.sizeT); S.sizeT = setTimeout(() => { if (!S.built) return; wide(); paintList(true); tabEdge(); tell(['size']); }, 60); }
+  function sizeSoon() { clearTimeout(S.sizeT); S.sizeT = setTimeout(() => { if (!S.built) return; wide(); paintList(true); tabEdge(); paintOne(); tell(['size']); }, 60); }
   function start() {
     if (S.starting) return S.starting;
     if (!S.st) S.st = DESK.stage('ws');
@@ -8567,7 +8642,7 @@ const WSR = (() => {
     return lap => {
       const base = lap.kind === 'out' ? T.out : lap.kind === 'in' ? T.inn : `${T.lap}${lap.no !== undefined ? lap.no : lap.n}`, r = bySid[lap.sid];
       if (!many || !r || !r.date) return base;
-      return `${base} · ${dm(r.date)}${days[r.date] > 1 && r.time ? ' ' + String(r.time).slice(0, 5) : ''}`;
+      return `${base} · ${dmY(r.date)}${days[r.date] > 1 && r.time ? ' ' + String(r.time).slice(0, 5) : ''}`;
     };
   }
   const counts = (l, o) => l.kind === 'lap' && (!l.cut || !!o.cut);
@@ -8628,7 +8703,7 @@ const WSR = (() => {
     });
     const said = per.filter(p => p.line);
     const line = said.length === 1 && per.length === 1 ? said[0].line
-      : said.map(p => `${p.date ? dm(p.date) : ''}${p.time ? ' ' + String(p.time).slice(0, 5) : ''}: ${p.line}`).join(' | ');
+      : said.map(p => `${p.date ? dmY(p.date) : ''}${p.time ? ' ' + String(p.time).slice(0, 5) : ''}: ${p.line}`).join(' | ');
     return { cls, per, line };
   }
 
@@ -9276,6 +9351,7 @@ const KREP = (() => {
       good: 'Very consistent and close to your best. If the others pull away, look for speed.',
       goodSlow: 'Very consistent, but {s} s slower than your record here: work on speed (line, braking, setup).',
       warn: 'The speed is there ({best}), but it does not repeat: over 20 laps you lose about {cost} s. Work on consistency.',
+      warnSlow: 'Your best ({best}) is {s} s off your record here, and it does not repeat: over 20 laps you lose about {cost} s. Consistency first, then speed.',
       ok: 'Good balance. Over 20 laps your average costs {cost} s against your best.',
       okSlow: 'Good consistency. The biggest gain is speed: {s} s off your record here.',
     },
@@ -9324,7 +9400,13 @@ const KREP = (() => {
     const one = { corner: r.id, kind: r.why, loss: r.medLoss, i, name: c.name || '', m: r.why === 'brake' ? r.dBrk : r.dThr, v: r.dVmin };
     return Object.assign({ text: oneText(one) }, one);
   }
+  function paceText(q) {
+    const p = q && typeof techPaceVerdict === 'function' ? techPaceVerdict(q.a, q.rec) : null; if (!p) return '';
+    const t = T.pace ? T.pace[`${p.kind}${p.slow ? 'Slow' : ''}`] : null;
+    return t ? fill(t, { s: fL2(p.slow), cost: fL1(p.cost), best: lapFmt(q.a.best) }) : p.text;
+  }
   function oneText(o) {
+    if (o.corner === null || o.corner === undefined) return o.pace ? paceText(o.pace) : o.text || '';
     const why = fill(T.why[o.kind] || T.why.pace, { m: num(o.m, 0), v: num(unK('dspd', o.v), 1), u: UN ? UN.ku('spd') : T.uKmh });
     return fill(o.kind === '' ? T.sayNo : T.say, { c: `${T.corner}${(o.i | 0) + 1}${o.name ? ` ${o.name}` : ''}`, loss: sec3(o.loss), why });
   }
@@ -9408,15 +9490,13 @@ const KREP = (() => {
     return KCSV.deliver(t, KCSV.fileName('laps', row && row.date, row && row.time));
   }
   function data(sess, row, layout, o) {
-    const opt = o || {}, c = withRep(core(sess, layout), sess.none ? null : opt.rep, layout);
+    const opt = o || {}, c = withRep(core(sess, layout), sess.none ? null : opt.rep, layout, sess);
     const rec = 'rec' in opt ? (fin(opt.rec) ? { t: opt.rec, date: '', time: '', docId: null, sid: null } : null) : recOf(row);
     const v = Object.assign({}, c, { rec, record: fin(c.best) && !!rec && c.best < rec.t - REC_EPS });
     splitOver(v, sess, layout, !!opt.split);
     if (!v.one && typeof kLapAnalysis === 'function' && typeof techPaceVerdict === 'function') {
-      const a = kLapAnalysis(c.times, true), p = techPaceVerdict(a, rec ? rec.t : null);
-      const pk = p ? `${p.kind}${p.slow && p.kind !== 'warn' ? 'Slow' : ''}` : '', pt = T.pace && pk ? T.pace[pk] : null;
-      const text = p && pt ? fill(pt, { s: fL2(p.slow), cost: fL1(p.cost), best: lapFmt(a.best) }) : p && p.text;
-      if (text) v.one = { text, corner: null, kind: 'pace', loss: null };
+      const pace = { a: kLapAnalysis(c.times, true), rec: rec ? rec.t : null }, text = paceText(pace);
+      if (text) v.one = { text, corner: null, kind: 'pace', loss: null, pace };
     }
     delete v.times;
     return v;
@@ -9455,7 +9535,7 @@ const KREP = (() => {
   function sumOld(d) {
     const t = d && d.trace, own = d && d.fx ? d.fx.lk : null;
     if (!t || !t.sum || typeof t.sum !== 'object' || (d.fx && d.fx.n === 0)) return false;
-    if (!(t.v >= 2) || KL.oneOld(d)) return true;
+    if (!(t.v >= 2) || KL.oneOld(d) || KL.theoOld(d)) return true;
     const ver = KL.ver(), lk = own ? KL.main(own) : null, l = lk ? KL.all()[lk] : null; if (SIG.ver !== ver) { SIG.ver = ver; SIG.m = {}; }
     return !!l && t.sum.ls !== (SIG.m[lk] || (SIG.m[lk] = laySig(l)));
   }
@@ -9471,13 +9551,15 @@ const KREP = (() => {
     });
     return c.length ? { lid, c } : null;
   }
-  function withRep(c, rep, layout) {
+  const beside = (sess, lay) => { const line = lay ? KL.line(lay) : null; return !!line && KL.laps(sess, lay).some(l => l.kind === 'lap' && !l.cut && KM.aside(l, line)); };
+  const besideOf = (sess, row) => beside(sess, layoutFor(sess, row).lay);
+  function withRep(c, rep, layout, sess) {
     if (!rep || rep.v !== 1) return c;
     const v = Object.assign({}, c), lay = layout && layout.len > 0 ? layout : null;
     REP_KEYS.forEach(k => { if (k in rep && (fin(rep[k]) || typeof rep[k] === 'boolean')) v[k] = rep[k]; });
-    if (typeof rep.ls === 'string' && rep.ls === laySig(lay) && !(c.turn > 0 && !(rep.turn > 0))) {
+    if (typeof rep.ls === 'string' && rep.ls === laySig(lay) && !(c.turn > 0 && !(rep.turn > 0)) && (rep.rule >= 3 || !beside(sess, lay))) {
       v.theo = fin(rep.theo) ? rep.theo : null; v.gap = fin(rep.gap) ? rep.gap : null;
-      const q = lay && rep.one && !(rep.rule >= KM.RULE) ? (lay.corners || []).find(x => x && x.id === rep.one.corner) : null;
+      const q = lay && rep.one && !(rep.rule >= 2) ? (lay.corners || []).find(x => x && x.id === rep.one.corner) : null;
       if (!KM.close(q, lay && lay.corners)) v.one = rep.one && typeof rep.one.kind === 'string' && fin(rep.one.loss) ? Object.assign({ text: oneText(rep.one) }, rep.one) : null;
     }
     return v;
@@ -9745,7 +9827,7 @@ const KREP = (() => {
   });
 
   return {
-    TXT: KREP_TXT, PANELS, data, recOf, condRec, lapRows, lapsCsv, reset, summary, sumOld, cornersOf, oneText, turnNote, layoutFor, laySig, fallOf, pcKeep,
+    TXT: KREP_TXT, PANELS, data, recOf, condRec, lapRows, lapsCsv, reset, summary, sumOld, besideOf, cornersOf, oneText, turnNote, layoutFor, laySig, fallOf, pcKeep,
     get el() { return S.st ? S.st.el : null; },
     ctx() { return S.ctx; },
     cur() { return S.on && S.sess && S.row ? { sess: S.sess, row: S.row, lay: S.lay || null, v: S.v || null, sid: S.sid } : null; },
@@ -10132,7 +10214,7 @@ const KPH = (() => {
     S.xref = null; S.xgen++; paintXref();
     S.ctx = DESK.ctx({ sess: [sess], rows: [S.row], laps: shown, ref: refK, layout: line && lay ? lay : null, line, gates, corners, split, zoom, cur: null,
       xmode: 'd', chans: saved.length ? saved : coach && gx ? ['spd', 'gx'] : ['spd', 'rpm'], measHost: S.dom.meas || null, mapBy: (BY_LAST.v === 'corner' && !corners.length ? '' : BY_LAST.v) || (coach && corners.length ? 'corner' : 'spd'), deltaMode: 'pos', compact: false, touch: true, rep: S.rep, gear: S.gear, opts: { incOutIn: false, clean: false, cut: false },
-      onSet, cursor, label: k => { const x = S.xref && S.xref.lap.key === k ? S.xref : null; if (x) return `${KPH_TXT.lap}${lapNo(x.lap)} · ${dm(x.doc.date)}`; const l = S.laps.find(q => q.key === k) || laps.find(q => q.key === k); return `${KPH_TXT.lap}${l ? lapNo(l) : ''}`; } });
+      onSet, cursor, label: k => { const x = S.xref && S.xref.lap.key === k ? S.xref : null; if (x) return `${KPH_TXT.lap}${lapNo(x.lap)} · ${dmY(x.doc.date)}`; const l = S.laps.find(q => q.key === k) || laps.find(q => q.key === k); return `${KPH_TXT.lap}${l ? lapNo(l) : ''}`; } });
     plotSize(); paintPlay(); paintDeb();
     const timedN = timed.length, allN = fin(S.v.laps) ? S.v.laps : 0;
     S.dom.fastest.hidden = !(timedN && allN > timedN); put(S.dom.fastest, S.dom.fastest.hidden ? '' : esc(fill(KPH_TXT.fastest, { n: timedN, m: allN })));
@@ -10249,7 +10331,7 @@ const KPH = (() => {
     const fx = d.fx || {}; if (fx.lk) return KL.main(fx.lk);
     const l = S.lay; if (!l || !(l.len > 0) || !fin(fx.len)) return null;
     const tk = v => (typeof trackCircuit === 'function' ? trackCircuit(v || '') : String(v || ''));
-    return tk(d.track) === tk(S.doc && S.doc.track) && Math.abs(fx.len / l.len - 1) <= 0.03 ? cur : null;
+    return tk(d.track) && tk(d.track) === tk(S.doc && S.doc.track) && Math.abs(fx.len / l.len - 1) <= 0.03 ? cur : null;
   }
   const trk = t => TRF.track(t && typeof trackLabel === 'function' ? trackLabel(t) : t);   // a session's track as its page names it
   function xCands() {
@@ -10263,7 +10345,7 @@ const KPH = (() => {
   function xSheet() {
     if (!xLive() || !S.ctx) return;
     const c = xCands();
-    KMEASUI.refSheet({ lay: trk(S.doc && S.doc.track) || (S.lay && S.lay.name) || '', cands: c, noLay: !c, phone: true, pick: id => xFrom(id) });
+    KMEASUI.refSheet({ lay: trk(S.doc && S.doc.track) || trk(S.lay && S.lay.name) || '', cands: c, noLay: !c, phone: true, pick: id => xFrom(id) });
   }
   async function xFrom(id) {
     const docs = (typeof kartList === 'function' ? kartList() : []).concat(typeof kartRivals === 'function' ? kartRivals() : []);
