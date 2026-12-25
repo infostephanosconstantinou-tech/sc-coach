@@ -33,6 +33,7 @@
 *{box-sizing: border-box;}
 html{-webkit-text-size-adjust: 100%; background: var(--asphalt);}
 body{margin: 0; background: var(--asphalt); color: var(--ink); font: 400 17px/1.45 var(--f-body); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;}
+rc-w{overflow-wrap: anywhere;}
 body.noscroll{overflow: hidden;}
 button, input, select, textarea{font: inherit; color: inherit;}
 button{cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit;}
@@ -107,6 +108,7 @@ b, strong{font-weight: 600;}
 .chips.scroll{flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 12px; padding: 0 16px;}
 .chips.scroll::-webkit-scrollbar{display: none;}
 .chip{flex: none; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ctl-edge); color: var(--ink); font-size: 15.5px; background: transparent;}
+:where(.chips:not(.scroll)) > .chip{max-width: 100%; padding-top: 5px; padding-bottom: 5px;}
 .chip[aria-pressed="true"]{background: var(--pit); border-color: var(--pit); color: var(--pit-ink); font-weight: 600;}
 .seg{display: flex; gap: 4px; background: var(--board); border: 1px solid var(--edge); border-radius: 12px; padding: 4px; margin: 0 0 14px; overflow-x: auto; scrollbar-width: none;}
 .seg::-webkit-scrollbar{display: none;}
@@ -143,6 +145,7 @@ input[type="date"]{color-scheme: dark;}
 .sh-sub{color: var(--ink2); font-size: 15.5px; margin: 4px 0 12px;}
 #toast{position: fixed; left: 16px; right: 16px; bottom: calc(var(--sab-v) + 84px); z-index: 60; max-width: 520px; margin: 0 auto; background: var(--toast-bg); color: var(--toast-ink); border-radius: 12px; padding: 12px 14px; font-weight: 500; font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s, transform .2s;}
 #toast.on{opacity: 1; transform: none; pointer-events: auto;}
+#toast > span{min-width: 0; overflow-wrap: anywhere;}
 .toast-act{font-weight: 700; color: var(--toast-act);}
 #toast.best{background: var(--best); color: var(--on-best);}
 #toast.best .toast-act{color: var(--on-best); text-decoration: underline;}
@@ -168,6 +171,7 @@ input[type="date"]{color-scheme: dark;}
 .lap{font: 800 27.5px/1 var(--f-display); font-variant-numeric: tabular-nums;}
 .lap.best{color: var(--best);}
 .stats{display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px;}
+.stats.three{grid-template-columns: repeat(3, minmax(0, 1fr));}
 .stat{background: var(--board); border: 1px solid var(--edge); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px;}
 .stat b{font: 800 30px/1.05 var(--f-display); font-variant-numeric: tabular-nums;}
 .stat span{font-size: 13.5px; color: var(--ink2); line-height: 1.3;}
@@ -191,7 +195,7 @@ input[type="date"]{color-scheme: dark;}
 .legend i{display: inline-block; vertical-align: middle; margin-right: 6px;}
 .wa{color: var(--ink3); font-size: 14px;}
 .sw{display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--edge); cursor: pointer;}
-.sw span{display: flex; flex-direction: column;}
+.sw > span{display: flex; flex-direction: column;}
 .sw small{color: var(--ink2); font-size: 14px;}
 .sw input{position: absolute; opacity: 0; width: 1px; height: 1px;}
 .sw i{flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--board3); border: 1px solid var(--ctl-edge); position: relative; transition: background .2s;}
@@ -394,6 +398,23 @@ html[data-skin="graphite"] .block{border-radius: 24px;}
 html[data-desk] .desk-foot .lang-sw{flex-direction: column; align-items: flex-start; gap: 6px; margin: 8px 0;}
 html[data-desk] .desk-foot .lang-sw .lang-l{font-size: 13px;}
 html[data-desk] .desk-foot .lang-sw .lang-b{min-height: 32px; padding: 0 10px; font-size: 14px;}
+html[data-big] .stats:not(.three){grid-template-columns: repeat(2, 1fr);}
+html[data-big] .lpv-tw{background: linear-gradient(to left, transparent, var(--board) 60%) left / 26px 100% no-repeat local, linear-gradient(to right, transparent, var(--board) 60%) right / 26px 100% no-repeat local, linear-gradient(to right, var(--edge2), transparent) left / 12px 100% no-repeat scroll, linear-gradient(to left, var(--edge2), transparent) right / 12px 100% no-repeat scroll;}
+html[data-big] input::placeholder, html[data-big] textarea::placeholder{font-size: 14.5px;}
+html[data-big="2"] input::placeholder, html[data-big="2"] textarea::placeholder{font-size: 13px;}
+html[data-big] #ask-form{flex-wrap: wrap; justify-content: flex-end;}
+html[data-big] #ask-form input{flex: 1 0 100%;}
+html[data-big] .btn{text-align: center; padding-top: 5px; padding-bottom: 5px;}
+html[data-big] .kc{font-size: 14px;}
+html[data-big] .lpv-ct th, html[data-big] .lpv-ct td{padding-left: 2px; padding-right: 2px;}
+html[data-big="2"] .lpv-ct{font-size: 12.5px;}
+html[data-big="2"] .lpv-ct thead th{font-size: 10.5px;}
+html[data-big] .nudge{flex-wrap: wrap;}
+html[data-big] .nudge > div:first-child{flex: 1 1 100%;}
+html[data-big="2"] .sh-title{font-size: 25px;}
+html[data-big="2"] .kc{font-size: 12.5px;}
+html[data-big] .stats.three .stat{padding: 10px 8px;}
+html[data-big] .stats.three .stat b{font-size: 25px;}
 html[data-desk]{--desk-side: 220px;
   
   --desk-l1: var(--ink);
@@ -659,7 +680,7 @@ html[data-desk] .wsp-ref, .kph .wsp-ref{color: var(--ink3);}
 html[data-desk] .wsp-pop, .kph .wsp-pop{position: absolute; z-index: 5; top: 36px; left: 10px; width: min(460px, calc(100% - 20px)); max-height: calc(100% - 46px); overflow-y: auto; padding: 10px; border: 1px solid var(--edge2); border-radius: var(--r-sm); background: var(--board2); box-shadow: 0 10px 30px var(--scrim);}
 html[data-desk] .wsp-pop[hidden], .kph .wsp-pop[hidden]{display: none;}
 html[data-desk] .wsp-chs, .kph .wsp-chs{display: grid; grid-template-columns: 1fr 1fr; gap: 4px;}
-html[data-desk] .wsp-ch, .kph .wsp-ch{display: flex; align-items: baseline; gap: 6px; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; text-align: left; white-space: nowrap; color: var(--ink2); font-size: 13px;}
+html[data-desk] .wsp-ch, .kph .wsp-ch{display: flex; align-items: center; gap: 6px; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; text-align: left; white-space: nowrap; color: var(--ink2); font-size: 13px;}
 html[data-desk] .wsp-ch b, .kph .wsp-ch b{min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600;}
 html[data-desk] .wsp-ch i, .kph .wsp-ch i{font-style: normal; font-size: 11.5px; color: var(--ink2);}
 html[data-desk] .wsp-ch:hover:not(:disabled), .kph .wsp-ch:hover:not(:disabled){background: var(--board3); color: var(--ink);}
@@ -1018,8 +1039,10 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph .wsp-lg{font-size: 13px;}
 .kph .wsp-strips{cursor: default; touch-action: pan-y;}
 .kph .wsp-pop{top: 46px; left: 8px; right: 8px; width: auto; max-height: none;}
-.kph .wsp-ch{height: 42px; font-size: 14px;}
+.kph .wsp-ch{height: auto; min-height: 42px; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 6px; padding-top: 3px; padding-bottom: 3px; font-size: 14px;}
+.kph .wsp-ch b{white-space: normal;}
 .kph .wsp-ch i{font-size: 12px; color: var(--ink2);}
+.kph .wsp-cap{height: auto; min-height: 17px;}
 .kph .wsp-cap em{display: none;}
 .kph .wsp-note{font-size: 13px;}
 .kph .wsm-root{font-size: 14px;}
@@ -1327,7 +1350,7 @@ html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom:
 .lpv-sq.out{background: none; border: 1.2px solid var(--ink2);}
 .lpv-sel{display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink2);}
 .lpv-sel select{min-height: 44px; width: 100%; max-width: 100%;}
-.lpv-ct{width: 100%; margin: 10px 0 0; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; table-layout: fixed;}
+.lpv-ct{width: 100%; margin: 10px 0 0; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums;}
 .lpv-ct th, .lpv-ct td{padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--edge2);}
 .lpv-ct thead th:first-child{width: 34%;}
 .lpv-ct th[scope="row"], .lpv-ct thead th:first-child{text-align: left; font-weight: 600; color: var(--ink2);}
@@ -1424,7 +1447,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="159">{}</script>
+<script id="ct-build" type="application/json" data-version="160">{}</script>
 <script>
 (function () {
 'use strict';
@@ -1521,6 +1544,8 @@ const f2 = fL2;
 const num = v => { if (v === null || v === undefined || v === '') return null; const x = parseFloat(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : null; };
 const signed = v => (v > 0.04 ? '+' : v < -0.04 ? '−' : '±') + f1(Math.abs(v));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SYL_ON = new Set('βγ βδ βλ βρ γδ γκ γλ γν γρ δρ θλ θν θρ κβ κλ κν κρ κτ μν μπ ντ πλ πν πρ πτ σβ σγ σθ σκ σμ σπ στ σφ σχ τζ τμ τρ τσ φθ φλ φρ φτ χθ χλ χν χρ χτ'.split(' '));
+const syllables = w => w.replace(/([αεηιουωάέήίόύώϊϋΐΰ])([βγδζθκλμνξπρστφχψ]?)(?=([βγδζθκλμνξπρστφχψ])[αεηιουωάέήίόύώϊϋΐΰ].)/gi, (m, v, c, d, i) => (c && !SYL_ON.has((c + d).toLowerCase().replace('ς', 'σ')) ? `${m}&shy;` : i ? `${v}&shy;${c}` : m));
 const wire = s => (/\\u(?:d[89a-f]|0000)/.test(s) ? s.replace(/\\(?:u(?:d[89a-f][0-9a-f]{2}|0000)|.)/g, m => (m.length > 2 ? '' : m)) : s);
 const clone = o => JSON.parse(wire(JSON.stringify(o ?? {})));
 const plural = (n, one, many) => `${f0(n)} ${n === 1 ? one : many}`;
@@ -1739,25 +1764,27 @@ const ICON = {
   star: '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" stroke-linejoin="round"/>',
 };
 const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;
-const UNIT_RE = /\d[\d.,]* (?:kg|L|ml|g|kcal|mg|km\/h|bar|cm|mm|°C|%)(?![\p{L}\d])/gu;
-const UNIT_ANY = /\d (?:kg|L|ml|g|kcal|mg|km|bar|cm|mm|°C|%)/;
+const UNIT_RE = /\S{24,}|(?:\d[\d.,:/]*['’]?–)?\d[\d.,]* (?:kg|L|ml|g|kcal|mg|km\/h|bar|cm|mm|°C|%)(?![\p{L}\d])|\d[\d.,:/]*['’]?–\d(?:[\d.,:/]*\d)?['’]*/gu;
+const UNIT_ANY = /\S{24}|\d (?:kg|L|ml|g|kcal|mg|km|bar|cm|mm|°C|%)|\d['’]?–\d/;
 function glueUnits(root) {
   if (!root) return 0;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (UNIT_ANY.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) }), list = [];
-  for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
-  let k = 0;
-  list.forEach(n => {
+  for (let n = w.nextNode(); n; n = w.nextNode()) {   // every look first, then every write: a look after each write made the browser lay the whole page's styles again for every number
     const p = n.parentElement;
-    if (!p || p.namespaceURI !== 'http://www.w3.org/1999/xhtml' || /^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|TITLE|NOBR)$/.test(p.tagName) || p.closest('nobr, svg, [contenteditable]')) return;
+    if (!p || p.namespaceURI !== 'http://www.w3.org/1999/xhtml' || /^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|TITLE|NOBR)$/.test(p.tagName) || p.closest('nobr, rc-w, svg, [contenteditable]')) continue;
+    list.push([n, p, /flex|grid/.test(getComputedStyle(p).display)]);
+  }
+  let k = 0;
+  list.forEach(([n, p, box]) => {
     const s = n.data, f = document.createDocumentFragment(); let m, at = 0;
     UNIT_RE.lastIndex = 0;
     while ((m = UNIT_RE.exec(s))) {
       if (m.index > at) f.appendChild(document.createTextNode(s.slice(at, m.index)));
-      const b = document.createElement('nobr'); b.textContent = m[0]; f.appendChild(b); at = m.index + m[0].length; k++;
+      const b = document.createElement(m[0].length > 23 && !/\s/.test(m[0]) ? 'rc-w' : 'nobr'); b.textContent = m[0]; f.appendChild(b); at = m.index + m[0].length; k++;
     }
     if (!at) return;
     if (at < s.length) f.appendChild(document.createTextNode(s.slice(at)));
-    if (/flex|grid/.test(getComputedStyle(p).display)) { const t = document.createElement('rc-t'); t.appendChild(f); p.replaceChild(t, n); } else p.replaceChild(f, n);
+    if (box) { const t = document.createElement('rc-t'); t.appendChild(f); p.replaceChild(t, n); } else p.replaceChild(f, n);
   });
   return k;
 }
@@ -1767,7 +1794,7 @@ const UI = {
     const el = document.getElementById('toast');
     if (!el) return;
     el.classList.toggle('best', kind === 'best');
-    el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button class="toast-act" data-act="${esc(action.act)}"${action.v ? ` data-v="${esc(action.v)}"` : ''}>${esc(action.label)}</button>` : ''}`;
+    el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button class="toast-act" data-act="${esc(action.act)}"${action.v ? ` data-v="${esc(action.v)}"` : ''}>${esc(action.label)}</button>` : ''}`; glueUnits(el);
     el.classList.add('on');
     el.onclick = e => { if (!e.target.closest('.toast-act')) el.classList.remove('on'); };
     clearTimeout(this.toastTimer);
@@ -3116,7 +3143,7 @@ const LAPV = (() => {
       if (ka && kb && ka !== kb) h += `<p class="lpv-warn">${esc(fill(TXT.otherKart, { k: kb }))}</p>`;
     }
     if (B) {
-      const row = (k, a, b, dif) => `<tr><th scope="row">${esc(k)}</th><td>${a}</td><td>${b}</td><td class="lpv-d">${dif}</td></tr>`;
+      const row = (k, a, b, dif) => `<tr><th scope="row">${esc(k).replace(/[\u0370-\u03ff]{8,}/g, syllables).replace('Consistency', 'Consis&shy;tency')}</th><td>${a}</td><td>${b}</td><td class="lpv-d">${dif}</td></tr>`;
       const r3 = x => +x.toFixed(3), dd = (a, b) => (fin(a) && fin(b) ? sgn(r3(a) - r3(b)) : '—');
       h += `<p class="hint lpv-who">${TXT.thatOne}: ${esc(label(cd, true))}</p><table class="lpv-ct"><thead><tr><th></th><th scope="col">${TXT.thisOne}</th><th scope="col">${TXT.thatOne}</th><th scope="col">${TXT.diff}</th></tr></thead><tbody>`
         + row(TXT.best, lapFmt(st.best), lapFmt(cst.best), dd(st.best, cst.best))
@@ -6986,7 +7013,7 @@ const WSP = (() => {
     d.over.insertAdjacentHTML('beforebegin', html);
     P.strips = Array.prototype.map.call(d.strips.querySelectorAll('.wsp-strip'), el => {
       const cv = el.querySelector('canvas'), vs = el.querySelectorAll('.wsp-v'), key = el.dataset.k;
-      return { key, el, cv, g: cv.getContext('2d'), vals: laps.filter(l => !(key === 'delta' && l === m.ref)).map((l, i) => ({ e: m.per.get(l), node: vs[i] })), w: 0, h: 0, top: 0, y0: 0, y1: 1, pt: 0, ph: 0, series: 0, points: 0, peak: null };
+      return { key, el, cv, cap: el.querySelector('.wsp-cap'), g: cv.getContext('2d'), vals: laps.filter(l => !(key === 'delta' && l === m.ref)).map((l, i) => ({ e: m.per.get(l), node: vs[i] })), w: 0, h: 0, top: 0, y0: 0, y1: 1, pt: 0, ph: 0, series: 0, points: 0, peak: null };
     });
     d.legend.innerHTML = laps.map(l => `<span class="wsp-lg"><i style="background:var(--desk-l${slotOf(l) + 1})"></i><b>${esc(c.label(l.key))}</b>${l === m.ref ? `<span class="wsp-ref">${WSP_TXT.ref}</span>` : '<span class="wsp-dt"></span>'}</span>`).join('');
     P.lg = Array.prototype.map.call(d.legend.querySelectorAll('.wsp-lg'), (el, i) => ({ e: m.per.get(laps[i]), node: el.querySelector('.wsp-dt') }));
@@ -6999,12 +7026,12 @@ const WSP = (() => {
   }
   function measure(P) {
     const d = P.dom, dpr = Math.max(1, window.devicePixelRatio || 1), w = d.strips.clientWidth, h = d.strips.clientHeight;
-    const rd = P.strips.map(s => [s.el.offsetTop, s.el.clientHeight]);
-    const same = P.w === w && P.h === h && P.dpr === dpr && P.strips.every((s, i) => s.top === rd[i][0] && s.h === rd[i][1]);
+    const rd = P.strips.map(s => [s.el.offsetTop, s.el.clientHeight]), cap = P.strips.length && P.strips[0].cap ? P.strips[0].cap.offsetHeight || 0 : 0;   // v160: the name's own height, for the phone's larger letters
+    const same = P.w === w && P.h === h && P.dpr === dpr && P.cap === cap && P.strips.every((s, i) => s.top === rd[i][0] && s.h === rd[i][1]);
     if (same) return false;
-    P.w = w; P.h = h; P.dpr = dpr; P.gen++;
+    P.w = w; P.h = h; P.dpr = dpr; P.cap = cap; P.gen++;
     const fit = (cv, cw, chh) => { const pw = Math.max(1, Math.round(cw * dpr)), ph = Math.max(1, Math.round(chh * dpr)); if (cv.width !== pw) cv.width = pw; if (cv.height !== ph) cv.height = ph; };
-    P.strips.forEach((s, i) => { s.top = rd[i][0]; s.h = rd[i][1]; s.w = w; fit(s.cv, w, s.h); s.pt = s.h >= CAP_FROM ? CAP_H : 3; s.ph = Math.max(4, s.h - s.pt - 3); });
+    P.strips.forEach((s, i) => { s.top = rd[i][0]; s.h = rd[i][1]; s.w = w; fit(s.cv, w, s.h); s.pt = s.h >= CAP_FROM ? Math.max(CAP_H, cap + 1) : 3; s.ph = Math.max(4, s.h - s.pt - 3); });
     fit(d.over, w, h); fit(d.axis, w, AXIS_H);
     return true;
   }
@@ -7298,7 +7325,7 @@ const WSP = (() => {
     }
     document.addEventListener('pointerdown', P.onOut, true);   // a click anywhere else (another panel, the page's head) closes «Κανάλια»
     document.addEventListener('keydown', P.onEsc, true);
-    if (typeof ResizeObserver === 'function') { P.ro = new ResizeObserver(() => { if (P.root) sync(P); }); P.ro.observe(el); P.roL = new ResizeObserver(() => { if (P.root) legendMore(P); }); P.roL.observe(P.dom.legend); }
+    if (typeof ResizeObserver === 'function') { P.ro = new ResizeObserver(() => { if (P.root) sync(P); }); P.ro.observe(el); P.ro.observe(P.dom.strips); P.roL = new ResizeObserver(() => { if (P.root) legendMore(P); }); P.roL.observe(P.dom.legend); }
     P.onLg = () => legendMore(P);
     P.dom.legend.addEventListener('scroll', P.onLg, { passive: true });
     P.onBus = cur => api(P).cursor(cur);
@@ -8957,6 +8984,7 @@ const WSR = (() => {
     const line = m.line ? `<p class="wsr-line">${esc(m.line)}</p>` : '';
     root.innerHTML = `<div class="wsr-tools">${m.lineTop ? line : ''}${m.tools || ''}</div><div class="wsr-scroll">${m.lineTop ? '' : line}${m.note ? `<p class="wsr-note">${esc(m.note)}</p>` : ''}${m.top || ''}`
       + `${tableHtml(m)}${m.sub ? tableHtml(m.sub, ' wsr-sub') : ''}${m.after ? `<p class="wsr-note wsr-after">${esc(m.after)}</p>` : ''}${m.seg || ''}</div>${m.pop !== undefined ? `<div class="wsr-pop"${m.pop ? '' : ' hidden'}>${m.pop}</div>` : ''}`;
+    glueUnits(root);
     const s2 = root.querySelector('.wsr-scroll'), p2 = root.querySelector('.wsr-pop');
     if (s2) { s2.scrollTop = y; s2.scrollLeft = x; } if (p2) p2.scrollTop = py;
     if (keep) { const el = document.getElementById(keep.id); if (el && root.contains(el)) { try { el.focus({ preventScroll: true }); if (keep.s !== null && keep.s !== undefined) el.setSelectionRange(keep.s, keep.e); } catch (e) { /* not a text field */ } } }
@@ -9236,7 +9264,7 @@ const GEARUI = (() => {
     P.sig = sig;
     const c = P.ctx || {}, sess = c.sess || [], rows = c.rows || [], many = sess.length > 1;
     const sc = P.root.querySelector('.wsr-scroll'), y = sc ? sc.scrollTop : 0;
-    P.root.innerHTML = `<div class="wsr-scroll gear-scroll">${sess.length ? sess.map((s, i) => block(s, rows[i] || {}, c, i, many)).join('') : `<p class="wsr-note">${esc(T.noLaps)}</p>`}</div>`;
+    P.root.innerHTML = `<div class="wsr-scroll gear-scroll">${sess.length ? sess.map((s, i) => block(s, rows[i] || {}, c, i, many)).join('') : `<p class="wsr-note">${esc(T.noLaps)}</p>`}</div>`; glueUnits(P.root);
     const s2 = P.root.querySelector('.wsr-scroll'); if (s2) s2.scrollTop = y;
     P.draws++;
   }
@@ -9644,7 +9672,7 @@ const KREP = (() => {
     S.mounts++;
   }
 
-  function put(el, html) { if (el._html !== html) { el.innerHTML = html; el._html = html; } }
+  function put(el, html) { if (el._html !== html) { el.innerHTML = html; el._html = html; glueUnits(el); } }
   function tile(cls, label, big, unit, sub, tip) {
     return `<div class="krep-tile ${cls}"${tip ? ` title="${esc(tip)}"` : ''}><span class="krep-k">${label}</span>`
       + `<span class="krep-v"><b>${big}</b>${unit ? `<i>${unit}</i>` : ''}</span><span class="krep-s">${sub || ''}</span></div>`;
@@ -10031,9 +10059,9 @@ const KPH = (() => {
     const h = on ? (KDEBUI.nudge(S.id) || (KDEBUI.headBtn(S.id, 'btn ghost small') ? `<p class="kdb-nudge">${KDEBUI.headBtn(S.id, 'btn ghost small')}</p>` : '')) : '';
     if (!h) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.className = 'kdb-kph'; one.parentNode.insertBefore(b, one.nextSibling); }
-    if (b._html !== h) { b.innerHTML = h; b._html = h; }
+    if (b._html !== h) { b.innerHTML = h; b._html = h; glueUnits(b); }
   }
-  function put(node, html) { if (node && node._html !== html) { node.innerHTML = html; node._html = html; } }
+  function put(node, html) { if (node && node._html !== html) { node.innerHTML = html; node._html = html; if (node !== S.dom.read) glueUnits(node); } }
   function say(text, retry) {
     unmountAll();
     S.dom.body.hidden = true; S.dom.msg.hidden = false;
@@ -10755,7 +10783,7 @@ const KMEASUI = (() => {
     if (!m || m.stage !== 'ab') return `<div class="kms-bar"><span class="kms-hint">${esc(m && m.stage === 'b' ? T.hintB : T.hintA)}</span>${x}</div>`;
     const parts = m.laps.map((l, i) => {
       const dd = m.dd[i], dt = m.dt[i];
-      return `<span class="kms-lap">${dot(l.slot)}<b>${esc(l.name)}</b> ${esc(T.dd)} <b>${dd === null ? esc(T.noGps) : `${num(dd, 1)}\u00a0${T.unitM}`}</b> · ${esc(T.dt)} <b>${s3(dt)}\u00a0${T.unitS}</b></span>`;
+      return `<span class="kms-lap">${dot(l.slot)}<b>${esc(l.name)}</b> ${esc(T.dd)} <b>${dd === null ? esc(T.noGps) : `${num(dd, 1)}\u00a0${T.unitM}`}</b>\u00a0· ${esc(T.dt)} <b>${s3(dt)}\u00a0${T.unitS}</b></span>`;
     }).join('');
     const g = m.gain;
     const gain = g ? `<p class="kms-gain ${g.v > 0.0005 ? 'kms-slow' : g.v < -0.0005 ? 'kms-fast' : ''}">${esc(fill(g.v > 0.0005 ? T.slower : g.v < -0.0005 ? T.faster : T.same, { lap: g.name, v: s3(Math.abs(g.v)) }))} <span>${esc(T.vsRef)}</span></p>` : '';
@@ -10842,7 +10870,7 @@ const KMEASUI = (() => {
   const refLeft = G => (G.list.length > G.n ? fill(T.more, { n: G.list.length - G.n }) : '');
   function refMore(b) {
     const G = refG && refG[b.dataset.v], ul = b.parentNode.querySelector(`.kms-list[data-g="${b.dataset.v}"]`); if (!G || !ul) return;
-    const at = ul.querySelectorAll('.kms-pick').length; ul.insertAdjacentHTML('beforeend', refRows(G, G.n, G.n + REF_STEP)); G.n = Math.min(G.list.length, G.n + REF_STEP);
+    const at = ul.querySelectorAll('.kms-pick').length; ul.insertAdjacentHTML('beforeend', refRows(G, G.n, G.n + REF_STEP)); glueUnits(ul); G.n = Math.min(G.list.length, G.n + REF_STEP);
     const first = ul.querySelectorAll('.kms-pick')[at]; if (first) first.focus({ preventScroll: true });
     if (refLeft(G)) b.textContent = refLeft(G); else b.remove();
   }
