@@ -50,7 +50,7 @@ b, strong{font-weight: 600;}
 .hint{color: var(--ink2); font-size: 15px; margin-top: 8px;}
 .hint.pad, .pad{padding: 0 4px;}
 .note{background: var(--board2); border-left: 3px solid var(--pit); border-radius: var(--r-sm); padding: 10px 12px; margin: 12px 0 0; font-size: 16px;}
-.err{color: var(--bad-ink); font-size: 15px; margin: 8px 0 0;}
+.err{color: var(--bad-ink); font-size: 15px; margin: 8px 0 0; scroll-margin-bottom: calc(84px + var(--sab-v));}
 .ic{width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none;}
 .code{font-family: var(--f-display); font-weight: 700; color: var(--pit); margin-right: 7px; letter-spacing: .01em;}
 .code.big{font-size: 32px; margin: 0; line-height: 1;}
@@ -77,7 +77,7 @@ b, strong{font-weight: 600;}
 @keyframes pulse{ 50% { opacity: .25; } }
 .block{background: var(--board); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 16px; margin: 0 0 12px;}
 .block.flat{background: transparent; border: 0; padding: 4px 4px 0; margin-bottom: 14px;}
-.block h2{font-size: 22.5px; line-height: 1.12;}
+.block h2{font-size: 22.5px; line-height: 1.12; text-wrap: balance;}
 .cat{font-size: 20px; margin: 0 0 6px; color: var(--ink);}
 .fold summary{list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;}
 .fold summary::-webkit-details-marker{display: none;}
@@ -184,12 +184,14 @@ input[type="date"]{color-scheme: dark;}
 .chart .today{stroke: var(--ink3); stroke-dasharray: 2 4;}
 .chart .target{fill: none; stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 5 5;}
 .chart .cp{fill: var(--board); stroke: var(--ink2); stroke-width: 1.5;}
+.chart .hold{fill: var(--good); opacity: .14;}
 .chart .sc.good{fill: var(--good);}
 .chart .sc.warn{fill: var(--warn);}
 .chart .sc.bad{fill: var(--bad); opacity: .85;}
 .chart .flag rect{fill: var(--ink);}
 .chart .avg{fill: none; stroke: var(--pit); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round;}
 .chart .pt{fill: var(--ink); stroke: var(--board); stroke-width: 2;}
+.chart .pt.sm{fill: var(--ink2); stroke-width: 1;}
 .chart .cross line{stroke: var(--ink2); stroke-width: 1;}
 .chart .cross circle{fill: var(--pit); stroke: var(--board); stroke-width: 2;}
 .chart .hit{fill: transparent;}
@@ -1448,7 +1450,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="161">{}</script>
+<script id="ct-build" type="application/json" data-version="163">{}</script>
 <script>
 (function () {
 'use strict';
@@ -1543,7 +1545,7 @@ const f0 = fL0;
 const f1 = fL1;
 const f2 = fL2;
 const num = v => { if (v === null || v === undefined || v === '') return null; const x = parseFloat(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : null; };
-const signed = v => (v > 0.04 ? '+' : v < -0.04 ? '−' : '±') + f1(Math.abs(v));
+const signed = v => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '±') + f1(Math.abs(v));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SYL_ON = new Set('βγ βδ βλ βρ γδ γκ γλ γν γρ δρ θλ θν θρ κβ κλ κν κρ κτ μν μπ ντ πλ πν πρ πτ σβ σγ σθ σκ σμ σπ στ σφ σχ τζ τμ τρ τσ φθ φλ φρ φτ χθ χλ χν χρ χτ'.split(' '));
 const syllables = w => w.replace(/([αεηιουωάέήίόύώϊϋΐΰ])([βγδζθκλμνξπρστφχψ]?)(?=([βγδζθκλμνξπρστφχψ])[αεηιουωάέήίόύώϊϋΐΰ].)/gi, (m, v, c, d, i) => (c && !SYL_ON.has((c + d).toLowerCase().replace('ς', 'σ')) ? `${m}&shy;` : i ? `${v}&shy;${c}` : m));
@@ -1765,8 +1767,8 @@ const ICON = {
   star: '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" stroke-linejoin="round"/>',
 };
 const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;
-const UNIT_RE = /\S{24,}|(?:\d[\d.,:/]*['’]?–)?\d[\d.,]* (?:kg|L|ml|g|kcal|mg|km\/h|bar|cm|mm|°C|%)(?![\p{L}\d])|\d[\d.,:/]*['’]?–\d(?:[\d.,:/]*\d)?['’]*/gu;
-const UNIT_ANY = /\S{24}|\d (?:kg|L|ml|g|kcal|mg|km|bar|cm|mm|°C|%)|\d['’]?–\d/;
+const UNIT_RE = /\S{24,}|(?:\d[\d.,:/]*['’]?–)?\d[\d.,]* (?:kg|L|ml|g|kcal|mg|km\/h|bar|cm|mm|°C|%|κιλά|βήματα|steps)(?![\p{L}\d])|\d[\d.,:/]*['’]?–\d(?:[\d.,:/]*\d)?['’]*/gu;
+const UNIT_ANY = /\S{24}|\d (?:kg|L|ml|g|kcal|mg|km|bar|cm|mm|°C|%|κιλά|βήματα|steps)|\d['’]?–\d/;
 function glueUnits(root) {
   if (!root) return 0;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (UNIT_ANY.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) }), list = [];
@@ -1799,7 +1801,7 @@ const UI = {
     el.classList.add('on');
     el.onclick = e => { if (!e.target.closest('.toast-act')) el.classList.remove('on'); };
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => el.classList.remove('on'), action ? 7000 : 2800);
+    this.toastTimer = setTimeout(() => el.classList.remove('on'), action ? 7000 : Math.max(2800, String(msg).length * 55));
   },
   sheetOpen: false,
   sheet(html, { wide = false, id = '' } = {}) {
@@ -1811,6 +1813,7 @@ const UI = {
     document.body.classList.add('noscroll');
     const f = s.querySelector('[autofocus]'); if (f) setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || !s.contains(a)) f.focus(); }, 60);
   },
+  err(e, text) { if (e) { e.textContent = text; glueUnits(e); e.hidden = false; e.scrollIntoView({ block: 'nearest' }); } nat.haptic('warn'); },
   closeSheet() {
     const s = document.getElementById('sheet');
     if (!this.sheetOpen) return false;
