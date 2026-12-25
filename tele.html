@@ -366,7 +366,7 @@ input:focus, textarea:focus, select:focus{border-color: var(--pit);}
 .kdb{margin: 4px 0 6px;}
 .note.warn{border-left-color: var(--warn);}
 .seg.sub.wrap{display: grid; grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)); border-radius: 22px;}
-.seg.sub.wrap button{min-width: 0; padding: 0 6px;}
+.seg.sub.wrap button{min-width: 0; padding: 0 2px;}
 details.learn > summary{gap: 12px;}
 .ready{--rc: var(--ink3);}
 .ready.good{--rc: var(--good);}
@@ -1024,8 +1024,8 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph .wsp-note{font-size: 13px;}
 .kph .wsm-root{font-size: 14px;}
 .kph .wsm-head{height: auto; padding: 6px 8px;}
-.kph .wsm-seg{height: 42px; border-radius: 21px;}
-.kph .wsm-seg button{height: 40px; padding: 0 11px; font-size: 13px;}
+.kph .wsm-seg{height: auto; flex-wrap: wrap; border-radius: 21px;}
+.kph .wsm-seg button{flex: 1 0 auto; height: 40px; padding: 0 11px; font-size: 13px;}
 .kph .wsm-map{cursor: default; touch-action: pan-y;}
 .kph .wsm-root{height: auto;}
 .kph .wsm-body{flex: 0 0 auto;}
@@ -1039,8 +1039,9 @@ html[data-desk] .krep-nums .krep-tile.best, html[data-desk] .krep-nums .krep-til
 .kph .wsr-tools:has(> :not(.wsr-copy)){margin-right: 56px; min-height: 56px;}
 .kph .wsr-tools:has(> :not(.wsr-copy)) > .wsr-copy{top: 8px;}
 .kph .wsr-btn{height: 40px; padding: 0 12px; border-radius: 20px; font-size: 13px;}
-.kph .wsr-seg{border-radius: 21px;}
-.kph .wsr-seg .wsr-btn{height: 40px;}
+.kph .wsr-grp{flex: 0 1 auto; flex-wrap: wrap;}
+.kph .wsr-seg{flex: 0 1 auto; flex-wrap: wrap; border-radius: 21px;}
+.kph .wsr-seg .wsr-btn{flex: 1 0 auto; height: 40px;}
 .kph .wsr-copy{flex: 0 0 40px; width: 40px;}
 .kph .wsr-scroll{flex: 0 0 auto; overflow-x: auto; overflow-y: hidden;}
 .kph .wsr-line, .kph .wsr-note{font-size: 14px;}
@@ -1423,7 +1424,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="157">{}</script>
+<script id="ct-build" type="application/json" data-version="159">{}</script>
 <script>
 (function () {
 'use strict';
