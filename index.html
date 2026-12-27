@@ -87,21 +87,19 @@ td.r, th.r { text-align: right; }
 .msg.me { background: #11343a; justify-self: end; }
 .msg.coach { background: #1c2124; }
 .msg small { display: block; color: var(--ink3); font-size: 12px; margin-top: 2px; }
-nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(11,13,14,.96); border-top: 1px solid var(--edge); display: flex; justify-content: center; gap: 4px; padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
-nav.tabs button { appearance: none; background: none; border: 0; color: var(--ink3); padding: 8px 4px; font-size: 14px; border-radius: 12px; font-weight: 600; flex: 1; max-width: 140px; min-height: 44px; cursor: pointer; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(11,13,14,.96); border-top: 1px solid var(--edge); display: flex; justify-content: center; gap: 2px; padding: 8px max(4px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); }
+nav.tabs button { appearance: none; background: none; border: 0; color: var(--ink3); padding: 8px 2px; font-size: 14px; border-radius: 12px; font-weight: 600; flex: 1; max-width: 140px; min-height: 44px; cursor: pointer; }
 nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
-/* «Οδηγός» (14/12/2026): the first-open walkthrough over the real page, then «Οι ερωτήσεις σου» */
+/* «Οδηγός» (14/12/2026, version 2 27/12): the walkthrough over the real page, by itself once */
 .hd-acts { display: flex; gap: 8px; }
 .hd-acts .btn { flex: 1 1 0; min-width: 0; padding: 9px 10px; font-size: 15px; }
 .asks { flex-wrap: wrap; }   /* the Chat's two ways to ask: beside the line on a computer, under it on a phone (they stood wider than every phone's screen, and pushed the tab bar off it) */
 .asks > .small { flex: 1 1 200px; }
 .asks > .hd-acts { flex: 1 1 290px; }
-#gd { position: fixed; inset: 0; z-index: 50; }
+#gd { position: fixed; inset: 0; z-index: 50; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px); }   /* the card never goes nearer to the edges than this (guidePlace reads it) */
 #gd .gd-hole { position: fixed; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(3,5,6,.78); border: 2px solid var(--pit); pointer-events: none; }
 #gd .gd-hole.none { left: 50%; top: 40%; width: 0; height: 0; border: 0; }
 #gd .gd-card { position: fixed; left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; background: var(--board); border: 1px solid var(--pit); border-radius: 18px; padding: 16px; display: grid; gap: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
-#gd .gd-card.at-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
-#gd .gd-card.at-top { top: calc(env(safe-area-inset-top, 0px) + 12px); }
 #gd .gd-card.at-mid { top: 50%; transform: translate(-50%, -50%); }
 #gd .gd-step { font-size: 13px; color: var(--pit); font-weight: 700; letter-spacing: .04em; }
 #gd h2 { margin: 0; font-size: 19px; }
@@ -109,9 +107,9 @@ nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
 #gd .gd-dots { display: flex; gap: 5px; flex-wrap: wrap; }
 #gd .gd-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--edge); }
 #gd .gd-dots i.on { background: var(--pit); }
-#gd .gd-nav { display: flex; gap: 8px; align-items: center; }
-#gd .gd-nav .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 11px 10px; }
-#gd .gd-skip { flex: none; min-height: 44px; padding: 6px 8px; }
+#gd .gd-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; align-items: center; }   /* a narrow phone, larger letters: the way out goes under the two buttons */
+#gd .gd-nav .btn { flex: 1 1 auto; white-space: nowrap; padding: 11px 10px; }
+#gd .gd-skip { flex: none; min-height: 44px; padding: 6px 5px; }
 .iq { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
 .iq legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
 .iq legend small { display: block; font-weight: 400; color: var(--ink3); font-size: 13px; }
@@ -143,8 +141,34 @@ nav.tabs button[aria-current="page"] { color: var(--pit); background: #10272a; }
 .lines { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
 .rate { display: grid; gap: 6px; border-top: 1px solid var(--edge); padding-top: 8px; margin-top: 4px; }
 .rate .chip { min-width: 44px; min-height: 44px; font-weight: 700; }
+/* «Μίλα» (27/12/2026): under a text box: the big button; while it listens the seconds, a level that moves, «Στοπ» and «Άκυρο»; then a small player */
+.vc { display: grid; gap: 8px; min-width: 0; scroll-margin: 12px 0 calc(env(safe-area-inset-bottom, 0px) + 84px); }
+.vc p { overflow-wrap: anywhere; }
+.vc-b { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; font-size: 18px; background: #10272a; color: var(--pit); border: 1px solid var(--pit); }
+.vc-ic { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vc-on, .vc-rec { display: grid; gap: 10px; min-width: 0; border: 1px solid var(--edge); border-radius: 16px; padding: 12px; background: #0f1315; }
+.vc-on { border-color: var(--bad); }
+.vc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.vc-dot { align-self: center; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--bad); animation: vc-beat 1.2s ease-in-out infinite; }
+@keyframes vc-beat { 50% { opacity: .25; } }
+.vc-h .t { margin-left: auto; font-size: 20px; font-weight: 800; }
+.vc-h .t + .t { margin-left: 0; font-size: 14px; font-weight: 400; color: var(--ink3); }
+.vc-lv { display: flex; align-items: center; gap: 3px; height: 40px; }
+.vc-lv i { flex: 1 1 0; min-width: 0; height: 100%; border-radius: 3px; background: var(--pit); transform: scaleY(.06); }
+.vc-acts { display: flex; gap: 8px; }
+.vc-acts .btn { flex: 1 1 0; min-width: 0; padding: 11px 10px; }
+.vc-stop { background: var(--bad); color: #1b0503; }
+.vc-pl { display: flex; align-items: center; gap: 12px; }
+.vc-play { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--pit); color: var(--pit-ink); cursor: pointer; }
+.vc-tri { display: block; width: 18px; height: 18px; fill: currentColor; }
+.vc-bar { flex: 1 1 0; min-width: 0; height: 6px; border-radius: 3px; background: var(--edge); overflow: hidden; }
+.vc-bar i { display: block; height: 100%; width: 0; background: var(--pit); }
+form:has(button[type="submit"]:disabled) .vc { opacity: .5; pointer-events: none; }   /* it is on its way: nothing of it changes */
+.vc-line { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--ink2); white-space: normal; }
+.vc-m { appearance: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px 4px 11px; border: 1px solid var(--pit); border-radius: 999px; background: transparent; color: var(--pit); font-weight: 700; font-size: 14px; cursor: pointer; }
+.vc-m .vc-tri { width: 14px; height: 14px; }
 [hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } .vc-dot { animation: none; } }
 /* TR-CSS:begin */
 /* ---------- Δεδομένα (v44): a session's samples like Race Studio ---------- */
 .tr-tabs button { font-size: 13.5px; }
@@ -241,7 +265,7 @@ function langSw() {
 }
 function langSet(c) {
   try { localStorage.setItem('rc-lang', JSON.stringify(c === 'en' ? 'en' : 'el')); localStorage.removeItem('rc-lang-by'); } catch (e) { /* storage unavailable */ }
-  location.reload();
+  voiceStop('').then(() => location.reload());   // (what he is saying stays, as what he typed does)
 }
 try { document.documentElement.lang = EN ? 'en' : 'el'; } catch (e) { /* no document */ }
 const SB_URL = 'https://fzmxoduyehcipgkughpn.supabase.co';
@@ -263,7 +287,7 @@ const KIND_S = EN ? { setup: 'Setup', pressure: 'Pressures', tech: 'Technique', 
 const SETUP_S = EN ? [['gear', 'Gearing'], ['pc', 'Cold pressure'], ['ph', 'Hot pressure'], ['tyres', 'Tyres'], ['jet', 'Jet'], ['air', 'Air °C'], ['axle', 'Axle'], ['rear', 'Rear width'], ['front', 'Front width']] : SETUP_F;
 const trackAuto = t => /^(?:auto[ _]?track|άγνωστη πίστα|unknown track)$/i.test(String(t || '').trim().replace(/\s+/g, ' '));   // a MyChron's word for a track it does not know (SC's TRK_AUTO)
 const trackLabel = t => (trackAuto(t) ? Lg('Άγνωστη πίστα', 'Unknown track') : String(t || Lg('Πίστα;', 'Track?'))).replace(/^DaytonaK\s*/i, 'Daytona ').replace(/^DAYTONA$/, 'Daytona').replace(/^Daytona STEF$/i, 'Daytona (STEF)');
-const nowIso = () => { const d = new Date(), o = -d.getTimezoneOffset(), s = o >= 0 ? '+' : '-'; return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${s}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
+const nowIso = ms => { const d = ms ? new Date(ms) : new Date(), o = -d.getTimezoneOffset(), s = o >= 0 ? '+' : '-'; return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${s}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
 const hm = s => { const d = new Date(s); return isNaN(d) ? '' : `${d.getDate()}/${d.getMonth() + 1} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
 /* TR:begin */
@@ -784,12 +808,14 @@ const Auth = {
 /** JSON as the server takes it (SC's own rule, web/src/01-core.js): half an emoji, from a text cut in the middle of one, and a NUL are left out; with them the whole save is refused */
 const wire = s => (/\\u(?:d[89a-f]|0000)/.test(s) ? s.replace(/\\(?:u(?:d[89a-f][0-9a-f]{2}|0000)|.)/g, m => (m.length > 2 ? '' : m)) : s);
 let KA = 0;   // bytes on their way with keepalive: such a save goes on when he leaves the page, and the browser allows 64 KiB for all of them together
+/** who: whose request it is, when it may be asked after he has gone (an upload, a save that took its time): never sent under the name of somebody who signed in since. tok: a sign-in that is on its way out (signOut) */
 async function api(path, opts = {}) {
-  const tok = await Auth.fresh(opts.bad), method = opts.method || 'GET', body = opts.body ? wire(JSON.stringify(opts.body)) : undefined;
+  const who = opts.who || (Auth.s || {}).email, tok = opts.tok || await Auth.fresh(opts.bad), method = opts.method || 'GET', body = opts.body ? wire(JSON.stringify(opts.body)) : undefined;
+  if (!opts.tok && (Auth.s || {}).email !== who) throw new Error('auth');
   const size = body && !opts.wait ? new Blob([body]).size : 0, ka = size && KA + size <= 60000 ? size : 0;
   let r; KA += ka;
   try { r = await fetchT(SB_URL + path, { method, keepalive: ka > 0, headers: Object.assign({ apikey: SB_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' }, opts.prefer ? { Prefer: opts.prefer } : {}), body }, opts.wait || (method === 'GET' ? WAIT.read : WAIT.write)); } finally { KA -= ka; }
-  if (r.status === 401) { if (!opts.bad) return api(path, Object.assign({}, opts, { bad: tok })); Auth.expired(); throw new Error('auth'); }   // refused: once more with a new token
+  if (r.status === 401 && !opts.tok) { if (!opts.bad) return api(path, Object.assign({}, opts, { bad: tok, who })); Auth.expired(); throw new Error('auth'); }   // refused: once more with a new token
   if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; e.body = r.text; throw e; }   // status and body: the engineer tells a missing key apart
   return r.text ? JSON.parse(r.text) : null;
 }
@@ -811,16 +837,16 @@ const HAVE = {};   // 'collection/id' -> { id, data, updated_at, t: when this pa
     change() may run again on a doc that already has the change (an answer lost on the way): it must not add it twice. A doc that is
     not there: null (deleted in SC, never written back), or with make a new one. */
 async function mergeDoc(collection, id, change, make) {
-  const key = `${collection}/${id}`, at = `collection=eq.${collection}&id=eq.${encodeURIComponent(id)}`;
-  const read = async () => { const r = (await api(`/rest/v1/docs?select=id,data,updated_at&${at}`, { wait: WAIT.write }) || [])[0]; if (r) HAVE[key] = r; else delete HAVE[key]; return r || null; };
+  const key = `${collection}/${id}`, at = `collection=eq.${collection}&id=eq.${encodeURIComponent(id)}`, who = (Auth.s || {}).email;
+  const read = async () => { const r = (await api(`/rest/v1/docs?select=id,data,updated_at&${at}`, { wait: WAIT.write, who }) || [])[0]; if (r) HAVE[key] = r; else delete HAVE[key]; return r || null; };
   let row = HAVE[key] || (make ? null : await read()), lost = 0;
   for (let i = 0; i < 6; i++) {
     if (!row && !make) return null;
     const data = change(row ? JSON.parse(JSON.stringify(row.data || {})) : {});
     if (row && JSON.stringify(data) === JSON.stringify(row.data)) return data;   // it is there already
     try {
-      const done = row ? await api(`/rest/v1/docs?select=id,updated_at&${at}&updated_at=eq.${encodeURIComponent(row.updated_at)}`, { method: 'PATCH', prefer: 'return=representation', body: { data } })
-        : await api('/rest/v1/docs?select=id,updated_at', { method: 'POST', prefer: 'return=representation', body: [{ collection, id, data }] });
+      const done = row ? await api(`/rest/v1/docs?select=id,updated_at&${at}&updated_at=eq.${encodeURIComponent(row.updated_at)}`, { method: 'PATCH', prefer: 'return=representation', body: { data }, who })
+        : await api('/rest/v1/docs?select=id,updated_at', { method: 'POST', prefer: 'return=representation', body: [{ collection, id, data }], who });
       if (done && done.length) { HAVE[key] = { id, data, updated_at: done[0].updated_at, t: performance.now() }; return data; }
     } catch (e) { if (e.status !== 409 && !(e.name === 'TypeError' && !lost++)) throw e; }   // 409: someone made it meanwhile; the line died: look once whether it got there
     row = await read();
@@ -964,7 +990,7 @@ function analyse(laps, cuts, nos) {   // nos: kLapNos, the number of each
 const S = { tab: LS.get('scc-tab', 'days'), sessions: [], asked: [], karts: {}, races: [], notes: [], chat: { sent: [], replies: [] }, weight: [], survey: null, share: null, deb: {}, days: 12, kart: 'all', err: '', busy: false };
 async function load() {
   S.busy = true; S.err = ''; render();
-  const began = performance.now();
+  const began = performance.now(), asked = voiceAsk();
   try {
     const [kart, coach, settings] = (await Promise.all([pageAll('kart'), pageAll('coach'), api('/rest/v1/docs?select=id,data,updated_at&collection=eq.settings&id=in.(kart,klayouts)')])).map((rows, i) => newest(['kart', 'coach', 'settings'][i], rows || [], began));   // gap plan W7 (B8): klayouts for the corners a note can be pinned to
     const kartIds = new Set(kart.map(r => r.id));   // SC PC release 1: a twin of an imported session (dupOf) is hidden while its keeper exists
@@ -989,10 +1015,10 @@ async function load() {
     S.deb = byId.debrief && byId.debrief.sess && typeof byId.debrief.sess === 'object' ? byId.debrief.sess : {};   // gap plan W11a-1: Stefanos's debrief, guess first (coach/debrief, his yes per session)
     S.survey = byId['survey-dimos'] || null;
     S.notes = coach.filter(r => r.id.startsWith('n-')).map(r => Object.assign({ _id: r.id }, r.data)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    S.ok = true; landed();
+    S.ok = true; landed(); voiceSettle();
   } catch (e) { if (e.message !== 'auth') S.err = Lg('Δεν φόρτωσαν τα δεδομένα. Έλεγξε τη σύνδεση και ξαναδοκίμασε.', 'The data did not load. Check the connection and try again.'); }
   S.busy = false; render();
-  guideCheck();
+  await Promise.race([asked, later(1500)]); guideCheck();   // (its step about speaking is there where speaking is)
 }
 
 /* ---------- What he types is never lost without a word (22/12/2026, the review of v149) ----------
@@ -1006,7 +1032,7 @@ async function load() {
    opening }. SAID: what each line says now, { cls: ok | err | '', txt, busy }. ---------- */
 const T = {
   all: {}, who: null,
-  at: () => `scc-typed-${(Auth.s && Auth.s.email) || ''}`,
+  at: () => `scc-typed-${T.mail()}`, mail: () => T.who || (Auth.s && Auth.s.email) || '',   // who: also while his sign-in has ended by itself: what he was writing or saying is his
   load() {   // at the start and after a sign-in (the same account again: what is here stays)
     if (!Auth.s || this.who === Auth.s.email) return;
     this.who = Auth.s.email;
@@ -1015,14 +1041,16 @@ const T = {
   put(key, t) {   // rewrites only this form's part: what another tab holds stays
     if (JSON.stringify(t || null) === JSON.stringify(this.all[key] || null)) return;
     if (t) this.all[key] = t; else delete this.all[key];
+    if (!this.mail()) return;
     const o = LS.get(this.at(), null) || {}; if (t) o[key] = t; else delete o[key];
     if (Object.keys(o).length) LS.set(this.at(), o); else LS.del(this.at());
   },
 };
 /** what the page holds of the account that was signed in: gone when he signs out, and when another account signs in after a sign-in that
     ended by itself. What he had typed and not sent waits on this device for him (T.load, the drafts of req, intro and the engineer) */
-function wipe() { S.intro = null; S.survey = null; S.req = null; S.eng = null; S.ok = false; T.all = {}; T.who = null; [SAID, HAVE].forEach(o => Object.keys(o).forEach(k => delete o[k])); render.msg = ''; }
+function wipe() { S.intro = null; S.survey = null; S.req = null; S.eng = null; S.ok = false; S.out = false; T.all = {}; T.who = null; HAND.clear(); voiceClear(); [SAID, HAVE].forEach(o => Object.keys(o).forEach(k => delete o[k])); render.msg = ''; }
 const SAID = {}, busyOn = key => !!(SAID[key] || {}).busy;
+const HAND = new Set();   // the forms he has put words in since the page opened and has not sent or kept: the guide does not open over them (guideWaits)
 const EDIT = /^(sedit:|rate:|kartkg$)/, formOf = key => document.querySelector(`[data-k="${CSS.escape(key)}"]`), sidOf = key => (/^(?:sedit|rate|pin):(.+)$/.exec(key) || [])[1] || '';
 /** the fields of a form: [name, what is in it now, what it was drawn with, the element]; the rating's five chips count as one */
 const fieldsOf = box => [...box.querySelectorAll('input, select, textarea')].map(el => [el.name || el.id, el.value, el.tagName === 'SELECT' ? ([...el.options].find(o => o.defaultSelected) || el.options[0] || { value: '' }).value : el.defaultValue, el])
@@ -1037,7 +1065,7 @@ function keep(box) {
   const key = box.dataset.k, t = T.all[key] || {}, out = t.out || {}, all = fieldsOf(box), ch = all.filter(([n, v, d]) => !alike(key, v, d) || (n in out && !alike(key, v, out[n])));
   T.put(key, ch.length ? Object.assign({}, t, { f: Object.fromEntries((EDIT.test(key) ? ch : all).map(([n, v]) => [n, v])) }) : null);
 }
-const written = key => { const f = (T.all[key] || {}).f || {}; return EDIT.test(key) ? !!Object.keys(f).length : ['ntext', 'text', 'ctext'].some(n => (f[n] || '').trim()); };
+const written = key => { const f = (T.all[key] || {}).f || {}; return EDIT.test(key) ? !!Object.keys(f).length : ['ntext', 'text', 'ctext', 'voice'].some(n => (f[n] || '').trim()); };
 const typedAny = () => Object.keys(T.all).some(written) || [reqKey(), introKey(), engKey()].some(k => LS.get(k, null));
 /** before a redraw: whatever stands in the forms on the screen */
 function sync() {
@@ -1063,9 +1091,12 @@ function lay() {
 function typed(el) {
   if (!el.closest) return;
   if (el.closest('#intro')) introRead(); if (el.closest('#req')) reqRead(); if (el.closest('#eng')) { engRead(); engHold(); }
-  const box = el.closest('[data-k]'), key = box ? box.dataset.k : el.closest('#req') ? 'req' : el.closest('#intro') ? 'intro' : '';
+  const box = el.closest('[data-k]'), own = box ? null : el.closest('#req, #intro, #eng'), key = box ? box.dataset.k : own ? own.id : '';
   if (!key) return;
+  if (fieldsOf(box || own).some(([, v, d, x]) => x.tagName !== 'SELECT' && v.trim() && v.trim() !== String(d).trim())) HAND.add(key); else HAND.delete(key);
+  if (key === 'eng') return;
   if (box) { keep(box); if (T.all[key]) delete T.all[key].old; }
+  if (V.kept[key] && !V.on) voicePaint(key);   // what stands under the player speaks of the words in the box
   if (!busyOn(key)) delete SAID[key];
   show(key); leftLine();
 }
@@ -1085,6 +1116,7 @@ function leftLine() {
     const sid = sidOf(k), x = sid && S.sessions.find(y => y._id === sid); if (sid && !x) { (S.asked.some(y => y._id === sid) ? wait : gone).push(k); return; }
     const n = x ? `${dmY(x.date)} ${x.time || ''}`.trim() : NM[k] || k; if (!go.has(n)) go.set(n, k);
   });
+  if (S.ok && V.kept.req && !document.getElementById('req')) go.set(RQ.tab, 'req');   // a request keeps a draft of its own (reqDraft); what he said in it and has not sent is named here like the Chat's
   const said = k => { const f = T.all[k].f; return k.startsWith('pin:') ? f.text : Object.entries(f).filter(([, v]) => v).map(([n, v]) => { const x = SETUP_S.find(y => y[0] === n); return x ? `${x[1]} ${v}` : n === 'rate' ? `${v}/5` : v; }).join(' · '); };
   p.hidden = !go.size && !gone.length && !wait.length;
   p.innerHTML = (go.size ? `<div><span class="small">${Lg('Δεν κρατήθηκαν ακόμα:', 'Not kept yet:')}</span>${[...go].map(([n, k]) => `<button type="button" class="link" data-go="${esc(k)}">${esc(n)} ›</button>`).join('')}</div>` : '')
@@ -1093,24 +1125,41 @@ function leftLine() {
 }
 function goTo(key) {
   const x = S.sessions.find(y => y._id === sidOf(key));
-  S.tab = key === 'chat' ? 'chat' : key === 'note' ? 'notes' : 'days'; LS.set('scc-tab', S.tab);
+  S.tab = key === 'chat' || key === 'req' ? key : key === 'note' ? 'notes' : 'days'; LS.set('scc-tab', S.tab);
   if (x) { if (S.kart !== x.kart) S.kart = 'all'; S.days = Math.max(S.days, [...new Set(S.sessions.map(y => y.date))].indexOf(x.date) + 1); }
   Object.keys(T.all).forEach(k => { if (k === key || (x && sidOf(k) === x._id)) delete T.all[k].old; });
-  render(); const box = formOf(key); if (box) box.scrollIntoView({ block: 'center' });
+  render(); const box = key === 'req' ? document.getElementById('req-card') : formOf(key); if (box) box.scrollIntoView({ block: 'center' });
 }
 /** his text as he sends it: the same text again (no answer came, he taps once more) is the same message, note or request, with the same time and id */
 const sig = key => JSON.stringify(key === 'req' ? reqDraft() : key === 'intro' ? introDraft() : (T.all[key] || {}).f || {}, (k, v) => (typeof v === 'string' ? v.trim() : v));
 const noteId = () => `n-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 function once(key) {
-  const g = sig(key), t = T.all[key] || { f: {} };
-  if (!t.sent || t.sent.sig !== g) T.put(key, Object.assign({}, t, { sent: { sig: g, at: nowIso(), id: noteId() } }));
+  const g = sig(key), t = T.all[key] || { f: {} }, tab = ((LS.get(T.at(), null) || {})[key] || {}).sent;   // tab: another tab of his is sending the same draft right now: one message
+  if (!t.sent || t.sent.sig !== g) T.put(key, Object.assign({}, t, { sent: tab && tab.sig === g ? tab : { sig: g, at: nowIso(), id: noteId() } }));
   return T.all[key].sent;
 }
-/** the list with his entry in it, once */
-const withOne = (xs, e) => { const a = Array.isArray(xs) ? xs : []; return a.some(x => x && Object.keys(e).every(k => JSON.stringify(x[k]) === JSON.stringify(e[k]))) ? a : a.concat([e]); };
+/** the list with his entry in it, once. A recording is in one message, whichever tab sent it: with the same words it is that one again; with other words now (its answer was lost, he added something and sent it again) they go in as one more
+    message of their own time, without the recording */
+const withOne = (xs, e) => {
+  const a = Array.isArray(xs) ? xs : [], same = (x, y, ks) => ks.every(k => JSON.stringify(x[k]) === JSON.stringify(y[k])), has = y => a.some(x => x && same(x, y, Object.keys(y))), was = e.voice && a.find(x => x && x.voice === e.voice);
+  if (has(e) || (was && same(was, e, ['text', 'what', 'why', 'where', 'where_text', 'urgency']))) return a;
+  const more = Object.assign({}, e); if (!was) return a.concat([more]);
+  ['voice', 'secs', 'typed'].forEach(k => delete more[k]);
+  while (!has(more) && a.some(x => x && x.at === more.at)) more.at = nowIso(Date.parse(more.at) + 1000);   // an answer names the entry it is for by its time: never the same one
+  return has(more) ? a : a.concat([more]);
+};
+/** a text no longer than n letters: cut between two words, with «…» (what he says beside it goes whole) */
+const cutAt = (s, n) => { const t = String(s || '').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1), i = /\s/.test(t[n - 1]) ? c.length : c.search(/\s\S*$/); return `${(i > n / 2 ? c.slice(0, i) : c).trimEnd()}…`; };
+/** another tab of his has sent the draft that stands here too: it leaves this one as well. One he has changed here since is another draft and stays */
+window.addEventListener('storage', e => {
+  if (!Auth.s || e.key !== T.at()) return;
+  const read = v => { try { return JSON.parse(v) || {}; } catch (x) { return {}; } }, was = read(e.oldValue), now = read(e.newValue);
+  const L = Object.keys(was).filter(k => !now[k] && was[k] && was[k].sent && (T.all[k] || k === 'req') && !busyOn(k) && was[k].sent.sig === sig(k)); if (!L.length) return;
+  L.forEach(k => { delete V.kept[k]; V.said[k] = ''; forget(k); }); render();
+});
 /** a text that is on the server: out of T and off the screen, never read again from the old form */
 function forget(key) {
-  const own = key === 'req' || key === 'intro', el = own ? document.getElementById(key) : formOf(key);
+  const own = key === 'req' || key === 'intro', el = own ? document.getElementById(key) : formOf(key); HAND.delete(key);
   if (el) el.removeAttribute(own ? 'id' : 'data-k');
   if (key === 'req') { LS.del(reqKey()); S.req = null; }
   if (key === 'intro') { LS.del(introKey()); S.intro = null; S.introMore = 0; }
@@ -1135,19 +1184,25 @@ function landed() {
     const t = T.all[key], s = t.sent;
     if (EDIT.test(key)) { settle(key); if (!T.all[key]) delete SAID[key]; return; }
     if (!s || s.sig !== sig(key)) return;
-    if (key === 'chat' ? at(S.chat.sent, s, (t.f.ctext || '').trim()) : key === 'req' || key === 'intro' ? at((S.survey || {}).sent, s) : HAVE[`coach/${s.id}`]) { forget(key); delete SAID[key]; }
+    if (key === 'chat' ? at(S.chat.sent, s, cutAt(t.f.ctext, 2000) || undefined) : key === 'req' || key === 'intro' ? at((S.survey || {}).sent, s) : HAVE[`coach/${s.id}`]) { forget(key); delete SAID[key]; }
   });
+}
+/** what he wrote on while a text was on its way: without the part that has gone, where it begins with it */
+function wroteOn(now, gone) {
+  const n = String(now || ''), g = String(gone || '').trim(), s = n.trimStart(); if (!g || !s.startsWith(g)) return n;
+  const r = s.slice(g.length); return !r || /^[\s.,;·:!?]/.test(r) || /[.!?;]$/.test(g) ? r.replace(/^[\s.,;·:!?]+/, '') : n;
 }
 /** One save of a form: said at once, one at a time, and its text stays until it is kept. work() writes and puts the result into S; it may
     throw an Error with its own words (.said). What he typed meanwhile stays, and the line says so. txt: { ok (or a function: the words
-    after the save), err, busy?, more? } */
+    after the save), err, busy?, more?, rest?: what to do with a text he has changed meanwhile } */
 async function saving(key, txt, work) {
-  const g = sig(key), t = T.all[key]; say(key, '', txt.busy || Lg('Αποθηκεύεται…', 'Saving…'), true);
+  const g = sig(key), t = T.all[key], me = T.who; say(key, '', txt.busy || Lg('Αποθηκεύεται…', 'Saving…'), true);
   if (EDIT.test(key) && t) T.put(key, Object.assign({}, t, { out: Object.assign({}, t.out, t.f) }));
   try { await work(); }
-  catch (e) { say(key, 'err', e.said || (e.name === 'AbortError' ? Lg('Δεν ήρθε απάντηση, ίσως δεν κρατήθηκε. Ξαναδοκίμασε.', 'No answer came, so it may not be kept. Try again.') : txt.err)); return false; }
-  delete SAID[key];
-  if (EDIT.test(key)) settle(key); else if (sig(key) === g) forget(key);   // (he may be on another tab by now, the form not on the screen)
+  catch (e) { if (T.who === me) say(key, 'err', e.said || (e.name === 'AbortError' ? Lg('Δεν ήρθε απάντηση, ίσως δεν κρατήθηκε. Ξαναδοκίμασε.', 'No answer came, so it may not be kept. Try again.') : txt.err)); return false; }
+  if (T.who !== me) return false;   // he has signed out meanwhile: what waits here for him is looked at when he is back (landed, voiceSettle)
+  delete SAID[key]; HAND.delete(key);
+  if (EDIT.test(key)) settle(key); else if (sig(key) === g) forget(key); else if (txt.rest) txt.rest();   // (he may be on another tab by now, the form not on the screen)
   render();
   const ok = typeof txt.ok === 'function' ? txt.ok() : txt.ok;
   if (ok) say(key, 'ok', T.all[key] ? `${ok} ${txt.more || Lg('Ό,τι άλλαξες μετά δεν κρατήθηκε ακόμα.', 'What you changed since is not kept yet.')}` : ok);
@@ -1158,6 +1213,466 @@ async function noteSave(id, note) {
   const d = await mergeDoc('coach', id, typeof note === 'function' ? note : () => note, true);
   S.notes = [Object.assign({ _id: id }, d)].concat(S.notes.filter(n => n._id !== id));
 }
+
+/* ---------- «Μίλα»: he says it instead of typing it (27/12/2026, Stefanos: «let him also talk to you by voice so that you make changes»), in the Chat and in
+   «Ζήτα αλλαγή». A press starts, a press stops; after VMAX seconds it stops by itself and keeps what was said. Two things at once: the recording, which is what
+   counts, and, where the browser has it, the live text in the box, which he can correct before he sends it (he speaks Cypriot Greek: it will have mistakes).
+   Where it goes: the recording into public.voice_notes, one row under an id this page makes; the message into its own doc as always, with { voice: <id>, secs, typed? }
+   beside its text (that doc goes to every device of Stefanos: it stays small). typed: true = he wrote those words himself, or corrected them: they count beside what he
+   says; without it they are the browser's guess and nothing more (voiceTyped). The recording goes up FIRST. Where it cannot (no signal for something that size, a
+   server without the table) the text goes alone, the recording waits on this device and goes up by itself later, under the same id.
+   Kept on this device: IndexedDB sc-coach-voice, store v, a row { id, who: his email, key: 'chat' | 'req', st: 'part' | 'draft' | 'wait', at, mime, secs, peak, base, put,
+   tried, up, buf }. part = what one that was still running had said so far (the page died under it). draft = recorded and not sent: there after a reload. wait = its message
+   has gone, it has not: it stays until it is up. base, put: the box before the live text, and as the live text left it. tried, up: it may be, it is on the server. When he
+   signs out he is asked about both (signOut): they stay here for him, or go. The form carries the draft's id beside its text (a field nobody sees; reqDraft().voice), so
+   «the same message sent twice» knows it.
+   What he gives up («Σβήσε το», «Ξανά», signing out) after it went up is taken back from there too: public.voice_withdraw empties its sound (voiceBack; scc-voice-gone-<email>
+   holds the ids until the server has done it).
+   Who hears it: the hourly task, the Coach, and Stefanos in SC (#kart/coachreq); the page says so where he records.
+   Nothing starts by itself, and the microphone is let go at «Στοπ», «Άκυρο», another tab, a hidden page, the guide, signing out. ---------- */
+const VMAX = 180, VBYTES = 2.9e6, VDB = 'sc-coach-voice', VBARS = 28;   // VBYTES: a browser that records larger than it was asked to stops here: as base64 it is just under what the table takes
+const VSTORE = 3000, TAKEN = 3000, STUB = 4, DAY = 864e5;   // ms the page waits for this device's store; ms after the live text began in which a microphone that ends was taken by it; s of a recording that is not worth keeping then
+const VT = EN ? {
+  talk: 'Speak', lead: 'Say it in your own words, up to 3 minutes. Where the browser can, it is also written in the box. Only the app\'s Coach and Stefanos can hear your voice.', ask: 'If it asks about the microphone, allow it.', on: 'Listening', stop: 'Stop', cancel: 'Cancel', end: 'One moment…',
+  play: 'Listen to it', pause: 'Pause', again: 'Again', drop: 'Delete', live: 'Your voice goes too, so do not mind the mistakes in the text.',
+  kept: 'Not gone yet: press "{b}". Your voice goes too, so do not mind the mistakes in the text.', keptOnly: 'Not gone yet: press "{b}". You can write something first, if you like.',
+  full: 'It reached 3 minutes: I kept what you said.', short: 'I did not catch anything. Press "Speak", say it, then "Stop".', quiet: 'No voice can be heard in this. Listen to it before you send it.',
+  cut: 'The microphone stopped (a call, perhaps). I kept what you said until then.', hid: 'I stopped when you left the page. I kept what you said until then.', redo: 'I started again: say it from the beginning.',
+  long: 'Not gone yet: press "{b}". The text is long: about the first {n} letters of it go. Your voice goes whole.', looseD: 'This device cannot keep it: if you close the page before you send it, it is lost.',
+  no: 'Your voice was not accepted. Delete the voice and send the text.', noAlone: 'Your voice was not accepted. Delete it and write what you want.', noW: 'This voice was not accepted. Your text went.', dropV: 'Delete the voice, keep the text', dropO: 'Delete the voice',
+  noAllowI: 'The microphone is closed for this page. On the iPhone open Settings and find {b} (on a newer iPhone it is inside "Apps"). Allow the Microphone there, come back here and press "Speak" again.',
+  noAllow: 'The microphone is closed for this page. Press the icon to the left of the address → Microphone → Allow, and press "Speak" again.',
+  noMic: 'I found no microphone on this device. Connect one, or write it in the box.', inUse: 'Another program holds the microphone. Close it there and press "Speak" again.', noRec: 'This browser cannot record a voice. Open the page in Safari or Chrome, or write it in the box.',
+  fail: 'The microphone did not start. Press "Speak" again, or write it in the box.', up: 'Sending your voice…', gone: 'Your text was sent.',
+  wait: 'Your voice will leave as soon as there is signal, while this page is open. If you close it, it leaves when you open it again.', waits: 'Not gone yet: it waits for signal, with this page open.',
+  loose: 'Your voice will leave as soon as there is signal. Do not close this page until then: this device cannot keep it.', outL: 'This device cannot keep it once you sign out.',
+  outD: 'You have a voice message you have not sent ({t}).', outDs: 'You have {n} voice messages you have not sent.', outW: 'A voice message of yours has not gone yet ({t}): it waits for signal, and leaves only while you are signed in here.', outWs: '{n} voice messages of yours have not gone yet: they wait for signal, and leave only while you are signed in here.',
+  outQ: 'What shall I do before you sign out?', keep: 'Keep it here for when I am back', keeps: 'Keep them here for when I am back', dropIt: 'Delete it', dropAll: 'Delete them', stay: 'I stay signed in',
+  mark: 'voice', load: 'Loading…', far: 'This recording has not arrived yet: it waits for signal on the device you spoke to.', old: 'This recording is no longer kept; the text stays.', noPlay: 'It did not open. Check the connection and press again.', noKind: 'This device cannot play this recording. Listen to it on the device you spoke to.',
+} : {
+  talk: 'Μίλα', lead: 'Πες το με δικά σου λόγια, ως 3 λεπτά. Όπου γίνεται, γράφεται και στο κουτί. Τη φωνή σου την ακούνε μόνο ο Coach του app και ο Στέφανος.', ask: 'Αν σε ρωτήσει για το μικρόφωνο, δώσε άδεια.', on: 'Σε ακούω', stop: 'Στοπ', cancel: 'Άκυρο', end: 'Μια στιγμή…',
+  play: 'Άκουσέ το', pause: 'Παύση', again: 'Ξανά', drop: 'Σβήσε το', live: 'Πάει μαζί και η φωνή σου, οπότε μη σε νοιάζουν τα λάθη στο κείμενο.',
+  kept: 'Δεν έφυγε ακόμα: πάτα «{b}». Πάει μαζί και η φωνή σου, οπότε μη σε νοιάζουν τα λάθη στο κείμενο.', keptOnly: 'Δεν έφυγε ακόμα: πάτα «{b}». Αν θες, γράψε πρώτα και κάτι.',
+  full: 'Έφτασε τα 3 λεπτά: κράτησα ό,τι είπες.', short: 'Δεν πρόλαβα να ακούσω κάτι. Πάτα «Μίλα», πες το και μετά «Στοπ».', quiet: 'Δεν ακούγεται φωνή εδώ μέσα. Άκουσέ το πριν το στείλεις.',
+  cut: 'Το μικρόφωνο σταμάτησε (ίσως μια κλήση). Κράτησα ό,τι είπες ως εκεί.', hid: 'Σταμάτησα όταν έφυγες από τη σελίδα. Κράτησα ό,τι είπες ως εκεί.', redo: 'Ξεκίνησα ξανά: πες το από την αρχή.',
+  long: 'Δεν έφυγε ακόμα: πάτα «{b}». Το κείμενο είναι μεγάλο: φεύγουν περίπου τα πρώτα {n} γράμματα. Η φωνή σου πάει ολόκληρη.', looseD: 'Αυτή η συσκευή δεν μπορεί να την κρατήσει: αν κλείσεις τη σελίδα πριν τη στείλεις, χάνεται.',
+  no: 'Η φωνή σου δεν έγινε δεκτή. Σβήσε τη φωνή και στείλε το κείμενο.', noAlone: 'Η φωνή σου δεν έγινε δεκτή. Σβήσε τη και γράψε τι θέλεις.', noW: 'Αυτή η φωνή δεν έγινε δεκτή. Το κείμενό σου έφυγε.', dropV: 'Σβήσε τη φωνή, κράτα το κείμενο', dropO: 'Σβήσε τη φωνή',
+  noAllowI: 'Το μικρόφωνο είναι κλειστό για αυτή τη σελίδα. Στο iPhone άνοιξε τις Ρυθμίσεις και βρες το {b} (στα νεότερα iPhone είναι μέσα στις «Εφαρμογές»). Εκεί δώσε άδεια στο Μικρόφωνο, γύρνα εδώ και ξαναπάτα «Μίλα».',
+  noAllow: 'Το μικρόφωνο είναι κλειστό για αυτή τη σελίδα. Πάτα το εικονίδιο αριστερά από τη διεύθυνση → Μικρόφωνο → Να επιτρέπεται, και ξαναπάτα «Μίλα».',
+  noMic: 'Δεν βρήκα μικρόφωνο σε αυτή τη συσκευή. Σύνδεσε ένα, ή γράψ\' το στο κουτί.', inUse: 'Το μικρόφωνο το κρατάει άλλο πρόγραμμα. Κλείσ\' το εκεί και ξαναπάτα «Μίλα».', noRec: 'Αυτός ο browser δεν γράφει φωνή. Άνοιξε τη σελίδα στο Safari ή στο Chrome, ή γράψ\' το στο κουτί.',
+  fail: 'Δεν ξεκίνησε το μικρόφωνο. Ξαναπάτα «Μίλα», ή γράψ\' το στο κουτί.', up: 'Στέλνω τη φωνή σου…', gone: 'Το κείμενο στάλθηκε.',
+  wait: 'Η φωνή σου θα φύγει μόλις έχει σήμα, όσο αυτή η σελίδα είναι ανοιχτή. Αν την κλείσεις, θα φύγει όταν την ξανανοίξεις.', waits: 'Δεν έφυγε ακόμα: περιμένει σήμα, με αυτή τη σελίδα ανοιχτή.',
+  loose: 'Η φωνή σου θα φύγει μόλις έχει σήμα. Μην κλείσεις αυτή τη σελίδα ως τότε: αυτή η συσκευή δεν μπορεί να την κρατήσει.', outL: 'Αυτή η συσκευή δεν μπορεί να το κρατήσει αν αποσυνδεθείς.',
+  outD: 'Έχεις ένα φωνητικό μήνυμα που δεν έστειλες ({t}).', outDs: 'Έχεις {n} φωνητικά μηνύματα που δεν έστειλες.', outW: 'Ένα φωνητικό μήνυμά σου δεν έφυγε ακόμα ({t}): περιμένει σήμα, και φεύγει μόνο όσο είσαι συνδεδεμένος εδώ.', outWs: '{n} φωνητικά μηνύματά σου δεν έφυγαν ακόμα: περιμένουν σήμα, και φεύγουν μόνο όσο είσαι συνδεδεμένος εδώ.',
+  outQ: 'Τι να κάνω πριν αποσυνδεθείς;', keep: 'Να μείνει εδώ για όταν ξαναμπώ', keeps: 'Να μείνουν εδώ για όταν ξαναμπώ', dropIt: 'Να σβηστεί', dropAll: 'Να σβηστούν', stay: 'Μένω μέσα',
+  mark: 'φωνή', load: 'Φορτώνει…', far: 'Αυτή η φωνή δεν έφτασε ακόμα: περιμένει σήμα στη συσκευή όπου την είπες.', old: 'Αυτή η φωνή δεν κρατιέται πια· το κείμενο μένει.', noPlay: 'Δεν άνοιξε. Έλεγξε τη σύνδεση και ξαναπάτα.', noKind: 'Αυτή η συσκευή δεν παίζει αυτή την εγγραφή. Άκουσέ τη εκεί όπου την είπες.',
+};
+/* fresh: the recordings made since the page opened (the guide waits for them); on: the recording that runs, one at a time; kept: what each form holds and has not sent; wait: the ones whose message has gone; heard: played or sent since the page opened; said: the
+   line under a form's button; up: uploads on their way; back: the ones being taken back; ready: this account's rows are read; hung, late: this device's store does not answer (below) */
+const V = { on: null, fresh: new Set(), kept: {}, wait: {}, heard: {}, said: {}, up: {}, back: {}, host: {}, who: null, ready: null, db: null, hung: false, late: {}, flush: null, timer: 0, tries: 0 };
+/* ---- is there a table for them on the server? Asked once on a device, for each account, with the lists; before there is one the page has no «Μίλα» and no word of speaking, in its forms and in its guide. The guide of tele.html reads the same mark ---- */
+const voiceOk = () => `scc-voice-ok-${T.mail()}`, voiceHas = () => !!T.mail() && LS.get(voiceOk(), null) === true;
+async function voiceAsk() {
+  const who = (Auth.s || {}).email, at = `scc-voice-ok-${who}`; if (!who || LS.get(at, null) === true) return;
+  try { await api('/rest/v1/voice_notes?select=id&limit=1', { wait: WAIT.write, who }); LS.set(at, true); if (S.ok) render(); } catch (e) { /* none yet (404), or no answer: asked again at the next load */ }
+}
+const VNO = [400, 403, 413, 422], voiceNo = r => !!r && VNO.includes(r.no);   // the server does not take this one, now or later: that is no line that is missing
+const VKEYS = ['chat', 'req'], VID = /^v-[0-9a-z]{6,12}-[0-9a-z]{4,20}$/;
+const voiceId = () => `v-${Date.now().toString(36)}-${[...crypto.getRandomValues(new Uint8Array(8))].map(x => (x % 36).toString(36)).join('')}`;
+const mss = s => { const n = Math.max(0, Math.round(+s || 0)); return `${Math.floor(n / 60)}:${pad(n % 60)}`; };
+const voiceText = s => `Φωνητικό μήνυμα (${mss(s)})`;   // the text of a message that is a voice alone: stored, so Greek in both languages…
+const voiceRead = t => (EN ? String(t || '').replace(/^Φωνητικό μήνυμα \((\d+:\d\d)\)$/, 'Voice message ($1)') : String(t || ''));   // …and read in the page's
+const later = ms => new Promise(f => { setTimeout(f, ms); });
+
+/* ---- this device's store: made by the first recording, never by a look into it; gone when it is empty and he signs out. Nothing waits for it longer than VSTORE: one that does not answer
+   (WebKit has had this) keeps nothing until it does, and what he wrote or said leaves all the same; what was asked of it meanwhile (V.late: id → row, or null for one to delete) is done then.
+   row.loose: this device does not hold it, it lives as long as the page ---- */
+function vdb(make) {
+  if (V.db) return V.db;
+  const p = V.db = new Promise(res => {
+    try {
+      const q = indexedDB.open(VDB, 1);
+      q.onupgradeneeded = () => { if (make) q.result.createObjectStore('v', { keyPath: 'id' }); else q.transaction.abort(); };
+      q.onsuccess = () => { const d = q.result; d.onversionchange = d.onclose = () => { d.close(); if (V.db === p) V.db = null; }; res(d); };
+      q.onerror = q.onblocked = e => { e.preventDefault(); res(null); };
+    } catch (e) { res(null); }   // a browser that keeps nothing: the recording is in memory until the page closes
+  });
+  p.then(d => { if (!d && V.db === p) V.db = null; });
+  return p;
+}
+const vgo = (mode, make, fn) => vdb(make).then(d => d || !make ? d : vdb(true)).then(d => (d ? new Promise(res => {   // (it may have been waiting for a look into a store that was not there)
+  try { const x = d.transaction('v', mode), q = fn(x.objectStore('v')); x.oncomplete = () => res(q.result === undefined ? true : q.result); x.onerror = x.onabort = () => res(null); } catch (e) { res(null); }
+}) : null)).then(x => { if (V.hung) { V.hung = false; const L = V.late; V.late = {}; Object.keys(L).forEach(id => (L[id] ? vput(L[id]) : vdel(id))); } return x; });
+/** p, waited for VSTORE at most */
+const vcap = p => { let open = true; const end = () => { open = false; }; p.then(end, end); return Promise.race([p, later(VSTORE).then(() => { if (open) V.hung = true; return null; })]); };
+const vtx = (mode, make, fn) => (V.hung ? Promise.resolve(null) : vcap(vgo(mode, make, fn)));
+const vput = row => { if (V.hung) V.late[row.id] = row; return vtx('readwrite', true, s => s.put(row)).then(ok => { const was = row.loose; row.loose = !ok; if (!!was !== row.loose) voicePaint(row.key); return ok; }); };
+const vdel = id => { if (V.hung) V.late[id] = null; return vtx('readwrite', false, s => s.delete(id)); };
+async function vtidy() { if ((await vtx('readonly', false, s => s.count())) !== 0) return; const d = await vdb(); if (d) { d.close(); V.db = null; indexedDB.deleteDatabase(VDB); } }
+
+/* ---- the forms ---- */
+const voiceBox = key => document.getElementById(key === 'chat' ? 'ctext' : 'rq-what');
+const voiceAt = key => document.querySelector(`[data-vc="${key}"]`);
+const voiceMost = key => (key === 'chat' ? 2000 : REQ_LIM.what);   // letters a form's text may have on the server
+/** the words in a form's box, also while it is not on the screen (its draft); with t: they are that from now on */
+function voiceWords(key, t) {
+  const el = voiceBox(key), c = T.all.chat;
+  if (t === undefined) return String((el ? el.value : key === 'req' ? reqDraft().what : ((c || {}).f || {}).ctext) || '');
+  if (el) { el.value = t; typed(el); } else if (key === 'req') { reqDraft().what = t; LS.set(reqKey(), reqDraft()); } else if (c) T.put('chat', Object.assign({}, c, { f: Object.assign({}, c.f, { ctext: t }) }));
+  return t;
+}
+/** are the words beside a recording his own, typed or corrected, or the browser's guess alone? */
+const voiceTyped = (row, text) => { const x = v => String(v || '').trim(); return !!x(text) && (x(text) !== x(row.put) || !!x(row.base)); };
+/** the form's draft speaks of the recording it holds now (the field nobody sees; reqDraft().voice) */
+function voiceMark(key) {
+  const id = (V.kept[key] || {}).id || '';
+  if (key === 'req') { const d = reqDraft(); if ((d.voice || '') === id) return; if (id) d.voice = id; else delete d.voice; LS.set(reqKey(), d); leftLine(); return; }
+  const f = formOf(key), el = f && f.querySelector('[name="voice"]'), t = T.all[key];
+  if (el) { el.value = id; keep(f); }
+  else if (((t && t.f.voice) || '') !== id) { const was = Object.assign({}, t && t.f, { voice: id }); T.put(key, Object.values(was).some(v => String(v || '').trim()) ? Object.assign({}, t, { f: was }) : null); }
+  leftLine();
+}
+function voiceSay(key, what) { V.said[key] = what || ''; voicePaint(key); }
+const VTRI = '<svg class="vc-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>', VPAU = '<svg class="vc-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4.5v14H6zM13.5 5H18v14h-4.5z"/></svg>';
+function voiceHtml(key) {
+  const R = V.on && V.on.key === key ? V.on : null, r = V.kept[key], said = V.said[key], bad = ['noAllow', 'noAllowI', 'noMic', 'inUse', 'noRec', 'fail', 'short', 'quiet', 'cut'].includes(said);
+  const line = said ? `<p class="small${bad ? ' err' : ''}" role="status">${esc(VT[said].replace('{b}', /CriOS/.test(navigator.userAgent) ? 'Chrome' : 'Safari'))}</p>` : '', most = voiceMost(key), words = voiceWords(key).trim();
+  const goes = s => s.replace('{b}', key === 'req' ? RQ.send : Lg('Αποστολή', 'Send')).replace('{n}', most.toLocaleString(EN ? 'en-GB' : 'el-GR')), no = voiceNo(r);
+  if (R && R.st === 'on') return `<div class="vc-on" role="group" aria-label="${VT.on}"><div class="vc-h"><i class="vc-dot"></i><b role="status">${VT.on}</b><span class="t" id="vc-t">0:00</span><span class="t">/ ${mss(VMAX)}</span></div><div class="vc-lv" id="vc-lv" aria-hidden="true">${'<i></i>'.repeat(VBARS)}</div><div class="vc-acts"><button type="button" class="btn vc-stop" data-vcdo="stop">${VT.stop}</button><button type="button" class="btn ghost" data-vcdo="cancel">${VT.cancel}</button></div>${R.again ? `<p class="small" role="status">${VT.redo}</p>` : ''}<p class="small muted" id="vc-n" hidden>${VT.live}</p></div>`;
+  if (R) return `<div class="vc-on"><p class="small" role="status">${R.st === 'ask' ? VT.ask : VT.end}</p>${R.st === 'ask' ? `<div class="vc-acts"><button type="button" class="btn ghost" data-vcdo="cancel">${VT.cancel}</button></div>` : ''}</div>`;
+  if (r) return `<div class="vc-rec"><div class="vc-pl"><button type="button" class="vc-play" data-voice="${esc(r.id)}" aria-label="${VT.play}">${VTRI}</button><div class="vc-bar" aria-hidden="true"><i></i></div><span class="t">${mss(r.secs)}</span></div><div class="vc-acts">${no ? '' : `<button type="button" class="btn ghost" data-vcdo="start">${VT.again}</button>`}<button type="button" class="btn ghost" data-vcdo="drop">${no ? (words ? VT.dropV : VT.dropO) : VT.drop}</button></div></div>${line}${no ? '' : `<p class="small muted">${goes(words.length > most ? VT.long : words ? VT.kept : VT.keptOnly)}</p>${r.loose ? `<p class="small err">${VT.looseD}</p>` : ''}`}`;
+  if (!voiceHas()) return '';   // no table yet: nothing here speaks of it
+  return `<button type="button" class="btn vc-b" data-vcdo="start"><svg class="vc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M8.5 21.5h7"/></svg>${VT.talk}</button>${line || `<p class="small muted">${VT.lead}</p>`}`;
+}
+/** the recording's part of a form, drawn from what it holds. The page's own drawing (render) leaves an empty place for it; the same element goes into each new one, so a press on «Στοπ» is never lost to
+    a list that has just come */
+function voicePaint(only) {
+  VKEYS.filter(k => !only || k === only).forEach(key => {
+    const at = voiceAt(key); if (!at) return;
+    const h = voiceHtml(key); let el = V.host[key];
+    if (!el) { el = V.host[key] = document.createElement('div'); el.className = 'vc'; el.dataset.vc = key; }
+    if (at !== el) at.replaceWith(el);
+    if (el._html === h) return;
+    const a = document.activeElement, had = el.contains(a) || (el._had && (!a || a === document.body)); el.innerHTML = h; el._html = h;
+    const b = had && el.querySelector('.vc-stop, .vc-play, .vc-b, button'); if (b) b.focus({ preventScroll: true }); el._had = had;   // by the keyboard: a press starts, a press on the same place stops (between the two there may be no button for a moment)
+    if (V.on && V.on.key === key) el.scrollIntoView({ block: 'nearest' });   // «Στοπ» clear of the bar at the foot of a phone
+  });
+  voiceTick(); voiceShow();
+}
+
+/* ---- the recording ---- */
+/** what this browser writes: webm / opus (Chrome, Edge, Firefox), mp4 / AAC on an iPhone and in Safari. The bitrate is the lowest a voice stands: opus needs less than AAC */
+const voiceKind = () => { const L = ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus'], ok = t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }; return (/^Apple/.test(navigator.vendor || '') ? [L[1], L[2], L[0]] : L).find(ok) || ''; };
+const voiceIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/^Apple/.test(navigator.vendor || '') && navigator.maxTouchPoints > 1);   // an iPad says it is a Mac
+/** why the browser gave no microphone → the line to say (VT) */
+const voiceWhy = e => ({ NotAllowedError: voiceIphone() ? 'noAllowI' : 'noAllow', SecurityError: voiceIphone() ? 'noAllowI' : 'noAllow', NotFoundError: 'noMic', DevicesNotFoundError: 'noMic', OverconstrainedError: 'noMic', NotReadableError: 'inUse', TrackStartError: 'inUse', AbortError: 'inUse' }[e && e.name] || 'fail');
+/** was: the recording the live text has just taken the microphone from (voiceLost): this one goes on in its place, without it */
+async function voiceStart(key, was) {
+  if (V.on || busyOn(key)) return;
+  voiceHush();
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || typeof MediaRecorder !== 'function') { voiceSay(key, 'noRec'); return; }
+  const R = V.on = { key, id: voiceId(), st: 'ask', chunks: [], size: 0, lv: [], peak: 0, near: 0, heard: false, tick: 0, saved: 0, again: !!was, ac: was ? was.ac : null };   // peak: the loudest so far; near: since the live text began
+  if (!R.ac) try { R.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { R.ac = null; }   // made in the press itself: an iPhone lets one run only from there
+  const a = document.activeElement; if (a && a.matches && a.matches('textarea, input')) a.blur();   // a phone's keyboard would lie over «Στοπ»
+  V.said[key] = ''; voicePaint(key);
+  try { R.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+  catch (e) { if (V.on === R) { V.on = null; voiceFree(R); voiceSay(key, voiceWhy(e)); } return; }
+  if (V.on !== R || document.hidden) { if (V.on === R) { V.on = null; voicePaint(key); } voiceFree(R); return; }   // «Άκυρο», another tab, signed out or a page out of sight while the browser was asking: the microphone it gave is let go at once
+  const kind = voiceKind(), bits = { audioBitsPerSecond: /opus/.test(kind) ? 24000 : 32000 };
+  try { R.rec = new MediaRecorder(R.stream, kind ? Object.assign({ mimeType: kind }, bits) : bits); } catch (e) { try { R.rec = new MediaRecorder(R.stream); } catch (x) { V.on = null; voiceFree(R); voiceSay(key, 'noRec'); return; } }
+  R.done = new Promise(f => { R.rec.onstop = f; });
+  R.rec.ondataavailable = e => { if (!e.data || !e.data.size) return; R.chunks.push(e.data); R.size += e.data.size; if (R.size >= VBYTES) voiceStop('full'); };
+  R.rec.onerror = () => voiceStop('cut');
+  const track = R.stream.getAudioTracks()[0];
+  if (track) {
+    track.onended = () => voiceLost(R);   // (its own stop() does not fire this)
+    track.onmute = () => { if (R.live && !R.live.off) liveClash(R); setTimeout(() => { if (V.on === R && track.muted) voiceLost(R); }, 1500); };   // an iPhone took it: for the live text, which lets it go at once, or for a call
+  }
+  try { R.rec.start(1000); } catch (e) { V.on = null; voiceFree(R); voiceSay(key, 'fail'); return; }
+  R.t0 = performance.now(); R.st = 'on';
+  try { if (R.ac) { R.an = R.ac.createAnalyser(); R.an.fftSize = 2048; R.wave = R.an.getFloatTimeDomainData ? new Float32Array(R.an.fftSize) : new Uint8Array(R.an.fftSize); R.ac.createMediaStreamSource(R.stream).connect(R.an); if (R.ac.state === 'suspended') R.ac.resume(); } } catch (e) { R.an = null; }
+  liveStart(R);
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (V.on === R && R.st === 'on') R.lock = l; else l.release().catch(() => {}); }, () => {});   // a phone turns its screen off after half a minute without a touch, and the recording would stop there
+  R.tick = setInterval(() => voiceBeat(R), 100);
+  voicePaint(key);
+}
+const voiceSecs = R => Math.min(VMAX, (performance.now() - R.t0) / 1000);
+/** the microphone ended by itself: unplugged, taken back, a call: what he said is kept. Or an iPhone gave it to the live text, which had just begun: that one goes, for a month (liveClash), and where hardly
+    anything had been recorded he does not have to press again: the recording starts anew by itself without it, and says so */
+function voiceLost(R) {
+  if (V.on !== R || R.st !== 'on') return;
+  if (R.live && !R.live.off && performance.now() - R.live.t0 < TAKEN) liveClash(R);
+  if (!R.took || voiceSecs(R) > STUB) { voiceStop('cut'); return; }
+  const ac = R.ac; R.ac = null; V.on = null; liveUndo(R); try { if (R.rec.state !== 'inactive') R.rec.stop(); } catch (e) { /* it had stopped */ }
+  voiceFree(R); vdel(R.id); voiceStart(R.key, { ac });
+}
+/** ten times a second: the level, the seconds, the limit; every few seconds what was said so far goes into this device's store (a phone may close the page under him) */
+function voiceBeat(R) {
+  if (V.on !== R || R.st !== 'on') return;
+  if (R.an && R.ac.state === 'running') {
+    const fine = R.an.getFloatTimeDomainData, W = R.wave; let hi = 0; if (fine) R.an.getFloatTimeDomainData(W); else R.an.getByteTimeDomainData(W);
+    for (let i = 0; i < W.length; i++) hi = Math.max(hi, Math.abs(fine ? W[i] : (W[i] - 128) / 128));
+    R.peak = Math.max(R.peak, hi); R.near = Math.max(R.near, hi); R.heard = true; R.lv.push(Math.min(1, Math.sqrt(hi) * 1.15)); if (R.lv.length > VBARS) R.lv.shift();
+  }
+  voiceTick();
+  const s = voiceSecs(R); if (s >= VMAX) { voiceStop('full'); return; }
+  if (s - R.saved >= 5 && R.chunks.length) { R.saved = s; new Blob(R.chunks).arrayBuffer().then(buf => { if (V.on === R && R.st === 'on') vput(voiceRow(R, s, buf, 'part')); }, () => {}); }
+}
+function voiceTick() {
+  const R = V.on; if (!R || R.st !== 'on') return;
+  const t = document.getElementById('vc-t'), b = document.getElementById('vc-lv'); if (!t || !b) return;
+  const s = mss(Math.floor(voiceSecs(R))), n0 = document.getElementById('vc-n'); if (t.textContent !== s) t.textContent = s; if (n0) n0.hidden = !(R.live && R.live.words);
+  const L = R.lv, n = b.children.length; for (let i = 0; i < n; i++) b.children[i].style.transform = `scaleY(${Math.max(0.06, L[L.length - n + i] || 0).toFixed(3)})`;
+}
+const voiceRow = (R, secs, buf, st) => ({ id: R.id, who: V.who, key: R.key, st, at: Date.now(), mime: String((R.rec && R.rec.mimeType) || voiceKind() || 'audio/webm').slice(0, 100), secs: Math.round(secs * 10) / 10, peak: R.heard ? R.peak : null, base: R.live ? R.live.base : '', put: R.live && R.live.words ? R.live.put : '', live: !!R.live, buf });
+/** everything it holds of the device is let go */
+function voiceFree(R) {
+  clearInterval(R.tick); R.tick = 0;
+  if (R.stream) R.stream.getTracks().forEach(t => { t.onended = t.onmute = null; t.stop(); });
+  if (R.lock) { R.lock.release().catch(() => {}); R.lock = null; }
+  if (R.ac) { try { R.ac.close().catch(() => {}); } catch (e) { /* closed */ } R.ac = null; R.an = null; }
+}
+/** it stops and what was said stays with the form. why: '' he pressed it (or sends it, or opened another tab), else what to say (VT). Whoever asks again meanwhile waits for the same stop */
+function voiceStop(why) {
+  const R = V.on; if (!R) return Promise.resolve();
+  if (R.st === 'ask') { voiceCancel(); return Promise.resolve(); }
+  return R.end || (R.end = (async () => {
+    const secs = voiceSecs(R), key = R.key; R.st = 'end';
+    liveStop(R);
+    try { if (R.rec.state !== 'inactive') R.rec.stop(); } catch (e) { /* it had stopped */ }
+    voiceFree(R); voicePaint(key);
+    await Promise.race([R.done, later(2000)]);   // its last piece comes after the stop
+    let buf = null; try { buf = await new Blob(R.chunks).arrayBuffer(); } catch (e) { buf = null; }
+    if (V.on !== R) return;   // cancelled or signed out meanwhile
+    V.on = null;
+    if (!buf || !buf.byteLength || secs < 0.6) { vdel(R.id); liveUndo(R); voiceSay(key, 'short'); return; }
+    const old = V.kept[key], row = V.kept[key] = voiceRow(R, secs, buf, 'draft'); V.fresh.add(row.id);
+    if (old && old.id !== row.id) voiceGive(old);
+    voiceMark(key); voiceSay(key, why || (row.peak !== null && row.peak < 0.012 ? 'quiet' : ''));   // a room without a voice stays under a hundredth
+    await vput(row);
+  })());
+}
+/** as if he had never pressed it: nothing of it stays, the box is as it was; an earlier recording of the form is still there */
+function voiceCancel() {
+  const R = V.on; if (!R) return; V.on = null;
+  liveStop(R, true); try { if (R.rec && R.rec.state !== 'inactive') R.rec.stop(); } catch (e) { /* it had stopped */ }
+  voiceFree(R); vdel(R.id); liveUndo(R); V.said[R.key] = ''; voicePaint(R.key);
+}
+/** «Σβήσε το»: the recording goes, and the text it wrote if he has not touched it */
+function voiceDrop(key) {
+  const r = V.kept[key]; if (!r || busyOn(key)) return;
+  if (voiceSent().has(r.id)) { voiceGone(key, r); return; }   // its message is there (another tab of his): it is no draft any more
+  if (VP.id === r.id) voiceHush();
+  delete V.kept[key]; if (voiceNo(r)) { delete SAID[key]; show(key); vdel(r.id); } else { if (r.put && voiceWords(key) === r.put) voiceWords(key, r.base); voiceGive(r); }   // one the server does not take: the text it wrote is all there is, and stays
+  voiceMark(key); voiceSay(key, ''); if (S.out) render();
+}
+
+/* ---- the live text (SpeechRecognition): Chrome and Edge on a computer, Safari. It is a help, the recording counts: whatever goes wrong with it, it goes away without a word. Not on Android: there it takes
+   the microphone from the recording. An iPhone may do the same (one of the two hears nothing): then it is let go at once, and this device does not try it again for a month ---- */
+const LIVE_OFF = 'scc-voice-live', liveJoin = xs => xs.map(x => String(x || '').trim()).filter(Boolean).join(' ');
+const liveCan = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition) && !/Android/i.test(navigator.userAgent) && !(Date.now() - (LS.get(LIVE_OFF, 0) || 0) < 30 * 864e5);
+function liveStart(R) {
+  if (R.again || !liveCan()) return;
+  const el = voiceBox(R.key), a = V.kept[R.key], was = el ? el.value : '', base = a && a.put && was === a.put ? a.base : was;   // said again: the words of the last time give their place to the new ones
+  R.near = 0;
+  const L = R.live = { at: voiceSecs(R), t0: performance.now(), was, base, done: '', now: '', put: was, words: false, from: 0, n: 0, quick: 0, off: false, r: null };
+  const run = () => {
+    let r; try { r = new (window.SpeechRecognition || window.webkitSpeechRecognition)(); } catch (e) { L.off = true; return; }
+    Object.assign(r, { lang: EN ? 'en-US' : 'el-GR', continuous: true, interimResults: true, maxAlternatives: 1 });
+    const t0 = L.t0 = performance.now(); L.r = r; L.from = 0; L.n = 0;
+    r.onresult = e => {
+      if (L.r !== r) return;
+      const el2 = voiceBox(R.key); L.n = e.results.length;
+      if (el2 && el2.value !== L.put) { L.base = el2.value; L.done = L.now = ''; L.from = L.n; L.put = el2.value; return; }   // he wrote in the box meanwhile: that stays as he has it, what he says from now on goes after it
+      L.now = liveJoin(Array.from(e.results).slice(L.from).map(x => x[0] && x[0].transcript)); livePut(R);
+      if (L.now && R.st === 'on' && R.heard && R.near < 0.002 && voiceSecs(R) - L.at > 1) liveClash(R);   // it understands words and the recording hears nothing
+    };
+    r.onerror = e => { if (e.error !== 'no-speech') L.off = true; };
+    r.onend = () => {
+      if (L.r !== r) return;
+      L.r = null; L.done = liveJoin([L.done, L.now]); L.now = '';
+      L.quick = performance.now() - t0 < 1000 ? L.quick + 1 : 0; if (L.quick >= 3) L.off = true;   // one that ends as soon as it starts will not listen
+      if (V.on === R && R.st === 'on' && !L.off) setTimeout(() => { if (V.on === R && R.st === 'on' && !L.off && !L.r) run(); }, 250);   // it ends by itself after a while: on again, for as long as he speaks
+    };
+    try { r.start(); } catch (e) { L.off = true; L.r = null; }
+  };
+  run();
+}
+/** what is understood so far, into the box: while it listens, and for the moment after the stop in which the last words come */
+function livePut(R) {
+  const L = R.live, el = voiceBox(R.key), k = V.kept[R.key], after = R.st === 'end'; if (!el || !L || (after && V.on !== R && (k || {}).id !== R.id) || busyOn(R.key)) return;
+  const t = liveJoin([L.base, L.done, L.now]); if (t === el.value) return;
+  L.words = !!(L.done || L.now); L.put = el.value = t; el.scrollTop = el.scrollHeight; if (k && k.id === R.id) { k.base = L.base; k.put = t; voiceNote(k); }
+  typed(el); if (after) voicePaint(R.key);
+}
+function liveStop(R, now) {
+  const L = R.live; if (!L) return; L.off = true;
+  const r = L.r; if (!r) return;
+  if (now) { L.r = null; try { r.abort(); } catch (e) { /* not started */ } return; }
+  try { r.stop(); } catch (e) { /* not started */ }
+  setTimeout(() => { if (L.r === r) { L.r = null; try { r.abort(); } catch (e) { /* ended */ } } }, 2500);
+}
+function liveUndo(R) { const L = R.live, el = voiceBox(R.key); if (L && el && L.words && el.value === L.put) { el.value = L.was; typed(el); } }
+/** the two do not go together on this device: the live text goes, the recording stays (what it had understood is in the box) */
+function liveClash(R) { if (/^Apple/.test(navigator.vendor || '')) LS.set(LIVE_OFF, Date.now()); R.took = true; liveStop(R, true); }
+
+/* ---- its way to the server ---- */
+function voice64(buf) { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 32766) s += btoa(String.fromCharCode.apply(null, a.subarray(i, i + 32766))); return s; }   // 32766 = 3 × 10922: the pieces join as one
+function voiceBytes(s) { const b = atob(String(s || '')), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }
+/** one recording into public.voice_notes → is it there? Asked for twice at once it goes once; one that was tried before is looked for first (its answer may have been lost, and a server without the table is not
+    sent half a megabyte again and again). It goes under the name of who said it, or not at all */
+function voiceUp(row, ms) {
+  if (row.up) return Promise.resolve(true);
+  return V.up[row.id] || (V.up[row.id] = (async () => {
+    const who = row.who;
+    try {
+      if (row.tried && ((await api(`/rest/v1/voice_notes?select=id&id=eq.${encodeURIComponent(row.id)}`, { wait: WAIT.write, who })) || []).length) row.up = true;
+      else { if (!row.tried) { row.tried = true; voiceNote(row); } await api('/rest/v1/voice_notes', { method: 'POST', prefer: 'return=minimal', wait: ms, who, body: { id: row.id, mime: row.mime, secs: row.secs, audio: voice64(row.buf) } }); row.up = true; }
+      row.no = 0;
+    } catch (e) { if (e.status === 409) row.up = true; else row.no = e.status || 0; }   // 409: it is there already; no: what the server said
+    delete V.up[row.id]; if (row.up) voiceNote(row);
+    return !!row.up;
+  })());
+}
+/** what is known of a recording is kept with it (it is asked for first, or taken back, also after the page was closed); never of one that has gone from here */
+const voiceNote = row => { if (V.wait[row.id] === row || Object.values(V.kept).includes(row)) vput(row); };
+/** the recordings a message of his on the server names */
+const voiceSent = () => new Set([].concat(S.chat.sent || [], (S.survey && S.survey.sent) || []).map(x => x && x.voice).filter(Boolean));
+/** its message is on the server (called after the save has closed the form: until then the draft's sign holds its id): it leaves the form; not up yet, it waits here and goes by itself */
+function voiceGone(key, row) {
+  if ((V.kept[key] || {}).id === row.id) { delete V.kept[key]; V.said[key] = ''; voiceMark(key); }
+  voiceHeard(row);
+  if (row.up) vdel(row.id);
+  else {
+    row.st = 'wait'; V.wait[row.id] = row; vput(row); voiceSoon(); render();
+    if (/^(Apple|Google)/.test(navigator.vendor || '') && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // (a browser may empty a page nobody has opened for a week; these two do not ask him anything)
+  }
+  voicePaint(key); if (S.out) render();   // (signing out waited for his answer about it)
+}
+function voiceHeard(row) { V.heard[row.id] = row; const ks = Object.keys(V.heard).filter(k => !V.wait[k]); if (ks.length > 8) delete V.heard[ks[0]]; }
+
+/** one he gives up: it goes from this device, and from the server too where it went up, or may have */
+function voiceGive(row, tok) {
+  vdel(row.id); if (!(row.up || row.tried || V.up[row.id])) return;
+  const at = goneKey(row.who), L = LS.get(at, null) || {}; L[row.id] = Date.now(); LS.set(at, L); voiceBack(row.id, row.who, tok);
+}
+const goneKey = who => `scc-voice-gone-${who}`;   // { id: when he gave it up }: until the server has done it, on this device
+/** …asked of the server: its sound is emptied and it counts as heard (public.voice_withdraw). No line: it stays on the list and is asked for again by itself, at the next load, when the line comes back, at his next sign-in; so
+    does one that is not there (it may still be on its way), for a day. tok: he is signing out */
+async function voiceBack(id, who, tok) {
+  if (V.back[id]) return; V.back[id] = true;
+  const at = goneKey(who), since = () => (LS.get(at, null) || {})[id] || 0, off = () => { const L = LS.get(at, null) || {}; delete L[id]; if (Object.keys(L).length) LS.set(at, L); else LS.del(at); };
+  try { if (V.up[id]) await V.up[id]; if ((await api('/rest/v1/rpc/voice_withdraw', { method: 'POST', body: { p_id: id }, who, tok })) === true || Date.now() - since() > DAY) off(); } catch (e) { /* later */ }
+  delete V.back[id]; if (since() && V.who === who) voiceSoon(true);
+}
+function voiceBacks() { const who = V.who; Object.keys((who && LS.get(goneKey(who), null)) || {}).filter(id => VID.test(id)).forEach(id => voiceBack(id, who)); }
+
+/** the ones that wait, and the ones to take back: at every load, when the signal comes back, when he comes back to the page, and by itself after half a minute, two, ten… */
+function voiceFlush() {
+  if (!Auth.s) return Promise.resolve();
+  voiceBacks(); if (!voiceWaits()) return Promise.resolve();
+  return V.flush || (V.flush = (async () => {
+    clearTimeout(V.timer); const who = V.who; let went = 0;
+    for (const r of Object.values(V.wait)) { if (V.who !== who) break; if (voiceNo(r)) continue; if (!(await voiceUp(r, 120000))) { if (voiceNo(r)) { went++; continue; } break; } went++; await vdel(r.id); if (V.who === who) delete V.wait[r.id]; }
+    V.flush = null; V.tries = went ? 0 : V.tries + 1;
+    if (went) render(); voiceSoon();
+  })());
+}
+const voiceWaits = () => Object.values(V.wait).some(r => !voiceNo(r));   // …for a line; one the server refused is tried again when the page is opened anew, no sooner
+function voiceSoon(back) { clearTimeout(V.timer); if (back || voiceWaits()) V.timer = setTimeout(voiceFlush, [30, 120, 600][Math.min(2, back ? V.tries++ : V.tries)] * 1000); }   // back: one that is taken back could not be yet
+/** at the start and after a sign-in: what this account recorded here and has not sent, and what still waits to go up. Of a form with two (he pressed «Ξανά» and the page died before the second was finished) the longer one,
+    with its own words. A store that answers late is still heard: only nobody waits for it */
+function voiceLoad() {
+  const who = (Auth.s || {}).email; if (!who || V.who === who) return V.ready || Promise.resolve();
+  V.who = who;
+  return (V.ready = vcap(vgo('readonly', false, s => s.getAll()).then(rows => {
+    if (V.who !== who) return;
+    const mine = (Array.isArray(rows) ? rows : []).filter(r => r && r.who === who && VID.test(r.id) && VKEYS.includes(r.key) && r.buf && r.buf.byteLength && r.secs > 0).sort((a, b) => b.at - a.at);
+    mine.forEach(r => { r.no = 0; }); mine.filter(r => r.st === 'wait').forEach(r => { V.wait[r.id] = r; });
+    VKEYS.forEach(key => {
+      const L = mine.filter(r => r.key === key && r.st !== 'wait' && !(V.on && V.on.id === r.id)), whole = L.find(r => r.st === 'draft'), part = L.find(r => r.st === 'part');
+      const r = V.kept[key] || (whole && part ? (part.secs > whole.secs ? part : whole) : whole || part); if (!r) { voiceMark(key); return; }
+      const gone = L.filter(x => x.id !== r.id), box = voiceWords(key), x = gone.find(q => q.put && q.put === box); gone.forEach(q => voiceGive(q));
+      V.kept[key] = r; if (r.st === 'part') { r.st = 'draft'; if (r.live) r.put = box; vput(r); }   // the page died while he spoke: what stands in the box is what the live text had written by then, a moment after this piece was kept; no word of his (but for the ones before it: base)
+      if (x) voiceWords(key, r.put || r.base || '');
+      voiceMark(key);
+    });
+    if (Object.keys(V.wait).length) render(); else voicePaint();
+    voiceSettle();
+  })));
+}
+/** after a load: a recording whose message is on the server already (its answer was lost, another tab of his sent it) is no draft any more; then the ones that wait */
+function voiceSettle() {
+  if (S.ok) { const sent = voiceSent(); VKEYS.forEach(k => { const r = V.kept[k]; if (r && sent.has(r.id) && !busyOn(k)) voiceGone(k, r); }); }
+  voiceFlush();
+}
+/** what he has said on this device and has not left it: not sent, or waiting for its signal */
+const voiceLeft = () => Object.values(V.kept).concat(Object.values(V.wait).filter(r => !voiceNo(r)));
+/** he signs out: the microphone and what plays are let go. keep: what has not left stays on this device for him, as what he typed does; else it goes, from the server too where it had got there */
+function voiceOut(keep) {
+  voiceCancel(); voiceHush();
+  if (!keep) {
+    const tok = Auth.s && Auth.s.expires_at - 30 > Date.now() / 1000 ? Auth.s.access_token : undefined; voiceLeft().forEach(r => voiceGive(r, tok));
+    VKEYS.forEach(k => { const r = V.kept[k]; if (r) { delete V.kept[k]; if (r.put && voiceWords(k) === r.put) voiceWords(k, r.base); voiceMark(k); } }); V.wait = {};
+  }
+  vtidy();
+}
+/** nothing of this account in memory (wipe) */
+function voiceClear() { voiceHush(); clearTimeout(V.timer); ['kept', 'wait', 'heard', 'said'].forEach(k => { V[k] = {}; }); V.who = null; V.ready = null; V.tries = 0; }
+/** what goes with a message: a recording that still runs stops here, with what was said */
+async function voiceWith(key) { if (V.on && V.on.key === key) await voiceStop(''); await V.ready; return V.kept[key] || null; }
+/** the message's way: the recording first, then the text (send); → what to say of it. who: whose message it is (he may sign out while it goes up, and somebody else sign in) */
+async function voiceSend(key, row, who, send) {
+  if (row) { if (!row.up) say(key, '', VT.up, true); await voiceUp(row, 30000); }
+  if ((Auth.s || {}).email !== who) throw new Error('auth');
+  if (voiceNo(row)) { voicePaint(key); throw Object.assign(new Error('voice'), { said: voiceWords(key).trim() ? VT.no : VT.noAlone }); }   // refused for good: said once, with a button that takes the sound away and leaves the text to be sent
+  if (row) say(key, '', RQ.sending, true);
+  await send();
+}
+
+/* ---- listening to it: his own recordings, one at a time: a draft, one of this device, else fetched the moment he presses it ---- */
+const VP = { a: null, id: '', url: '', st: '', err: '', errId: '' };   // st: load | play | pause
+const voiceMine = id => Object.values(V.kept).find(r => r.id === id) || V.wait[id] || V.heard[id] || null;
+function voiceHush() { if (VP.a) { VP.a.pause(); } VP.id = ''; VP.st = ''; VP.err = ''; VP.errId = ''; voiceShow(); }
+/** a moment of silence as a sound file: played in the press itself, so that an iPhone lets the same player go on with what comes from the server a second later */
+const voiceNone = () => { const n = 400, b = new Uint8Array(44 + n).fill(128), w = (o, s) => [...s].forEach((c, i) => { b[o + i] = c.charCodeAt(0); }), u = (o, v, k) => { for (let i = 0; i < k; i++) b[o + i] = (v >> (8 * i)) & 255; }; w(0, 'RIFF'); u(4, 36 + n, 4); w(8, 'WAVEfmt '); u(16, 16, 4); u(20, 1, 2); u(22, 1, 2); u(24, 8000, 4); u(28, 8000, 4); u(32, 1, 2); u(34, 8, 2); w(36, 'data'); u(40, n, 4); return `data:audio/wav;base64,${voice64(b.buffer)}`; };
+async function voicePlay(id) {
+  if (!VID.test(id) || V.on) return;
+  if (!VP.a) { VP.a = new Audio(); ['play', 'pause', 'ended', 'timeupdate'].forEach(n => VP.a.addEventListener(n, () => { if (VP.id && VP.st !== 'load') { VP.st = VP.a.paused ? 'pause' : 'play'; if (n === 'ended') { VP.st = ''; VP.id = ''; } } voiceShow(); })); }
+  const a = VP.a;
+  if (VP.id === id) { if (VP.st === 'load') return; if (a.paused) a.play().catch(() => {}); else a.pause(); return; }
+  voiceHush(); VP.id = id; VP.st = 'load'; voiceShow();
+  let row = voiceMine(id), why = '';
+  if (!row) {
+    a.src = voiceNone(); a.play().catch(() => {});
+    try { const d = ((await api(`/rest/v1/voice_notes?select=mime,secs,audio&id=eq.${encodeURIComponent(id)}`, { wait: 60000 })) || [])[0]; if (d && d.audio) { row = { id, mime: String(d.mime), secs: +d.secs, buf: voiceBytes(d.audio) }; voiceHeard(row); } else why = d ? 'old' : 'far'; }
+    catch (e) { why = e.status === 404 ? 'far' : 'noPlay'; }
+  }
+  if (VP.id !== id) return;   // he pressed another one meanwhile
+  if (!row) { a.pause(); Object.assign(VP, { id: '', st: '', err: why, errId: id }); voiceShow(); return; }
+  if (VP.url) URL.revokeObjectURL(VP.url);
+  VP.url = URL.createObjectURL(new Blob([row.buf], { type: row.mime })); a.src = VP.url; VP.secs = row.secs;
+  try { await a.play(); VP.st = 'play'; } catch (e) { if (VP.id !== id) return; if (e.name === 'NotAllowedError') VP.st = 'pause'; else Object.assign(VP, { id: '', st: '', err: e.name === 'NotSupportedError' ? 'noKind' : 'noPlay', errId: id }); }
+  voiceShow();
+}
+/** every button that plays one says where it stands */
+function voiceShow() {
+  document.querySelectorAll('[data-voice]').forEach(b => {
+    const on = VP.id === b.dataset.voice && VP.id, big = b.classList.contains('vc-play'), st = on ? VP.st : '', key = `${st}|${EN}`;
+    if (b._st !== key) { b._st = key; const ic = st === 'play' ? VPAU : VTRI; if (big) b.innerHTML = ic; else b.querySelector('.vc-i').innerHTML = ic; b.setAttribute('aria-label', st === 'load' ? VT.load : `${st === 'play' ? VT.pause : VT.play}${big ? '' : `: ${b.dataset.say}`}`); }
+    if (big) { const i = b.parentElement.querySelector('.vc-bar i'); if (i) i.style.width = `${on && VP.st !== 'load' && VP.secs ? Math.min(100, VP.a.currentTime / VP.secs * 100).toFixed(1) : 0}%`; }
+    const e = b.parentElement.querySelector('.vc-e'); if (e) { const t = st === 'load' ? VT.load : VP.errId === b.dataset.voice ? VT[VP.err] || '' : ''; if (e.textContent !== t) e.textContent = t; }
+  });
+}
+/** under a message or a request of his that has a voice: «▶ φωνή 0:42», and that it waits for signal while it does */
+function voiceTag(x) {
+  if (!x || !VID.test(String(x.voice || ''))) return '';
+  const s = `${VT.mark} ${mss(x.secs)}`;
+  return `<span class="vc-line"><button type="button" class="vc-m" data-voice="${x.voice}" data-say="${s}"><span class="vc-i"></span>${s}</button>${!V.wait[x.voice] ? '' : voiceNo(V.wait[x.voice]) ? `<span class="vc-w">${VT.noW} <button type="button" class="link" data-vcgone="${x.voice}">${VT.dropO}</button></span>` : `<span class="vc-w">${VT.waits}</span>`}<span class="vc-e" role="status"></span></span>`;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) voiceFlush(); else if (V.on && V.on.st !== 'ask') voiceStop('hid'); });   // (while the browser asks for the microphone its own window may stand over the page)
+window.addEventListener('pagehide', () => { voiceStop('hid'); });
+window.addEventListener('online', () => voiceFlush());
 
 /* ---------- views ---------- */
 function viewLogin(msg) {
@@ -1589,11 +2104,12 @@ function viewNotes(dayPreset) {
     <section class="card"><h2>${Lg('Σημειώσεις', 'Notes')}</h2>${S.notes.map(noteHtml).join('') || '<p class="muted">' + Lg('Καμία ακόμα.', 'None yet.') + '</p>'}</section>`;
 }
 function viewChat() {
-  const msgs = [].concat(S.chat.sent.map(m => ({ at: m.at, text: m.text, me: true })), S.chat.replies.map(m => ({ at: m.at, text: m.text, me: false }))).sort((a, b) => String(a.at).localeCompare(String(b.at)));
-  return `<section class="card"><div class="top asks"><span class="muted small">${Lg('Τι θέλεις να αλλάξει, τι χρειάζεσαι από τον Στέφανο', 'What you want changed, what you need from Stefanos')}</span><div class="hd-acts"><button class="btn ghost" data-tab="req">${esc(RQ.tab)}</button><button class="btn ghost" data-tab="ask">${Lg('Οι ερωτήσεις', 'The questions')}</button></div></div></section><section class="card"><h2>${Lg('Chat με τον Coach του app', 'Chat with the app\'s Coach')}</h2><p class="muted small">${Lg('Γράψε προτάσεις για το karting του Στέφανου στο app: τι να δείχνει, τι να μετράει, τι να αλλάξει. Ο Coach απαντά εδώ (μέσα σε μία ώρα, 07:40–23:40) και ενημερώνει τον Στέφανο.', 'Write suggestions for Stefanos\' karting in the app: what to show, what to measure, what to change. The Coach answers here (within an hour, 07:40–23:40) and tells Stefanos.')}</p>
-    <div class="msgs" id="msgs">${msgs.map(m => `<div class="msg ${m.me ? 'me' : 'coach'}">${esc(m.text)}<small>${m.me ? Lg('Εσύ', 'You') : 'Coach'} · ${esc(hm(m.at))}</small></div>`).join('') || '<p class="muted">' + Lg('Κανένα μήνυμα ακόμα.', 'No message yet.') + '</p>'}</div>
+  const msgs = [].concat(S.chat.sent.map(m => ({ at: m.at, text: voiceRead(m.text), me: true, v: voiceTag(m) })), S.chat.replies.map(m => ({ at: m.at, text: m.text, me: false }))).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  return `<section class="card"><div class="top asks"><span class="muted small">${Lg('Τι θέλεις να αλλάξει, τι χρειάζεσαι από τον Στέφανο', 'What you want changed, what you need from Stefanos')}</span><div class="hd-acts"><button class="btn ghost" data-tab="req">${esc(RQ.tab)}</button><button class="btn ghost" data-tab="ask">${Lg('Οι ερωτήσεις', 'The questions')}</button></div></div></section><section class="card"><h2>${Lg('Chat με τον Coach του app', 'Chat with the app\'s Coach')}</h2><p class="muted small">${voiceHas() ? Lg('Γράψε ή πες', 'Write or say') : Lg('Γράψε', 'Write')} ${Lg('τι θέλεις για το karting του Στέφανου: τι να δείχνει, τι να μετράει, τι να αλλάξει. Γίνεται και για τους δυο σας. Ο Coach απαντά εδώ (μέσα σε μία ώρα, 07:40–23:40) και ενημερώνει τον Στέφανο.', 'what you want for Stefanos\' karting: what to show, what to measure, what to change. It is made for both of you. The Coach answers here (within an hour, 07:40–23:40) and tells Stefanos.')}</p>
+    <div class="msgs" id="msgs">${msgs.map(m => `<div class="msg ${m.me ? 'me' : 'coach'}">${esc(m.text)}${m.v || ''}<small>${m.me ? Lg('Εσύ', 'You') : 'Coach'} · ${esc(hm(m.at))}</small></div>`).join('') || '<p class="muted">' + Lg('Κανένα μήνυμα ακόμα.', 'No message yet.') + '</p>'}</div>
     <form id="chat" class="card" data-k="chat" style="padding:0;border:0;background:none">
-      <label class="sr">${Lg('Μήνυμα', 'Message')}<textarea id="ctext" maxlength="2000" placeholder="${Lg('π.χ. Θέλω να βλέπω τους τομείς κάθε γύρου στη V1.', 'e.g. I want to see each lap\'s sectors at V1.')}"></textarea></label>
+      <label class="sr">${Lg('Μήνυμα', 'Message')}<textarea id="ctext" maxlength="2000" placeholder="${Lg('π.χ. Θέλω να βλέπω τους τομείς κάθε γύρου στη V1.', 'e.g. I want to see each lap\'s sectors at V1.')}"></textarea></label><input name="voice" hidden>
+      <div class="vc" data-vc="chat"></div>
       <p id="cmsg" class="small" data-m="chat" hidden></p>
       <button class="btn" type="submit">${Lg('Αποστολή', 'Send')}</button>
     </form></section>`;
@@ -1602,7 +2118,7 @@ function viewChat() {
 /* ---------- «Ζήτα αλλαγή» (gap plan W7 / A5, 21/12/2026; Dimos 14/12 22:06: to ask for app changes himself): one request =
    what, why, where in the app, how urgent; appended as ONE entry to coach/survey-dimos.sent (the doc the hourly task
    «Coach — αιτήματα» reads, through surveyWrite: the server's copy now, every earlier entry kept):
-     { at, form: 'change', v: 1, what, why?, where (REQ_WHERE), where_text?, urgency (REQ_URG) }
+     { at, form: 'change', v: 1, what, why?, where (REQ_WHERE), where_text?, urgency (REQ_URG), voice?, secs?, typed? }   (voice, secs: his recording, public.voice_notes; typed: true = the what beside it is his own words)
    Its state comes from the Coach's replies in coach/chat-dimos.replies with re = its at: none = sent, the newest with
    st 'seen' = seen, any other = done (contract in race-coach/CLAUDE.md; the app's 31kq-coachreq.js reads it the same
    way, and its unit test checks these codes and limits against it). Stefanos sees them read-only in SC. Texts: RQ
@@ -1611,19 +2127,19 @@ const REQ_WHERE = ['days', 'tele', 'analysis', 'tech', 'eng', 'chat', 'notes', '
 const REQ_URG = ['race', 'week', 'later'];
 const REQ_LIM = { what: 1000, why: 1000, where_text: 200 };
 const RQ = EN ? {
-  tab: 'Ask for a change', title: 'Ask for a change', lead: 'One change per request: what, why, where in the app and how urgent. The app\'s Coach (07:40–23:40) carries it out and answers here and in the Chat.',
+  tab: 'Ask for a change', title: 'Ask for a change', v: { lead: ' or say it', need: ', or say it with "Speak"' }, lead: 'One change at a time: write it{v}. It is made for both of you, on your page and in Stefanos\' program. The app\'s Coach (07:40–23:40) carries it out and answers here and in the Chat.',
   what: 'What should change or be added?', whatPh: 'e.g. Show the ideal lap first on the last day', why: 'Why (optional)', whyPh: 'e.g. That is what I look at first after a session',
   where: 'Where in the app', whereText: 'Where exactly (optional)', whereTextPh: 'e.g. Telemetry → Sectors', urgency: 'How urgent',
-  send: 'Send the request', sending: 'Sending…', needWhat: 'Write what should change.', failed: 'Not sent. Check the connection and try again; what you wrote stayed here.', sent: 'Sent: the Coach carries it out and answers here.',
+  send: 'Send the request', sending: 'Sending…', needWhat: 'Write what should change{v}.', failed: 'Not sent. Check the connection and try again; what you wrote stayed here.', sent: 'Sent: the Coach carries it out and answers here.',
   mine: 'Your requests', none: 'No request yet.', reply: 'Coach', noReply: 'No answer yet. Tap "Refresh" at the top for newer ones.',
   whereL: { days: 'The first page (Days)', tele: 'Telemetry', analysis: 'Analysis', tech: 'Technique', eng: 'Engineer', chat: 'Chat', notes: 'Notes', sc: 'Stefanos\' SC', other: 'Somewhere else' },
   urgL: { race: 'Before the next track day or race', week: 'This week', later: 'Whenever' },
   stL: { sent: 'Sent', seen: 'Seen by the Coach', done: 'Done' },
 } : {
-  tab: 'Ζήτα αλλαγή', title: 'Ζήτα αλλαγή', lead: 'Μία αλλαγή σε κάθε αίτημα: τι, γιατί, πού στο πρόγραμμα και πόσο βιάζεσαι. Ο Coach του app (07:40–23:40) την κάνει και σου απαντά εδώ και στο Chat.',
+  tab: 'Ζήτα αλλαγή', title: 'Ζήτα αλλαγή', v: { lead: ' ή πες τη', need: ', ή πες το με το «Μίλα»' }, lead: 'Μία αλλαγή τη φορά: γράψε τη{v}. Γίνεται και για τους δυο σας, στη σελίδα σου και στο πρόγραμμα του Στέφανου. Ο Coach του app (07:40–23:40) την κάνει και σου απαντά εδώ και στο Chat.',
   what: 'Τι να αλλάξει ή να προστεθεί;', whatPh: 'π.χ. Πρώτα ο ιδανικός γύρος στην τελευταία μέρα', why: 'Γιατί (αν θες)', whyPh: 'π.χ. Αυτό κοιτάζω πρώτο μετά από ένα session',
   where: 'Πού στο πρόγραμμα', whereText: 'Πού ακριβώς (αν θες)', whereTextPh: 'π.χ. Τηλεμετρία → Sectors', urgency: 'Πόσο βιάζεσαι',
-  send: 'Στείλε το αίτημα', sending: 'Στέλνεται…', needWhat: 'Γράψε τι να αλλάξει.', failed: 'Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε· ό,τι έγραψες έμεινε εδώ.', sent: 'Στάλθηκε: ο Coach το κάνει και σου απαντά εδώ.',
+  send: 'Στείλε το αίτημα', sending: 'Στέλνεται…', needWhat: 'Γράψε τι να αλλάξει{v}.', failed: 'Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε· ό,τι έγραψες έμεινε εδώ.', sent: 'Στάλθηκε: ο Coach το κάνει και σου απαντά εδώ.',
   mine: 'Τα αιτήματά σου', none: 'Κανένα αίτημα ακόμα.', reply: 'Coach', noReply: 'Καμία απάντηση ακόμα. Πάτα «Ανανέωση» πάνω για τις νεότερες.',
   whereL: { days: 'Η πρώτη σελίδα (Μέρες)', tele: 'Τηλεμετρία', analysis: 'Ανάλυση', tech: 'Τεχνική', eng: 'Μηχανικός', chat: 'Chat', notes: 'Σημειώσεις', sc: 'Το SC του Στέφανου', other: 'Κάπου αλλού' },
   urgL: { race: 'Πριν από την επόμενη πίστα ή αγώνα', week: 'Μέσα στην εβδομάδα', later: 'Όποτε γίνει' },
@@ -1731,21 +2247,38 @@ async function pinSave(f) {
     await noteSave(o.id, note);
   });
 }
-const reqKey = () => `scc-req-${(Auth.s && Auth.s.email) || ''}`;   // his draft on this device, per account
+const reqKey = () => `scc-req-${T.mail()}`;   // his draft on this device, per account
 function reqDraft() { if (!S.req) S.req = Object.assign({ what: '', why: '', where: 'tele', where_text: '', urgency: 'week' }, LS.get(reqKey(), null) || {}); return S.req; }
 function reqRead() {
   const f = document.getElementById('req'); if (!f) return;
   const d = reqDraft(); ['what', 'why', 'where', 'where_text'].forEach(k => { const el = f.querySelector(`[name="${k}"]`); if (el) d[k] = el.value; });
   LS.set(reqKey(), d);
 }
-/** the entry his page appends (the same rules as SC's KREQ.entry), or { err } */
-function reqEntry(d) {
-  const t = (v, n) => String(v || '').trim().slice(0, n), what = t(d.what, REQ_LIM.what);
+/** the entry his page appends (the same rules as SC's KREQ.entry), or { err }. row = his recording (voiceWith): what he says is a request without a written word too */
+function reqEntry(d, row) {
+  const t = (v, n) => String(v || '').trim().slice(0, n), what = cutAt(d.what, REQ_LIM.what) || (row ? voiceText(row.secs) : '');
   if (!what) return { err: 'what' };
   const e = { at: nowIso(), form: 'change', v: 1, what, where: REQ_WHERE.includes(d.where) ? d.where : 'other', urgency: REQ_URG.includes(d.urgency) ? d.urgency : 'later' };
   const why = t(d.why, REQ_LIM.why); if (why) e.why = why;
   const wt = t(d.where_text, REQ_LIM.where_text); if (wt) e.where_text = wt;
+  if (row) Object.assign(e, { voice: row.id, secs: row.secs }, voiceTyped(row, d.what) && { typed: true });
   return e;
+}
+/** «Ζήτα αλλαγή»: with a mouse the box is ready to write in; under a finger the form comes to the top with «Μίλα» in sight (a phone's keyboard would lie over it) */
+function askOpen() {
+  S.tab = 'req'; LS.set('scc-tab', S.tab); render(); window.scrollTo(0, 0);
+  if (matchMedia('(pointer: coarse)').matches) window.scrollTo(0, Math.max(0, document.getElementById('req-card').getBoundingClientRect().top - 12)); else document.getElementById('rq-what').focus({ preventScroll: true });
+}
+/** the telemetry page's «Ζήτα αλλαγή» (coach/tele/app.js): index.html#ask?w=<a code of REQ_WHERE>&t=<where he was: the session, the table> opens the form with that filled in. What he had written himself
+    in «Πού ακριβώς» stays (auto = what came this way the last time) */
+function askHash() {
+  const m = /^#ask(?:\?(.*))?$/.exec(location.hash); if (!m) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  const f = document.getElementById('req'); if (f) { reqRead(); f.removeAttribute('id'); render.html = ''; }   // the form is on the screen: what he wrote is in the draft, the old form is not read over it
+  const q = new URLSearchParams(m[1] || ''), w = q.get('w'), t = String(q.get('t') || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, REQ_LIM.where_text), d = reqDraft();
+  if (!d.where_text.trim() || d.where_text === d.auto) { if (REQ_WHERE.includes(w)) d.where = w; d.where_text = d.auto = t; LS.set(reqKey(), d); }
+  S.came = true; S.tab = 'req'; LS.set('scc-tab', S.tab); requestAnimationFrame(() => { if (S.tab === 'req' && document.getElementById('req-card')) askOpen(); });
+  return true;
 }
 /** his requests, newest first, each with its state and the Coach's replies to it */
 function reqList() {
@@ -1758,15 +2291,16 @@ function reqList() {
 function viewReq() {
   const d = reqDraft(), L = reqList();
   const opt = (k, lab) => `<option value="${k}"${d.where === k ? ' selected' : ''}>${esc(lab)}</option>`;
-  const item = r => `<div class="rq" data-at="${esc(r.e.at)}"><div class="rq-h"><b>${esc(r.e.what)}</b><span class="rq-st ${r.st}">${esc(RQ.stL[r.st])}</span></div>
+  const item = r => `<div class="rq" data-at="${esc(r.e.at)}"><div class="rq-h"><b>${esc(voiceRead(r.e.what))}</b><span class="rq-st ${r.st}">${esc(RQ.stL[r.st])}</span></div>${voiceTag(r.e)}
     ${r.e.why ? `<p class="small">${esc(r.e.why)}</p>` : ''}<p class="small muted">${esc(RQ.whereL[r.e.where] || r.e.where)}${r.e.where_text ? ` · ${esc(r.e.where_text)}` : ''} · ${esc(RQ.urgL[r.e.urgency] || '')} · ${esc(hm(r.e.at))}</p>
     ${r.rs.length ? r.rs.map(x => `<div class="reply">${esc(x.text)}<small>${esc(RQ.reply)} · ${esc(hm(x.at))}</small></div>`).join('') : `<p class="small muted">${esc(RQ.noReply)}</p>`}</div>`;
-  return `<section class="card" id="req-card"><h2>${esc(RQ.title)}</h2><p class="muted small">${esc(RQ.lead)}</p>
+  return `<section class="card" id="req-card"><h2>${esc(RQ.title)}</h2><p class="muted small">${esc(RQ.lead.replace('{v}', voiceHas() ? RQ.v.lead : ''))}</p>
     <form id="req" class="card" style="padding:0;border:0;background:none">
       <label>${esc(RQ.what)}<textarea id="rq-what" name="what" maxlength="${REQ_LIM.what}" placeholder="${esc(RQ.whatPh)}">${esc(d.what)}</textarea></label>
+      <div class="vc" data-vc="req"></div>
       <label>${esc(RQ.why)}<textarea name="why" maxlength="${REQ_LIM.why}" placeholder="${esc(RQ.whyPh)}">${esc(d.why)}</textarea></label>
       <div class="row"><label>${esc(RQ.where)}<select name="where">${REQ_WHERE.map(k => opt(k, RQ.whereL[k])).join('')}</select></label>
-        <label>${esc(RQ.whereText)}<input name="where_text" maxlength="${REQ_LIM.where_text}" placeholder="${esc(RQ.whereTextPh)}" value="${esc(d.where_text)}"></label></div>
+        <label style="flex-basis:250px">${esc(RQ.whereText)}<input name="where_text" maxlength="${REQ_LIM.where_text}" placeholder="${esc(RQ.whereTextPh)}" value="${esc(d.where_text)}"></label></div>
       <fieldset class="iq"><legend>${esc(RQ.urgency)}</legend><div class="chips">${REQ_URG.map(k => `<button type="button" class="chip" data-rqurg="${k}" aria-pressed="${d.urgency === k}">${esc(RQ.urgL[k])}</button>`).join('')}</div></fieldset>
       <p id="rqmsg" class="small" data-m="req" hidden></p>
       <button class="btn" type="submit">${esc(RQ.send)}</button>
@@ -1789,7 +2323,7 @@ const INTRO = [
   { id: 'device', kind: 'one', q: Lg('Πού τη βλέπεις συνήθως;', 'Where do you usually look at it?'), opts: [['phone', Lg('Στο κινητό', 'On the phone')], ['computer', Lg('Στον υπολογιστή', 'On the computer')], ['both', Lg('Και στα δύο', 'On both')]] },
   { id: 'other', kind: 'text', q: Lg('Κάτι άλλο που θέλεις να πεις;', 'Anything else you want to say?'), text: Lg('Ό,τι θέλεις για το πρόγραμμα ή για τη δουλειά με τον Στέφανο', 'Anything about the app or about working with Stefanos') },
 ];
-const introKey = () => `scc-intro-${(Auth.s && Auth.s.email) || ''}`;   // his draft on this device, per account
+const introKey = () => `scc-intro-${T.mail()}`;   // his draft on this device, per account
 const introSent = () => ((S.survey && S.survey.sent) || []).filter(x => x && x.form === 'intro');
 function introDraft() {
   if (!S.intro) {
@@ -1863,40 +2397,69 @@ async function surveyWrite(fn) {
   S.survey = await mergeDoc('coach', 'survey-dimos', d => { d.sent = Array.isArray(d.sent) ? d.sent : []; fn(d); return d; }, true);
 }
 
-/* ---------- «Οδηγός»: the first time he opens the page signed in, short steps over the real page (a hole round the part
-   it speaks of); then the questions. Seen = localStorage scc-guide-<email> on this device AND coach/survey-dimos.guide
-   {at, how: 'done' | 'skip'}, so another device of his does not show it again. «Οδηγός» on top opens it any time. ---------- */
+/* ---------- «Οδηγός»: by itself once at his entry, short steps over the real page (a hole round the part it speaks of): what he sees, what to press, why.
+   Version 2 (27/12/2026, Stefanos: «when Dimos comes in again, make him a tutorial so that he learns the program»): whoever saw the first one (its mark has no v) sees this one once
+   more; whoever saw this one never again. Its last step leads to the telemetry page's own (tele.html#tour, web/src/31zq-tour.js). The questions follow only for somebody who never
+   answered them. Seen = a mark { at, how: 'done' | 'skip', steps, v } on this device (localStorage scc-guide-<email>) AND in coach/survey-dimos.guide, so another device of his does
+   not show it again. A page of the first version left open writes its own mark over the device's (it knows no v): so the device keeps it a second time, under a name that page does not
+   know (scc-guide-<email>.v), and the doc's is only ever replaced by a newer version. «Οδηγός» on top opens it any time.
+   By itself it never opens over something he is writing or saying: it waits until the field is left and nothing of it stands unsent (guideWaits), else until his next visit. The browser's «back» closes it,
+   not the page (guideStep), and it counts as seen. ---------- */
+const GUIDE_V = 2;
 const GUIDE = [
-  { t: Lg('Καλώς ήρθες, Δήμο', 'Welcome, Dimos'), p: Lg('Αυτή είναι η σελίδα σου για το karting του Στέφανου: τα sessions του, η τηλεμετρία, το βάρος του, οι σημειώσεις σου και ένα Chat που αλλάζει το πρόγραμμα όπως το θέλεις. Σε λίγα βήματα σου δείχνω τι κάνει το καθένα· μετά σε ρωτάω τι θέλεις να αλλάξει.', 'This is your page for Stefanos\' karting: his sessions, the telemetry, his weight, your notes and a Chat that changes the app the way you want. In a few steps I show you what each part does; then I ask what you want changed.') },
-  { tab: 'days', el: '#days-card', t: Lg('Μέρες πίστας', 'Track days'), p: Lg('Όλα τα sessions, η νεότερη μέρα πάνω. Έρχονται μόνα τους: από το κινητό του Στέφανου (ό,τι γράφει στο SC) και από τον υπολογιστή του, όταν περνάει τα αρχεία του MyChron (Race Studio). Εσύ δεν περνάς τίποτα· «Ανανέωση» φέρνει τα νεότερα. IAME / Rotax φιλτράρουν ανά καρτ.', 'Every session, the newest day on top. They come by themselves: from Stefanos\' phone (what he writes in SC) and from his computer, when it reads the MyChron files (Race Studio). You enter nothing; "Refresh" brings the newest. IAME / Rotax filter by kart.') },
-  { tab: 'days', el: '#days-card .sess', open: true, t: Lg('Ένα session', 'A session'), p: Lg('Πάτα ένα session και ανοίγει: όλοι οι γύροι (μωβ ο καλύτερος, γκρι οι αργοί, πάνω από 7% πίσω από τον καλύτερο, διαγραμμένος όποιος έκοψε το beacon), μέσος όρος, σταθερότητα και «Ταχύτητα ή σταθερότητα;». Αν το έγραψε, το debrief του Στέφανου. Και το setup του, που μπορείς να διορθώσεις και να κρατήσεις.', 'Tap a session and it opens: every lap (violet the best, grey the slow ones, over 7% behind the best, deleted any the beacon cut), average, consistency and "Speed or consistency?". Stefanos\' debrief, if he wrote one. And its setup, which you can correct and keep.') },
-  { tab: 'days', el: '#note-new', t: Lg('Οι σημειώσεις σου', 'Your notes'), p: Lg('Με «+ Σημείωση» (ή κάτω από κάθε μέρα) γράφεις setup, πιέσεις, τεχνική ή σχόλιο, για μία μέρα ή γενικά. Ο Στέφανος τις βλέπει στο SC, στο Karting, και τις διαβάζει ο AI μηχανικός του.', 'With "+ Note" (or under each day) you write setup, pressures, technique or a comment, for one day or in general. Stefanos sees them in SC, in Karting, and his AI engineer reads them.') },
-  { tab: 'days', el: '#wcard', opt: true, t: Lg('Το βάρος του', 'His weight'), p: Lg('Τα κιλά του από τα ζυγίσματά του (μόνο τα κιλά), ενημερώνονται μόνα τους. Με το βάρος κάθε καρτ βγαίνει το μολύβι για τον αγώνα. Τα βάρη των καρτ τα γράφεις εδώ.', 'His kilos from his weigh-ins (only the kilos), updated by themselves. With each kart\'s weight comes the ballast for the race. You write the kart weights here.') },
-  { tab: 'days', el: '#races-card', opt: true, t: Lg('Οι αγώνες', 'The races'), p: Lg('Οι επόμενοι αγώνες από το πλάνο του, με τους χρόνους του σε εκείνη τη διάταξη και έναν στόχο για τον καλύτερο γύρο.', 'The next races from his plan, with his times on that layout and a target for the best lap.') },
-  { tab: 'days', el: '#app > .tele-btn', t: Lg('Τηλεμετρία', 'Telemetry'), p: Lg('Όλα τα sessions, σε δική τους σελίδα. Όσα έχει ανεβάσει ο υπολογιστής του Στέφανου έχουν τηλεμετρία, τα υπόλοιπα τους χρόνους κάθε γύρου. Μέσα σε κάθε session, ένα κουμπί το ανοίγει εκεί. Η τηλεμετρία έχει αναφορά (καλύτερος και ιδανικός γύρος, τελική, στροφές κινητήρα (RPM), νερό, «Το ένα πράγμα»: η στροφή της πίστας όπου χάνει τα περισσότερα), γραφήματα με δείκτη που κινεί την τελεία στον χάρτη (σύρε το δάχτυλο, ή πέρασε το ποντίκι από πάνω), μέτρηση ανάμεσα σε δύο σημεία («Μέτρα»), σύγκριση γύρων και με γύρο άλλου session, Sectors, «Πού χάνεις» και CSV. Μόνο διαβάζεται. Άνοιξέ τη μετά τον οδηγό.', 'Every session, on a page of its own. Those Stefanos\' computer has put up have telemetry, the rest their lap times. A button inside each session opens it there. The telemetry has a report (best and ideal lap, top speed, engine revs (RPM), water, "Focus": the corner of the track where he loses most), plots with a cursor that moves the dot on the map (drag a finger, or move the mouse over it), measuring between two points ("Measure"), lap comparison, also with a lap of another session, Sectors, "Time loss" and CSV. Read only. Open it after the guide.') },
-  { tab: 'analysis', el: '#tabs [data-tab="analysis"]', t: Lg('Ανάλυση', 'Analysis'), p: Lg('Ρεκόρ ανά διάταξη και καρτ, η πρόοδος σε κάθε πίστα, ποιο setup δούλεψε με ποιον καιρό, και η στροφή που δουλεύει.', 'Records by layout and kart, the progress at each track, which setup worked in which weather, and the corner he is working on.') },
-  { tab: 'tech', el: '#tabs [data-tab="tech"]', t: Lg('Τεχνική', 'Technique'), p: Lg('Οι κάρτες τεχνικής που έχει ο Στέφανος στο app. Για σχόλιο σε κάποια, γράψε σημείωση «Τεχνική».', 'The technique cards Stefanos has in the app. To comment on one, write a "Technique" note.') },
-  { tab: 'eng', el: '#tabs [data-tab="eng"]', t: Lg('Μηχανικός', 'Engineer'), p: Lg('Ο ίδιος AI μηχανικός με του Στέφανου: πες του τι κάνει το καρτ ή τις ζεστές πιέσεις και σου προτείνει αλλαγές με τη σειρά. «Κράτα το» το κάνει σημείωσή σου.', 'The same AI engineer as Stefanos\': tell it what the kart does or the hot pressures and it suggests changes in order. "Keep it" makes it a note of yours.') },
-  { tab: 'chat', el: '#tabs [data-tab="chat"]', t: Lg('Chat με τον Coach', 'Chat with the Coach'), p: Lg('Εδώ γράφεις στον Coach του app, ένα AI που φτιάχνει το πρόγραμμα: τι να δείχνει, τι να μετράει, τι λείπει, τι βγαίνει λάθος. Οι αλλαγές γίνονται αυτόματα, μέσα σε μία ώρα περίπου (07:40–23:40), σου απαντά εδώ και ενημερώνει τον Στέφανο.', 'Here you write to the app\'s Coach, an AI that builds the app: what to show, what to measure, what is missing, what comes out wrong. Changes are made automatically, within about an hour (07:40–23:40); it answers here and tells Stefanos.') },
-  { tab: 'days', el: '#hd-acts', t: Lg('Πάντα εδώ', 'Always here'), p: Lg('«Ζήτα αλλαγή» ανοίγει τη φόρμα για ένα αίτημα αλλαγής, «Οδηγός» ξαναδείχνει αυτά τα βήματα. Τώρα λίγες ερωτήσεις: τι θέλεις να αλλάξει και τι χρειάζεσαι από τον Στέφανο.', '"Ask for a change" opens the form for a change request, "Guide" shows these steps again. Now a few questions: what you want changed and what you need from Stefanos.'), last: Lg('Στις ερωτήσεις ›', 'To the questions ›') },
+  { t: Lg('Γεια σου, Δήμο', 'Hello, Dimos'), p: Lg('Αυτή είναι η σελίδα σου για το karting του Στέφανου. Σε λίγα βήματα σου δείχνω τι βλέπεις και τι πατάς· το ξαναβρίσκεις όποτε θες στο «Οδηγός».', 'This is your page for Stefanos\' karting. In a few steps I show you what you see and what you press; you find it again any time under "Guide".') },
+  { tab: 'days', el: '#last-day', opt: () => S.sessions.length, t: Lg('Η τελευταία μέρα πίστας', 'The last track day'), p: Lg('Ο καλύτερος γύρος, ο ιδανικός, η σταθερότητα, και οι στροφές όπου χάνει τα περισσότερα. Με «+ Σημείωση οδήγησης» του γράφεις τι να δουλέψει.', 'His best lap, the ideal one, the consistency, and the corners where he loses most. With "+ Driving note" you write him what to work on.') },
+  { tab: 'days', el: '#days-card', t: Lg('Όλες οι μέρες', 'Every track day'), p: Lg('Κάθε session, το νεότερο πάνω· έρχονται μόνα τους, εσύ δεν περνάς τίποτα. Με «+ Σημείωση» γράφεις στον Στέφανο setup, πιέσεις ή τεχνική.', 'Every session, the newest on top; they come by themselves, you enter nothing. With "+ Note" you write Stefanos a setup, pressures or technique.') },
+  { tab: 'days', el: '#days-card .sess', open: true, opt: () => S.sessions.length, t: Lg('Ένα session', 'A session'), p: Lg('Πάτα το και ανοίγει: οι γύροι του, με μωβ τον καλύτερο. Από κάτω διορθώνεις το setup, βάζεις βαθμό από 1 έως 5 και γράφεις σημείωση σε έναν γύρο: ο Στέφανος τα βλέπει στο πρόγραμμά του.', 'Press it and it opens: his laps, the best in violet. Below you correct the setup, rate it from 1 to 5 and write a note on a lap: Stefanos sees them in his program.') },
+  { tab: 'days', el: '#wcard', opt: () => S.weight.length, t: Lg('Το βάρος του', 'His weight'), p: Lg('Τα κιλά του, από τα ζυγίσματά του. Γράψε πόσο ζυγίζει κάθε καρτ και βγαίνει μόνο του πόσο μολύβι θέλει στον αγώνα.', 'His kilos, from his weigh-ins. Write what each kart weighs and the ballast for the race comes out by itself.') },
+  { tab: 'days', el: '#races-card', opt: () => S.races.length, t: Lg('Οι αγώνες', 'The races'), p: Lg('Οι επόμενοι αγώνες, με τους χρόνους του εκεί και έναν στόχο για τον καλύτερο γύρο.', 'The next races, with his times there and a target for the best lap.') },
+  { tab: 'analysis', el: '#tabs [data-tab="analysis"]', t: Lg('Ανάλυση', 'Analysis'), p: Lg('Τα ρεκόρ του σε κάθε πίστα και καρτ, η πρόοδός του, και ποιο setup δούλεψε με ποιον καιρό.', 'His records on each track and kart, his progress, and which setup worked in which weather.') },
+  { tab: 'tech', el: '#tabs [data-tab="tech"]', t: Lg('Τεχνική', 'Technique'), p: Lg('Οι κάρτες τεχνικής που διαβάζει ο Στέφανος. Για σχόλιο σε κάποια γράφεις σημείωση «Τεχνική».', 'The technique cards Stefanos reads. To comment on one you write a "Technique" note.') },
+  { tab: 'eng', el: '#tabs [data-tab="eng"]', t: Lg('Μηχανικός', 'Engineer'), p: Lg('Πες του τι κάνει το καρτ, ή τις ζεστές πιέσεις, και σου προτείνει τι να αλλάξεις πρώτα. Αν σου αρέσει, το κρατάς ως σημείωση για τον Στέφανο.', 'Tell it what the kart does, or the hot pressures, and it suggests what to change first. If you like it, you keep it as a note for Stefanos.') },
+  { tab: 'req', el: '#req-card', t: Lg('Ζήτα αλλαγή', 'Ask for a change'), p: Lg('Ό,τι ζητάς γίνεται και για τους δυο σας: στη σελίδα σου και στο πρόγραμμα του Στέφανου, μέσα σε μία ώρα περίπου. Πιο κάτω βλέπεις τι έγινε με κάθε αίτημά σου.', 'What you ask for is made for both of you: on your page and in Stefanos\' program, within about an hour. Further down you see what became of each request.') },
+  { tab: 'req', el: '[data-vc="req"]', from: '#req-card', opt: () => (S.guide ? S.guide.vox : voiceHas()), t: Lg('Μίλα αντί να γράφεις', 'Speak instead of typing'), p: Lg('Πάτα «Μίλα», πες το με δικά σου λόγια και μετά «Στοπ». Το ακούς αν θες και το στέλνεις· το ίδιο κουμπί είναι και στο Chat.', 'Press "Speak", say it in your own words, then "Stop". Listen to it if you like and send it; the same button is in the Chat.') },
+  { tab: 'chat', el: '#tabs [data-tab="chat"]', t: Lg('Chat με τον Coach', 'Chat with the Coach'), p: Lg('Εδώ σου απαντά ο Coach του app, το AI που φτιάχνει το πρόγραμμα, και του λες ό,τι άλλο θέλεις (07:40–23:40).', 'Here the app\'s Coach, the AI that builds the program, answers you, and you tell it anything else you want (07:40–23:40).') },
+  { tab: 'days', el: '#app > .tele-btn', go: 'tele.html#tour', t: Lg('Η τηλεμετρία', 'The telemetry'), p: Lg('Από εδώ ανοίγει κάθε session γύρο γύρο: γραφήματα, χάρτης, πού χάνει. Έχει δικό της οδηγό· πάμε να στη δείξω.', 'From here every session opens lap by lap: plots, map, where he loses time. It has a guide of its own; let me show you.'),
+    first: Lg(' Όταν γυρίσεις, σε περιμένουν εδώ λίγες ερωτήσεις.', ' When you come back, a few questions wait for you here.'), last: Lg('Στην τηλεμετρία ›', 'To the telemetry ›'), stay: Lg('Μένω εδώ', 'Stay here') },
 ];
 const guideKey = () => `scc-guide-${(Auth.s && Auth.s.email) || ''}`;
-const guideSeen = () => !!(LS.get(guideKey(), null) || (S.survey && S.survey.guide));
-function guideSteps() { return GUIDE.filter(g => !g.opt || (g.el === '#wcard' ? S.weight.length : S.races.length)); }
-function guideOpen() { S.guide = { i: 0, back: S.tab }; guideShow(); }
+/** the version a mark speaks of: 1 = the first guide (no v), 0 = none */
+const guideV = m => (m && typeof m === 'object' ? +m.v || 1 : 0);
+const guideMine = () => [LS.get(guideKey(), null), LS.get(`${guideKey()}.v`, null)].sort((a, b) => guideV(b) - guideV(a))[0];
+function guideKeep(m) { LS.set(guideKey(), m); LS.set(`${guideKey()}.v`, m); }
+const guideSeen = () => Math.max(guideV(guideMine()), guideV(S.survey && S.survey.guide)) >= GUIDE_V;
+function guideSteps() { return GUIDE.filter(g => !g.opt || g.opt()); }
+function guideOpen() { voiceStop(''); voiceHush(); S.guide = { i: 0, back: S.tab, vox: voiceHas() }; guideStep(true); guideShow(); }   // what he was saying is kept in its form: the card would lie over «Στοπ»
+/** a step of its own in the browser's history for as long as it is open: «back» takes that step and no more. Closed by its own buttons it takes the step out again. The browser does that a moment later (GST 'going'): opened
+    anew meanwhile, it is put back when it has gone. history.back() is only asked while our own step is the one he stands on: it can never leave the page. GST: 'out' | 'in' | 'going', want: is the guide open */
+const gdHere = () => !!(history.state && history.state.gd);
+let GST = gdHere() ? 'in' : 'out', gdWant = false;   // 'in' at the start: the page was loaded anew under an open guide
+function guideStep(on) {
+  gdWant = on;
+  if (on && GST === 'out') { try { history.pushState({ gd: 1 }, ''); GST = 'in'; } catch (e) { /* a page without a history */ } }
+  else if (!on && GST === 'in') { if (gdHere()) { GST = 'going'; history.back(); } else GST = 'out'; }
+}
+window.addEventListener('popstate', () => {
+  const was = GST; GST = gdHere() ? 'in' : 'out';
+  if (was === 'going') { if (gdWant !== (GST === 'in')) guideStep(gdWant); } else if (GST === 'out' && S.guide) guideEnd('skip');
+});
+/* on a page he has not touched yet a browser goes past that step and leaves (its rule against pages that hold one back): he has had the guide before him, that counts too */
+window.addEventListener('pagehide', () => { const u = navigator.userActivation; if (S.guide && u && !u.hasBeenActive && !document.hidden) { GST = 'out'; guideEnd('skip'); } });
 function guideShow() {
   const G = S.guide, box = document.getElementById('gd'); if (!G || !box) return;
   const steps = guideSteps(), g = steps[G.i];
   guideFold();
   if (g.tab && S.tab !== g.tab) { S.tab = g.tab; render(); window.scrollTo(0, 0); }
   box.hidden = false;
+  const end = G.i === steps.length - 1;
   box.innerHTML = `<div class="gd-hole none"></div><div class="gd-card at-mid" role="dialog" aria-modal="true" aria-labelledby="gd-t">
-    <div class="gd-step">${Lg('ΟΔΗΓΟΣ ·', 'GUIDE ·')} ${G.i + 1} / ${steps.length}</div><h2 id="gd-t">${esc(g.t)}</h2><p>${esc(g.p)}</p>
+    <div class="gd-step">${Lg('ΟΔΗΓΟΣ ·', 'GUIDE ·')} ${G.i + 1} / ${steps.length}</div><h2 id="gd-t">${esc(g.t)}</h2><p>${esc(g.p)}${g.first && !introSent().length ? esc(g.first) : ''}</p>
     <div class="gd-dots" aria-hidden="true">${steps.map((x, i) => `<i class="${i <= G.i ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="gd-nav">${G.i ? '<button class="btn ghost" data-gd="back">' + Lg('‹ Πίσω', '‹ Back') + '</button>' : ''}<button class="btn" data-gd="next">${esc(G.i === steps.length - 1 ? g.last || Lg('Τέλος', 'Done') : Lg('Επόμενο ›', 'Next ›'))}</button><button class="link gd-skip" data-gd="skip">${Lg('Παράλειψη', 'Skip')}</button></div></div>`;
+    <div class="gd-nav">${G.i ? '<button class="btn ghost" data-gd="back">' + Lg('‹ Πίσω', '‹ Back') + '</button>' : ''}<button class="btn" data-gd="next">${esc(end ? g.last || Lg('Τέλος', 'Done') : Lg('Επόμενο ›', 'Next ›'))}</button><button class="link gd-skip" data-gd="${end ? 'stay' : 'skip'}">${end ? g.stay || '' : Lg('Παράλειψη', 'Skip')}</button></div></div>`;
   const el = g.el && document.querySelector(g.el);
   if (el && g.open && el.tagName === 'DETAILS' && !el.open) { el.open = true; G.opened = el; }   // closed again when the step is left
-  if (el && !el.closest('nav')) window.scrollTo(0, Math.max(0, scrollY + el.getBoundingClientRect().top - 12));   // its top near the top: the card goes under it
+  const from = (g.from && document.querySelector(g.from)) || el;   // from: what it stands in, when that says more of it than itself at the top of the screen
+  if (el && !el.closest('nav')) window.scrollTo(0, Math.max(0, scrollY + from.getBoundingClientRect().top - 12));   // its top near the top: the card goes under it
   else if (!el) window.scrollTo(0, 0);
   G.el = el || null; guidePlace();
   const nx = box.querySelector('[data-gd="next"]'); if (nx) nx.focus({ preventScroll: true });
@@ -1904,44 +2467,50 @@ function guideShow() {
 function guidePlace() {
   const G = S.guide, box = document.getElementById('gd'); if (!G || !box || box.hidden) return;
   const hole = box.querySelector('.gd-hole'), card = box.querySelector('.gd-card'), el = G.el && G.el.isConnected ? G.el : null;
-  if (!el) { hole.className = 'gd-hole none'; hole.removeAttribute('style'); card.className = 'gd-card at-mid'; return; }
-  const r = el.getBoundingClientRect(), pad = 6, gap = 12, ch = card.getBoundingClientRect().height, vh = innerHeight;
-  let top = Math.max(4, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad), at;
-  if (vh - bot >= ch + gap * 2) at = 'at-bottom';
-  else if (top >= ch + gap * 2) at = 'at-top';
-  else if (r.top < vh / 2) { at = 'at-bottom'; bot = Math.max(top + 24, vh - ch - gap * 2); }   // a tall part: the hole shows its top, the card under it
-  else { at = 'at-top'; top = Math.min(bot - 24, ch + gap * 2); }
+  if (!el) { hole.className = 'gd-hole none'; hole.removeAttribute('style'); card.className = 'gd-card at-mid'; card.style.top = ''; return; }
+  const r = el.getBoundingClientRect(), E = getComputedStyle(box), m0 = parseFloat(E.paddingTop) || 12, m1 = parseFloat(E.paddingBottom) || 12, pad = 6, gap = 12, ch = card.getBoundingClientRect().height, vh = innerHeight;
+  let top = Math.max(4, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad), y;
+  if (vh - m1 - bot - gap >= ch) y = bot + gap;   // right under it
+  else if (top - gap - m0 >= ch) y = top - gap - ch;   // right over it
+  else if (r.top < vh / 2) { y = Math.max(m0, vh - m1 - ch); bot = Math.max(top + 24, y - gap); }   // a tall part: the hole shows its top, the card under it
+  else { y = m0; top = Math.min(bot - 24, m0 + ch + gap); }
   hole.className = 'gd-hole';
-  Object.assign(hole.style, { left: `${Math.max(4, r.left - pad)}px`, top: `${top}px`, width: `${Math.min(innerWidth - 8, r.width + pad * 2)}px`, height: `${Math.max(24, bot - top)}px` });
-  card.className = `gd-card ${at}`;
+  const x0 = Math.max(3, r.left - pad), x1 = Math.min(document.documentElement.clientWidth - 3, r.right + pad);
+  Object.assign(hole.style, { left: `${x0}px`, top: `${top}px`, width: `${x1 - x0}px`, height: `${Math.max(24, bot - top)}px` });
+  card.className = 'gd-card'; card.style.top = `${y}px`;
 }
 /** a session the guide opened for its step goes back to closed */
 function guideFold() { const G = S.guide; if (G && G.opened) { G.opened.open = false; G.opened = null; } }
-function guideHide() { guideFold(); S.guide = null; const box = document.getElementById('gd'); box.hidden = true; box.innerHTML = ''; }
-async function guideEnd(how) {
-  const steps = S.guide ? guideSteps().length : 0, back = S.guide && S.guide.back;
+function guideHide() { guideFold(); guideStep(false); S.guide = null; const box = document.getElementById('gd'); box.hidden = true; box.innerHTML = ''; }
+/** how: done | skip; go: the last step's own way on (the telemetry page) */
+async function guideEnd(how, go) {
+  const steps = S.guide ? guideSteps().length : 0, back = S.guide && S.guide.back, step = !!go && GST === 'in' && gdHere();
+  if (step) GST = 'out';   // the telemetry takes the place of the guide's step in the history
   guideHide();
-  const first = !guideSeen(), mark = { at: nowIso(), how, steps };
-  LS.set(guideKey(), mark);
+  const first = !guideSeen(), mark = { at: nowIso(), how, steps, v: GUIDE_V };
+  guideKeep(mark);
   S.tab = first && !introSent().length ? 'ask' : back || 'days'; LS.set('scc-tab', S.tab);
   render(); window.scrollTo(0, 0);
-  if (!(S.survey && S.survey.guide)) guideSync(mark);
+  const up = guideV(S.survey && S.survey.guide) < GUIDE_V ? guideSync(mark) : null;
+  if (go) { if (up) await Promise.race([up, later(700)]); if (step) location.replace(go); else location.href = go; }   // (a moment for the small save; one that did not get there is sent at the next load)
 }
-/** his device knows he saw the guide, his coach doc does not yet (a first finish, or one made without signal): write it */
+/** his device knows he saw the guide, his coach doc does not yet (a first finish, or one made without signal): write it. A mark there gives way only to a newer version's */
 async function guideSync(mark) {
   if (S.guideSyncing) return; S.guideSyncing = true;
-  try { await surveyWrite(data => { if (!data.guide) data.guide = mark; }); } catch (e) {}
+  try { await surveyWrite(data => { if (guideV(data.guide) < guideV(mark)) data.guide = mark; }); } catch (e) {}
   S.guideSyncing = false;
 }
-/** after the page loaded: the first time on any of his devices opens the guide; seen elsewhere = remembered here too */
+/** he is writing or speaking: a field has the focus, words he put in or a recording he made since the page opened stand unsent (HAND, V.fresh), a save is on its way */
+const guideWaits = () => { const a = document.activeElement; return !!V.on || HAND.size > 0 || Object.values(V.kept).some(r => V.fresh.has(r.id)) || Object.keys(SAID).some(busyOn) || (!!a && a.matches('#app :is(input, textarea, select)')); };
+/** after the page loaded: this version not seen yet on any of his devices opens the guide (not over the form he has just come for from the telemetry page: then at the next entry; not over what he is
+    writing: looked at again until he is done); seen elsewhere = remembered here too */
 function guideCheck() {
-  if (!Auth.s || S.guide || S.err) return;
-  const local = LS.get(guideKey(), null), remote = S.survey && S.survey.guide;
-  if (remote && !local) LS.set(guideKey(), remote);
-  else if (local && !remote) guideSync(local);
-  else if (!local && !remote) guideOpen();
+  clearTimeout(guideCheck.t); if (!Auth.s || S.guide || S.err) return;
+  const local = guideMine(), remote = S.survey && S.survey.guide, l = guideV(local), r = guideV(remote);
+  if (Math.max(l, r) < GUIDE_V) { if (S.came) return; if (guideWaits()) guideCheck.t = setTimeout(guideCheck, 1500); else guideOpen(); return; }
+  if (r > l) guideKeep(remote); else if (l > r) guideSync(local);
 }
-const engKey = () => `scc-eng-${(Auth.s && Auth.s.email) || ''}`;   // his question on this device until it is answered, per account
+const engKey = () => `scc-eng-${T.mail()}`;   // his question on this device until it is answered, per account
 const ENG_F = [['kart', 'e-kart'], ['track', 'e-track'], ['air', 'e-air'], ['tt', 'e-tt'], ['grip', 'e-grip'], ['tyres', 'e-tyres'], ['where', 'e-where'], ['hot', 'e-hot'], ['text', 'e-text']];
 function engRead() {
   const E = S.eng; if (!E || !document.getElementById('eng')) return;
@@ -2058,14 +2627,15 @@ function hold(app) {
     saves come back after it (sync, hold, lay). */
 function render() {
   const app = document.getElementById('app'), tabs = document.getElementById('tabs');
-  if (!Auth.s) { tabs.hidden = true; if (!document.getElementById('login')) { app.innerHTML = viewLogin(render.msg || ''); render.html = ''; } return; }
+  if (!Auth.s) { if (V.on) voiceStop(''); tabs.hidden = true; if (!document.getElementById('login')) { app.innerHTML = viewLogin(render.msg || ''); render.html = ''; } return; }
   tabs.hidden = false;
   if (EN) { const TN = { days: 'Days', analysis: 'Analysis', tech: 'Technique', eng: 'Engineer', chat: 'Chat' }; tabs.querySelectorAll('button').forEach(b => { if (TN[b.dataset.tab] && b.textContent !== TN[b.dataset.tab]) b.textContent = TN[b.dataset.tab]; }); }
   const navTab = { notes: 'days', ask: 'chat', req: 'chat', records: 'analysis', data: 'days' }[S.tab] || S.tab;
   tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === navTab ? 'page' : 'false'));
   sync();
   const body = { days: viewDays, analysis: viewAnalysis, records: viewAnalysis, tech: viewTech, eng: viewEng, data: viewData, notes: () => viewNotes(notePreset), chat: viewChat, ask: viewAsk, req: viewReq }[S.tab] || viewDays;
-  const html = head() + body() + `<p class="muted small" style="text-align:center"><button class="link" id="logout">${Lg('Αποσύνδεση', 'Sign out')}</button></p>`, same = render.tab === S.tab;
+  if (S.out && (render.tab !== S.tab || !voiceLeft().length)) S.out = false;   // it has left meanwhile, or he went on with something else: nothing to ask about
+  const html = head() + body() + (S.out ? outHtml() : `<p class="muted small" style="text-align:center"><button class="link" id="logout">${Lg('Αποσύνδεση', 'Sign out')}</button></p>`), same = render.tab === S.tab;
   if (html !== render.html) {
     guideFold();
     if (!same) Object.keys(SAID).forEach(k => { if (SAID[k].cls === 'ok' && SAID[k].seen) delete SAID[k]; });   // said and seen: not again when he comes back
@@ -2077,6 +2647,9 @@ function render() {
     const m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight;
     if (S.tab === 'data') trBind();
   } else lay();
+  voicePaint();
+  if (V.on && !voiceAt(V.on.key)) voiceStop('');   // he opened another tab: the microphone is let go, what he said waits in its form
+  if (VP.id && !document.querySelector(`[data-voice="${VP.id}"]`)) voiceHush();   // …and what plays, with nothing left there to stop it
   const rb = document.getElementById('refresh'); if (rb) rb.textContent = S.busy ? Lg('Φορτώνει…', 'Loading…') : Lg('Ανανέωση', 'Refresh');
   if (S.guide) requestAnimationFrame(guideShow);
 }
@@ -2085,7 +2658,10 @@ function render() {
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.lang) { langSet(t.dataset.lang); return; }
-  if (t.dataset.gd) { const G = S.guide; if (!G) return; const n = guideSteps().length; if (t.dataset.gd === 'skip') guideEnd('skip'); else if (t.dataset.gd === 'back') { G.i = Math.max(0, G.i - 1); guideShow(); } else if (G.i >= n - 1) guideEnd('done'); else { G.i++; guideShow(); } return; }
+  if (t.dataset.vcdo) { const key = t.closest('[data-vc]').dataset.vc; ({ start: () => voiceStart(key), stop: () => voiceStop(''), cancel: voiceCancel, drop: () => voiceDrop(key) })[t.dataset.vcdo](); return; }
+  if (t.dataset.voice) { voicePlay(t.dataset.voice); return; }
+  if (t.dataset.vcgone) { vdel(t.dataset.vcgone); delete V.wait[t.dataset.vcgone]; render(); return; }
+  if (t.dataset.gd) { const G = S.guide; if (!G) return; const n = guideSteps().length; if (t.dataset.gd === 'skip') guideEnd('skip'); else if (t.dataset.gd === 'stay') guideEnd('done'); else if (t.dataset.gd === 'back') { G.i = Math.max(0, G.i - 1); guideShow(); } else if (G.i >= n - 1) guideEnd('done', guideSteps()[n - 1].go); else { G.i++; guideShow(); } return; }
   if (t.dataset.tab) { if (S.tab === 'ask') introRead(); S.introAgain = false; S.tab = t.dataset.tab; LS.set('scc-tab', S.tab); notePreset = ''; notePresetKind = ''; render(); window.scrollTo(0, 0); }
   else if (t.dataset.kart) { S.kart = t.dataset.kart; render(); }
   else if (t.dataset.go) goTo(t.dataset.go);
@@ -2110,20 +2686,34 @@ document.addEventListener('click', e => {
   else if (t.dataset.trch) { const k = t.dataset.trch, c = trChans(), n = c.includes(k) ? c.filter(x => x !== k) : c.concat(k); LS.set('scc-tr-ch', n.length ? n : ['spd']); render(); }
   else if (t.id === 'more') { S.days += 12; render(); }
   else if (t.id === 'guide-open') guideOpen();
-  else if (t.id === 'ask-change') { S.tab = 'req'; LS.set('scc-tab', S.tab); render(); window.scrollTo(0, 0); const c = document.getElementById('rq-what'); if (c) c.focus({ preventScroll: true }); }   // gap plan W7 / A5: its own form (before: the Chat)
+  else if (t.id === 'ask-change') askOpen();   // gap plan W7 / A5: its own form (before: the Chat)
   else if (t.id === 'intro-again') { S.introAgain = true; S.intro = null; render(); window.scrollTo(0, 0); }
   else if (t.id === 'intro-cancel') { introRead(); S.introAgain = false; render(); window.scrollTo(0, 0); }
   else if (t.id === 'intro-more') { introRead(); S.introMore = (S.introMore || 0) + 1; render(); const xs = document.querySelectorAll('[data-iqlist]'); if (xs.length) xs[xs.length - 1].focus(); }
   else if (t.id === 'refresh') load();
-  else if (t.id === 'logout') { sync(); guideHide(); wipe(); Auth.out(); LS.del('scc-ws-ui'); LS.del('scc-ws-fav'); render(); }   // what he typed stays on this device for him (T.load); what stood open on tele.html and its ★ go, as when that page finds nobody signed in (31yw-wsrc.js drop)
+  else if (t.id === 'logout') signOut();
+  else if (t.dataset.out) { if (t.dataset.out === 'stay') { S.out = false; render(); const b = document.getElementById('logout'); if (b) b.focus({ preventScroll: true }); } else signOut(t.dataset.out); }
 });
+/** «Αποσύνδεση». What he typed stays on this device for him (T.load), and what stood open on tele.html and its ★ go, as when that page finds nobody signed in (31yw-wsrc.js drop). A recording that has not left (not sent, or
+    waiting for its signal; what he is saying right now too) is asked about once, where the button stood: say = 'keep' | 'drop' */
+async function signOut(say) {
+  if (V.on) await voiceStop('');
+  if (!Auth.s) return;
+  if (!say && voiceLeft().length) { S.out = true; render(); const c = document.getElementById('out-ask'); if (c) { c.scrollIntoView({ block: 'center' }); c.querySelector('button').focus({ preventScroll: true }); } return; }
+  sync(); guideHide(); voiceOut(say !== 'drop'); wipe(); Auth.out(); LS.del('scc-ws-ui'); LS.del('scc-ws-fav'); render();
+}
+function outHtml() {
+  const L = voiceLeft(), D = L.filter(r => r.st !== 'wait'), W = L.filter(r => r.st === 'wait'), n = (s, x) => s.replace('{t}', mss((x[0] || {}).secs)).replace('{n}', x.length), one = L.length === 1, loose = L.some(r => r.loose);
+  return `<section class="card" id="out-ask" role="group" aria-label="${Lg('Αποσύνδεση', 'Sign out')}"><p>${esc([D.length && n(D.length > 1 ? VT.outDs : VT.outD, D), W.length && n(W.length > 1 ? VT.outWs : VT.outW, W), loose && VT.outL, VT.outQ].filter(Boolean).join(' '))}</p>
+    ${loose ? '' : `<button type="button" class="btn" data-out="keep">${one ? VT.keep : VT.keeps}</button>`}<button type="button" class="btn ghost" data-out="drop">${one ? VT.dropIt : VT.dropAll}</button><button type="button" class="btn ghost" data-out="stay">${VT.stay}</button></section>`;
+}
 document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target; if (busyOn(f.dataset.k || f.id)) return;
   if (f.id === 'login') {
     const email = f.querySelector('#email').value.trim().toLowerCase(), code = f.querySelector('#code'), btn = f.querySelector('button'), msg = f.querySelector('#lmsg');
     btn.disabled = true; msg.hidden = true;
-    try { await Auth.token('password', { email, password: code.value.trim() }); LS.set('scc-email', email); if (T.who && T.who !== Auth.s.email) wipe(); render.msg = ''; T.load(); render(); load(); }
+    try { await Auth.token('password', { email, password: code.value.trim() }); LS.set('scc-email', email); if (T.who && T.who !== Auth.s.email) wipe(); render.msg = ''; T.load(); askHash(); render(); voiceLoad(); load(); }
     catch (err) {
       if (refused(err)) code.value = '';
       msg.textContent = refused(err) ? Lg('Λάθος email ή κωδικός. Δοκίμασε ξανά.', 'Wrong email or code. Try again.') : err.status ? Lg('Δεν γίνεται σύνδεση αυτή τη στιγμή. Ξαναδοκίμασε σε ένα λεπτό.', 'Cannot sign in right now. Try again in a minute.') : Lg('Δεν υπάρχει σύνδεση στο ίντερνετ. Έλεγξε το σήμα και ξαναδοκίμασε.', 'No internet connection. Check the signal and try again.');
@@ -2176,7 +2766,7 @@ document.addEventListener('submit', async e => {
     const num = x => { const n = parseFloat(String(x || '').replace(',', '.')); return isFinite(n) ? n : null; }, tr = x => String(x || '').trim();
     const w = S.weight.length ? S.weight[S.weight.length - 1].kg : null;
     const body = inEl(() => ({ mode: E.mode, date: (S.races[0] || {}).d || '', kart: KART[E.kart], track: tr(E.track) ? tr(circuitName(E.track)) : '', air: num(E.air), trackTemp: num(E.tt), grip: E.grip, tyres: tr(E.tyres), symptoms: sym, where: tr(E.where), text: tr(E.text), hotMeasured: E.mode === 'pressure' ? tr(E.hot) : '', weight: w, sessions: engSessions(E.kart), coachNotes: S.notes.slice(0, 6).map(n => `${KIND[n.kind] || 'Σημείωση'}${n.d ? ` (${n.d})` : ''}: ${noteText(n).slice(0, 300)}`) }));
-    try { const r = await api('/functions/v1/kart-engineer', { method: 'POST', body, wait: 180000 }); if (!r || !r.ok) throw new Error('x'); E.ans = r.ans; LS.del(engKey()); }
+    try { const r = await api('/functions/v1/kart-engineer', { method: 'POST', body, wait: 180000 }); if (!r || !r.ok) throw new Error('x'); E.ans = r.ans; LS.del(engKey()); HAND.delete('eng'); }
     catch (err) {   // gap plan A9a: a missing Claude key is said plainly (never the server's text)
       let code = ''; try { code = (JSON.parse(err.body || '{}') || {}).error || ''; } catch (x) { code = ''; }
       E.err = err.status === 503 && code === 'nokey' ? Lg('Λείπει το κλειδί του Claude: ο Στέφανος το βάζει στη Supabase (Edge Functions → Secrets). Μέχρι τότε ο Μηχανικός δεν απαντά.', 'Claude\'s key is missing: Stefanos adds it in Supabase (Edge Functions → Secrets). Until then the Engineer does not answer.') : Lg('Δεν βγήκε απάντηση. Δοκίμασε ξανά σε λίγο.', 'No answer came. Try again in a little while.');
@@ -2187,25 +2777,36 @@ document.addEventListener('submit', async e => {
     introRead(); const e = introEntry(introDraft());
     if (!introAnswered(e)) { say('intro', 'err', Lg('Απάντησε τουλάχιστον σε μία ερώτηση.', 'Answer at least one question.')); return; }
     const ok = await saving('intro', { busy: RQ.sending, err: Lg('Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε· οι απαντήσεις σου έμειναν εδώ.', 'Not sent. Check the connection and try again; your answers stayed here.') }, async () => {
-      const mark = LS.get(guideKey(), null), g = sig('intro'); e.at = once('intro').at;
-      await surveyWrite(data => { data.sent = withOne(data.sent, e); data.sentAt = e.at; if (!data.guide && mark) data.guide = mark; });
+      const mark = guideMine(), g = sig('intro'); e.at = once('intro').at;
+      await surveyWrite(data => { data.sent = withOne(data.sent, e); data.sentAt = e.at; if (mark && guideV(data.guide) < guideV(mark)) data.guide = mark; });
       S.introAgain = sig('intro') !== g;   // he changed an answer meanwhile: the form stays
     });
     if (ok && S.tab === 'ask') window.scrollTo(0, 0);
     return;
   }
   if (f.id === 'req') {
-    reqRead(); const e = reqEntry(reqDraft());
-    if (e.err) { say('req', 'err', RQ.needWhat); return; }
-    await saving('req', { busy: RQ.sending, ok: RQ.sent, err: RQ.failed, more: Lg('Ό,τι άλλαξες μετά δεν στάλθηκε ακόμα.', 'What you changed since is not sent yet.') }, async () => { e.at = once('req').at; await surveyWrite(data => { data.sent = withOne(data.sent, e); }); });
+    say('req', '', RQ.sending, true);   // at once: a second press finds it on its way
+    const who = Auth.s.email, row = await voiceWith('req'); if ((Auth.s || {}).email !== who) return; reqRead(); const e = reqEntry(reqDraft(), row), was = Object.assign({}, reqDraft());
+    const rest = () => {   // he wrote on meanwhile
+      const d = reqDraft(), w = wroteOn(d.what, was.what), y = document.querySelector('#req [name="why"]'); if (w === d.what || !w.trim()) return;   // (only the reason or the place is new: it stays with the request it belongs to)
+      if (d.why === was.why) { d.why = ''; if (y) y.value = ''; } voiceWords('req', w);
+    };
+    if (e.err) { say('req', 'err', RQ.needWhat.replace('{v}', voiceHas() ? RQ.v.need : '')); return; }
+    const ok = await saving('req', { busy: RQ.sending, ok: () => `${RQ.sent}${row && !row.up ? ` ${row.loose ? VT.loose : VT.wait}` : ''}`, err: RQ.failed, more: Lg('Ό,τι άλλαξες μετά δεν στάλθηκε ακόμα.', 'What you changed since is not sent yet.'), rest }, () => voiceSend('req', row, who, async () => { e.at = once('req').at; await surveyWrite(data => { data.sent = withOne(data.sent, e); }); }));
+    if (ok && row) voiceGone('req', row);
     return;
   }
   if (f.id === 'chat') {
-    keep(f); const text = valOf(f).ctext; if (!text) return;
-    await saving('chat', { busy: RQ.sending, err: Lg('Δεν στάλθηκε. Ξαναδοκίμασε· το μήνυμα έμεινε εδώ.', 'Not sent. Try again; your message stayed here.') }, async () => {
-      const e = { at: once('chat').at, text };   // the Coach task writes the answers in the same doc: a merge
+    if (!valOf(f).ctext && !V.kept.chat && !(V.on && V.on.key === 'chat')) return;
+    say('chat', '', RQ.sending, true);   // at once: a second press finds it on its way
+    const who = Auth.s.email, row = await voiceWith('chat'), box = formOf('chat'); if ((Auth.s || {}).email !== who) return; if (box) keep(box);
+    const words = ((T.all.chat || {}).f || {}).ctext || '', text = cutAt(words, 2000) || (row ? voiceText(row.secs) : ''); if (!text) { delete SAID.chat; show('chat'); return; }
+    const ok = await saving('chat', { busy: RQ.sending, ok: () => (row && !row.up ? `${VT.gone} ${row.loose ? VT.loose : VT.wait}` : (((T.all.chat || {}).f || {}).ctext || '').trim() ? Lg('Στάλθηκε.', 'Sent.') : ''), err: Lg('Δεν στάλθηκε. Ξαναδοκίμασε· το μήνυμα έμεινε εδώ.', 'Not sent. Try again; your message stayed here.'),
+      more: Lg('Ό,τι έγραψες μετά δεν στάλθηκε ακόμα.', 'What you wrote since is not sent yet.'), rest: () => voiceWords('chat', wroteOn(voiceWords('chat'), words)) }, () => voiceSend('chat', row, who, async () => {
+      const e = Object.assign({ at: once('chat').at, text }, row && { voice: row.id, secs: row.secs }, row && voiceTyped(row, words) && { typed: true });   // the Coach task writes the answers in the same doc: a merge
       S.chat = await mergeDoc('coach', 'chat-dimos', d => Object.assign({}, d, { sent: withOne(d.sent, e), replies: d.replies || [] }), true);
-    });
+    }));
+    if (ok && row) voiceGone('chat', row);
   }
 });
 ['input', 'change'].forEach(n => document.addEventListener(n, e => typed(e.target)));
@@ -2217,11 +2818,12 @@ document.addEventListener('keydown', e => {
     bs[(i < 0 ? 0 : i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); return;
   }
   if (e.key === 'Escape') guideEnd('skip'); else if (e.key === 'ArrowRight') document.querySelector('#gd [data-gd="next"]').click(); else if (e.key === 'ArrowLeft' && S.guide.i) document.querySelector('#gd [data-gd="back"]').click(); });
+window.addEventListener('hashchange', () => { if (Auth.s && askHash()) render(); });
 window.addEventListener('resize', () => requestAnimationFrame(guidePlace));
 window.addEventListener('scroll', () => requestAnimationFrame(guidePlace), { passive: true });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Auth.s && (S.tab === 'chat' || S.tab === 'ask' || S.tab === 'req')) load(); });
-T.load(); render();
-if (Auth.s) load();
+T.load(); if (Auth.s) askHash(); render();
+if (Auth.s) { voiceLoad(); load(); }
 </script>
 </body>
 </html>

@@ -102,6 +102,7 @@ b, strong{font-weight: 600;}
 .pill.best{color: var(--best); background: var(--best-bg);}
 .btn{display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; background: var(--board3); color: var(--ink); font-weight: 600; font-size: 16.5px; border: 1px solid var(--edge2);}
 .btn:active{transform: translateY(1px);}
+.btn.primary{background: var(--pit); color: var(--pit-ink); border-color: var(--pit);}
 .btn.ghost{background: transparent;}
 .btn.sm{min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 10px;}
 .btn.block{width: 100%;}
@@ -231,6 +232,7 @@ h1, h2, h3{font-family: var(--f-body); font-weight: 700; letter-spacing: -.01em;
 .cat{font-size: 18px;}
 .note{background: var(--board2); border-left: 2px solid #fff;}
 .btn{border: 0; border-radius: 999px; background: var(--board3); min-height: 46px; padding: 0 20px; font-weight: 600;}
+.btn.primary{background: #fff; color: #000;}
 .btn.ghost{background: transparent; box-shadow: inset 0 0 0 1px var(--edge2);}
 .btn.sm{min-height: 38px; padding: 0 16px; border-radius: 999px;}
 .linkbtn{color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink3); text-underline-offset: 3px;}
@@ -282,6 +284,7 @@ input:focus, textarea:focus, select:focus{border-color: #fff;}
 .tab[href="#progress"].on{color: var(--c-progress);}
 .tab[href="#coach"].on, .tab[href="#me"].on{color: var(--c-coach);}
 .tab.on .ic{filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 50%, transparent));}
+.btn.primary{background: var(--pit); color: #050505; box-shadow: 0 0 16px -8px var(--pit);}
 .chip[aria-pressed="true"], .seg button[aria-pressed="true"]{background: var(--pit); border-color: var(--pit); color: #050505;}
 .opt[aria-pressed="true"]{border-color: var(--pit); box-shadow: inset 0 0 0 1px var(--pit);}
 .linkbtn{color: var(--pit); text-decoration-color: color-mix(in srgb, var(--pit) 45%, transparent);}
@@ -383,6 +386,7 @@ details.learn > summary{gap: 12px;}
 html[data-sun]{--z: 1.1; --ink2: #d8d8de; --ink3: #c6c6ce; --edge: #3c3c44; --edge2: #5e5e68; --ctl-edge: #8a8a94;}
 html[data-sun] body{zoom: 1.1;}
 .rem{background: var(--sleep);}
+.light{background: #3d5a73;}
 .block > h3{font-size: 15px; margin: 16px 0 0; color: var(--ink2); font-weight: 700;}
 html[data-skin="graphite"]{--asphalt: #0e1014; --board: #181b21; --board2: #21252d; --board3: #2e333d; --edge: #2a2f39; --edge2: #434a58; --panel: #181b21; --pot-top: #181b21; --lcd: #0e1014; --lcd-edge: #2a2f39; --pit-soft: #21252d;
   --c-today: #8fb8ff; --c-kitchen: #8fb8ff; --c-train: #8fb8ff; --c-progress: #8fb8ff; --c-coach: #8fb8ff; --pit: #8fb8ff; --brand: #8fb8ff; --pit-ink: #06142e; --toast-act: #06142e; --bar-bg: rgba(14, 16, 20, .95);}
@@ -420,6 +424,26 @@ html[data-big="2"] .kc{font-size: 12.5px;}
 html[data-big] .stats.three .stat{padding: 10px 8px;}
 html[data-big] .stats.three .stat b{font-size: 25px;}
 html[data-big="2"] .kph-nums{grid-template-columns: minmax(0, 1fr);}
+.ktour{--pit: var(--c-train); position: fixed; inset: 0; z-index: 80; padding: calc(var(--sat-v) + 12px) 12px calc(var(--sab-v) + 12px); touch-action: none; overscroll-behavior: contain; color: var(--ink);}
+.ktour[hidden]{display: none;}
+.ktour-hole{position: fixed; border: 2px solid var(--pit); border-radius: 14px; box-shadow: 0 0 0 9999px var(--scrim); pointer-events: none;}
+.ktour-hole.ktour-none{left: 50%; top: 40%; width: 0; height: 0; border: 0;}
+.ktour-card{position: fixed; display: grid; gap: 10px; width: min(420px, calc(100% - 24px)); padding: 16px; border: 1px solid var(--pit); border-radius: 18px; background: var(--board); box-shadow: 0 10px 40px var(--scrim); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;}
+.ktour-n{color: var(--pit); font-size: 13px; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums;}
+.ktour-card h2{font-size: 20px; line-height: 1.2;}
+.ktour-card p{margin: 0; font-size: 16px; line-height: 1.45;}
+.ktour-card .ktour-say{padding-left: 10px; border-left: 3px solid var(--pit); color: var(--ink2); font-size: 14.5px;}
+.ktour-dots{display: flex; flex-wrap: wrap; gap: 5px;}
+.ktour-dots i{width: 7px; height: 7px; border-radius: 50%; background: var(--edge2);}
+.ktour-dots i.on{background: var(--pit);}
+.ktour-nav{position: sticky; bottom: -16px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin: 0 -16px -16px; padding: 4px 16px 16px; background: var(--board);}
+.ktour-nav .btn{flex: 1 1 auto; padding: 0 14px; white-space: nowrap;}
+.ktour-nav .btn[aria-disabled="true"]{opacity: .45; cursor: default;}
+.ktour-nav .linkbtn{min-height: 44px; padding: 0 6px;}
+@media (max-height: 480px) and (min-width: 600px){.ktour-card{width: 330px;}
+.ktour-card p{font-size: 15px; line-height: 1.4;}}
+@media (max-height: 620px){.ktour-dots{display: none;}}
+html[data-desk] .ktour-ref .ws-lap.sel:not(.ref) .ws-lap-r{display: block;}
 html[data-desk]{--desk-side: 220px;
   
   --desk-l1: var(--ink);
@@ -633,6 +657,7 @@ html[data-desk] .ws-copy[hidden], html[data-desk] .ws-none .ws-copy{display: non
 html[data-desk] .ws-side{position: relative;}
 html[data-desk] .ws-right{flex: 0.85 1 0;}
 html[data-desk] .ws-bigbtn{position: sticky; right: 0; background: var(--asphalt); box-shadow: -8px 0 8px var(--asphalt); margin-left: auto; width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center;}
+html[data-desk] .ws-alltabs[hidden]{display: none;}
 html[data-desk] .ws-bigbtn svg{width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
 html[data-desk] .ws-big1 .ws-rep, html[data-desk] .ws-big2 .ws-rep{position: absolute; inset: 0; z-index: 2; background: var(--asphalt);}
 html[data-desk] .ws-big2 .ws-side{position: static;}
@@ -643,15 +668,21 @@ html[data-desk] .ws-none .ws-idle{position: absolute; inset: 0; z-index: 2; disp
 html[data-desk] .ws-idle p{margin: 0;}
 html[data-desk] .ws-idle p{max-width: 90%; text-align: center;}
 html[data-desk] .ws-wide .ws-idle .ws-idle-l{display: none;}
-@media (max-height: 760px){html[data-desk] .ws-right{flex: 0.74 1 0; min-height: 164px;}
-html[data-desk] .ws-tabs{flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;}}
+@media (max-height: 760px){html[data-desk] .ws-right{flex: 0.74 1 0; min-height: 164px;}}
+@media (max-height: 900px){html[data-desk] .ws-tabs{gap: 1px;}
+html[data-desk] .ws-tab{height: 23px; padding: 0 4px; font-size: 12px; letter-spacing: -0.01em;}
+html[data-desk] .ws-bigbtn{width: 24px; padding: 0;}}
+@media (max-height: 760px){html[data-desk] .ws-tabs{flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;}
+html[data-desk] .ws-tabs.ws-tabs-all{flex-wrap: wrap; overflow: visible;}
+html[data-desk] .ws-tab{height: 24px; padding: 0 6px; letter-spacing: 0;}
+html[data-desk] .ws-alltabs:not([hidden]){position: sticky; right: 24px; margin-left: auto; padding: 0 7px; background: var(--asphalt); box-shadow: -8px 0 8px var(--asphalt); color: var(--ink);}
+html[data-desk] .ws-alltabs:not([hidden]) + .ws-bigbtn{margin-left: 0; box-shadow: none;}}
 @media (max-height: 700px){html[data-desk] .ws-root{gap: 6px;}
 html[data-desk] .ws-sess{flex-direction: row; align-items: flex-end; gap: 10px; padding: 4px 6px 4px 10px;}
 html[data-desk] .ws-sess-h{flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1px; height: auto; position: relative; padding-right: 24px;}
 html[data-desk] .ws-sess-h .ws-x{position: absolute; top: -2px; right: 0;}
 html[data-desk] .ws-laps{height: 44px;}
-html[data-desk] .ws-side{gap: 6px;}
-html[data-desk] .ws-tab{height: 24px; padding: 0 6px; font-size: 12px;}}
+html[data-desk] .ws-side{gap: 6px;}}
 html[data-desk] .ws-row .ws-cells > span.ws-c-wet{color: var(--c-train);}
 html[data-desk] .ws-row .ws-cells > span.ws-c-unk{color: var(--ink3);}
 html[data-desk] .ws-tmp{font-size: inherit;}
@@ -1296,7 +1327,7 @@ html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]){color-s
   --desk-l1: var(--ink); --desk-l2: var(--st); --desk-l3: var(--warn); --desk-l4: var(--best); --desk-l5: var(--good); --desk-l6: var(--bad); --desk-l7: var(--so); --desk-l8: color-mix(in srgb, var(--water) 60%, var(--best));
   background: var(--asphalt); color: var(--ink);}
 html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .tab.on{color: var(--ink);}
-html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .chip[aria-pressed="true"], html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .seg button[aria-pressed="true"]{color: var(--pit-ink);}
+html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .chip[aria-pressed="true"], html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .seg button[aria-pressed="true"], html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .btn.primary{color: var(--pit-ink);}
 html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .kc.on:not(.past){background: var(--ink); color: var(--board);}
 html[data-desk][data-ktheme="light"] body:has(#screen[data-view="kart"]) .kc.on.race:not(.past) .ic{color: var(--board);}
 .kms-cols{list-style: none; margin: 4px 0 6px; padding: 0; display: grid; gap: 4px;}
@@ -1431,11 +1462,38 @@ html[data-desk] .ws-theo.ref .ws-lap-b span{color: var(--pit-ink); background: v
 html[data-desk] .ws-theo:hover .ws-lap-r, html[data-desk] .ws-theo:focus-within .ws-lap-r{display: block;}
 html[data-desk] .ws-tab.ws-lead{color: var(--best);}
 html[data-desk] .ws-tab.ws-lead[aria-pressed="true"]{background: var(--best-bg); color: var(--best);}
+html[data-desk] .kgr-root .kth-n em, .kph .kgr-root .kth-n em{font: 600 12px/1 var(--f-body); color: var(--ink3);}
+html[data-desk] .kgr-root .kgr-big b, .kph .kgr-root .kgr-big b{color: var(--pit);}
+html[data-desk] .kgr-bars, .kph .kgr-bars{position: sticky; left: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 8px 4px; padding: 2px 10px 10px;}
+html[data-desk] .kgr-many{gap: 8px 2px; padding: 2px 6px 10px;}
+html[data-desk] .kgr-many .kgr-b em{letter-spacing: -0.045em;}
+html[data-desk] .kgr-b, .kph .kgr-b{min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px 1px; border-radius: 6px; cursor: pointer; color: var(--ink2);}
+html[data-desk] .kgr-b b, .kph .kgr-b b{font: 700 12.5px/1.2 var(--f-display); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap;}
+html[data-desk] .kgr-b small, .kph .kgr-b small{max-width: 100%; font-size: 11.5px; line-height: 1.25; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+html[data-desk] .kgr-b em, .kph .kgr-b em{font-style: normal; font-size: 11px; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--ink3); white-space: nowrap;}
+html[data-desk] .kgr-bar, .kph .kgr-bar{position: relative; display: block; width: 100%; max-width: 38px; height: 64px; border-radius: 4px; background: var(--board2); overflow: hidden;}
+@media (max-height: 820px){html[data-desk] .kgr-bar{height: 44px;}}
+html[data-desk] .kgr-bar i, .kph .kgr-bar i{position: absolute; left: 0; right: 0; bottom: 0; background: var(--pit);}
+html[data-desk] .kgr-bar .kgr-p, .kph .kgr-bar .kgr-p{opacity: 0.32;}
+html[data-desk] .kgr-bar .kgr-u, .kph .kgr-bar .kgr-u{height: 2px; margin-bottom: -1px; background: var(--ink);}
+html[data-desk] .kgr-b:hover, html[data-desk] .kgr-b[aria-pressed="true"], .kph .kgr-b[aria-pressed="true"]{box-shadow: inset 0 0 0 2px var(--ink2);}
+html[data-desk] .kgr-say li, .kph .kgr-say li{padding-left: 10px; border-left: 3px solid var(--edge2);}
+html[data-desk] .kgr-say li.kgr-bad, .kph .kgr-say li.kgr-bad{border-left-color: var(--bad);}
+html[data-desk] .kgr-d, .kph .kgr-d{margin-left: 2px; font-style: normal; font-size: 11px; line-height: 1; color: var(--ink2);}
+.kph .kgr-b{min-width: 40px;}
+.kph .kgr-t tbody tr{height: 41px;}
+.kph .kgr-t th:last-child, .kph .kgr-t td:last-child{display: none;}
+.kph .kgr-t th, .kph .kgr-t td{padding-left: 2px; padding-right: 2px;}
+.kph .kgr-t th{font-size: 10.5px;}
+.kph .kgr-t th:first-child, .kph .kgr-t td:first-child{padding-left: 12px;}
+.kph .kgr-t th:nth-child(6), .kph .kgr-t td:nth-child(6){padding-right: 10px;}
 .ct{padding-bottom: calc(var(--sab-v, 0px) + 40px);}
 .ct-top .top-row{grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px;}
 .ct-tools{display: flex; flex-direction: column; align-items: flex-end; gap: 6px;}
 .ct-lang{margin: 0; gap: 6px;}
 .ct-lang .lang-b{min-width: 44px; min-height: 40px; padding: 0 10px; font-size: 14px;}
+.ct-acts{display: flex; gap: 8px; margin-top: 10px;}
+.ct-acts .btn{flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0 8px; font-size: 15px; white-space: nowrap;}
 .ct-home{min-height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; text-decoration: none;}
 .ct-count{display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 10px; color: var(--ink2); font-size: 15px;}
 .ct-count > span > span{white-space: nowrap;}
@@ -1494,14 +1552,15 @@ html[data-desk]{--desk-side: 0px;}
 .ct-dtop .top-mid{flex: 0 1 auto; min-width: 0; text-align: left;}
 .ct-dtop .ct-err{flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .ct-dtools{flex: none; display: flex; align-items: center; gap: 12px; margin-left: auto;}
-.ct-dtools .ct-lang .lang-b, .ct-dtools .ct-home{min-height: 34px;}
+.ct-dtools .ct-lang .lang-b, .ct-dtools .btn{min-height: 34px;}
+.ct-dtools .ct-guide, .ct-dtools .ct-ask{padding: 0 12px; font-size: 14px; white-space: nowrap;}
 .ct-dtools .ct-home{display: inline-flex; align-items: center;}</style>
 </head>
 <body>
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="166">{}</script>
+<script id="ct-build" type="application/json" data-version="167">{}</script>
 <script>
 (function () {
 'use strict';
@@ -1544,6 +1603,23 @@ async function api(path, opts) {
   if (!r.ok) throw new ApiError(r.status);
   const t = await r.text();
   return t ? JSON.parse(t) : null;
+}
+async function putView(change) {
+  const row = '/rest/v1/docs?collection=eq.coach&id=eq.view', flat = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+  for (let i = 0; i < 4; i++) {
+    const old = ((await api(`${row}&select=data,updated_at`)) || [])[0] || null, was = (old && old.data) || {}, next = change(old ? was : null), at0 = Date.parse(was.at), stands = data => Store.put('coach', [{ id: 'view', data }]);
+    const same = !!old && flat(was.d) === flat(next.d); if (same && flat(was.t) === flat(next.t)) { stands(was); return; }
+    const data = Object.assign({}, was, { v: 1 }, same ? null : { at: new Date(Math.max(Date.now(), Number.isFinite(at0) ? at0 + 1 : 0)).toISOString() }, next), tok = await Auth.token();   // (never older than what stood there, whatever this clock says; the same picture picked again keeps its `at`, so nobody takes it anew, and only says when)
+    let r;
+    try {
+      r = await fetch(SB_URL + (old ? `${row}&updated_at=eq.${encodeURIComponent(old.updated_at)}&select=id` : '/rest/v1/docs?select=id'), { method: old ? 'PATCH' : 'POST', body: JSON.stringify(old ? { data } : [{ collection: 'coach', id: 'view', data }]),
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', Prefer: 'return=representation' } });
+    } catch (e) { throw new ApiError(0); }
+    if (r.status === 409) continue;
+    if (!r.ok) throw new ApiError(r.status);
+    if (((await r.json().catch(() => [])) || []).length) { stands(data); return; }
+  }
+  throw new ApiError(409);
 }
 const Store = {
   docs: {}, colRev: {}, gen: 1, status: 'idle', rev: 0,
@@ -3251,13 +3327,13 @@ if (typeof MOD === 'object' && MOD) { MOD.change.push(el => LAPV.onChange(el)); 
 const KS = (() => {
   const KS_TXT = LANG.live({
     ch: {
-      spd: 'Ταχύτητα', lat: 'Γεωγρ. πλάτος', lon: 'Γεωγρ. μήκος', alt: 'Υψόμετρο', gy: 'Πλευρικά g', gx: 'Φρένο / γκάζι g',
+      spd: 'Ταχύτητα', lat: 'Γεωγρ. πλάτος', lon: 'Γεωγρ. μήκος', alt: 'Υψόμετρο', gy: 'Πλευρικά g', gx: 'Φρένο / γκάζι g', grip: 'Πρόσφυση',
       yaw: 'Ρυθμός στροφής', hdg: 'Κατεύθυνση', rad: 'Ακτίνα στροφής', slope: 'Κλίση (περίπου)', nsat: 'Δορυφόροι',
       pacc: 'Ακρίβεια θέσης', rpm: 'Στροφές', water: 'Νερό', egt: 'EGT', ax: 'Επιτάχυνση X', ay: 'Επιτάχυνση Y',
       az: 'Επιτάχυνση Z', wx: 'Γυροσκόπιο X', wy: 'Γυροσκόπιο Y', wz: 'Γυροσκόπιο Z', batt: 'Μπαταρία',
       ltemp: 'Θερμοκρασία οργάνου', cpu: 'Φορτίο οργάνου', d: 'Απόσταση',
     },
-    note: { gy: '+ προς τα αριστερά', yaw: '+ προς τα αριστερά', gx: '+ γκάζι, − φρένο' },
+    note: { gy: '+ προς τα αριστερά', yaw: '+ προς τα αριστερά', gx: '+ γκάζι, − φρένο', grip: 'πλάγια και φρένο / γκάζι μαζί' },
     msg: {
       nolaps: { text: 'Δεν έχει χρονομετρημένο γύρο: μένει εδώ, δεν πάει στα sessions σου' },
       onelap: { text: 'Ένας γύρος μόνο: δεν βγαίνουν συγκρίσεις' },
@@ -3291,13 +3367,13 @@ const KS = (() => {
     },
   }, {
     ch: {
-      spd: 'Speed', lat: 'Latitude', lon: 'Longitude', alt: 'Altitude', gy: 'Lateral g', gx: 'Brake / throttle g',
+      spd: 'Speed', lat: 'Latitude', lon: 'Longitude', alt: 'Altitude', gy: 'Lateral g', gx: 'Brake / throttle g', grip: 'Grip',
       yaw: 'Yaw rate', hdg: 'Heading', rad: 'Corner radius', slope: 'Slope (approx.)', nsat: 'Satellites',
       pacc: 'Position accuracy', rpm: 'RPM', water: 'Water', egt: 'EGT', ax: 'Accel X', ay: 'Accel Y',
       az: 'Accel Z', wx: 'Gyro X', wy: 'Gyro Y', wz: 'Gyro Z', batt: 'Battery',
       ltemp: 'Logger temperature', cpu: 'Logger load', d: 'Distance',
     },
-    note: { gy: '+ to the left', yaw: '+ to the left', gx: '+ throttle, − brake' },
+    note: { gy: '+ to the left', yaw: '+ to the left', gx: '+ throttle, − brake', grip: 'sideways and brake / throttle together' },
     msg: {
       nolaps: { text: 'No timed lap: it stays here and does not go to your sessions' },
       onelap: { text: 'One lap only: nothing to compare' },
@@ -3332,7 +3408,7 @@ const KS = (() => {
   });
 
   const CH_DEF = {
-    spd: ['km/h', 100, 1], lat: ['°', 1e7, 6], lon: ['°', 1e7, 6], alt: ['m', 10, 1], gy: ['g', 1000, 2], gx: ['g', 1000, 2],
+    spd: ['km/h', 100, 1], lat: ['°', 1e7, 6], lon: ['°', 1e7, 6], alt: ['m', 10, 1], gy: ['g', 1000, 2], gx: ['g', 1000, 2], grip: ['g', 1000, 2],
     yaw: ['°/s', 100, 1], hdg: ['°', 100, 0], rad: ['m', 10, 0], slope: ['°', 100, 1], nsat: ['', 1, 0], pacc: ['mm', 1, 0],
     rpm: ['rpm', 1, 0], water: ['°C', 10, 1], egt: ['°C', 1, 0], ax: ['g', 1000, 2], ay: ['g', 1000, 2], az: ['g', 1000, 2],
     wx: ['°/s', 10, 1], wy: ['°/s', 10, 1], wz: ['°/s', 10, 1], batt: ['V', 1000, 2], ltemp: ['°C', 10, 1], cpu: ['%', 1, 0],
@@ -3529,6 +3605,30 @@ const KS = (() => {
     const t = x.laps.filter(l => l && l.type === 'full').map(l => (l.end - l.start) / 1000).filter(v => v > 0).sort((a, b) => a - b), m = t.length ? t[t.length >> 1] : 0;
     return m < GUESS.min || t.filter(v => Math.abs(v - m) <= GUESS.off * m).length < GUESS.n;
   }
+  const G_OFF = 1;
+  function mendG(ch, a, b, hz, was, copy) {
+    const v = ch.spd, gx = ch.gx, k = Math.max(1, Math.round(0.1 * hz)), edge = copy ? G_OFF / 2 : G_OFF / 4; if (!v || !gx || b - a < 5) return 0;
+    const g = (p, q) => clamp((v[q] - v[p]) / 3.6 / ((q - p) / hz) / 9.81, -3, 3), mean = i => { let s = 0, c = 0; for (let j = Math.max(a, i - GX_W); j <= Math.min(b - 1, i + GX_W); j++) { if (j > a) s += g(j - 1, j); c++; } return s / c; };
+    const slope = copy ? i => g(Math.max(a, i - k), Math.min(b - 1, i + k)) : mean, off = i => Math.abs(gx[i] - slope(i)); let n = 0;
+    for (let i = a; i < b; i++) {
+      if (!(off(i) > edge)) continue;
+      let j = i, top = 0; while (j < b && off(j) > edge) top = Math.max(top, off(j++));
+      if (top > G_OFF) {
+        const z = copy ? 0 : 1, p = Math.max(a, i - 1 + z), r = Math.min(b - 1, j - z), lo = Math.max(a, i - 1); n++;
+        if (was) ['gx', 'gy', 'yaw', 'rad'].forEach(key => { if (ch[key]) was.push([key, lo, ch[key].slice(lo, Math.min(b, j + 1))]); });
+        for (let q = lo; q <= Math.min(b - 1, j); q++) gx[q] = slope(q);
+        ['gy', 'yaw'].forEach(key => { const c = ch[key]; if (!c) return; const y0 = p > a ? c[p] : c[r], y1 = r < b - 1 ? c[r] : y0; for (let q = p + (p > a ? 1 : 0); q < r || (q === b - 1 && r === q); q++) c[q] = r > p ? y0 + (y1 - y0) * (q - p) / (r - p) : y0; });
+        if (ch.rad && ch.yaw) for (let q = p; q <= r; q++) { const w = Math.abs(ch.yaw[q] * RAD); ch.rad[q] = w > 0 ? Math.min(RAD_MAX, v[q] / 3.6 / w) : RAD_MAX; }
+      }
+      i = j;
+    }
+    return n;
+  }
+  function ownG(sess) {
+    if (!sess.was || !sess.was.length) return sess.ch;
+    const c = Object.assign({}, sess.ch), own = new Set(); for (let i = sess.was.length - 1; i >= 0; i--) { const [k, lo, a] = sess.was[i]; if (!own.has(k)) { own.add(k); c[k] = c[k].slice(); } c[k].set(a, lo); }
+    return c;
+  }
   function fromXrkImpl(x) {
     if (!x || typeof x !== 'object' || !x.meta || !x.channels || !Array.isArray(x.laps)) return { err: 'parseerr' };
     if ((x.warnings || []).some(w => /^reader error/.test(w))) return { err: 'parseerr' };
@@ -3549,7 +3649,7 @@ const KS = (() => {
     if (!(dur > 0) || dur > DUR_MAX) return { err: 'parseerr' };
     const n = Math.floor(dur * hz + 1e-9) + 1;
 
-    const ch = {}, miss = {};
+    const ch = {}, miss = {}, was = [];
     const put = (key, a, ms) => { ch[key] = key === 'lat' || key === 'lon' ? Float64Array.from(a) : f32(a); if (ms && ms.length) miss[key] = ms; };
     const take = (key, c, mode, mul, keepFlat) => {
       const nat = nativeOf(c, zero); if (!nat || (nat.flat && !keepFlat)) return null;
@@ -3584,6 +3684,7 @@ const KS = (() => {
         put('hdg', h, G.miss);
       }
       if (yaw) { const r = new Float64Array(n); for (let i = 0; i < n; i++) { const w = Math.abs(yaw[i] * RAD); r[i] = w > 0 ? Math.min(RAD_MAX, spd[i] / 3.6 / w) : RAD_MAX; } put('rad', r, G.miss); }
+      mendG(ch, 0, n, hz, was);
       const d = distGrid(gSpd.n && exact('GPS Speed').units === 'km/h' ? { t: gSpd.t, v: gSpd.v.map(v => v / 3.6), n: gSpd.n, step: gSpd.step } : gSpd, n, hz);
       if (al) {
         const s = new Float64Array(n);
@@ -3632,7 +3733,7 @@ const KS = (() => {
     if (lost) warn.push(at ? 'gpsclock' : 'noclock');
     if (NO_TRACK.test(meta.venue)) warn.push('notrack'); else if (!sf) warn.push('nosf');
     const rd = readerStats(x.stats), utc = at ? at.toISOString() : '';
-    return recut({ v: 1, sid: sidOf(at ? Object.assign({}, meta, { date: utc.slice(0, 10), time: utc.slice(11, 19) }) : meta, laps), rv: (typeof XRK !== 'undefined' && XRK.VERSION) || '', hz, n, dur: Math.round(dur * 1000) / 1000, meta, laps, sf, splitPts, lsplits, ch: chO, miss: missO, warn, rd });
+    return recut({ v: 1, sid: sidOf(at ? Object.assign({}, meta, { date: utc.slice(0, 10), time: utc.slice(11, 19) }) : meta, laps), rv: (typeof XRK !== 'undefined' && XRK.VERSION) || '', hz, n, dur: Math.round(dur * 1000) / 1000, meta, laps, sf, splitPts, lsplits, ch: chO, miss: missO, warn, rd, was });
   }
 
   const LAPS = new WeakMap();
@@ -3727,9 +3828,9 @@ const KS = (() => {
 
   const scOf = k => (CH_DEF[k] ? CH_DEF[k][1] : 1000);
   function encode(sess) {
-    const keys = Object.keys(sess.ch), parts = [], chs = [];
+    const keys = Object.keys(sess.ch), own = ownG(sess), parts = [], chs = [];
     keys.forEach(k => {
-      const a = sess.ch[k], sc = scOf(k), out = new Uint8Array(a.length * 5 + 5); let o = 0, prev = 0;
+      const a = own[k], sc = scOf(k), out = new Uint8Array(a.length * 5 + 5); let o = 0, prev = 0;
       for (let i = 0; i < a.length; i++) {
         const q = Math.round(a[i] * sc), dq = q - prev; prev = q;
         let z = dq >= 0 ? dq * 2 : -dq * 2 - 1;
@@ -3770,6 +3871,7 @@ const KS = (() => {
     }
     const own = h.laps || [], inn = wayIn(own, endOf(ch, h.n));
     const s = { v: 1, sid: h.sid, rv: h.rv, cv: inn ? 0 : h.cv, ul: h.ul, hz: h.hz, n: h.n, dur: h.dur, meta: h.meta || {}, laps: inn ? asIn(own) : own, sf: h.sf || null, splitPts: h.splitPts || [], lsplits: h.lsplits || [], ch, miss: h.miss || {}, warn: h.warn || [] };
+    s.was = []; mendG(ch, 0, h.n, h.hz, s.was);
     return s.cv >= CUT_V ? s : recut(s);
   }
   async function pack(sess) {
@@ -3796,7 +3898,7 @@ const KS = (() => {
   function trace(sess, opts) {
     const o = opts || {}, hz = o.hz || 10, maxLaps = o.maxLaps || 16;
     const t = new Float64Array(sess.n); for (let i = 0; i < sess.n; i++) t[i] = i / sess.hz;
-    const cols = {}; Object.keys(TR.SC).forEach(k => { if (k !== 'd' && sess.ch[k]) cols[k] = sess.ch[k]; });
+    const cols = {}, own = ownG(sess); Object.keys(TR.SC).forEach(k => { if (k !== 'd' && own[k]) cols[k] = own[k]; });
     const marks = [], kinds = [], owner = []; let at = 0;
     sess.laps.forEach(l => {
       if (l.t0 > at + 1) { marks.push(l.t0 / 1000); kinds.push('x'); owner.push(null); }
@@ -3831,7 +3933,7 @@ const KS = (() => {
     const ch = {}; keys.forEach(k => { ch[k] = k === 'lat' || k === 'lon' ? new Float64Array(n) : new Float32Array(n); });
     const gps = !!(ch.spd && src.every(L => L.d && L.spd));
     if (gps) ch.d = new Float32Array(n);
-    const laps = [], miss = []; let off = 0;
+    const laps = [], miss = [], was = []; let off = 0;
     place.forEach((p, q) => {
       const L = p.L, end = q + 1 < place.length ? place[q + 1].g0 : n, N = Math.min(L.N, end - p.g0);
       (gaps.get(L) || []).forEach(r => {
@@ -3842,6 +3944,7 @@ const KS = (() => {
         const a = L[k], c = ch[k]; if (!a) return;
         for (let i = 0; i < end - p.g0; i++) { const v = a[Math.min(i, a.length - 1)]; c[p.g0 + i] = Number.isFinite(v) ? v : 0; }
       });
+      mendG(ch, p.g0, p.g0 + N, hz, was, true);
       if (gps) {
         const tl = (L.N - 1) / hz, len = L.d[L.N - 1] + Math.max(0, L.time - tl) * (L.spd[L.N - 1] || 0) / 3.6;
         for (let i = 0; i < end - p.g0; i++) ch.d[p.g0 + i] = off + (i < N ? L.d[i] : len);
@@ -3855,10 +3958,10 @@ const KS = (() => {
       racer: '', vehicle: '', champ: '', stype: '', venue: clean(o.venue || tr.venue || '', 30), date: o.date || tr.date || '',
       time: /^\d\d:\d\d:\d\d$/.test(t) ? t : /^\d\d:\d\d/.test(t) ? `${t.slice(0, 5)}:00` : '', loggerId: null, model: null, comment: '',
     };
-    return Object.assign({ v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: miss.length ? { spd: miss, lat: miss } : {}, warn: gps ? [] : ['nogps'] }, o.none ? { none: true } : {}, Number.isInteger(rp.bestN) && rp.bestNo === rp.bestN + 1 ? { lap0: true } : {});
+    return Object.assign({ v: 1, sid: String(o.sid || ''), rv: 'trace', hz, n, dur: Math.round((n - 1) / hz * 1000) / 1000, meta, laps, sf: null, splitPts: [], lsplits: [], ch, miss: miss.length ? { spd: miss, lat: miss } : {}, warn: gps ? [] : ['nogps'], was }, o.none ? { none: true } : {}, Number.isInteger(rp.bestN) && rp.bestNo === rp.bestN + 1 ? { lap0: true } : {});
   }
 
-  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, flat, titleOf, nameOf, kartWords, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, wayOff, lapsPart, rowCuts, row, lapsOf, holesOf, holesIn, pack, unpack, trace, fromTrace, model };
+  return { CH, MSG, CUT_LEN, clean, dt, tAt, xy, msg, sidOf, noClock, flat, titleOf, nameOf, kartWords, fromXrk, CUT_V, usualLen, cutFlags, recut, recutRow, wayOff, lapsPart, rowCuts, row, lapsOf, holesOf, holesIn, mendG, ownG, pack, unpack, trace, fromTrace, model };
 })();
 Object.assign(MOD.expose, { XRK, KS });
 
@@ -3950,7 +4053,7 @@ const KM = (() => {
 
   function idxAtD(lap, d) { if (!(d >= 0) || d > ext(lap).L) return null; const t = tAtD(lap, d); return t === null ? null : (t - lap.tOff) * lap.hz; }
 
-  const FIX = { spd: 1, gx: 1, gy: 1, lat: 1, lon: 1, alt: 1, yaw: 1, hdg: 1, rad: 1, slope: 1 };
+  const FIX = { spd: 1, gx: 1, gy: 1, lat: 1, lon: 1, alt: 1, yaw: 1, hdg: 1, rad: 1, slope: 1, grip: 1 };
   function at(lap, key, x, xmode) {
     const arr = (lap.ch && lap.ch[key]) || lap[key] || null, N = lap.N | 0;
     if (!arr || !N || typeof arr.length !== 'number') return null;
@@ -5549,6 +5652,7 @@ const KMEAS = (() => {
     if (isObj(p.sc)) Object.keys(p.sc).forEach(k => { if (p.sc[k] === null) delete next.sc[k]; else next.sc[k] = p.sc[k]; });
     const out = psetNorm(next);
     try { if (typeof LS !== 'undefined') LS.set(PSET_KEY, { lw: out.lw, mm: out.mm, sc: out.sc, ch: out.ch }); } catch (e) { /* storage full or off: this run only */ }
+    if (typeof KVIEW !== 'undefined' && (out.mm !== cur.mm || JSON.stringify(out.sc) !== JSON.stringify(cur.sc))) KVIEW.said({ mm: p.mm, sc: p.sc });   // v167: on the coach's page, for Stefanos's telemetry too (the order of a phone's channels says itself, the lines' thickness is each one's own)
     return out;
   }
   function extremes(x, y, m0, m1) {
@@ -5834,8 +5938,9 @@ const KTHEO = (() => {
     const gap = Math.max(0, fast.time - T), lost = seg.filter(s => s.loss === null), rest = lost.length ? Math.max(0, gap - seg.reduce((m, s) => m + (s.loss || 0), 0)) : 0;
     if (lost.length === 1) { const s = lost[0]; s.loss = rest; s.tf = s.t + rest; s.would = fast.time - rest; }
     hot(seg.map(s => s.loss)).forEach(k => { seg[k].flag = true; });
+    const past = lost.length ? Math.max(0, seg.reduce((m, s) => m + (s.loss || 0), 0) - gap) : 0; seg.forEach(s => { if (s.would !== null) s.would += past; });
     const lap = join(seg, T), all = KM.round(rows.map(r => ({ t: r.t, seen: r.sure, fits: r.fits })), S);
-    return keep({ none: '', lap, time: T, all: all ? all.time : T, by: B.by, gates: seg.slice(1).map(s => B.gates[s.c0 - 1]), fast, gap, same: seg.every(s => s.lap === fast), seg, rest: lost.length > 1 ? rest : 0 });
+    return keep({ none: '', lap, time: T, all: all ? all.time : T, by: B.by, gates: seg.slice(1).map(s => B.gates[s.c0 - 1]), fast, gap, same: seg.every(s => s.lap === fast), seg, rest: lost.length > 1 ? rest : 0, over: past });
   }
   function join(seg, T) {
     const L0 = seg[0].lap, hz = L0.hz, N = Math.max(2, Math.ceil(T * hz - 1e-9)), d = new Float64Array(N), from = [], keys = Object.keys(L0.ch || {}).filter(k => k !== 'd' && seg.every(s => s.lap.ch && s.lap.ch[k])), ch = {};
@@ -5866,6 +5971,190 @@ const KTHEO = (() => {
   return { NEAR, FLAG, FLAGS, STEP, AWRY, KEY, isKey, hot, borders, make, where };
 })();
 Object.assign(MOD.expose, { KTHEO });
+
+const KGRIP = (() => {
+  const K = {
+    HELD: 0.6,       // s: a held value is the mean over this window, weighted as a parabola (its middle half second counts). Against the box a corner's average is then 0.01 g off from lap to lap, its peak 0.07; 0.4 s: 0.08, and 0.8 s begins to cut the peaks
+    KNOWN: 0.3,
+    SEEN: 0.9,       // …and the share of a stretch's time, for its mean
+    EDGE: 0.1,
+    OFF: 0.5,        // g: the file's along g IS the slope of its speed. Where the two are further apart, a GPS record was broken and the next one's g was worked out against it: ±4 g sideways, −2.5 along, for 0.15 s. Left out (0.1% of the samples, but in one lap of five, and up to 0.8 g on a peak)
+    MID: 10,         // m either side of a corner's slowest point (dA): its middle. That point moves 2 to 4 m from lap to lap
+    PART: 8,
+    RUN: 60,         // m past a corner's end that its run-out goes at most; the next corner ends it before
+    PACE: 1.05,
+    LAPS: 4,
+    REV: 0.3,
+    BACK: 6,         // m before the slowest point where the lowest revs of the way out begin: what lies before is the brakes'
+    DROP: 900,
+    LOST: 0.05,
+    SOFT: 500, SOFT_LOST: 0.1,
+    LOCK: -0.4,
+    LOCK_S: 0.1,
+    LOCK_LONG: 0.5,
+    LOCK_G: -0.3,
+    SPD: 25,
+    DEAD: 1000,
+    BIN: 500, BIN_S: 1.5, BINS: 8,
+    SIDE: 1.5,
+    PULL: 0.9,
+    SHARE: 0.8,
+    SURE: { mean: 0.04, part: 0.08, peak: 0.2 },
+  };
+  const G = 9.81;
+  const fin = v => typeof v === 'number' && Number.isFinite(v);
+  const arr = (lap, k) => (lap ? lap[k] || (lap.ch && lap.ch[k]) || null : null);
+  function quant(a, p) {
+    const s = a.filter(fin).sort((x, y) => x - y); if (!s.length) return null;
+    const x = p * (s.length - 1), i = Math.floor(x); return i + 1 < s.length ? s[i] + (s[i + 1] - s[i]) * (x - i) : s[i];
+  }
+  const median = a => quant(a, 0.5);
+
+  const WORK = new WeakMap();
+  function work(lap) {
+    let w = WORK.get(lap); if (w) return w;
+    const N = lap.N | 0, hz = lap.hz, v = arr(lap, 'spd'), gy = arr(lap, 'gy'), gx = arr(lap, 'gx'), rpm = arr(lap, 'rpm');
+    w = { held: new Float32Array(N).fill(NaN), side: new Float32Array(N).fill(NaN), along: new Float32Array(N).fill(NaN), rev: null, ok: new Uint8Array(N) };
+    WORK.set(lap, w);
+    if (!N || !(hz > 0)) return w;
+    const seam = lap.from > 0 && lap.cutAt > 0 ? lap.cutAt : -1, apart = (i, j) => seam > 0 && (i < seam) !== (j < seam);
+    if (rpm) {
+      const h = K.REV / 2 * hz, m = Math.ceil(h) - 1; w.rev = new Float32Array(N);
+      for (let j = 0; j < N; j++) { let s = 0, a = 0; for (let q = Math.max(0, j - m); q <= Math.min(N - 1, j + m); q++) { if (apart(q, j)) continue; const u = 1 - ((q - j) / h) * ((q - j) / h); a += u; s += u * rpm[q]; } w.rev[j] = s / a; }
+    }
+    if (!v || !gy) return w;
+    const ok = w.ok.fill(1), e = Math.ceil(K.EDGE * hz - 1e-9);
+    (lap.holes || []).forEach(r => { for (let j = Math.max(0, r[0] - e); j <= Math.min(N - 1, r[1] + e); j++) ok[j] = 0; });
+    const okY = Uint8Array.from(ok), k = Math.max(1, Math.round(0.1 * hz));   // (the file's along g is a mean over ±2 of its samples: 0.1 s)
+    if (gx) for (let j = 0; j < N; j++) { const a = Math.max(0, j - k), b = Math.min(N - 1, j + k); if (b > a && Math.abs(gx[j] - (v[b] - v[a]) / 3.6 / ((b - a) / hz) / G) > K.OFF) okY[j] = 0; }
+    const h = K.HELD / 2 * hz, m = Math.ceil(h) - 1;
+    for (let j = 0; j < N; j++) {
+      if (!ok[j]) continue;
+      let all = 0, uy = 0, y = 0, s0 = 0, s1 = 0, s2 = 0, x0 = 0, x1 = 0;
+      for (let q = Math.max(0, j - m); q <= Math.min(N - 1, j + m); q++) {
+        if (apart(q, j)) continue;
+        const u = 1 - ((q - j) / h) * ((q - j) / h), t = (q - j) / hz; all += u;
+        if (okY[q]) { uy += u; y += u * gy[q]; }
+        if (ok[q]) { s0 += u; s1 += u * t; s2 += u * t * t; x0 += u * v[q]; x1 += u * t * v[q]; }   // the along g: the slope of the speed over the window (the file's own has the broken records in it)
+      }
+      const D = s0 * s2 - s1 * s1; if (!(uy >= K.KNOWN * all) || !(D > 1e-9)) continue;
+      w.side[j] = y / uy; w.along[j] = (s0 * x1 - s1 * x0) / D / 3.6 / G; w.held[j] = Math.hypot(w.side[j], w.along[j]);
+    }
+    return w;
+  }
+  const series = lap => work(lap).held;
+
+  function pieces(a, lap, tA, tB, fn) {
+    const last = (lap.N | 0) - 1, idx = t => Math.min(last, Math.max(0, (t - lap.tOff) * lap.hz)), val = x => { const i = Math.min(Math.max(0, last - 1), Math.floor(x)), u = x - i; return u > 0 ? a[i] + (a[i + 1] - a[i]) * u : a[i]; };
+    const end = idx(tB); let x = idx(tA);
+    while (x < end - 1e-9) { const n = Math.min(end, Math.floor(x + 1e-9) + 1); fn(val(x), val(n), (n - x) / lap.hz); x = n; }
+  }
+  function meanOf(a, lap, tA, tB) {
+    let s = 0, k = 0, all = 0; pieces(a, lap, tA, tB, (p, q, d) => { all += d; const v = (p + q) / 2; if (v === v) { s += v * d; k += d; } });
+    return all > 0 && k >= K.SEEN * all ? s / k : null;
+  }
+  function under(a, lap, tA, tB, lim) {
+    let s = 0;
+    pieces(a, lap, tA, tB, (p, q, d) => { if (p < lim && q < lim) s += d; else if (p < lim && q >= lim) s += d * (lim - p) / (q - p); else if (q < lim && p >= lim) s += d * (lim - q) / (p - q); });
+    return s;
+  }
+  const span = (lap, tA, tB) => [Math.max(0, Math.ceil((tA - lap.tOff) * lap.hz - 1e-9)), Math.min((lap.N | 0) - 1, Math.floor((tB - lap.tOff) * lap.hz + 1e-9))];
+
+  function ratio(laps) {
+    const ks = [];
+    (laps || []).forEach(l => {
+      const r = arr(l, 'rpm'), v = arr(l, 'spd'), gy = arr(l, 'gy'), N = l.N | 0; if (!r || !v || !N) return;
+      const w = Math.max(1, Math.round(GEAR.WIN_S * l.hz)), ok = work(l).ok;
+      for (let i = 0; i < N; i++) {
+        const a = Math.max(0, i - w), b = Math.min(N - 1, i + w);
+        if (!ok[i] || !ok[a] || !ok[b] || !(v[i] >= GEAR.SPD_MIN) || !(r[i] >= GEAR.RPM_MIN) || (gy && Math.abs(gy[i]) > GEAR.GY_MAX) || !(r[a] > 0 && r[b] > 0 && v[a] > 0 && v[b] > 0)) continue;
+        const acc = (v[b] - v[a]) / 3.6 / ((b - a) / l.hz) / G; if (acc < GEAR.ACC_MIN || acc > GEAR.ACC_MAX) continue;
+        if (Math.abs(Math.log(r[b] / r[a]) - Math.log(v[b] / v[a])) <= GEAR.SLIP_MAX) ks.push(r[i] / v[i]);
+      }
+    });
+    return ks.length >= GEAR.MIN_SAMPLES ? median(ks) : null;
+  }
+  function band(laps) {
+    const none = { best: null, floor: null, pull: null, est: true }, bins = new Map();
+    (laps || []).forEach(l => {
+      const w = work(l); if (!w.rev) return;
+      for (let j = 0; j < l.N; j++) {
+        if (!(w.along[j] > 0) || !(Math.abs(w.side[j]) <= K.SIDE)) continue;
+        const b = Math.floor(w.rev[j] / K.BIN); if (!bins.has(b)) bins.set(b, { s: 0, a: [] });
+        const x = bins.get(b); x.s += 1 / l.hz; x.a.push(w.along[j]);
+      }
+    });
+    const L = [...bins.keys()].filter(b => bins.get(b).s >= K.BIN_S - 1e-9).sort((a, b) => a - b).map(b => ({ r: (b + 0.5) * K.BIN, g: quant(bins.get(b).a, K.PULL) }));
+    if (L.length < K.BINS) return none;
+    let i = 0; L.forEach((x, j) => { if (x.g > L[i].g) i = j; });
+    const top = L[i], lim = K.SHARE * top.g; while (i > 0 && L[i - 1].g >= lim) i--;
+    if (!i) return Object.assign(none, { best: top.r, pull: top.g });
+    const lo = L[i - 1], hi = L[i];
+    return { best: top.r, floor: lo.r + (hi.r - lo.r) * (lim - lo.g) / (hi.g - lo.g), pull: top.g, est: false };
+  }
+
+  function partsOf(c, cs, line) {
+    let next = line.len; cs.forEach(x => { if (x && x.id !== c.id && x.d0 > c.dA && x.d0 < next) next = x.d0; });
+    return { d0: c.d0, m0: Math.max(c.d0, c.dA - K.MID), dA: c.dA, m1: Math.min(c.d1, c.dA + K.MID), d1: c.d1, end: Math.min(line.len, Math.max(c.d1, Math.min(next, c.d1 + K.RUN))) };
+  }
+  function passOf(l, line, c, cs, B, kpk, floor) {
+    const q = KM.corner(l, line, c, cs), w = work(l), cross = d => (d <= 0 ? { t: 0, est: false } : d >= line.len ? { t: l.time, est: false } : KM.cross(l, line, { d }));
+    const out = { key: l.key, n: l.n, no: l.no !== undefined ? l.no : l.n, time: l.time, pace: false, est: true, t: null, v: null, peak: null, at: null, mean: null, entry: null, middle: null, exit: null, run: null,
+      bog: { rpm: null, under: null, drop: null, lost: null, on: false, low: false, est: true }, lock: { t: null, low: null, on: false, est: true }, stop: false };
+    const a = cross(B.d0), b = cross(B.d1), g = q.est || a.est || b.est || !(b.t > a.t) ? null : meanOf(w.held, l, a.t, b.t); if (g === null) return out;
+    Object.assign(out, { est: false, t: b.t - a.t, v: q.vMin, mean: g });
+    const pos = KM.onLine(l, line), [i0, i1] = span(l, a.t, b.t); for (let j = i0; j <= i1; j++) if (w.held[j] > (out.peak === null ? -1 : out.peak)) { out.peak = w.held[j]; out.at = pos[j]; }
+    const m0 = cross(B.m0), m1 = cross(B.m1), mid = cross(B.dA), end = cross(B.end), part = (x, y, m) => (m >= K.PART && !x.est && !y.est && y.t > x.t ? { t: y.t - x.t, g: meanOf(w.held, l, x.t, y.t) } : null);
+    out.entry = part(a, m0, B.m0 - B.d0); out.middle = part(m0, m1, B.m1 - B.m0); out.exit = part(m1, b, B.d1 - B.m1);
+    if (!mid.est && !end.est && end.t > mid.t) out.run = end.t - mid.t;
+    if (q.vMin !== null && q.vMin < K.SPD) { out.stop = true; return out; }
+    if (!w.rev || mid.est) return out;
+    const from = cross(Math.max(B.d0, B.dA - K.BACK));
+    if (!from.est) {
+      const [j0, j1] = span(l, from.t, b.t); for (let j = j0; j <= j1; j++) if (w.rev[j] >= K.DEAD && (out.bog.rpm === null || w.rev[j] < out.bog.rpm)) out.bog.rpm = w.rev[j];
+      if (floor && !end.est) out.bog.under = under(w.rev, l, from.t, end.t, floor);
+    }
+    if (!kpk) return out;
+    const rpm = arr(l, 'rpm'), v = arr(l, 'spd'), s = new Float64Array(l.N).fill(NaN), [j0, j1] = span(l, a.t, mid.t); let low = null, by = 0;
+    for (let j = Math.max(0, j0 - 1); j <= Math.min(l.N - 1, j1 + 1); j++) {
+      if (!w.ok[j] || !(v[j] >= K.SPD) || !(rpm[j] >= K.DEAD)) continue;
+      s[j] = rpm[j] / (kpk * v[j]) - 1; if (j >= j0 && j <= j1 && (low === null || s[j] < low)) { low = s[j]; by = w.along[j]; }
+    }
+    if (low !== null) { const t = under(s, l, a.t, mid.t, K.LOCK); out.lock = { t, low, on: t >= K.LOCK_S && by <= K.LOCK_G, est: false }; }
+    return out;
+  }
+  function usualOf(P) {
+    const m = f => median(P.map(f)), part = k => (P.some(r => r[k]) ? { t: m(r => (r[k] ? r[k].t : null)), g: m(r => (r[k] ? r[k].g : null)) } : null);
+    return { t: m(r => r.t), v: m(r => r.v), peak: m(r => r.peak), mean: m(r => r.mean), entry: part('entry'), middle: part('middle'), exit: part('exit'), run: m(r => r.run), rpm: m(r => r.bog.rpm), under: m(r => r.bog.under) };
+  }
+  const counts = r => !r.est && r.pace;
+  function corners(laps, line, cs, o) {
+    const C = (cs || []).filter(c => c && fin(c.d0) && fin(c.dA) && fin(c.d1)), use = line ? (laps || []).filter(l => l && l.kind === 'lap' && !l.cut && l.gps !== false && KM.oneLap(l, line)) : [];
+    const fast = use.reduce((x, l) => (!x || l.time < x.time ? l : x), null), at = new Set(use.filter(l => l.time <= fast.time * K.PACE)), pace = [...at];
+    const kpk = o && o.kpk > 0 ? o.kpk : ratio(pace), bd = band(pace), floor = bd.est ? null : bd.floor;
+    const list = !fast ? [] : C.map(c => {
+      const B = partsOf(c, C, line), P = use.map(l => Object.assign(passOf(l, line, c, C, B, kpk, floor), { pace: at.has(l) })), L = P.filter(counts), usual = L.length >= KM.K.minLaps ? usualOf(L) : null;
+      if (floor && L.length >= K.LAPS && usual.rpm !== null && usual.run !== null) P.forEach(r => {
+        const x = r.bog; if (r.est || x.rpm === null || r.run === null) return;
+        x.est = false; x.drop = usual.rpm - x.rpm; x.lost = r.run - usual.run; x.on = x.rpm < floor && x.drop >= K.DROP && x.lost >= K.LOST; x.low = !x.on && x.drop >= K.SOFT && x.lost >= K.SOFT_LOST;
+      });
+      return { id: c.id, i: cs.indexOf(c), side: c.side, parts: B, n: L.length, usual, laps: P };
+    });
+    return { ok: list.length > 0, n: use.length, fast: fast ? fast.key : null, kpk, band: bd, list };
+  }
+  function sum(c, key) {
+    const L = c.laps.filter(counts), least = (f, s) => L.reduce((x, r) => (!x || s * f(r) < s * f(x) ? r : x), null), bog = L.filter(r => !r.bog.est), lock = L.filter(r => !r.lock.est), held = lock.filter(r => r.lock.on);
+    return { id: c.id, i: c.i, side: c.side, n: c.n, usual: c.usual, best: least(r => r.t, 1), fast: c.laps.find(r => r.key === key && !r.est) || null, most: least(r => r.mean, -1),
+      bog: { of: bog.length, laps: bog.filter(r => r.bog.on).map(r => r.no) }, lock: { of: lock.length, n: held.length, long: held.filter(r => r.lock.t >= K.LOCK_LONG).length, t: median(held.map(r => r.lock.t)) } };
+  }
+  function sure(a, b, what) {
+    if (!fin(a) || !fin(b) || !K.SURE[what]) return null;
+    return Math.abs(a - b) < K.SURE[what] ? 0 : a > b ? 1 : -1;
+  }
+
+  return { K, series, corners, sum, sure, band, ratio };
+})();
+Object.assign(MOD.expose, { KGRIP });
 
 const WSRC = (() => {
   const FAV_MAX = 300, KEEP = 8;
@@ -6038,6 +6327,7 @@ const WS = (() => {
     fresh: 'Νέο session', openIt: 'Άνοιγμα',
     copy: 'Από το cloud: 10 δείγματα το δευτερόλεπτο', copyN: 'Από το cloud: οι {n} πιο γρήγοροι από τους {m} γύρους, 10 δείγματα το δευτερόλεπτο',
     copyA: 'Οι πίνακες και τα γραφήματα μετρούν στο αντίγραφο που ανέβηκε: μικρές διαφορές από το αρχείο (λίγα χιλιοστά του δευτερολέπτου, λίγα δέκατα του km/h) είναι φυσικές.',
+    tabs: ['Δείξε όλα τα tabs', 'Λιγότερα tabs'],
     big: ['Μεγάλωσε τον πίνακα: όλη η δεξιά στήλη', 'Ακόμα πιο μεγάλος: όλη η ανάλυση', 'Μικρός ξανά (Esc)'],
   }, {
     title: 'Telemetry',
@@ -6078,6 +6368,7 @@ const WS = (() => {
     fresh: 'New session', openIt: 'Open',
     copy: 'From the cloud: 10 samples a second', copyN: 'From the cloud: the {n} fastest of {m} laps, 10 samples a second',
     copyA: 'The tables and the plots count on the copy that was put up: small differences from the file (a few thousandths of a second, a few tenths of a km/h) are normal.',
+    tabs: ['Show all the tabs', 'Fewer tabs'],
     big: ['Enlarge the table: the whole right column', 'Larger still: the whole analysis', 'Small again (Esc)'],
   });
 
@@ -6086,7 +6377,7 @@ const WS = (() => {
   const WIDE = 1240;                 // px of the page itself from which the list is a column beside the analysis (SC: a window of 1500 px, its sidebar and margins take 260; the coach's page has no sidebar)
   const SAVE_MS = 500, BUSY_MS = 150, ZOOM_MIN = 20, FALL_SPLITS = 8;
   const SLOTS = ['left', 'right', 'bottom'];
-  const LEAD = ['theo'];   // v166, Dimos's own tabs: first in the row, without a number of their own on the keyboard (1…9 stay what they were)
+  const LEAD = ['theo', 'grip'];   // v166, Dimos's own tabs: first in the row, without a number of their own on the keyboard (1…9 stay what they were)
   const TABS = ['laps', 'sectors', 'channels', 'corners', 'hist', 'vals', 'gear', 'gg', 'chist'];
   const WHATS = ['layout', 'laps', 'opts', 'chans', 'mode', 'zoom', 'size'];
   const BAR = { mid: 50, gain: 400, lo: 16, hi: 100 };   // a lap's bar: the session's median at 50%, 1% slower = 4 points higher
@@ -6327,6 +6618,7 @@ const WS = (() => {
       laps.forEach(l => S.byKey.set(l.key, { lap: l, row, own }));
     });
     const line0 = layout ? KL.line(layout) : null;
+    if (typeof KGRIPUI !== 'undefined') S.bySid.forEach(L => KGRIPUI.put(L));
     const th = first && typeof KTHEO !== 'undefined' && (s.panels.bottom === 'theo' || S.theoFor === first.sid || s.laps.some(KTHEO.isKey)) ? KTHEO.make(S.bySid.get(first.sid), line0, layout, first.cloudy || !layout ? null : copyLaps(sess[0], layout)) : null;
     if (th && !th.none) S.byKey.set(th.lap.key, { lap: th.lap, row: first, own: infoOf(first).own });
     s.laps = s.laps.filter(k => S.byKey.has(k) && selectable(S.byKey.get(k).lap)).slice(0, MAX_LAPS);
@@ -6353,6 +6645,7 @@ const WS = (() => {
       cursor: (x, pin) => cursor(x, pin),
       slot: key => { const i = S.ctx.laps.findIndex(l => l.key === key); return i < 0 ? 0 : Math.min(MAX_LAPS - 1, i); },
       who: key => { const e = S.byKey.get(key); return e && e.own === 'other' ? 'other' : 'mine'; },
+      copyOf: q => { const r = WSRC.get(S.s.open[0]), c = S.ctx; return r && !r.cloudy && c.layout && q === c.sess[0] ? copyLaps(q, c.layout) : null; },   // v167: the first session's laps as every other screen has them
       label: key => { const e = S.byKey.get(key); return !e ? '' : e.lap.theo ? KTHEOUI.TXT.lap : S.ctx.sess.length > 1 ? lapName(e.lap, e.row) : `${TXT.lap}${lapNo(e.lap)}`; },
     });
   }
@@ -6573,11 +6866,12 @@ const WS = (() => {
     const big = S.big || 0;
     const html = LEAD.filter(id => DESK.panels[id]).map(id => `<button class="ws-tab ws-lead" data-act="ws-tab" data-v="${id}" aria-pressed="${on === id}">${esc(titleOf(id))}</button>`).join('')
       + TABS.map((id, i) => `<button class="ws-tab" data-act="ws-tab" data-v="${id}" aria-pressed="${on === id}" title="${i + 1}">${esc(titleOf(id))}</button>`).join('')
+      + `<button class="ws-tab ws-alltabs" data-act="ws-alltabs" aria-expanded="${!!S.allTabs}" title="${TXT.tabs[S.allTabs ? 1 : 0]}" aria-label="${TXT.tabs[S.allTabs ? 1 : 0]}" hidden></button>`
       + `<button class="ws-tab ws-bigbtn" data-act="ws-big" aria-pressed="${big > 0}" title="${TXT.big[big]}" aria-label="${TXT.big[big]}"><svg viewBox="0 0 16 16" aria-hidden="true">${big === 2 ? '<path d="M6 2v4H2M10 14v-4h4M6 6 2 2M10 10l4 4"/>' : '<path d="M2 6V2h4M14 10v4h-4M2 2l4 4M14 14l-4-4"/>'}</svg></button>`;
     if (d.tabs._html !== html) {
-      d.tabs.innerHTML = html; d.tabs._html = html; refocus();
-      const b = d.tabs.querySelector('.ws-tab[aria-pressed="true"]:not(.ws-bigbtn)'), big = d.tabs.querySelector('.ws-bigbtn');
-      if (b) { const r = d.tabs.getBoundingClientRect(), q = b.getBoundingClientRect(), z = pageZ(), right = r.right - (big ? big.offsetWidth + 8 : 0) * z;
+      d.tabs.innerHTML = html; d.tabs._html = html; refocus(); tabEdge();
+      const b = d.tabs.querySelector('.ws-tab[aria-pressed="true"]:not(.ws-bigbtn)'), big = d.tabs.querySelector('.ws-bigbtn'), all = d.tabs.querySelector('.ws-alltabs');
+      if (b) { const r = d.tabs.getBoundingClientRect(), q = b.getBoundingClientRect(), z = pageZ(), right = r.right - ((big ? big.offsetWidth + 8 : 0) + (all ? all.offsetWidth : 0)) * z;
         if (q.left < r.left) d.tabs.scrollLeft += (q.left - r.left) / z - 4; else if (q.right > right) d.tabs.scrollLeft += (q.right - right) / z + 4; }
     }
     tabEdge();
@@ -6586,6 +6880,14 @@ const WS = (() => {
   }
   function tabEdge() {
     const t = S.dom && S.dom.tabs; if (!t) return;
+    const b = t.querySelector('.ws-alltabs'), low = typeof matchMedia === 'function' && matchMedia('(max-height: 760px)').matches; if (!low) S.allTabs = false;
+    t.classList.toggle('ws-tabs-all', !!S.allTabs);
+    if (b) {
+      const show = !!S.allTabs || (low && t.scrollWidth - (b.hidden ? 0 : b.offsetWidth) > t.clientWidth + 1); if (b.hidden === show) b.hidden = !show;
+      if (S.allTabs) b.textContent = '−'; else if (show) {
+        if (!b.textContent) b.textContent = '+9'; const l = t.getBoundingClientRect().left, r = b.getBoundingClientRect().left; b.textContent = `+${[...t.querySelectorAll('.ws-tab:not(.ws-alltabs):not(.ws-bigbtn)')].filter(e => { const q = e.getBoundingClientRect(); return q.right > r + 2 || q.left < l - 2; }).length}`;
+      }
+    }
     t.classList.toggle('ws-tabs-l', t.scrollLeft > 1 && t.scrollWidth > t.clientWidth + 1);
   }
 
@@ -6595,18 +6897,29 @@ const WS = (() => {
     if ('laps' in p && Array.isArray(p.laps)) { s.laps = p.laps.map(keyOf).filter(Boolean).slice(0, MAX_LAPS); list.push('laps'); }
     if ('ref' in p) { const k = keyOf(p.ref); if (k && S.byKey.has(k) && selectable(S.byKey.get(k).lap)) { if (!s.laps.includes(k)) s.laps.push(k); s.ref = k; list.push('laps'); } }
     if ('zoom' in p) { const z = p.zoom; s.zoom = Array.isArray(z) && fin(z[0]) && fin(z[1]) && z[1] > z[0] ? [z[0], z[1]] : null; list.push('zoom'); }
-    if ('chans' in p && Array.isArray(p.chans)) { s.chans = p.chans.filter(k => typeof k === 'string').slice(0, 12); list.push('chans'); }
+    if ('chans' in p && Array.isArray(p.chans)) { gripChans(p.chans.filter(k => typeof k === 'string').slice(0, 12)); list.push('chans'); }
     if (p.xmode === 'd' || p.xmode === 't') { s.xmode = p.xmode; list.push('mode'); }
-    if (typeof p.mapBy === 'string') { s.mapBy = p.mapBy; list.push('mode'); }
+    if (typeof p.mapBy === 'string') {
+      const show = typeof KVIEW !== 'undefined' && KVIEW.hushed(), his = S.hisBy || s.mapBy; S.hisBy = show && p.mapBy !== his ? his : null; if (S.theoWas && !show) S.theoWas.mapBy = p.mapBy; s.mapBy = p.mapBy; list.push('mode');
+    }
     if (typeof p.deltaMode === 'string') { s.deltaMode = p.deltaMode; list.push('mode'); }
     if (isObj(p.opts)) { s.opts = { incOutIn: !!('incOutIn' in p.opts ? p.opts.incOutIn : s.opts.incOutIn), clean: !!('clean' in p.opts ? p.opts.clean : s.opts.clean), cut: !!('cut' in p.opts ? p.opts.cut : s.opts.cut) }; list.push('opts'); }
     if ('layout' in p) { S.layOver = isObj(p.layout) && s.open[0] ? { sid: s.open[0], layout: p.layout } : null; list.push('layout'); }
-    if (isObj(p.panels)) { const was = s.panels.bottom; SLOTS.forEach(k => { if (typeof p.panels[k] === 'string') s.panels[k] = p.panels[k]; }); if (was !== s.panels.bottom && theoTab(was)) list.push('laps', 'mode', 'zoom', 'layout'); }
+    if (isObj(p.panels)) { const was = s.panels.bottom; SLOTS.forEach(k => { if (typeof p.panels[k] === 'string') s.panels[k] = p.panels[k]; }); if (was !== s.panels.bottom && theoTab(was)) list.push('laps', 'mode', 'zoom', 'layout'); if (was !== s.panels.bottom && gripTab(was)) list.push('chans'); }
     if (p.theoOn && theoIn()) list.push('laps', 'mode', 'zoom', 'layout');
+    if (p.gripOn && gripIn()) list.push('chans');
     if (p.view === 'browse' || p.view === 'analyse') { s.view = p.view; list.push('view'); }
     if ('cur' in p) { const c = p.cur; if (c && fin(c.x)) setCur({ x: c.x, pin: !!c.pin }); else setCur(null); }
+    if (typeof KVIEW !== 'undefined') KVIEW.said(Array.isArray(p.chans) ? Object.assign({}, p, { chans: S.gripOn || s.chans }) : p, KV);   // v167: what the coach picks on his page, Stefanos's telemetry shows too (not the strip a tab brings with it)
     apply(list);
   }
+  const KV = {
+    id: 'ws', live: () => !!(S.on && S.loaded && S.ctx), get: () => ({ chans: (S.gripOn || S.s.chans).slice(), xmode: S.s.xmode, mapBy: S.theoWas ? S.theoWas.mapBy : S.hisBy || S.s.mapBy, deltaMode: S.s.deltaMode }),
+    put(d) { const s = S.s; if (d.chans) { s.chans = d.chans.slice(0, 12); S.gripOn = null; if (s.panels.bottom === 'grip') gripIn(); } if (d.xmode) s.xmode = d.xmode; if (d.mapBy) { S.hisBy = null; if (S.theoWas) S.theoWas.mapBy = d.mapBy; s.mapBy = S.theoWas && ((S.ctx && S.ctx.corners) || []).length ? 'corner' : d.mapBy; } if (d.deltaMode) s.deltaMode = d.deltaMode; },   // (on the tab «Θεωρητικός» the map has the tab's own colour)
+    mine: () => !!S.used, keep: () => KV.get(), back(d, ks) { KV.put(Object.fromEntries(ks.filter(k => k in d).map(k => [k, d[k]]))); },
+    draw() { DESK.bus.emit('kplot'); apply(['layout', 'laps', 'chans', 'mode', 'opts']); },
+  };
+  const coachView = () => { if (typeof KVIEW !== 'undefined') KVIEW.into(KV); };
   const theoHis = () => { const s = S.s, w = S.theoWas; return !w || s.ref !== w.put[0] || !w.put.every(k => s.laps.includes(k)) || s.laps.some(k => !w.put.includes(k) && !w.came.includes(k)); };
   function theoIn() {
     const s = S.s; derive(); const th = S.ctx.theo; if (!th || th.none) return false;
@@ -6629,6 +6942,10 @@ const WS = (() => {
     if (s.panels.bottom === 'theo') theoIn();
   }
   const theoTab = was => (S.s.panels.bottom === 'theo' ? theoIn() : was === 'theo' ? theoOut() : false);
+  function gripIn() { const s = S.s; if (s.chans.includes('grip')) return false; S.gripOn = s.chans.slice(); s.chans = KGRIPUI.strip(S.gripOn); return true; }
+  function gripOut() { const was = S.gripOn; S.gripOn = null; if (!was) return false; S.s.chans = was; return true; }
+  function gripChans(L) { const r = KGRIPUI.picked(L, S.gripOn); S.gripOn = r.his; S.s.chans = r.shown; }
+  const gripTab = was => (S.s.panels.bottom === 'grip' ? gripIn() : was === 'grip' ? gripOut() : false);
   function setCur(cur) { DESK.bus.emit('cur', cur); }
   function onCur(cur) {
     if (!S.built) return;
@@ -6702,8 +7019,8 @@ const WS = (() => {
     if (k) openDoc(k._id); else UI.toast(coach() ? LAPV.TXT.noDoc : KS.msg('nothere'));
   }
   const bestOf = sid => (S.bySid.get(sid) || []).filter(l => l.kind === 'lap' && !l.cut).sort((a, b) => a.time - b.time)[0] || null;
-  function waiting(sid, p) {
-    const t = setTimeout(() => { S.busy.add(sid); paintBar(); paintList(true); }, BUSY_MS), end = () => { clearTimeout(t); if (S.busy.delete(sid)) { paintBar(); paintList(true); } };
+  function waiting(sid, p, still) {
+    let q = 0; const t = setTimeout(() => { if (still && !still()) return; S.busy.add(sid); paintBar(); paintList(true); if (still) q = setInterval(() => { if (!still()) end(); }, 200); }, BUSY_MS), end = () => { clearTimeout(t); clearInterval(q); if (S.busy.delete(sid)) { paintBar(); paintList(true); } };
     return p.then(v => { end(); return v; }, e => { end(); throw e; });
   }
   function saidNo(row, add) {
@@ -6719,7 +7036,7 @@ const WS = (() => {
       if (add && S.s.open.includes(sid)) return true;
       if (add && S.s.open.length >= MAX_SESS) { UI.toast(KS.msg('limitsess')); return false; }
       S.put.delete(sid);
-      return waiting(sid, WSRC.session(sid)).then(sess => (before ? before.then(() => sess) : sess)).then(sess => {
+      return waiting(sid, WSRC.session(sid), still).then(sess => (before ? before.then(() => sess) : sess)).then(sess => {
         const s = S.s;
         if (!S.loaded || solo !== S.solo || (!add && dg !== S.docGen) || (add && s.open.includes(sid)) || (still && !still())) return false;
         if (add && s.open.length >= MAX_SESS) { UI.toast(KS.msg('limitsess')); return false; }
@@ -6728,6 +7045,7 @@ const WS = (() => {
         if (!add) { [...S.sess.keys()].forEach(k => { if (k !== sid) S.sess.delete(k); }); s.open = [sid]; s.laps = []; s.ref = null; s.zoom = null; s.cur = null; S.layOver = null; S.ctx.cur = null; }
         else s.open.push(sid);
         S.sess.set(sid, sess);
+        if (!add) coachView();
         derive();
         const b = bestOf(sid);
         if (b && !s.laps.includes(b.key)) { if (s.laps.length < MAX_LAPS) { s.laps.push(b.key); if (add && S.theoWas) S.theoWas.came.push(b.key); } else UI.toast(KS.msg('limit')); }
@@ -6813,7 +7131,7 @@ const WS = (() => {
     if (!S.loaded || !mine()) return;
     WSRC.uiSet(kept()).catch(() => {});
   }
-  const kept = () => JSON.parse(JSON.stringify(Object.assign({}, S.s, S.back, S.theoWas ? { theoWas: S.theoWas } : null, S.doc ? { doc: S.doc, docFrom: S.docFrom === 'browse' ? 'browse' : 'analyse' } : null)));
+  const kept = () => JSON.parse(JSON.stringify(Object.assign({}, S.s, S.back, S.theoWas ? { theoWas: S.theoWas } : null, S.gripOn ? { gripOn: S.gripOn } : null, S.doc ? { doc: S.doc, docFrom: S.docFrom === 'browse' ? 'browse' : 'analyse' } : null)));
   function restore(ui) {
     const s = fresh(), u = isObj(ui) ? ui : {};
     const strs = (a, n) => (Array.isArray(a) ? a.filter(v => typeof v === 'string').slice(0, n) : []);
@@ -6828,7 +7146,7 @@ const WS = (() => {
     if (typeof u.mapBy === 'string') s.mapBy = u.mapBy.slice(0, 12);
     if (typeof u.deltaMode === 'string') s.deltaMode = u.deltaMode.slice(0, 12);
     if (isObj(u.opts)) s.opts = { incOutIn: !!u.opts.incOutIn, clean: !!u.opts.clean, cut: !!u.opts.cut };
-    s.fold = !!u.fold;
+    s.fold = !!u.fold; S.gripOn = Array.isArray(u.gripOn) && s.chans.includes('grip') ? strs(u.gripOn, 12) : null;
     const w = u.theoWas; S.theoWas = isObj(w) && typeof w.sid === 'string' && strs(w.put, 2).length === 2 ? { sid: w.sid, put: strs(w.put, 2), came: strs(w.came, MAX_LAPS), laps: strs(w.laps, MAX_LAPS), ref: typeof w.ref === 'string' ? w.ref : null, mapBy: typeof w.mapBy === 'string' ? w.mapBy.slice(0, 12) : 'spd',
       zoom: Array.isArray(w.zoom) && fin(w.zoom[0]) && fin(w.zoom[1]) && w.zoom[1] > w.zoom[0] ? [w.zoom[0], w.zoom[1]] : null } : null;
     return s;
@@ -6880,6 +7198,8 @@ const WS = (() => {
       const was = keep || ui;
       S.s = restore(was);
       if (coach() && !isObj(was)) coachFirst(S.s);
+      S.used = isObj(was); if (!isObj(was) && typeof KVIEW !== 'undefined') KVIEW.fresh('ws');   // nothing of this page was kept: the coach's picture is not on it either
+      if (!keep) coachView();
       const s = S.s, want = { open: s.open.filter(sid => WSRC.get(sid)), laps: s.laps, ref: s.ref, zoom: s.zoom, cur: s.cur, view: s.view };
       s.open = []; s.laps = []; s.ref = null;
       S.back = want.open.length ? want : null;
@@ -6967,7 +7287,8 @@ const WS = (() => {
     'ws-cuts'() { S.s.opts.cut = true; derive(); const L = [].concat(...S.s.open.map(k => S.bySid.get(k) || [])).filter(l => l.kind === 'lap' && l.cut).sort((a, b) => b.len - a.len); if (L[0]) S.s.laps = [L[0].key]; apply(['opts', 'laps']); },
     'ws-fav'(el) { const r = WSRC.get(el.dataset.v); if (r) WSRC.patch(r.sid, { fav: !r.fav }).then(() => refreshList(false), () => {}); },
     'ws-view'(el) { set({ view: el.dataset.v }); },
-    'ws-tab'(el) { set({ panels: { bottom: el.dataset.v } }); },
+    'ws-tab'(el) { const all = S.allTabs; S.allTabs = false; set({ panels: { bottom: el.dataset.v } }); if (all) paintTabs(); },
+    'ws-alltabs'() { S.allTabs = !S.allTabs; paintTabs(); },
     'ws-big'() { setBig(((S.big || 0) + 1) % 3); },
     'ws-xmode'() { set({ xmode: S.s.xmode === 'd' ? 't' : 'd' }); },
     'ws-filter'(el) {
@@ -7063,7 +7384,7 @@ const WS = (() => {
     get s() { return S.s; },
     TXT, MAX_SESS, MAX_LAPS, ROW, WAIT,
     ctx() { return S.ctx; },
-    set, cursor, openSession, closeSession, toggleLap, setRef, filter, refCands, refPick, refElse, reset, here,
+    set, cursor, openSession, closeSession, toggleLap, setRef, filter, refCands, refPick, refElse, reset, here, kview: KV,
     state() { return JSON.parse(JSON.stringify(S.s)); },
     probe() {
       return { loaded: S.loaded, on: S.on, doc: S.doc, count: S.count, top: S.top, busy: [...S.busy], wide: !!S.dom && S.dom.root.classList.contains('ws-wide'), items: S.items.length, rows: S.items.filter(i => i.t === 'row').length, win: S.win.slice(), hot: S.hot,
@@ -10291,7 +10612,7 @@ const KPH = (() => {
     fastest: 'Here are the {n} fastest laps of {m}: that is how many the uploaded copy keeps.',
     cached: 'From this device\'s memory',
   });
-  const PANELS = ['theo', 'sectors', 'corners', 'hist', 'gear', 'laps', 'channels', 'vals'];
+  const PANELS = ['theo', 'grip', 'sectors', 'corners', 'hist', 'gear', 'laps', 'channels', 'vals'];
   const panelsNow = () => PANELS.concat(w3() && DESK.panels.gg && DESK.panels.chist ? ['gg', 'chist'] : []);
   const READ = [['spd', 0], ['rpm', 0]];
   const STRIP_H = 104;
@@ -10486,17 +10807,17 @@ const KPH = (() => {
     if (TRS.cache[id] && TRS.cache[id] !== S.tr && fresh(id)) { redraw(); return; }
     fetchNew(id).catch(() => { if (S.again === `${id}|${d}`) S.again = ''; });
   }
-  function redraw() {
-    if (S.hold) { S.due = true; return; }
+  function redraw(anew) {
+    if (S.hold) { S.due = anew === true || S.due === 'anew' ? 'anew' : true; return; }
     const tr = TRS.cache[S.id], c = S.ctx, y = window.scrollY, m = S.h.plot && typeof WSP !== 'undefined' && WSP.probe ? WSP.probe(S.h.plot) : null;
-    if (!tr || tr === S.tr || !['ok', 'bad'].includes(S.state) || S.xref || (m && m.meas)) return;
+    if (!tr || (tr === S.tr && anew !== true) || !['ok', 'bad'].includes(S.state) || S.xref || (m && m.meas)) return;
     const cur = c && c.cur ? Object.assign({}, c.cur) : null;
     if (c) S.keep = { id: S.id, laps: c.laps.map(l => l.key), ref: c.ref ? c.ref.key : null, zoom: c.zoom ? c.zoom.slice() : null };
     unmountAll(); S.doc = docOf(S.id) || S.doc; show(tr, 'net');
     if (cur && S.ctx) S.ctx.cursor(cur.x, cur.pin);
     if (window.scrollY !== y) window.scrollTo(0, y);
   }
-  ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => { if (!S.hold) return; S.hold = false; if (S.due) { S.due = false; setTimeout(redraw, 60); } }, { capture: true, passive: true }));
+  ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => { if (!S.hold) return; S.hold = false; if (S.due) { const a = S.due === 'anew'; S.due = false; setTimeout(() => redraw(a), 60); } }, { capture: true, passive: true }));
   function read(id, d, tr) {
     const fx = d.fx || {}, sess = KS.fromTrace(tr, { sid: fx.sid, date: d.date, time: tr.time || d.time, venue: tr.venue || d.track, none: fx.n === 0 });
     if (!sess || sess.err) return null;
@@ -10573,16 +10894,25 @@ const KPH = (() => {
   function tell(list, skip) {
     Object.keys(S.h).forEach(k => { const h = S.h[k]; if (!h || typeof h.update !== 'function' || k === skip) return; list.forEach(w => { try { h.update(S.ctx, w); } catch (e) { console.error(e); } }); });
   }
-  const BY_LAST = { v: '' };   // v133: the map's colour picked last on this page (the coach's map opens on «Στροφές»)
+  const BY_KEY = 'rc-kph-by', BY_LAST = { get v() { const v = LS.get(BY_KEY, ''); return typeof v === 'string' ? v : ''; }, set v(x) { if (x) LS.set(BY_KEY, x); else LS.del(BY_KEY); } };
+  const hasCh = (k, sess, l) => !!((sess && sess.ch && sess.ch[k]) || (/^(mc[1-8]|grip)$/.test(k) && l && l.ch && l.ch[k]));
   function onSet(patch) {
     const c = S.ctx; if (!c) return;
-    if (patch && typeof patch.mapBy === 'string') BY_LAST.v = patch.mapBy;
-    if (patch && Array.isArray(patch.chans) && typeof KMEAS !== 'undefined' && KMEAS.live()) KMEAS.psetSave({ ch: patch.chans });
+    if (patch && typeof patch.mapBy === 'string' && !(typeof KVIEW !== 'undefined' && KVIEW.hushed())) BY_LAST.v = patch.mapBy;
+    let said = patch;
+    if (patch && Array.isArray(patch.chans)) {
+      const r = typeof KGRIPUI !== 'undefined' ? KGRIPUI.picked(patch.chans, S.gripOn || null) : { shown: patch.chans, his: null }, his = r.his || r.shown; S.gripOn = r.his; c.chans = r.shown;
+      if (typeof KMEAS !== 'undefined' && KMEAS.live()) {
+        const all = his.concat((KMEAS.pset().ch || []).filter(k => !his.includes(k) && !hasCh(k, S.sess, c.ref))); KMEAS.psetSave({ ch: all }); said = Object.assign({}, patch, { chans: all });
+      }
+    }
+    if (patch && typeof KVIEW !== 'undefined') KVIEW.said(said, KV);   // v167: on the coach's page, for Stefanos's telemetry too
     const list = [];
     Object.keys(patch || {}).forEach(k => { const w = WHAT[k]; if (w && !list.includes(w)) list.push(w); });
     if (patch && patch.theoOn && c.theo && !c.theo.none) {
       Object.assign(c, { laps: [c.theo.lap, c.theo.fast], ref: c.theo.lap, zoom: null, mapBy: c.corners.length ? 'corner' : c.mapBy }); list.push('laps', 'zoom', 'mode'); patch.see = 'plot';
     }
+    if (patch && patch.gripOn && !(c.chans || []).includes('grip')) { S.gripOn = (c.chans || []).slice(); c.chans = KGRIPUI.strip(S.gripOn); list.push('chans'); }
     if (patch && patch.see === 'plot') { const sec = S.dom.plot.closest('.kph-plotsec'); if (sec) requestAnimationFrame(() => sec.scrollIntoView({ block: 'start', behavior: 'auto' })); }
     if (!c.laps.length) c.laps = [S.laps.find(l => l.key === (S.v && S.v.bestKey)) || S.laps[0]].filter(Boolean);
     if (!c.ref || !c.laps.includes(c.ref)) c.ref = c.laps[0] || null;
@@ -10618,7 +10948,11 @@ const KPH = (() => {
     const n = (c.laps.length >= 2 ? 1 : 0) + Math.max(1, (c.chans || []).length), h = `${n * STRIP_H}px`;
     if (S.dom.plot.style.getPropertyValue('--kph-strips') !== h) S.dom.plot.style.setProperty('--kph-strips', h);
   }
+  const chans0 = () => (Auth.coach === true && S.sess && S.sess.ch && S.sess.ch.gx ? ['spd', 'gx'] : ['spd', 'rpm']), by0 = () => (Auth.coach === true && S.lay && (S.lay.corners || []).length ? 'corner' : 'spd');
+  const KV = { id: 'ph', live: () => !!(S.el && S.el.isConnected && S.state === 'ok'), get: () => ({ chans: typeof KMEAS !== 'undefined' && KMEAS.live() ? KMEAS.pset().ch || chans0() : undefined, mapBy: BY_LAST.v || by0() }), put(d) { if (d.mapBy) BY_LAST.v = d.mapBy; if (d.chans && typeof KMEAS !== 'undefined') KMEAS.psetSave({ ch: d.chans }); },
+    mine: () => !!(BY_LAST.v || (typeof KMEAS !== 'undefined' && KMEAS.pset().ch)), keep: () => ({ by: BY_LAST.v, ch: typeof KMEAS !== 'undefined' ? KMEAS.pset().ch : null }), back(w, ks) { if (ks.includes('mapBy')) BY_LAST.v = w.by; if (ks.includes('chans') && typeof KMEAS !== 'undefined') KMEAS.psetSave({ ch: w.ch || [] }); }, draw() { redraw(true); } };
   function panels() {
+    if (typeof KVIEW !== 'undefined' && !(S.keep && S.keep.id === S.id)) KVIEW.into(KV);
     const sess = S.sess, lay = S.lay, laps = KL.laps(sess, lay), timed = laps.filter(l => l.kind === 'lap' && !l.cut);
     S.laps = timed.length ? timed : laps;
     const ref = S.laps.find(l => l.key === S.v.bestKey) || S.laps[0] || null;
@@ -10626,6 +10960,7 @@ const KPH = (() => {
     const cmp = S.laps.filter(l => l !== ref).sort((a, b) => a.time - b.time)[0] || null;
     let line = lay ? KL.line(lay) : null, gates = [], corners = [], split = null;
     if (line) { split = typeof KSPL !== 'undefined' ? KSPL.pick(lay) : null; gates = split ? split.gates : (lay.gates || []).slice(); corners = (lay.corners || []).slice(); } else { const f = KREP.fallOf(ref); line = f.line; gates = f.gates; }
+    if (typeof KGRIPUI !== 'undefined') KGRIPUI.put(laps);
     const th = typeof KTHEO !== 'undefined' ? KTHEO.make(laps, line && lay ? line : null, lay) : { none: 'layout' };
     const kp = S.keep && S.keep.id === S.id ? S.keep : null;
     let shown = cmp ? [ref, cmp] : [ref], refK = ref, zoom = null;
@@ -10634,12 +10969,13 @@ const KPH = (() => {
       const got = kp.laps.map(k => S.laps.find(l => l.key === k) || (th.lap && th.lap.key === k ? th.lap : null)).filter(Boolean), r = got.find(l => l.key === kp.ref);
       if (r) { shown = [r].concat(got.filter(l => l !== r)); refK = r; zoom = kp.zoom; }
     }
-    const coach = Auth.coach === true, gx = !!(ref.ch && ref.ch.gx);
+    const coach = Auth.coach === true;
     if (!coach && typeof KMCHUI !== 'undefined') KMCHUI.apply(th.lap ? laps.concat(th.lap) : laps, refK);   // gap plan W11a-3: his maths channels, with «Δείξ' τα» (31kmc-kmchui.js)
-    const kms = typeof KMEAS !== 'undefined' && KMEAS.live(), saved = kms ? (KMEAS.pset().ch || []).filter(k => (sess.ch && sess.ch[k]) || (/^mc[1-8]$/.test(k) && refK.ch && refK.ch[k])) : [];
+    const kms = typeof KMEAS !== 'undefined' && KMEAS.live(), saved = kms ? (KMEAS.pset().ch || []).filter(k => hasCh(k, sess, refK)) : [];
+    S.gripOn = null;
     S.xref = null; S.xgen++; paintXref();
     S.ctx = DESK.ctx({ sess: [sess], rows: [S.row], laps: shown, ref: refK, layout: line && lay ? lay : null, line, gates, edges: refK.theo ? th.gates : null, corners, split, theo: th, zoom, cur: null,
-      xmode: 'd', chans: saved.length ? saved : coach && gx ? ['spd', 'gx'] : ['spd', 'rpm'], measHost: S.dom.meas || null, mapBy: (BY_LAST.v === 'corner' && !corners.length ? '' : BY_LAST.v) || (coach && corners.length ? 'corner' : 'spd'), deltaMode: 'pos', compact: false, touch: true, rep: S.rep, gear: S.gear, opts: { incOutIn: false, clean: false, cut: false },
+      xmode: 'd', chans: saved.length ? saved : chans0(), measHost: S.dom.meas || null, mapBy: (BY_LAST.v === 'corner' && !corners.length ? '' : BY_LAST.v) || (coach && corners.length ? 'corner' : 'spd'), deltaMode: 'pos', compact: false, touch: true, rep: S.rep, gear: S.gear, opts: { incOutIn: false, clean: false, cut: false },
       onSet, cursor, label: k => { if (th.lap && th.lap.key === k) return KTHEOUI.TXT.lap; const x = S.xref && S.xref.lap.key === k ? S.xref : null; if (x) return `${KPH_TXT.lap}${lapNo(x.lap)} · ${dmY(x.doc.date)}`; const l = S.laps.find(q => q.key === k) || laps.find(q => q.key === k); return `${KPH_TXT.lap}${l ? lapNo(l) : ''}`; } });
     plotSize(); paintPlay(); paintDeb();
     const timedN = timed.length, allN = fin(S.v.laps) ? S.v.laps : 0;
@@ -10788,7 +11124,7 @@ const KPH = (() => {
     if (gen !== S.gen || xg !== S.xgen || !S.ctx) return;
     const sess = tr ? KS.fromTrace(tr, { sid: d.fx.sid, date: d.date, time: tr.time || d.time, venue: tr.venue || d.track, none: d.fx.n === 0 }) : null;
     if (!sess || sess.err) { UI.toast(KMEASUI.TXT.loadErr); return; }
-    const lap = KMEAS.fastest(KL.laps(sess, S.lay));
+    const xl = KL.laps(sess, S.lay), lap = KMEAS.fastest(xl); if (typeof KGRIPUI !== 'undefined') KGRIPUI.put(xl);
     if (!lap) { UI.toast(KMEASUI.TXT.noLaps); return; }
     const row = Object.assign(KS.row(sess), { docId: id, lk: d.fx.lk || null, who: d.rival ? 'other' : 'mine' });
     const own = S.ctx.laps.filter(l => l.sid === S.sess.sid);
@@ -10866,7 +11202,7 @@ const KPH = (() => {
   });
 
   return {
-    TXT: KPH_TXT, PANELS, wants, view, load, at, read, numbers, drop, xCands, xFrom, xOff,
+    TXT: KPH_TXT, PANELS, wants, view, load, at, read, numbers, drop, xCands, xFrom, xOff, kview: KV,
     get el() { return S.el; },
     ctx() { return S.ctx; },
     handles() { return S.h; },
@@ -10887,6 +11223,8 @@ const KSPL_TXT = LANG.live({
   nSec: ['sector', 'sectors'],
   byCorners: 'Ένα sector ανά στροφή: {k} στροφές, {n} sectors, με σύνορο στη μέση ανάμεσα σε δύο κορυφές. Τα σύνορα της διάταξης μένουν αποθηκευμένα όπως είναι.',
   saidCorners: 'Sectors: ένα ανά στροφή (σε αυτή τη συσκευή)', saidOwn: 'Sectors: της διάταξης (σε αυτή τη συσκευή)',
+  saidCornersC: 'Sectors: ένα ανά στροφή. Έτσι θα τους βλέπει και ο Στέφανος', saidOwnC: 'Sectors: της διάταξης. Έτσι θα τους βλέπει και ο Στέφανος',
+  segAC: 'Πώς κόβεται ο γύρος σε sectors, σε σένα και στον Στέφανο: με τα σύνορα της διάταξης (όπως είναι αποθηκευμένα) ή ένα sector ανά στροφή, με σύνορο στη μέση ανάμεσα σε δύο κορυφές',
   gps1: 'GPS αδύναμο στον {laps}: ο χάρτης και οι αριθμοί των στροφών μπορεί να μην είναι ακριβείς.',
   gpsN: 'GPS αδύναμο σε {n} από {m} γύρους ({laps}): ο χάρτης και οι αριθμοί των στροφών μπορεί να μην είναι ακριβείς.',
   gpsRule: 'Αδύναμο: σε πάνω από {p}% του γύρου λιγότεροι από {s} δορυφόροι ή ακρίβεια θέσης χειρότερη από {a}\u00a0m.',
@@ -10897,6 +11235,8 @@ const KSPL_TXT = LANG.live({
   nSec: ['sector', 'sectors'],
   byCorners: 'One sector per corner: {k} corners, {n} sectors, with a border half way between two apexes. The layout\'s borders stay saved as they are.',
   saidCorners: 'Sectors: one per corner (on this device)', saidOwn: 'Sectors: the layout\'s (on this device)',
+  saidCornersC: 'Sectors: one per corner. Stefanos will see them like this too', saidOwnC: 'Sectors: the layout\'s. Stefanos will see them like this too',
+  segAC: 'How the lap is cut into sectors, for you and for Stefanos: by the layout\'s borders (as they are saved) or one sector per corner, with a border half way between two apexes',
   gps1: 'Weak GPS on {laps}: the map and the corner numbers may be off.',
   gpsN: 'Weak GPS on {n} of {m} laps ({laps}): the map and the corner numbers may be off.',
   gpsRule: 'Weak: over {p}% of the lap with fewer than {s} satellites or a position accuracy worse than {a}\u00a0m.',
@@ -10910,8 +11250,8 @@ const KSPLUI = (() => {
   const ideal = (time, n) => (n > 0 ? `${time} (${nSec(n)})` : time);
   function seg(split) {
     if (!split || !split.can || !KSPL.live()) return '';
-    const b = (v, label) => `<button class="wsr-btn" data-act="kspl-set" data-v="${v}" aria-pressed="${split.by === v}" title="${esc(T.segA)}">${esc(label)}</button>`;
-    return `<span class="wsr-seg kspl-seg" role="group" aria-label="${esc(T.segA)}"><span class="kspl-lab" aria-hidden="true">${esc(T.seg)}</span>${b('own', T.own)}${b('corners', T.corners)}</span>`;
+    const b = (v, label) => `<button class="wsr-btn" data-act="kspl-set" data-v="${v}" aria-pressed="${split.by === v}" title="${esc(both() ? T.segAC : T.segA)}">${esc(label)}</button>`;
+    return `<span class="wsr-seg kspl-seg" role="group" aria-label="${esc(both() ? T.segAC : T.segA)}"><span class="kspl-lab" aria-hidden="true">${esc(T.seg)}</span>${b('own', T.own)}${b('corners', T.corners)}</span>`;
   }
   const note = split => (split && split.by === 'corners' && KSPL.live() ? fill(T.byCorners, { n: split.n, k: split.k > 0 ? split.k : split.n }) : '');
   function gpsLine(laps, kept) {
@@ -10922,12 +11262,13 @@ const KSPLUI = (() => {
     return q.poor.length === 1 ? fill(T.gps1, { laps: list }) : fill(T.gpsN, { n: q.poor.length, m: q.laps, laps: list });
   }
   const gpsRule = () => fill(T.gpsRule, { p: Math.round(KSPL.GPSQ.SHARE * 100), s: KSPL.GPSQ.SAT_MIN, a: nf(KSPL.GPSQ.ACC_MM / 1000, 1) });
+  const both = () => typeof KVIEW !== 'undefined' && typeof Auth !== 'undefined' && Auth.coach === true;
   function set(v) {
     if (v !== 'own' && v !== 'corners') return;
     if (KSPL.mode() === v) return;
     LS.set(KSPL.LS_KEY, v);
     DESK.bus.emit('ksplit', v);
-    UI.toast(v === 'corners' ? T.saidCorners : T.saidOwn);
+    UI.toast(v === 'corners' ? (both() ? T.saidCornersC : T.saidCorners) : both() ? T.saidOwnC : T.saidOwn);
   }
   return { TXT: KSPL_TXT, nSec, ideal, seg, note, gpsLine, gpsRule, set };
 })();
@@ -11097,7 +11438,7 @@ const KMEAS_TXT = LANG.live({
   auto: 'Αυτόματη', fixed: 'Σταθερή {lo} – {hi}', from: 'από', to: 'έως', apply: 'Βάλ\' την', autoA: 'Κλίμακα του {c}: αυτόματη', fromA: 'Κλίμακα του {c}: από', toA: 'Κλίμακα του {c}: έως',
   scaleErr: { empty: 'Γράψε και τα δύο όρια', num: 'Γράψε αριθμούς', order: 'Το «έως» θέλει να είναι μεγαλύτερο από το «από»' },
   line: 'Γραμμή', lw: { thin: 'Λεπτή', mid: 'Κανονική', bold: 'Χοντρή' }, mm: 'Ελάχιστο / μέγιστο', mmA: 'Σημάδια στο ελάχιστο και στο μέγιστο του γύρου αναφοράς',
-  on: 'Ναι', off: 'Όχι', setNote: 'Μένουν σε αυτή τη συσκευή. Τα κανάλια διαλέγονται από το «Κανάλια».', noChans: 'Διάλεξε πρώτα κανάλια από το «Κανάλια».',
+  on: 'Ναι', off: 'Όχι', setNote: 'Μένουν σε αυτή τη συσκευή. Τα κανάλια διαλέγονται από το «Κανάλια».', setNoteC: 'Σειρά, κλίμακα και ελάχιστο / μέγιστο τα βλέπει έτσι και ο Στέφανος· η γραμμή μένει σε αυτή τη συσκευή. Τα κανάλια διαλέγονται από το «Κανάλια».', setAC: 'Ρυθμίσεις γραφημάτων: σειρά, κλίμακα, γραμμή, ελάχιστο / μέγιστο', noChans: 'Διάλεξε πρώτα κανάλια από το «Κανάλια».',
   tagMin: 'ελάχ. {v}', tagMax: 'μέγ. {v}',
   col: 'Συλλογές', colA: 'Κανάλια και ρυθμίσεις με ένα όνομα, σε αυτή τη συσκευή', colName: 'Όνομα συλλογής', colPh: 'π.χ. Φρένα', colSave: 'Κράτα τα τωρινά',
   colUseA: 'Βάλε τη συλλογή «{n}»: {c}', colNone: 'Καμία ακόμα: διάλεξε κανάλια και ρυθμίσεις, γράψε ένα όνομα και «Κράτα τα τωρινά».',
@@ -11136,7 +11477,7 @@ const KMEAS_TXT = LANG.live({
   auto: 'Automatic', fixed: 'Fixed {lo} – {hi}', from: 'from', to: 'to', apply: 'Set it', autoA: 'Scale of {c}: automatic', fromA: 'Scale of {c}: from', toA: 'Scale of {c}: to',
   scaleErr: { empty: 'Type both limits', num: 'Type numbers', order: '"to" has to be larger than "from"' },
   line: 'Line', lw: { thin: 'Thin', mid: 'Normal', bold: 'Thick' }, mm: 'Min / max', mmA: 'Marks at the reference lap\'s lowest and highest value',
-  on: 'Yes', off: 'No', setNote: 'Kept on this device. Channels are picked with "Channels".', noChans: 'Pick channels with "Channels" first.',
+  on: 'Yes', off: 'No', setNote: 'Kept on this device. Channels are picked with "Channels".', setNoteC: 'Order, scale and min / max: Stefanos sees them like this too; the line stays on this device. Channels are picked with "Channels".', setAC: 'Plot settings: order, scale, line, min / max', noChans: 'Pick channels with "Channels" first.',
   tagMin: 'min {v}', tagMax: 'max {v}',
   col: 'Collections', colA: 'Channels and settings under a name, on this device', colName: 'Collection name', colPh: 'e.g. Braking', colSave: 'Keep the current ones',
   colUseA: 'Use the collection "{n}": {c}', colNone: 'None yet: pick channels and settings, type a name and "Keep the current ones".',
@@ -11201,7 +11542,7 @@ const KMEASUI = (() => {
   }
 
   function setPop(o) {
-    const set = o.set, chans = o.chans || [];
+    const set = o.set, chans = o.chans || [], coach = typeof KVIEW !== 'undefined' && typeof Auth !== 'undefined' && Auth.coach === true;   // v167: his picture is Stefanos's too
     const rows = chans.map((k, i) => {
       const ch = chOf(k), sc = KMEAS.scaleOf(set, k), lab = ch.label, ek = esc(k), u = unitOf(ch);
       const err = o.err && o.err.k === k ? `<p class="kms-err" role="alert">${esc(T.scaleErr[o.err.why] || '')}</p>` : '';
@@ -11214,11 +11555,11 @@ const KMEASUI = (() => {
         + `<button class="wsp-btn" data-act="wsp-scale" data-k="${ek}" aria-pressed="${!!sc}">${esc(T.apply)}</button></span>${err}</li>`;
     }).join('');
     const lw = ['thin', 'mid', 'bold'].map(v => `<button class="wsp-btn" data-act="wsp-lw" data-v="${v}" aria-pressed="${set.lw === v}">${esc(T.lw[v])}</button>`).join('');
-    return `<div class="kms-set"><h3 class="kms-sh" title="${esc(T.setA)}">${esc(T.set)}</h3><h4>${esc(T.order)}</h4>${chans.length ? `<ul class="kms-chs">${rows}</ul>` : `<p class="wsp-note">${esc(T.noChans)}</p>`}`
+    return `<div class="kms-set"><h3 class="kms-sh" title="${esc(coach ? T.setAC : T.setA)}">${esc(T.set)}</h3><h4>${esc(T.order)}</h4>${chans.length ? `<ul class="kms-chs">${rows}</ul>` : `<p class="wsp-note">${esc(T.noChans)}</p>`}`
       + `<h4>${esc(T.line)}</h4><div class="kms-row" role="group" aria-label="${esc(T.line)}">${lw}</div>`
       + `<h4>${esc(T.mm)}</h4><div class="kms-row" role="group" aria-label="${esc(T.mmA)}"><button class="wsp-btn" data-act="wsp-mm" data-v="1" aria-pressed="${set.mm}" title="${esc(T.mmA)}">${esc(T.on)}</button><button class="wsp-btn" data-act="wsp-mm" data-v="0" aria-pressed="${!set.mm}">${esc(T.off)}</button></div>`
       + (o.cols ? colPart(o.cols, o.colErr, o.colName) : '')
-      + `<p class="wsp-note">${esc(T.setNote)}</p></div>`;
+      + `<p class="wsp-note">${esc(coach ? T.setNoteC : T.setNote)}</p></div>`;
   }
   function colPart(cols, err, name) {
     const chName = k => chOf(k).label;
@@ -11405,6 +11746,7 @@ const KTH_TXT = LANG.live({
   howS: 'Κάθε κομμάτι είναι ένα sector, όπως το οδήγησες στον γύρο που το έκανε πιο γρήγορα. Πάτα ένα για να το δεις στα γραφήματα.', sum: 'Ο «ιδανικός» μετράει με τα {n} sectors της πίστας και όχι με μία στροφή σε κάθε κομμάτι, γι’ αυτό μπορεί να διαφέρει λίγο.',
   two: 'Όπου δύο στροφές είναι ένα κομμάτι, σε εκείνον τον γύρο το GPS δεν δείχνει σωστά πού χωρίζουν.',
   more: 'Στον πίνακα «Sectors» ο ιδανικός με μία στροφή στο καθένα βγαίνει {t}: μετράει και περάσματα όπου το GPS έδειχνε το καρτ μέτρα πιο μπροστά ή πιο πίσω. Εδώ δεν μετράνε.',
+  over: 'Στη γραμμή εκκίνησης το GPS του {f} έδειχνε το καρτ λίγα μέτρα αλλού, και ο χρόνος του γράφτηκε γύρω στα {t} s καλύτερος από ό,τι οδηγήθηκε. Γι’ αυτό όσα έχασε στις στροφές βγαίνουν μαζί περισσότερα από τη διαφορά των δύο γύρων.',
   show: 'Δες τον στα γραφήματα', zoomA: '{c}, από τον {l}: δες τη στα γραφήματα',
   none: { layout: 'Για τον θεωρητικό γύρο χρειάζεται η διάταξη αυτής της πίστας, δηλαδή πού είναι οι στροφές. Δεν υπάρχει ακόμα: βγαίνει από ένα session με GPS και {m} καθαρούς γύρους.',
     learn: 'Αν το έχει αυτό το session, βγαίνει τώρα: στον χάρτη, «Όρια sectors», «Μάθε τη διάταξη από αυτό το session».', fast: 'Στον πιο γρήγορο γύρο το GPS δεν δείχνει πού άλλαζαν οι στροφές, και οι καλύτερες στροφές των άλλων γύρων μαζί δεν φτάνουν τον χρόνο του: ο θεωρητικός δεν βγαίνει.', gps: 'Αυτό το session δεν έχει GPS, οπότε δεν χωρίζεται σε στροφές.',
@@ -11423,6 +11765,7 @@ const KTH_TXT = LANG.live({
   howS: 'Each piece is one sector, as you drove it in the lap that did it quickest. Press one to see it on the plots.', sum: 'The "ideal" lap counts with the track\'s {n} sectors and not with one corner in each piece, so it may differ a little.',
   two: 'Where two corners are one piece, that lap\'s GPS does not show rightly where they part.',
   more: 'In the "Sectors" table the ideal lap with one corner in each comes out {t}: it also counts passes where the GPS showed the kart metres ahead or behind. Here they do not count.',
+  over: 'At the start line the GPS of {f} showed the kart a few metres off, and its time was written about {t} s better than it was driven. That is why what it lost in the corners comes to more than the difference between the two laps.',
   show: 'See it on the plots', zoomA: '{c}, from {l}: see it on the plots',
   none: { layout: 'The theoretical lap needs this track\'s layout, that is, where its corners are. There is none yet: it is learnt from a session with GPS and {m} clean laps.',
     learn: 'If this session has them, you can have it now: on the map, "Split lines", "Learn the layout from this session".', fast: 'In the fastest lap the GPS does not show where one corner ends and the next begins, and the best corners of the other laps together do not come to its time: there is no theoretical lap.', gps: 'This session has no GPS, so it cannot be cut into corners.',
@@ -11436,9 +11779,9 @@ const KTHEOUI = (() => {
   const FLAG = '<svg class="kth-flag" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V2h8.5l-2.2 3 2.2 3H4"/></svg>';
   function nameOf(c, th, s) {
     if (th.by !== 'corners' || !s.corners.length) return s.c1 > s.c0 ? `${s.c0 + 1}–${s.c1 + 1}` : String(s.c0 + 1);
-    const cs = (c.corners || []).slice().sort((a, b) => a.d0 - b.d0), L = s.corners.map(q => { const i = cs.findIndex(x => x.id === q.id), n = String(q.name || '').trim(); return n && !/^\d{1,3}$/.test(n) ? n : `${T.c}${i < 0 ? s.c0 + 1 : i + 1}`; });
-    return L.join('–');
+    return s.corners.map(q => cname(c, q.id) || `${T.c}${s.c0 + 1}`).join('–');
   }
+  function cname(c, id) { const cs = (c.corners || []).slice().sort((a, b) => a.d0 - b.d0), i = cs.findIndex(x => x.id === id), n = i < 0 ? '' : String(cs[i].name || '').trim(); return i < 0 ? '' : n && !/^\d{1,3}$/.test(n) ? n : `${T.c}${i + 1}`; }
   const lapN = l => `${T.l}${l.no !== undefined && l.no !== null ? l.no : l.n}`;
   const learns = c => !c.touch && !c.ro && !c.layout && !!c.ref && !!c.ref.gps;
   function model(P) {
@@ -11458,7 +11801,7 @@ const KTHEOUI = (() => {
       + `<td class="kth-loss"><i style="--w:${((s.loss || 0) / max * 100).toFixed(1)}%"></i><span>${s.loss === null ? '—' : s.loss < 0.0005 ? '0' : s3(s.loss)}</span></td><td>${[s.near, s.n].join('/')}</td></tr>`).join('');
     const near = fill(S ? T.nearAS : T.nearA, { s: KTHEO.NEAR.toFixed(1) }), table = `<table class="wsr-t kth-t"><thead><tr><th>${esc(th.by === 'corners' ? T.corner : T.piece)}</th><th>${esc(T.from)}</th><th>${esc(T.t)}</th><th>${esc(fill(T.in, { l: lapN(f) }))}</th><th>${esc(T.loss)}</th><th title="${esc(near)}">${esc(T.near)}</th></tr></thead><tbody>${rows}</tbody></table>`;
     const said = (s, t, v) => `<p class="wsr-note">${esc(fill(t, { c: nm(s), l: lapN(s.lap), f: lapN(f), v: nf1(dspd(v)), u: uSpd() }))}</p>`;
-    const step = flags.map(s => (fin(s.vi) && s.vi >= KTHEO.STEP ? said(s, T.stepIn, s.vi) : '') + (fin(s.vo) && s.vo <= -KTHEO.STEP ? said(s, T.stepOut, -s.vo) : '')).join('') + (S === '' && seg.some(s => s.c1 > s.c0) ? `<p class="wsr-note">${esc(T.two)}</p>` : '') + (th.time - th.all > 0.01 ? `<p class="wsr-note">${esc(fill(T.more, { t: lapFmt(th.all) }))}</p>` : ''), own = c.layout && (c.layout.gates || []).length;
+    const step = flags.map(s => (fin(s.vi) && s.vi >= KTHEO.STEP ? said(s, T.stepIn, s.vi) : '') + (fin(s.vo) && s.vo <= -KTHEO.STEP ? said(s, T.stepOut, -s.vo) : '')).join('') + (S === '' && seg.some(s => s.c1 > s.c0) ? `<p class="wsr-note">${esc(T.two)}</p>` : '') + (th.over >= 0.01 ? `<p class="wsr-note">${esc(fill(T.over, { f: lapN(f), t: th.over.toFixed(2) }))}</p>` : '') + (th.time - th.all > 0.01 ? `<p class="wsr-note">${esc(fill(T.more, { t: lapFmt(th.all) }))}</p>` : ''), own = c.layout && (c.layout.gates || []).length;
     const html = `<div class="wsr-scroll kth-scroll">${top}${line}${shown ? '' : `<p class="kth-go"><button class="wsr-btn" data-act="kth-show">${esc(T.show)}</button></p>`}${words}${table}${step}<p class="wsr-note wsr-after">${esc(th.by === 'corners' ? T.how : T.howS)} ${esc(near)}.${th.by === 'corners' && own && !(typeof KSPL !== 'undefined' && KSPL.mode() === 'corners') ? ` ${esc(fill(T.sum, { n: own + 1 }))}` : ''}</p></div>`;
     return { html, meta: { none: '', time: th.time, fast: f.key, gap: th.gap, by: th.by, seg: seg.map(s => ({ k: s.k, name: nm(s), lap: s.lap.key, t: s.t, tf: s.tf, loss: s.loss, flag: s.flag, near: s.near, n: s.n, dv: s.dv, vi: s.vi, vo: s.vo })), rest: th.rest } };
   }
@@ -11470,11 +11813,14 @@ const KTHEOUI = (() => {
     const s2 = P.root.querySelector('.wsr-scroll'); if (s2) s2.scrollTop = y;
     if (k) { const b = P.root.querySelector(`${k[0].toLowerCase()}[data-i="${k[1]}"]`); if (b) b.focus({ preventScroll: true }); }
   }
+  function span(c, d0, d1) {
+    const ref = c.ref, at = d => { if (d <= 0) return 0; if (d >= c.line.len) return ref.len; const x = KM.cross(ref, c.line, { d }), j = Math.max(0, Math.min(ref.N - 1, Math.round((x.t - ref.tOff) * ref.hz))); return ref.d[j]; };
+    const z = ref && c.line ? [at(d0), at(d1)] : [0, 0]; return z[1] > z[0] ? z : null;
+  }
   function zoomTo(P, k) {
     const c = P.ctx, th = c.theo, s = th && !th.none && th.seg[k], ref = c.ref; if (!s || !ref) return;
     if (P.zi === k && c.zoom) { P.zi = null; c.set({ zoom: null }); paint(P); return; }
-    const at = d => { if (d <= 0) return 0; if (d >= c.line.len) return ref.len; const x = KM.cross(ref, c.line, { d }), j = Math.max(0, Math.min(ref.N - 1, Math.round((x.t - ref.tOff) * ref.hz))); return ref.d[j]; };
-    const z = [at(s.d0), at(s.d1)]; if (!(z[1] > z[0])) return;
+    const z = span(c, s.d0, s.d1); if (!z) return;
     P.zi = k; P.z = z; c.set({ zoom: z }); paint(P);
   }
   const there = P => { const z = P.ctx && P.ctx.zoom; return !!z && !!P.z && Math.abs(z[0] - P.z[0]) < 1 && Math.abs(z[1] - P.z[1]) < 1; };
@@ -11486,7 +11832,7 @@ const KTHEOUI = (() => {
   }
   const ofEl = el => { const r = el && el.closest ? el.closest('.kth-root') : null; return (r && r._kth) || null; };
   const probe = h => { const P = h && h._p; return P && P.model ? Object.assign({ zi: P.zi, text: P.root.innerText }, P.model.meta) : null; };
-  return { TXT: T, FLAG, mount, probe, ofEl, zoomTo, nameOf };
+  return { TXT: T, FLAG, mount, probe, ofEl, zoomTo, nameOf, cname, span, there, learns };
 })();
 
 DESK.panel('theo', { get title() { return KTHEOUI.TXT.title; }, mount: (host, ctx) => KTHEOUI.mount(host, ctx) });
@@ -11501,8 +11847,682 @@ Object.assign(MOD.act, {
 });
 Object.assign(MOD.expose, { KTHEOUI });
 
+const KGR_TXT = LANG.live({
+  title: 'Πρόσφυση', c: 'Σ', l: 'Γ', g: 'g', to: 'το πιο πολύ, {c}', held: 'μέσος όρος, {l}', usual: 'συνήθως', corner: 'στροφή', mean: 'μ. όρος', meanA: 'Ο μέσος όρος από την είσοδο ως την έξοδο της στροφής', entry: 'είσοδος', middle: 'μέση', exit: 'έξοδος', peak: 'ως', upTo: 'ως {p}',
+  up: 'πιο πολύ από το συνηθισμένο', down: 'πιο λίγο από το συνηθισμένο', barA: '{c}: κατά μέσο όρο {a} g, συνήθως {u}, και ως {p}. Δες τη στα γραφήματα',
+  more: 'Στη {c} κράτησες κατά μέσο όρο {a} g, συνήθως {b}: πιο πολύ{w}.', less: 'Στη {c} κράτησες κατά μέσο όρο {a} g, συνήθως {b}: πιο λίγο{w}.', where: { entry: 'στην είσοδο', middle: 'στη μέση', exit: 'στην έξοδο' }, whole: 'σε όλη τη στροφή', and: ' και ',
+  bog: 'Στη {c} ο κινητήρας μπούκωσε: έπεσε στις {a} στροφές, συνήθως πέφτει ως τις {b}. Στην έξοδο χάθηκαν {t} s.', low: 'Στη {c} οι στροφές έπεσαν πιο χαμηλά από το συνηθισμένο: στις {a}, συνήθως ως τις {b}. Στην έξοδο χάθηκαν {t} s.', bogs: 'Μπούκωσε και αλλού: {x}.', bogsO: 'Σε άλλους γύρους μπούκωσε: {x}.', bogs2: 'Μπούκωσε και αλλού στο ίδιο session: {x}.', bogsO2: 'Σε άλλους γύρους του ίδιου session μπούκωσε: {x}.', bogAt: '{c} στον {l}',
+  stop: 'Στη {c} σχεδόν σταμάτησες ({v} {u}): εκεί οι στροφές δεν λένε τίποτα για τον κινητήρα.',
+  lock: 'Στη {c} μπλοκάρουν τα πίσω λάστιχα στο φρένο: σε {n} από τους {of} γύρους, για {t} s.', lock1: 'Στη {c} μπλόκαραν τα πίσω λάστιχα στο φρένο σε έναν από τους {of} γύρους, για {t} s.', short: 'Τόσο λίγο δεν φαίνεται να κοστίζει χρόνο.', long: 'Όποτε κρατάει πάνω από μισό δευτερόλεπτο ({m} φορές εδώ), χάνεται και λίγος χρόνος.', long1: 'Μία φορά κράτησε πάνω από μισό δευτερόλεπτο: τότε χάνεται και λίγος χρόνος.',
+  fine: 'Σε αυτόν τον γύρο ο κινητήρας δεν έπεσε πολύ χαμηλότερα από το συνηθισμένο.', fine2: 'Σε αυτόν τον γύρο ο κινητήρας δεν μπούκωσε.', part: 'Ο κινητήρας κρίνεται σε {n} από τις {m} στροφές αυτού του γύρου· εκεί δεν έπεσε πολύ χαμηλότερα από το συνηθισμένο.', part2: 'Ο κινητήρας κρίνεται σε {n} από τις {m} στροφές αυτού του γύρου· εκεί δεν μπούκωσε.', noband2: 'Από αυτούς τους γύρους δεν φαίνεται σε ποιες στροφές τραβάει ο κινητήρας, οπότε δεν κρίνεται αν μπουκώνει.', noband: 'Για το αν μπουκώνει ο κινητήρας χρειάζονται τουλάχιστον {n} γύροι σε ρυθμό, με στροφές.',
+  how: 'Μετράει το στρίψιμο μαζί με το φρένο ή το γκάζι: 1 g είναι δύναμη όση το βάρος του καρτ με τον οδηγό. Ο αριθμός κάθε στροφής είναι ο μέσος όρος από την είσοδο ως την έξοδό της, και το «ως» το πιο πολύ που κράτησες για μισό δευτερόλεπτο· ο μεγάλος αριθμός είναι ο μέσος όρος όλων των στροφών. Στη μέση μιας στροφής κρατιούνται στο στεγνό συνήθως γύρω στα 1,5 g. Κάθε στροφή σηκώνει άλλα: σύγκρινέ την μόνο με τον εαυτό της.',
+  not: 'Αν το καρτ γλιστράει στο πλάι ή σέρνεται μέσα στη στροφή, δεν φαίνεται εδώ: το GPS και οι στροφές του κινητήρα δεν το δείχνουν.', press: 'Πάτα μία στροφή για να τη δεις στα γραφήματα.', show: 'Δες τη στα γραφήματα',
+  none: { layout: 'Η πρόσφυση μετριέται σε κάθε στροφή, οπότε χρειάζεται η διάταξη αυτής της πίστας. Δεν υπάρχει ακόμα: βγαίνει από ένα session με GPS και {m} καθαρούς γύρους.', gps: 'Αυτό το session δεν έχει GPS, οπότε η πρόσφυση δεν μετριέται.', laps: 'Χρειάζεται τουλάχιστον ένας ολόκληρος γύρος με GPS.' },
+}, {
+  title: 'Grip', c: 'T', l: 'L', g: 'g', to: 'the most, {c}', held: 'average, {l}', usual: 'usually', corner: 'corner', mean: 'average', meanA: 'The average from the way in to the way out of the corner', entry: 'way in', middle: 'middle', exit: 'way out', peak: 'up to', upTo: '≤ {p}',
+  up: 'more than usual', down: 'less than usual', barA: '{c}: {a} g on average, usually {u}, and up to {p}. See it on the plots',
+  more: 'In {c} you held {a} g on average, usually {b}: more{w}.', less: 'In {c} you held {a} g on average, usually {b}: less{w}.', where: { entry: 'on the way in', middle: 'in the middle', exit: 'on the way out' }, whole: 'all through the corner', and: ' and ',
+  bog: 'In {c} the engine bogged down: it fell to {a} rpm, usually it falls to {b}. {t} s were lost on the way out.', low: 'In {c} the revs fell lower than usual: to {a} rpm, usually to {b}. {t} s were lost on the way out.', bogs: 'It bogged down elsewhere too: {x}.', bogsO: 'It bogged down in other laps: {x}.', bogs2: 'It bogged down elsewhere in the same session too: {x}.', bogsO2: 'It bogged down in other laps of the same session: {x}.', bogAt: '{c} in {l}',
+  stop: 'In {c} you all but stopped ({v} {u}): there the revs say nothing about the engine.',
+  lock: 'In {c} the rear tyres lock on the brakes: in {n} of the {of} laps, for {t} s.', lock1: 'In {c} the rear tyres locked on the brakes in one of the {of} laps, for {t} s.', short: 'As short as this it does not seem to cost any time.', long: 'Whenever it lasts more than half a second ({m} times here), a little time goes too.', long1: 'Once it lasted more than half a second: then a little time goes too.',
+  fine: 'In this lap the engine did not fall much lower than usual.', fine2: 'In this lap the engine did not bog down.', part: 'The engine can be judged in {n} of this lap\'s {m} corners; there it did not fall much lower than usual.', part2: 'The engine can be judged in {n} of this lap\'s {m} corners; there it did not bog down.', noband2: 'These laps do not show at which revs the engine pulls, so nobody can tell whether it bogs down.', noband: 'To tell whether the engine bogs down, at least {n} laps at pace, with revs, are needed.',
+  how: 'It counts cornering together with braking or throttle: 1 g is a force as large as the weight of the kart with its driver. A corner\'s number is the average from its way in to its way out, and "up to" is the most you held for half a second; the big number is the average of all the corners. In the middle of a corner about 1.5 g is usually held in the dry. Every corner can take something else: compare it with itself alone.',
+  not: 'If the kart slides sideways or is dragged in the corner, it does not show here: the GPS and the engine\'s revs do not tell it.', press: 'Press a corner to see it on the plots.', show: 'See it on the plots',
+  none: { layout: 'Grip is measured in every corner, so this track\'s layout is needed. There is none yet: it is learnt from a session with GPS and {m} clean laps.', gps: 'This session has no GPS, so its grip cannot be measured.', laps: 'At least one whole lap with GPS is needed.' },
+});
+const KGRIPUI = (() => {
+  const T = KGR_TXT, KEY = 'grip', UN = typeof KUNIT !== 'undefined' ? KUNIT : null, fin = v => typeof v === 'number' && Number.isFinite(v), PARTS = ['entry', 'middle', 'exit'];
+  const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
+  const f1 = LANG.nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }), f2 = LANG.nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 }), f0 = LANG.nf({ maximumFractionDigits: 0 }), g2 = v => (fin(v) ? f2.format(v) : '—'), rpm = v => f0.format(Math.round(v / 100) * 100);
+  const MADE = new WeakMap();   // a session's laps (KL.laps gives the same array for the same session and layout) → { sig, R }
+  function made(laps, line, corners) {
+    const sig = `${line.len}|${corners.map(c => [c.id, c.d0, c.dA, c.d1].join()).join('|')}`; let m = MADE.get(laps);
+    if (!m || m.sig !== sig) { m = { sig, R: KGRIP.corners(laps, line, corners) }; MADE.set(laps, m); }
+    return m.R;
+  }
+  function put(laps) {
+    (laps || []).forEach(l => {
+      if (!l || !l.ch || Object.prototype.hasOwnProperty.call(l.ch, KEY) || !(l.gy || l.ch.gy) || !(l.spd || l.ch.spd)) return;
+      const keep = v => Object.defineProperty(l.ch, KEY, { value: v, enumerable: true, configurable: true, writable: true });
+      Object.defineProperty(l.ch, KEY, { enumerable: true, configurable: true, get() { let v = null; try { v = Float32Array.from(KGRIP.series(l)); let q = v.find(x => x === x) || 0; for (let i = 0; i < v.length; i++) { if (v[i] === v[i]) q = v[i]; else v[i] = q; } } catch (e) { console.error(e); } keep(v); return v; } });
+    });
+  }
+  const SIX = 6;
+  function strip(his, at) { const L = his.slice(0, SIX - 1); L.splice(fin(at) ? Math.min(at, L.length) : L.indexOf('spd') + 1, 0, KEY); return L; }
+  function picked(L, was) {
+    const on = was ? strip(was) : null; if (!was || on.filter(k => !L.includes(k)).length + L.filter(k => !on.includes(k)).length > 1) return { shown: L, his: null };
+    const his = L.filter(k => k !== KEY).concat(was.slice(SIX - 1).filter(k => !L.includes(k))).slice(0, 12);
+    return L.includes(KEY) ? { shown: strip(his, L.indexOf(KEY)), his } : { shown: his, his: null };
+  }
+  function from(c, sess, laps, lap) { const L = typeof c.copyOf === 'function' ? c.copyOf(sess) : null; return L && lap && L.some(l => l.key === lap.key) ? L : laps; }
+  function who(c, laps) { const own = l => !!l && !l.theo && laps.includes(l) && l.kind === 'lap' && !l.cut, W = laps.filter(l => l.kind === 'lap' && !l.cut && l.gps); return (own(c.ref) ? c.ref : (c.laps || []).find(own)) || W.reduce((x, l) => (!x || l.time < x.time ? l : x), null); }
+  const lapN = l => `${T.l}${l.no !== undefined && l.no !== null ? l.no : l.n}`;
+  const mark = v => (v === 1 ? `<i class="kgr-d" title="${esc(T.up)}">▲</i>` : v === -1 ? `<i class="kgr-d" title="${esc(T.down)}">▼</i>` : '');
+
+  function colsOf(P, n) { const w = P.root.clientWidth / (P.ctx.touch ? pageZ() * plotU(P.ctx) * 11 / 12 : 1) || 330, row = Math.max(4, P.ctx.touch ? Math.floor((w - 16) / 44) : Math.floor((w - 14) / 31)); return Math.ceil(n / Math.ceil(n / row)); }
+  function model(P) {
+    const c = P.ctx || {}, sess = (c.sess || [])[0] || null, note = (none, t) => ({ html: `<div class="wsr-scroll"><p class="wsr-note kth-none">${esc(t)}</p></div>`, meta: { none } });
+    const laps = sess ? KL.laps(sess, c.layout) : [];
+    if (laps.length && !laps.some(l => l.gps)) return note('gps', T.none.gps);
+    if (!c.layout || !c.line || !(c.corners || []).length) return note('layout', [fill(T.none.layout, { m: KM.K.minLaps }), KTHEOUI.learns(c) ? KTHEOUI.TXT.none.learn : ''].filter(Boolean).join(' '));
+    const lap = who(c, laps), R = lap ? made(from(c, sess, laps, lap), c.line, c.corners) : null; if (!R || !R.ok) return note('laps', T.none.laps);
+    const two = (c.sess || []).length > 1 && typeof c.label === 'function', lapNo = two ? c.label(lap.key) : lapN(lap);   // with another session beside it «Γ3» alone could be either's
+    const nm = id => KTHEOUI.cname(c, id), rows = R.list.map((q, k) => { const s = KGRIP.sum(q, lap.key); return { k, q, s, r: s.fast, u: s.usual, name: nm(q.id) }; }), known = rows.filter(x => x.r), on = P.zi;
+    if (!known.length) return note('laps', T.none.laps);
+    const over = (L, f, w) => { let a = 0, b = 0; L.forEach(x => { const v = f(x), t = w(x); if (fin(v) && fin(t)) { a += v * t; b += t; } }); return b > 0 ? a / b : null; };
+    const some = known.filter(x => x.u && fin(x.u.mean) && fin(x.u.t)), mean2 = some.length ? some : known;
+    const top = known.reduce((m, x) => (x.r.peak > m.r.peak ? x : m), known[0]), held = over(mean2, x => x.r.mean, x => x.r.t), usual = over(some, x => x.u.mean, x => x.u.t), scale = Math.max(2, Math.ceil(Math.max(...known.map(x => Math.max(x.r.peak, (x.u && x.u.peak) || 0))) * 2) / 2);
+    const pc = v => `${(Math.max(0, Math.min(1, v / scale)) * 100).toFixed(1)}%`, u = v => `${v} <em>${T.g}</em>`;
+    const head = `<div class="kth-top"><span class="kth-n kth-big kgr-big"><b>${u(g2(held))}</b><small>${esc(fill(T.held, { l: lapNo }))}</small></span><span class="kth-n"><b>${u(g2(usual))}</b><small>${esc(T.usual)}</small></span><span class="kth-n"><b>${u(g2(top.r.peak))}</b><small>${esc(fill(T.to, { c: top.name }))}</small></span></div>`;
+    const cols = colsOf(P, rows.length);
+    const bars = `<div class="kgr-bars${cols > 8 ? ' kgr-many' : ''}" style="--cols:${cols}">${rows.map(x => { const r = x.r, m = x.u && fin(x.u.mean) ? x.u.mean : null;
+      return `<button class="kgr-b" data-act="kgr-seg" data-i="${x.k}" aria-pressed="${on === x.k}" title="${esc(fill(T.barA, { c: x.name, a: g2(r && r.mean), p: g2(r && r.peak), u: g2(m) }))}"><b>${g2(r && r.mean)}</b><span class="kgr-bar">${r ? `<i class="kgr-p" style="height:${pc(r.peak)}"></i><i class="kgr-m" style="height:${pc(r.mean)}"></i>` : ''}${m !== null ? `<i class="kgr-u" style="bottom:${pc(m)}"></i>` : ''}</span><small>${esc(x.name)}</small><em>${r ? esc(fill(T.upTo, { p: f1.format(r.peak) })) : ''}</em></button>`; }).join('')}</div>`;
+    const say = [], diff = known.filter(x => x.u && KGRIP.sure(x.r.mean, x.u.mean, 'mean')).sort((a, b) => Math.abs(b.r.mean - b.u.mean) - Math.abs(a.r.mean - a.u.mean)).slice(0, 2);
+    diff.forEach(x => { const up = x.r.mean > x.u.mean, ps = PARTS.filter(p => x.r[p] && x.u[p] && KGRIP.sure(x.r[p].g, x.u[p].g, 'part') === (up ? 1 : -1)), has = PARTS.filter(p => x.r[p] && x.u[p]).length;
+      say.push(['', fill(up ? T.more : T.less, { c: x.name, a: g2(x.r.mean), b: g2(x.u.mean), w: !ps.length ? '' : ` ${ps.length > 1 && ps.length === has ? T.whole : ps.map(p => T.where[p]).join(T.and)}` })]); });
+    const eng = (t, x) => fill(t, { c: x.name, a: rpm(x.r.bog.rpm), b: rpm(x.u.rpm), t: x.r.bog.lost.toFixed(2) }), bog = known.filter(x => x.r.bog.on), low = known.filter(x => x.r.bog.low), stop = known.filter(x => x.r.stop);
+    bog.forEach(x => say.push(['bad', eng(T.bog, x)])); low.forEach(x => say.push(['', eng(T.low, x)])); stop.forEach(x => say.push(['', fill(T.stop, { c: x.name, v: f0.format(UN ? UN.k('spd', x.r.v) : x.r.v), u: UN ? UN.ku('spd') : 'km/h' })]));
+    const copy = typeof c.copyOf === 'function' ? c.copyOf(sess) : null, RC = copy && copy.length ? made(copy, c.line, c.corners) : null, RF = made(laps, c.line, c.corners), num = l => (l.no !== undefined ? l.no : l.n), has = new Set(RC && RC.ok ? copy.filter(l => l.kind === 'lap').map(num) : []);
+    const at = k => [...new Set((RC && RC.ok ? KGRIP.sum(RC.list[k]).bog.laps : []).concat(RF.ok ? KGRIP.sum(RF.list[k]).bog.laps.filter(n => !has.has(n)) : []))].sort((a, b) => a - b);
+    const no = num(lap), other = []; rows.forEach(x => at(x.k).filter(n => n !== no).forEach(n => other.push(fill(T.bogAt, { c: x.name, l: `${T.l}${n}` })))); if (other.length) say.push(['', fill(T[(bog.length ? 'bogs' : 'bogsO') + (two ? '2' : '')], { x: other.slice(0, 6).join(', ') + (other.length > 6 ? '…' : '') })]);
+    if (!bog.length && !low.length) {
+      const of = rows.length, seen = known.filter(x => !x.r.stop && !x.r.bog.est).length, low2 = known.some(x => !x.r.bog.est && x.r.bog.drop >= KGRIP.K.SOFT) ? '2' : '';
+      if (seen === of) say.push(['', T[`fine${low2}`]]); else if (seen * 2 >= of) say.push(['', fill(T[`part${low2}`], { n: seen, m: of })]);
+      else if (!seen && (lap.rpm || (lap.ch && lap.ch.rpm))) say.push(['', R.band.est && R.list.some(q => q.n >= KGRIP.K.LAPS) ? T.noband2 : fill(T.noband, { n: KGRIP.K.LAPS })]);
+    }
+    rows.filter(x => x.s.lock.n > 0 && x.s.lock.n >= x.s.lock.of * 0.25).sort((a, b) => b.s.lock.n / b.s.lock.of - a.s.lock.n / a.s.lock.of).slice(0, 3).forEach(x => { const k = x.s.lock; say.push(['', `${fill(k.n === 1 ? T.lock1 : T.lock, { c: x.name, n: k.n, of: k.of, t: f1.format(k.t) })} ${k.long ? (k.long === 1 ? T.long1 : fill(T.long, { m: k.long })) : T.short}`]); });
+    const words = `<ul class="kth-flags kgr-say">${say.map(([k, t]) => `<li${k ? ` class="kgr-${k}"` : ''}><span>${esc(t)}</span></li>`).join('')}</ul>`;
+    const cell = (x, p) => { const a = x.r && x.r[p], b = x.u && x.u[p]; return `<td>${a ? g2(a.g) + mark(b ? KGRIP.sure(a.g, b.g, 'part') : 0) : '—'}</td>`; };
+    const table = `<table class="wsr-t kgr-t"><thead><tr><th>${esc(T.corner)}</th><th title="${esc(T.meanA)}">${esc(T.mean)}</th><th>${esc(T.usual)}</th><th>${esc(T.entry)}</th><th>${esc(T.middle)}</th><th>${esc(T.exit)}</th><th>${esc(T.peak)}</th></tr></thead><tbody>${rows.map(x => `<tr data-act="kgr-seg" data-i="${x.k}" class="${on === x.k ? 'wsr-sel' : ''}"><td class="kth-c">${esc(x.name)}</td><td class="wsr-time">${g2(x.r && x.r.mean)}${mark(x.r && x.u ? KGRIP.sure(x.r.mean, x.u.mean, 'mean') : 0)}</td><td>${g2(x.u && x.u.mean)}</td>${PARTS.map(p => cell(x, p)).join('')}<td>${g2(x.r && x.r.peak)}</td></tr>`).join('')}</tbody></table>`;
+    const shown = (c.chans || []).includes(KEY), go = shown ? '' : `<p class="kth-go"><button class="wsr-btn" data-act="kgr-show">${esc(T.show)}</button></p>`;
+    return { html: `<div class="wsr-scroll kth-scroll">${head}${bars}${go}${words}${table}<p class="wsr-note wsr-after">${esc(T.how)} ${esc(T.not)} ${esc(T.press)}</p></div>`,
+      meta: { none: '', lap: lap.key, held, usual, scale, top: { name: top.name, g: top.r.peak }, rows: rows.map(x => ({ id: x.q.id, name: x.name, mean: x.r && x.r.mean, usual: x.u && x.u.mean, peak: x.r && x.r.peak, bog: !!(x.r && x.r.bog.on), lock: x.s.lock, d0: x.q.parts.d0, d1: x.q.parts.end })), say: say.map(x => x[1]) } };
+  }
+  function paint(P, force) {
+    const c = P.ctx || {}, s0 = (c.sess || [])[0], sig = [LANG.code, s0 ? s0.sid : '', c.layout ? `${c.layout.lid || ''}@${c.layout.at || ''}` : '-', (c.laps || []).map(l => l.key).join(), c.ref ? c.ref.key : '', P.zi, colsOf(P, (c.corners || []).length || 1), (c.chans || []).includes(KEY) ? 1 : 0, (c.corners || []).map(q => [q.id, q.name || '', q.d0, q.d1].join()).join('|')].join('~');
+    if (!force && sig === P.sig && s0 === P.s0) return;
+    const sc = P.root.querySelector('.wsr-scroll'), y = sc ? sc.scrollTop : 0, a = document.activeElement, k = a && P.root.contains(a) && a.dataset.act === 'kgr-seg' ? [a.tagName, a.dataset.i] : null;
+    P.sig = sig; P.s0 = s0; P.model = model(P); P.root.innerHTML = P.model.html; glueUnits(P.root);
+    const s2 = P.root.querySelector('.wsr-scroll'); if (s2) s2.scrollTop = y;
+    if (k) { const b = P.root.querySelector(`${k[0].toLowerCase()}[data-i="${k[1]}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  function zoomTo(P, i) {
+    const c = P.ctx, row = P.model && P.model.meta.rows && P.model.meta.rows[i]; if (!row || !c.ref) return;
+    if (P.zi === i && c.zoom) { P.zi = null; c.set({ zoom: null }); paint(P); return; }
+    const z = KTHEOUI.span(c, row.d0, row.d1); if (!z) return;
+    P.zi = i; P.z = z; c.set({ zoom: z }); paint(P);
+  }
+  function mount(host, ctx) {
+    const root = document.createElement('div'); root.className = 'wsr-root kth-root kgr-root';
+    const P = { host, ctx, root, zi: null, z: null, sig: null, s0: null, model: null }; root._kgr = P; host.appendChild(root); paint(P);
+    return { update(c) { if (c) P.ctx = c; if (P.zi !== null && !KTHEOUI.there(P)) P.zi = null; paint(P); }, cursor() {}, destroy() { root._kgr = null; root.remove(); }, _p: P };
+  }
+  const ofEl = el => { const r = el && el.closest ? el.closest('.kgr-root') : null; return (r && r._kgr) || null; };
+  const probe = h => { const P = h && h._p; return P && P.model ? Object.assign({ zi: P.zi, text: P.root.innerText }, P.model.meta) : null; };
+  return { TXT: T, KEY, made, put, strip, picked, mount, probe, ofEl, zoomTo };
+})();
+
+DESK.panel('grip', { get title() { return KGRIPUI.TXT.title; }, mount: (host, ctx) => KGRIPUI.mount(host, ctx) });
+Object.assign(MOD.act, {
+  'kgr-seg'(el) {
+    if (!DESK.ok(el)) return; const P = KGRIPUI.ofEl(el), i = +el.dataset.i, c = P && P.ctx; if (!P) return;
+    const phone = !!el.closest('.kph'), off = P.zi === i && c.zoom; if (phone && !off && !(c.chans || []).includes(KGRIPUI.KEY)) c.set({ gripOn: true });
+    KGRIPUI.zoomTo(P, i); if (phone && !off) c.set({ see: 'plot' });
+  },
+  'kgr-show'(el) { if (!DESK.ok(el)) return; const P = KGRIPUI.ofEl(el); if (P) P.ctx.set({ gripOn: true, see: 'plot' }); },
+});
+Object.assign(MOD.expose, { KGRIPUI });
+
+const KTOUR = (() => {
+  const KTOUR_TXT = LANG.live({
+    head: 'ΟΔΗΓΟΣ', back: '‹ Πίσω', next: 'Επόμενο ›', go: 'Ξεκίνα ›', skip: 'Παράλειψη', end: 'Τέλος',
+    wait: 'Μια στιγμή…', waitS: 'Ανοίγω ένα πρόσφατο session για να σου δείξω…',
+    opened: 'Άνοιξα το πιο πρόσφατο session με τηλεμετρία, {d}, για να σου δείξω.', openedG: 'Άνοιξα το πιο πρόσφατο session που έχει GPS και στροφές, {d}, για να σου δείξω.', openedA: 'Άνοιξα ένα πρόσφατο session, {d}, για να σου δείξω.',
+    dot: ', και την τελεία στον χάρτη', say: ', ή πες το με τη φωνή σου', lap: 'Έβαλα δίπλα στον {a} και τον {b}.',
+    none: 'Δεν άνοιξε session (χωρίς σύνδεση ή χωρίς τηλεμετρία ακόμα). Άνοιξε ξανά τον οδηγό όταν ανοίγει κάποιο, για τα γραφήματα και τον χάρτη.',
+    s: {
+      hello: { t: 'Η τηλεμετρία', d: 'Κάθε session, γύρο γύρο και στροφή στροφή. Σε λίγα βήματα σου δείχνω τι βλέπεις και τι πατάς· το κλείνεις όποτε θες και το ξαναβρίσκεις στο «Τι νέο».',
+        co: { d: 'Κάθε session του Στέφανου, γύρο γύρο και στροφή στροφή. Σε λίγα βήματα σου δείχνω τι βλέπεις και τι πατάς· το κλείνεις όποτε θες και το ξαναβρίσκεις στο «Οδηγός», πάνω.' } },
+      list: { t: 'Διάλεξε session', d: 'Κάθε γραμμή είναι ένα session: ώρα, γύροι, καλύτερος χρόνος, πίστα. Πάτα την και ανοίγει· όσα δεν έχουν ακόμα τηλεμετρία είναι μαζεμένα στο τέλος της λίστας.',
+        p: 'Κάθε γραμμή είναι ένα session, το νεότερο πάνω. Πάτα την και ανοίγει· όσα γράφουν «Τηλεμετρία» έχουν γραφήματα και χάρτη, τα άλλα τους χρόνους των γύρων.',
+        co: { d: 'Κάθε γραμμή είναι ένα session: ώρα, γύροι, καλύτερος χρόνος, πίστα. Πάτα την και ανοίγει· όσα γράφουν «μόνο χρόνοι» δεν έχουν ακόμα τηλεμετρία.' } },
+      find: { t: 'Βρες το γρήγορα', d: 'Γράψε μέρα, πίστα ή οδηγό, π.χ. «13/12 V1». Με τα κουμπιά και τις λίστες κρατάς μόνο τα δικά σου, μία πίστα, ένα καρτ, μία χρονιά.',
+        p: 'Με τα κουμπιά κρατάς μόνο τα δικά σου ή μόνο όσα έχουν τηλεμετρία, και με τις λίστες μία πίστα, ένα καρτ ή μία χρονιά.',
+        co: { d: 'Γράψε μέρα, πίστα ή οδηγό, π.χ. «13/12 V1». Με τα κουμπιά κρατάς μόνο τα sessions του Στέφανου ή μόνο όσα έχουν τηλεμετρία, με τις λίστες μία πίστα, ένα καρτ, μία χρονιά.',
+          p: 'Με τα κουμπιά κρατάς μόνο τα sessions του Στέφανου ή μόνο όσα έχουν τηλεμετρία, και με τις λίστες μία πίστα, ένα καρτ ή μία χρονιά.' } },
+      laps: { t: 'Δύο γύροι δίπλα δίπλα', d: 'Κάθε μπάρα είναι ένας γύρος: όσο πιο ψηλή, τόσο πιο αργός. Πάτα μια μπάρα και ο γύρος μπαίνει στη σύγκριση, ξανά και βγαίνει. Με το «Αναφ.» από πάνω της γίνεται αναφορά: με εκείνον συγκρίνονται οι άλλοι.',
+        p: 'Πάτα έναν γύρο και μπαίνει σε σύγκριση. Πάτα τον ξανά και γίνεται η αναφορά, ο γύρος με τον οποίο συγκρίνεται ο άλλος. Μωβ είναι ο καλύτερος χρόνος.' },
+      plots: { t: 'Τα γραφήματα', d: 'Πάνω η διαφορά: όσο η γραμμή ανεβαίνει, ο γύρος χάνει χρόνο από την αναφορά. Από κάτω η ταχύτητα και ό,τι διαλέξεις στα «Κανάλια»: στροφές του κινητήρα (RPM), φρένο / γκάζι.',
+        co: { d: 'Πάνω η διαφορά: όσο η γραμμή ανεβαίνει, ο γύρος χάνει χρόνο από την αναφορά. Από κάτω η ταχύτητα και ό,τι διαλέξεις στα «Κανάλια». Ό,τι στήσεις εδώ, κανάλια, χρώμα του χάρτη, sectors, το βλέπει έτσι και ο Στέφανος.' } },
+      cursor: { t: 'Ένα σημείο της πίστας', d: 'Πέρνα το ποντίκι πάνω από το γράφημα: βλέπεις τις τιμές εκεί{dot}. Με τη ροδέλα πλησιάζεις σε εκείνο το σημείο, με διπλό κλικ βλέπεις ξανά όλο τον γύρο.',
+        p: 'Σύρε το δάχτυλο πάνω στο γράφημα: βλέπεις τις τιμές εκεί{dot}. Με το + πλησιάζεις σε εκείνο το σημείο, με το «Όλος ο γύρος» βλέπεις ξανά όλον.' },
+      map: { t: 'Ο χάρτης', d: 'Κάθε στροφή έχει δίπλα τον χρόνο της: πράσινη κερδίζει από την αναφορά, κόκκινη χάνει, πορτοκαλί ίδια, μαύρη πιο αργή από άλλα sessions. Πάνω διαλέγεις ταχύτητα, φρένο / γκάζι, διαφορά ή στροφές.' },
+      one: { t: 'Το ένα πράγμα', d: 'Η στροφή όπου χάνεις τα περισσότερα σε κάθε γύρο, και γιατί: φρενάρεις νωρίς, περνάς πιο αργά ή πατάς αργά το γκάζι. Από εδώ ξεκίνα.',
+        co: { d: 'Η στροφή όπου ο Στέφανος χάνει τα περισσότερα σε κάθε γύρο, και γιατί: φρενάρει νωρίς, περνάει πιο αργά ή πατάει αργά το γκάζι. Από εδώ ξεκίνα μαζί του.' } },
+      lose: { t: 'Πού χάνεις', d: 'Όλες οι στροφές: με πόσα μπήκε κάθε γύρος, πόσο έπεσε, με πόσα βγήκε και σε τι χρόνο. Πάνω από τον πίνακα γράφει με λόγια πού χάνονται τα περισσότερα.' },
+      theo: { t: 'Ο θεωρητικός γύρος', d: 'Ένας γύρος φτιαγμένος από το καλύτερο κάθε στροφής, από όλους τους γύρους του session. Βλέπεις από ποιον γύρο ήρθε η καθεμία, πόσο έχασε εκεί ο πιο γρήγορος, και την τηλεμετρία του πάνω από του πιο γρήγορου.' },
+      grip: { t: 'Η πρόσφυση', d: 'Πόσα g κράτησες σε κάθε στροφή, στρίψιμο και φρένο ή γκάζι μαζί, ως πού έφτασες και πόσα κρατάς συνήθως εκεί. Από κάτω λέει με λόγια πού μπούκωσε ο κινητήρας και πού μπλοκάρουν τα πίσω λάστιχα. Πάτα μια στροφή για να τη δεις στα γραφήματα.',
+        p: 'Πόσα g κράτησες σε κάθε στροφή και ως πού έφτασες, δίπλα στο συνηθισμένο σου εκεί. Από κάτω, με λόγια, πού μπούκωσε ο κινητήρας και πού μπλοκάρουν τα πίσω λάστιχα.',
+        co: { d: 'Πόσα g κράτησε σε κάθε στροφή, στρίψιμο και φρένο ή γκάζι μαζί, ως πού έφτασε και πόσα κρατάει συνήθως εκεί. Από κάτω λέει με λόγια πού μπούκωσε ο κινητήρας και πού μπλοκάρουν τα πίσω λάστιχα. Πάτα μια στροφή για να τη δεις στα γραφήματα.',
+          p: 'Πόσα g κράτησε σε κάθε στροφή και ως πού έφτασε, δίπλα στο συνηθισμένο του εκεί. Από κάτω, με λόγια, πού μπούκωσε ο κινητήρας και πού μπλοκάρουν τα πίσω λάστιχα.' } },
+      ask: { t: 'Θέλεις κάτι αλλιώς;', d: 'Πάτα «Ζήτα αλλαγή» και γράψ\' το{say}: το session που κοιτάς γράφεται μόνο του. Ό,τι ζητήσεις γίνεται και για τους δυο σας, στη σελίδα σου και στο πρόγραμμα του Στέφανου.' },
+    },
+  }, {
+    head: 'GUIDE', back: '‹ Back', next: 'Next ›', go: 'Start ›', skip: 'Skip', end: 'Done',
+    wait: 'One moment…', waitS: 'Opening a recent session to show you…',
+    opened: 'I opened the newest session with telemetry, {d}, to show you.', openedG: 'I opened the newest session that has GPS and corners, {d}, to show you.', openedA: 'I opened a recent session, {d}, to show you.',
+    dot: ', and the dot on the map', say: ', or say it', lap: 'I put {b} beside {a}.',
+    none: 'No session opened (offline, or no telemetry yet). Open the guide again when one does, for the plots and the map.',
+    s: {
+      hello: { t: 'The telemetry', d: 'Every session, lap by lap and corner by corner. In a few steps I show you what you see and what you press; close it whenever you like, you find it again in "What\'s new".',
+        co: { d: 'Every session of Stefanos, lap by lap and corner by corner. In a few steps I show you what you see and what you press; close it whenever you like, you find it again under "Guide", at the top.' } },
+      list: { t: 'Pick a session', d: 'Every row is a session: time, laps, best lap, track. Press it and it opens; the ones with no telemetry yet are folded at the end of the list.',
+        p: 'Every row is a session, the newest on top. Press it and it opens; the ones that say "Telemetry" have plots and a map, the others their lap times.',
+        co: { d: 'Every row is a session: time, laps, best lap, track. Press it and it opens; the ones that say "times only" have no telemetry yet.' } },
+      find: { t: 'Find it quickly', d: 'Type a day, a track or a driver, e.g. "13/12 V1". The buttons and the lists keep only yours, one track, one kart, one year.',
+        p: 'The buttons keep only yours or only the ones with telemetry, and the lists one track, one kart or one year.',
+        co: { d: 'Type a day, a track or a driver, e.g. "13/12 V1". The buttons keep only Stefanos\' sessions or only the ones with telemetry, the lists one track, one kart, one year.',
+          p: 'The buttons keep only Stefanos\' sessions or only the ones with telemetry, and the lists one track, one kart or one year.' } },
+      laps: { t: 'Two laps side by side', d: 'Every bar is a lap: the taller, the slower. Press a bar and the lap joins the comparison, again and it leaves. With "Ref" over it that lap becomes the reference, the one the others are compared with.',
+        p: 'Tap a lap and it is compared. Tap it again and it becomes the reference, the lap the other one is compared with. Violet is the best time.' },
+      plots: { t: 'The plots', d: 'On top the delta: while the line climbs, the lap loses time to the reference. Below it the speed, and whatever you pick in "Channels": engine revs (RPM), brake / throttle.',
+        co: { d: 'On top the delta: while the line climbs, the lap loses time to the reference. Below it the speed, and whatever you pick in "Channels". What you set up here, channels, colour of the map, sectors, Stefanos sees the same way.' } },
+      cursor: { t: 'One point of the track', d: 'Move the mouse over the plot: you see the values there{dot}. The wheel brings you closer to that point, a double click shows the whole lap again.',
+        p: 'Drag a finger over the plot: you see the values there{dot}. The + brings you closer to that point, "Whole lap" shows all of it again.' },
+      map: { t: 'The map', d: 'Every corner has its own time beside it: green gains on the reference, red loses, orange is the same, black is slower than in other sessions. On top you pick speed, brake / throttle, delta or corners.' },
+      one: { t: 'Focus', d: 'The corner where you lose most on every lap, and why: you brake early, go through slower or get on the throttle late. Start from here.',
+        co: { d: 'The corner where Stefanos loses most on every lap, and why: he brakes early, goes through slower or gets on the throttle late. Start from here with him.' } },
+      lose: { t: 'Time loss', d: 'Every corner: how fast each lap went in, how low it fell, how fast it came out and in what time. Over the table it says in words where most is lost.' },
+      theo: { t: 'The theoretical lap', d: 'One lap made of the best of every corner, from all the laps of the session. You see which lap each corner came from, how much the fastest lap lost there, and its telemetry over the fastest one\'s.' },
+      grip: { t: 'The grip', d: 'How many g you held in every corner, cornering and brake or throttle together, how far it went and what you usually hold there. Below it says in words where the engine bogged down and where the rear tyres lock. Press a corner to see it on the plots.',
+        p: 'How many g you held in every corner and how far it went, beside what you usually hold there. Below it, in words, where the engine bogged down and where the rear tyres lock.',
+        co: { d: 'How many g he held in every corner, cornering and brake or throttle together, how far it went and what he usually holds there. Below it says in words where the engine bogged down and where the rear tyres lock. Press a corner to see it on the plots.',
+          p: 'How many g he held in every corner and how far it went, beside what he usually holds there. Below it, in words, where the engine bogged down and where the rear tyres lock.' } },
+      ask: { t: 'Want something changed?', d: 'Press "Ask for a change" and write it{say}: the session you are looking at is filled in by itself. What you ask for is made for both of you, on your page and in Stefanos\' program.' },
+    },
+  });
+  const V = 1;
+  const GAP = 12, PAD = 6, TICK = 150, SLOW = 160, LOAD = 25000, DEMO = 4500, LEAST = 90, SAYS = 250;   // px between the hole and the card, round the part; ms between two looks at the part; until «Μια στιγμή» shows; the longest a session may take to come; of the cursor's walk; px of the plots' lines that have to be in the light; ms after which the workstation says that a session is on its way (31z-ws.js BUSY_MS)
+  const coach = () => Auth.coach === true, desk = () => DESK.on, fin = v => typeof v === 'number' && Number.isFinite(v);
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x)), key = () => `rc-tour-${Auth.who || ''}`;
+  const oneAt = () => { const a = document.querySelector('.ws-one2:not([hidden])'), b = document.querySelector('.ws-nums .ws-one'); return a || (b && b.getBoundingClientRect().top < b.closest('.ws-nums').getBoundingClientRect().bottom - 6 ? b : null); };
+  const seen = q => [...document.querySelectorAll(q)].find(x => { const r = x.getBoundingClientRect(); return r.width > 4 && r.height > 4; }) || null;
+  const lines = (q, in_ = '.kph .wsp-strips') => () => {
+    const a = seen(q), b = seen(in_); if (!a || !b) return a;
+    const e = edge(), y = z => z.getBoundingClientRect(); return innerHeight - over(a, e) - e.b - GAP * e.z - 2 * PAD - y(T.card).height - (y(b).top - y(a).top) < LEAST * e.z ? b : a;
+  };
+  const over = (el, e) => { const r = el.matches('.kph-plot, .wsp-strips') && document.querySelector('.kph-read'); return r ? r.getBoundingClientRect().height + GAP * e.z : e.t; };
+  const panel = id => () => !!DESK.panels[id], asks = () => !!document.querySelector('.ct-ask');
+  const STEPS = {
+    desk: [{ id: 'hello' }, { id: 'list', at: 'list', el: ['.ws-browse'] }, { id: 'find', at: 'list', el: ['.ws-find'] }, { id: 'laps', at: 'sess', el: ['.ws-lapbar'], ref: true }, { id: 'plots', at: 'sess', el: ['.ws-left'] },
+      { id: 'cursor', at: 'sess', el: ['.ws-left'], run: true }, { id: 'map', at: 'sess', el: ['.ws-right'], by: 'corner' }, { id: 'one', at: 'sess', el: oneAt }, { id: 'lose', at: 'sess', el: ['.ws-rep'], tab: 'corners', rows: '.ws-rep .wsr-t' },
+      { id: 'theo', at: 'sess', el: ['.ws-rep'], tab: 'theo', has: panel('theo') }, { id: 'grip', at: 'sess', el: ['.ws-rep'], tab: 'grip', has: panel('grip') }, { id: 'ask', el: ['.ct-ask'], has: asks }],
+    phone: [{ id: 'hello' }, { id: 'list', at: 'list', el: ['.ct-list', '#screen ul.laps'] }, { id: 'find', at: 'list', el: ['.ct-filters', '#screen .tr-filters'] }, { id: 'laps', at: 'sess', el: ['.kph-chips'] }, { id: 'plots', at: 'sess', el: lines('.kph-plot') },
+      { id: 'cursor', at: 'sess', el: lines('.kph-plotsec'), run: true }, { id: 'map', at: 'sess', el: ['.kph-map'], by: 'corner' }, { id: 'one', at: 'sess', el: ['.kph-one'] }, { id: 'lose', at: 'sess', el: lines('.kph-pan[data-p="corners"]', '.kph-pan[data-p="corners"] .wsr-t'), tab: 'corners' },
+      { id: 'theo', at: 'sess', el: ['.kph-pan[data-p="theo"]'], tab: 'theo', has: panel('theo') }, { id: 'grip', at: 'sess', el: ['.kph-pan[data-p="grip"]'], tab: 'grip', has: panel('grip') }, { id: 'ask', el: ['.ct-ask'], has: asks }],
+  };
+  const T = { on: false, mode: '', L: [], i: 0, n: 0, at: null, wait: false, was: null, under: null, left: false, mine: '', tint: '', by0: '', pict: null, fitted: '', said: '', none: false, toast: '', rt: '', box: null, card: null, hole: null, timer: 0, demo: 0, top: null, sig: '', from: null };
+  const sleep = ms => new Promise(f => { setTimeout(f, ms); });
+  async function until(fn, ms, n) { const end = performance.now() + ms; for (;;) { const v = fn(); if (v) return v; if (n !== T.n || performance.now() > end) return null; await sleep(40); } }
+  function part(s) {
+    if (typeof s.el === 'function') return s.el();
+    for (const q of s.el || []) { const e = seen(q); if (e) return e; }
+    return null;
+  }
+
+  const route = () => String(location.hash || '').replace(/^#/, '');
+  function go(r, drawn) { if (route() !== r) history.replaceState(history.state, '', `#${r}`); else if (!drawn) return; T.rt = r; App.render(); }
+  const sessId = () => { const m = /^kart\/data\/([^/?]+)/.exec(route()); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } };
+  const hasTele = id => !!id && KPH.wants(id), ctx = () => (T.mode === 'desk' ? WS.ctx() : KPH.ctx());
+  const quiet = f => (typeof KVIEW !== 'undefined' ? KVIEW.quiet(f) : f());   // what the guide shows is no pick of his: it does not go to Stefanos's telemetry (31zr-kview.js)
+  const bigOf = () => { const a = document.querySelector('.ws-an'); return !a ? 0 : a.classList.contains('ws-big2') ? 2 : a.classList.contains('ws-big1') ? 1 : 0; };
+  const bigTo = n => { for (let k = (n - bigOf() + 3) % 3; k > 0; k--) MOD.act['ws-big'](); };
+  const repY = y => { const b = document.querySelector('.ws-rep .wsr-scroll'); if (b && y !== undefined) b.scrollTop = y; return b ? b.scrollTop : 0; };
+  function look() {
+    if (desk()) { const s = WS.state(), p = WS.probe(); return { mode: 'desk', ok: p.loaded, big: bigOf(), hash: route(), open: s.open, laps: s.laps, ref: s.ref, zoom: s.zoom, cur: s.cur, tab: s.panels.bottom, by: s.mapBy, view: s.view, doc: p.doc, rep: repY() }; }
+    const p = KPH.probe(), id = sessId(), own = !!id && p.id === id, plot = own ? KPH.handles().plot : null, m = plot ? (WSP.probe(plot) || {}).meas : null;
+    return { mode: 'phone', hash: route(), id, y: scrollY, col: (document.querySelector('.ct-side') || {}).scrollTop || 0, laps: own ? p.laps : [], ref: p.ref, zoom: p.zoom, cur: p.cur, tab: p.tab, xref: own && p.xref ? p.xref.id : '', grip: own && p.chans.includes('grip'), meas: m && m.on ? [m.a, m.b] : null };
+  }
+  function his() {
+    const w = T.was; if (T.mode !== 'desk' || w.mode !== 'desk' || T.mine || T.left || WS.state().open.join() === w.open.join()) return false;
+    T.was = Object.assign(look(), { hash: w.hash }); if (T.was.cur) quiet(() => WS.set({ cur: null })); return true;
+  }
+  function newest() {
+    const DOC = new Map(kartList().concat(typeof kartRivals === 'function' ? kartRivals() : []).map(d => [d._id, d])), when = x => `${x.r.date || ''} ${x.r.time || ''}`;
+    const all = desk() ? WSRC.all().map(r => ({ r, d: DOC.get(r.docId), who: r.who === 'mine' ? 0 : r.who === 'other' ? 2 : 1, lk: r.lk, ch: r.chans, n: r.nTimed || 0 }))
+      : [...DOC.values()].filter(d => hasTele(d._id)).map(d => ({ r: d, d, who: d.rival ? 2 : 0, lk: (d.fx || {}).lk, n: Array.isArray(d.lapTimes) ? d.lapTimes.length : 0 }));
+    const gps = x => { const c = Array.isArray(x.ch) && x.ch.length ? x.ch : ((x.d || {}).trace || {}).ch; return Array.isArray(c) ? c.includes('lat') : !!x.lk; }, bends = x => { const l = KL.of({ lk: x.lk }); return !!l && (l.corners || []).length > 0; };
+    const FIT = [x => x.n > 1 && gps(x) && bends(x), x => x.n > 1 && gps(x), x => x.n > 1, () => true]; all.sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
+    for (let who = 0; who < 3; who++) for (let k = 0; k < FIT.length; k++) { const L = all.filter(x => x.who === who), x = L.find(FIT[k]); if (x) return { r: x.r, how: x === L[0] ? 'opened' : k ? 'openedA' : 'openedG' }; }
+    return null;
+  }
+  const dayOf = r => { const p = String(r.date || '').split('-'); return `${p.length === 3 ? `${+p[2]}/${+p[1]}/${p[0]}` : ''} ${String(r.time || '').slice(0, 5)}`.trim(); };
+  function chosen() { const x = newest(); if (x) T.said = KTOUR_TXT[x.how].replace('{d}', dayOf(x.r)); return x && x.r; }
+  async function toList(n) {
+    if (desk()) { if (!(await toWs(n))) return false; his(); if (WS.state().view !== 'browse' && !WS.probe().wide) quiet(() => WS.set({ view: 'browse' })); return true; }
+    if (route() !== 'kart/data') go('kart/data');
+    return true;
+  }
+  async function toWs(n) {
+    if (!/^kart\/ws(\/|$)/.test(route())) go('kart/ws');
+    if (!(await until(() => { const p = WS.probe(); return p.loaded && p.on; }, 6000, n))) return false;
+    if (T.was.mode === 'desk' && !T.was.ok) {   // it has started only now (SC, «Τι νέο»): what he had there last time and the coach's picture are there now, not before
+      await sleep(SAYS); if (n !== T.n) return false;
+      T.was = Object.assign(look(), { hash: T.was.hash }); if (T.was.cur) quiet(() => WS.set({ cur: null }));
+    }
+    return n === T.n;
+  }
+  async function toSess(n) {
+    if (T.none) return false;
+    if (!desk()) {
+      let id = sessId() || (T.was.mode === 'phone' ? T.was.id : ''); if (!hasTele(id)) id = '';
+      if (!id && T.mine) id = T.mine;
+      if (!id) { const k = chosen(); if (!k) return false; id = T.mine = k._id; }
+      go(`kart/data/${encodeURIComponent(id)}`);
+      return !!(await until(() => { const p = KPH.probe(); return p.id === id && (p.state === 'ok' || ['err', 'none', 'bad'].includes(p.state)); }, LOAD, n)) && KPH.probe().state === 'ok';
+    }
+    if (!(await toWs(n))) return false;
+    await until(() => !WS.probe().busy.length, LOAD, n);
+    if (n !== T.n) return false;
+    his(); if (WS.probe().doc) MOD.act['ws-docx']();
+    if (!T.left) {
+      T.left = true; const s = WS.state();
+      if (s.panels.bottom === 'theo') { quiet(() => WS.set({ panels: { bottom: 'laps' } })); if (s.open.length) { const q = WS.state(); T.under = { laps: q.laps, ref: q.ref, zoom: q.zoom }; } }
+    }
+    if (!WS.state().open.length) {
+      const r = chosen(); if (!r) return false;
+      T.mine = r.sid; if (!(await WS.openSession(r.sid, false, () => T.on && n === T.n)) || n !== T.n) return false;
+    }
+    if (WS.state().view !== 'analyse') quiet(() => WS.set({ view: 'analyse' }));
+    bigTo(0);
+    const c = WS.ctx(); if (!c.laps.length) return false;
+    if (c.laps.length < 2) {
+      const l = KL.laps(c.sess[0], c.layout).filter(x => x.kind === 'lap' && !x.cut && x.key !== c.ref.key).sort((a, b) => a.time - b.time)[0];
+      if (l && WS.toggleLap(l.key)) T.said = `${T.said} ${KTOUR_TXT.lap.replace('{a}', c.label(c.ref.key)).replace('{b}', c.label(l.key))}`.trim();
+    }
+    return true;
+  }
+  async function fit(n) {
+    const c = ctx(), key = `${T.mode}|${T.mode === 'desk' ? WS.state().open[0] : sessId()}`; if (T.fitted === key || !c || !c.ref) return;
+    const L = KL.laps(c.sess[0], c.layout), two = L.filter(l => l.kind === 'lap' && !l.cut).length > 1, r = c.ref, spd = !!(r.spd || (r.ch && r.ch.spd)), bends = r.gps && !!(r.lat && r.lon) && !!c.layout && !!c.line && (c.corners || []).length > 0;
+    const grip = () => { try { return typeof KGRIPUI !== 'undefined' && !!KGRIPUI.made(L, c.line, c.corners).ok; } catch (e) { return false; } };
+    const one = bends && (T.mode === 'desk' ? !!(await until(oneAt, 800, n)) : !!(KPH.probe().v || {}).one); if (n !== T.n) return;
+    const ok = { laps: c.laps.length > 1, plots: c.laps.length > 1 && spd, cursor: spd, map: c.laps.length > 1 && bends, one, lose: two && bends, theo: two && bends, grip: bends && grip() };
+    T.fitted = key; T.L = T.L.filter(s => s.at !== 'sess' || ok[s.id]); if (!T.L.some(s => s.at === 'sess')) T.none = true;
+  }
+  const pict = () => (typeof KVIEW !== 'undefined' ? KVIEW.took(T.mode === 'desk' ? 'ws' : 'ph') : null);
+  function tint(by) {
+    const c = ctx(), put = v => { if (v && c.mapBy !== v) quiet(() => c.set({ mapBy: v })); };
+    if (T.tint && T.pict !== pict()) { const p = KVIEW.norm(Store.get('coach', 'view')); if (p && p.d.mapBy) T.by0 = p.d.mapBy; T.pict = pict(); }
+    else if (T.tint ? c && c.mapBy !== T.tint : by && c) { T.by0 = c.mapBy; T.pict = pict(); }
+    if (by) { if (c) { T.tint = by; put(by); } } else if (T.tint) { T.tint = ''; if (c) put(T.by0); else if (T.mode === 'phone') LS.set('rc-kph-by', T.by0); }   // (a tablet turned under the step: the phone's page has gone; its colour of last time: 31zd-kphone.js BY_KEY)
+  }
+  async function ready(s, n) {
+    if (!s.by) tint('');
+    if (s.at === 'list' && !(await toList(n))) return false;
+    if (s.at === 'sess') {
+      if (!(await toSess(n))) { if (n === T.n) T.none = true; return false; }
+      await fit(n); if (n !== T.n || !T.L.includes(s)) return false;
+      if (desk()) {
+        const has = !s.tab || document.querySelector(`.ws-tab[data-v="${s.tab}"]`); if (!has) return false;
+        if (s.tab && WS.state().panels.bottom !== s.tab) quiet(() => WS.set({ panels: { bottom: s.tab } }));
+        if (s.id === 'theo' && (WS.ctx().theo || { none: 'x' }).none) return false;
+      } else if (s.tab && !document.querySelector(`.kph-tb[data-v="${s.tab}"]`)) return false; else if (s.id === 'theo' && (KPH.ctx().theo || { none: 'x' }).none) return false;
+      if (s.by) tint(s.by);
+    }
+    return n === T.n && (!s.el || !!(await until(() => part(s), 1500, n)));
+  }
+
+  async function show(i, dir) {
+    const n = ++T.n; calm(); T.i = i; T.wait = true; T.at = null;
+    const s = T.L[i], slow = setTimeout(() => { if (n === T.n) { paint(); place(); } }, SLOW);
+    let ok = false; try { ok = await ready(s, n); } catch (e) { console.error(e); }
+    clearTimeout(slow); if (n !== T.n || !T.on) return;
+    if (!ok) {
+      const F = STEPS[T.mode], at = F.indexOf(s); if (T.none) T.said = KTOUR_TXT.none;
+      T.L = T.L.filter(x => (T.none ? x.at !== 'sess' : x !== s)); if (!T.L.length) { end('done'); return; }
+      const nx = dir < 0 ? T.L.filter(x => F.indexOf(x) < at).length - 1 : T.L.findIndex(x => F.indexOf(x) > at);
+      show(nx >= 0 ? nx : dir < 0 ? 0 : T.L.length - 1, dir); return;
+    }
+    T.i = T.L.indexOf(s); T.wait = false; paint(); T.at = s.el ? part(s) : null; T.top = null;
+    bring(); place(); act(s);
+  }
+  function act(s) {
+    if (s.ref) { const b = document.querySelector('.ws-lapbar'); if (b) b.classList.add('ktour-ref'); }
+    if (s.rows) {
+      const x = document.querySelector(s.rows), b = x && x.closest('.wsr-scroll'), r = b && x.getBoundingClientRect(), v = b && b.getBoundingClientRect(); if (b && Math.min(r.bottom, v.bottom) - r.top < LEAST * pageZ()) b.scrollTop += (r.top - v.top) / pageZ();
+    }
+    if (!s.run) return;
+    const c = desk() ? WS.ctx() : KPH.ctx(), len = c && c.ref ? c.ref.len : 0, put = x => (desk() ? WS.cursor(x, false) : c.cursor(x, true)); if (!(len > 0)) return;
+    const z = c.zoom || [0, len], a = z[0] + (z[1] - z[0]) * 0.12, b = z[0] + (z[1] - z[0]) * 0.46, t0 = performance.now();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { put(b); return; }
+    T.demo = setInterval(() => { const f = Math.min(1, (performance.now() - t0) / DEMO); put(a + (b - a) * f); if (f >= 1) { clearInterval(T.demo); T.demo = 0; } }, 50);
+  }
+  function calm() {
+    clearInterval(T.demo); T.demo = 0;
+    const b = document.querySelector('.ktour-ref'); if (b) b.classList.remove('ktour-ref');
+    const s = T.L[T.i]; if (!s || !s.run || T.wait) return;
+    if (desk()) WS.cursor(null); else { const c = KPH.ctx(); if (c) c.cursor(null, false); }
+  }
+  const among = () => { const n = WSRC.files(); return !n || WSRC.all().length - n > n; };
+  const spoken = () => !!Auth.session && LS.get(`scc-voice-ok-${Auth.session.email || ''}`, null) === true;
+  function say(s) {
+    const t = KTOUR_TXT.s[s.id], k = desk() ? 'd' : 'p', co = (coach() || (s.id === 'list' && desk() && among())) && t.co, c = s.id === 'cursor' && ctx();
+    return ((co && co[k]) || t[k] || (co && co.d) || t.d).replace('{dot}', c && c.ref && c.ref.lat ? KTOUR_TXT.dot : '').replace('{say}', spoken() ? KTOUR_TXT.say : '');
+  }
+  function paint() {
+    const s = T.L[T.i], N = T.L.length, last = T.i === N - 1, X = KTOUR_TXT, card = T.card, had = card.contains(document.activeElement) && document.activeElement.dataset.v;
+    const note = T.wait ? '' : T.none ? (s.at !== 'sess' && s.id !== 'hello' ? T.said : '') : s.at === 'sess' && T.L.findIndex(x => x.at === 'sess') === T.i ? T.said : '';
+    card.innerHTML = `<div class="ktour-n">${X.head} · ${[T.i + 1, N].join(' / ')}</div><h2 id="ktour-t">${esc(X.s[s.id].t)}</h2><p id="ktour-p"${T.wait ? ' class="muted"' : ''}>${esc(T.wait ? (s.at === 'sess' && !T.mine && !(desk() ? WS.state().open.length : hasTele(sessId() || T.was.id)) ? X.waitS : X.wait) : say(s))}</p>${note ? `<p class="ktour-say">${esc(note)}</p>` : ''}`
+      + `<div class="ktour-dots" aria-hidden="true">${T.L.map((x, i) => `<i${i <= T.i ? ' class="on"' : ''}></i>`).join('')}</div>`
+      + `<div class="ktour-nav">${T.i ? `<button type="button" class="btn ghost" data-act="ktour" data-v="back">${X.back}</button>` : ''}<button type="button" class="btn primary" data-act="ktour" data-v="next"${T.wait ? ' aria-disabled="true"' : ''}>${last ? X.end : T.i ? X.next : X.go}</button>${last ? '' : `<button type="button" class="linkbtn" data-act="ktour" data-v="skip">${X.skip}</button>`}</div>`;
+    glueUnits(card); card.scrollTop = 0;
+    const b = (had && card.querySelector(`[data-v="${had}"]`)) || card.querySelector('[data-v="next"]'); if (b) b.focus({ preventScroll: true });
+  }
+  const edge = () => { const E = getComputedStyle(T.box), z = pageZ(); return { t: (parseFloat(E.paddingTop) || 12) * z, b: (parseFloat(E.paddingBottom) || 12) * z, x: 12 * z, z }; };
+  const boxOf = el => { for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return document.scrollingElement; };
+  function bring() {
+    const el = T.at; if (!el) { if (T.L[T.i].id === 'hello') T.top = null; return; }
+    if (el.closest('.desk-stage')) { const s = el.querySelector('.ws-lap.sel'); if (s) s.scrollIntoView({ block: 'nearest', inline: 'nearest' }); T.top = null; return; }
+    const e = edge(), box = boxOf(el), r = el.getBoundingClientRect();
+    if (r.bottom + box.scrollTop + PAD + GAP * e.z + T.card.getBoundingClientRect().height + e.b <= innerHeight) box.scrollTop = 0;
+    else box.scrollTop += r.top - over(el, e);
+    T.top = Math.round(el.getBoundingClientRect().top);
+  }
+  const inBox = el => { const r = el.getBoundingClientRect(), b = el.matches('.wsr-t') && el.closest('.wsr-scroll'), v = b && b.getBoundingClientRect(); return v ? { left: Math.max(r.left, v.left), right: Math.min(r.right, v.right), top: r.top, bottom: r.bottom } : r; };
+  function place() {
+    const { card, hole } = T, e = edge(), W = document.documentElement.clientWidth, H = innerHeight, g = GAP * e.z, px = v => `${Math.round(v / e.z * 10) / 10}px`;
+    const el = !T.wait && T.at && T.at.isConnected ? T.at : null, low = H < 480 * e.z && W >= 600 * e.z, r = el && inBox(el);
+    const h = el ? { l: Math.max(3, r.left - PAD), t: Math.max(3, r.top - PAD), r: Math.min(W - 3, r.right + PAD), b: Math.min(H - 3, r.bottom + PAD) } : null, tall = !!el && T.mode === 'desk' && h.b - h.t > H * 0.4;
+    card.style.maxHeight = px(H - e.t - e.b - (el && !low ? 44 + g : 0)); card.style.width = '';
+    if (tall) { const side = Math.max(W - e.x - h.r - g, h.l - g - e.x); if (side >= 330 * e.z && side < card.getBoundingClientRect().width) card.style.width = px(Math.floor(side) - 1); }
+    const c = card.getBoundingClientRect(); let x = (W - c.width) / 2, y = Math.max(e.t, (H - c.height) / 2);
+    if (!el) { hole.className = 'ktour-hole ktour-none'; hole.removeAttribute('style'); card.style.left = px(x); card.style.top = px(y); T.sig = sigOf(el); return; }
+    const midX = clamp((h.l + h.r - c.width) / 2, e.x, W - e.x - c.width), midY = clamp((h.t + h.b - c.height) / 2, e.t, H - e.b - c.height);
+    const free = { right: W - e.x - h.r - g >= c.width, left: h.l - g - e.x >= c.width, under: H - e.b - h.b - g >= c.height, over: h.t - g - e.t >= c.height };
+    const way = (tall ? ['right', 'left', 'under', 'over'] : ['under', 'over', 'right', 'left']).find(k => free[k]);
+    if (way === 'right' || way === 'left') { x = way === 'right' ? h.r + g : h.l - g - c.width; y = midY; } else if (way) { x = midX; y = way === 'under' ? h.b + g : h.t - g - c.height; }
+    else if (low) { x = W - e.x - c.width; y = midY; h.r = Math.min(h.r, x - g); h.l = Math.min(h.l, h.r - 44); }
+    else if (r.top < H / 2) { x = midX; y = H - e.b - c.height; h.b = Math.max(h.t + 44, y - g); } else { x = midX; y = e.t; h.t = Math.min(h.b - 44, e.t + c.height + g); }
+    hole.className = 'ktour-hole';
+    Object.assign(hole.style, { left: px(h.l), top: px(h.t), width: px(h.r - h.l), height: px(h.b - h.t) });
+    card.style.left = px(x); card.style.top = px(y); T.sig = sigOf(el);
+  }
+  const sigOf = el => { const r = el ? el.getBoundingClientRect() : { left: 0, top: 0, right: 0, bottom: 0 }, c = T.card; return [r.left, r.top, r.right, r.bottom, innerWidth, innerHeight, c.offsetWidth, c.scrollHeight].map(Math.round).join('|'); };
+  function tick() {
+    if (!T.on) return;
+    if (!Auth.session || !DESK.reader()) { shut(); hist(false); return; }
+    if (T.mode !== (desk() ? 'desk' : 'phone')) { turn(); return; }
+    if (HS === 'in' && !here()) history.replaceState(Object.assign({}, history.state, { kt: 1 }), '');   // the page writes its own there (a window turned, an address taken): it is still the guide's step
+    T.rt = route();
+    const s = T.L[T.i]; if (T.wait || !s) return;
+    if (his() && s.at) { show(T.i, 1); return; }
+    if (s.by && T.tint) tint(s.by);
+    const el = s.el ? part(s) : null; if (s.el && !el) return;
+    T.at = el;
+    if (el && T.top !== null && Math.abs(el.getBoundingClientRect().top - T.top) > 2) bring();
+    if (sigOf(el) !== T.sig) place();
+  }
+  function turn() {
+    const id = (T.L[T.i] || {}).id; tint('');
+    T.mode = desk() ? 'desk' : 'phone'; T.fitted = '';
+    T.L = STEPS[T.mode].filter(s => (!s.has || s.has()) && !(T.none && s.at === 'sess'));
+    show(Math.max(0, T.L.findIndex(s => s.id === id)), 1);
+  }
+
+  function open() {
+    if (T.on || !DESK.reader() || !Auth.session) return;
+    UI.closeSheet();
+    if (!T.box) {
+      const b = T.box = document.createElement('div'); b.className = 'ktour'; b.id = 'ktour'; b.hidden = true;
+      b.innerHTML = '<div class="ktour-hole ktour-none"></div><div class="ktour-card" role="dialog" aria-modal="true" aria-labelledby="ktour-t" aria-describedby="ktour-p"></div>'; T.hole = b.firstChild; T.card = b.lastChild;
+      ['wheel', 'touchmove'].forEach(x => b.addEventListener(x, e => { const c = e.target.closest && e.target.closest('.ktour-card'); if (!c || c.scrollHeight <= c.clientHeight + 1) e.preventDefault(); }, { passive: false }));
+      b.addEventListener('mousedown', e => { if (!(e.target.closest && e.target.closest('button'))) e.preventDefault(); });
+      document.body.appendChild(b);
+      window.addEventListener('popstate', popped); window.addEventListener('pagehide', leaves);
+      window.addEventListener('hashchange', e => { if (performance.now() < deaf) { deaf = 0; e.stopImmediatePropagation(); } }, true);
+      const was = window.rcOnBack; window.rcOnBack = () => { if (!T.on) return was ? was() : false; end('skip'); return true; };   // the Android app's own «back» (10-ui.js)
+    }
+    const a = document.activeElement, t = document.getElementById('toast');
+    Object.assign(T, { on: true, mode: desk() ? 'desk' : 'phone', i: 0, at: null, wait: false, under: null, left: false, mine: '', tint: '', by0: '', fitted: '', said: '', none: false, toast: t ? t.innerHTML : '', rt: route(), top: null, from: a && a !== document.body ? a : null, was: look() });
+    T.L = STEPS[T.mode].filter(s => !s.has || s.has());
+    if (T.was.ok && T.was.cur) quiet(() => WS.set({ cur: null }));
+    T.box.hidden = false; hist(true);
+    window.addEventListener('keydown', onKey, true); document.addEventListener('focusin', onFocus); ['resize', 'scroll'].forEach(x => window.addEventListener(x, soon, { passive: true }));
+    clearInterval(T.timer); T.timer = setInterval(tick, TICK);
+    show(0, 1);
+  }
+  let raf = 0; const soon = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; tick(); }); };
+  let HS = 'out', wants = false, deaf = 0; const here = () => !!(history.state && history.state.kt);
+  function hist(on) {
+    wants = on; if (HS === 'out' && here()) HS = 'in';
+    if (on && HS === 'out') { try { history.pushState({ kt: 1 }, ''); HS = 'in'; } catch (e) { /* a page without a history */ } }
+    else if (!on && HS === 'in') { if (here()) { HS = 'going'; history.back(); } else HS = 'out'; }
+  }
+  function popped() {
+    const was = HS; HS = here() ? 'in' : 'out';
+    if (was === 'going') { if (wants !== (HS === 'in')) hist(wants); return; }
+    if (HS === 'out' && T.on) { if (T.rt !== route()) deaf = performance.now() + 300; end('skip', true); }
+  }
+  function leaves() {
+    if (!T.on) return; const u = navigator.userActivation, step = (T.L[T.i] || {}).id || ''; if (u && !u.hasBeenActive && !document.hidden) LS.set(key(), { v: V, at: new Date().toISOString(), how: 'skip', step });
+    shut(); try { putBack('skip'); } catch (e) { console.error(e); }
+  }
+  function shut() {
+    try { calm(); } catch (e) { console.error(e); }
+    T.on = false; T.n++; clearInterval(T.timer);
+    window.removeEventListener('keydown', onKey, true); document.removeEventListener('focusin', onFocus); ['resize', 'scroll'].forEach(x => window.removeEventListener(x, soon));
+    T.box.hidden = true; T.card.innerHTML = '';
+  }
+  function end(how, pop) {   // pop: his «back» has taken the guide's step already
+    if (!T.on) return;
+    const step = (T.L[T.i] || {}).id || '', w = T.was, stay = how === 'done' && !!T.mine && !T.none; shut();
+    LS.set(key(), { v: V, at: new Date().toISOString(), how, step });
+    try { putBack(how, pop); } catch (e) { console.error(e); }
+    if (stay && route() !== w.hash) { history.replaceState(w.hash === 'kart/data' ? { ct: 1 } : null, ''); HS = 'out'; App.navDepth++; } else hist(false);   // he stays on another page than the one he came from: the step is that page's now, and «back» goes where he was ({ ct: 1 }: a session opened from the list, coach/tele/app.js)
+    const f = T.from, b = f && f.isConnected ? f : f && f.dataset && f.dataset.act === 'ktour-open' ? document.querySelector('[data-act="ktour-open"]') : null; if (b && b.getClientRects().length) b.focus({ preventScroll: true });
+    const t = document.getElementById('toast'), x = t && t.innerHTML !== T.toast && t.querySelector('.toast-act'); if (x) UI.toast((t.querySelector('span') || t).textContent, { act: x.dataset.act, v: x.dataset.v, label: x.textContent });
+  }
+  function putBack(how, pop) {
+    const w = T.was, stay = how === 'done' && !!T.mine && !T.none, crossed = w.mode !== (desk() ? 'desk' : 'phone'); tint('');
+    if (w.mode === 'desk') wsBack(w, stay && !crossed);
+    if (crossed) {
+      if (T.mine && !stay) { if (desk()) WS.state().open.forEach(x => WS.closeSession(x)); else go('kart/data'); } else if (pop) App.render();
+      return;
+    }
+    if (w.mode === 'desk') { if (!stay) go(w.hash, pop); return; }
+    if (stay) { window.scrollTo(0, 0); return; }
+    go(w.hash, pop); const col = document.querySelector('.ct-side'); if (col) col.scrollTop = w.col;
+    window.scrollTo(0, w.y); if (w.laps.length) phBack(w);
+  }
+  function wsBack(w, stay) {
+    if (!WS.probe().loaded || !w.ok) return;
+    quiet(() => {
+      if (T.mine && !stay) WS.closeSession(T.mine);
+      if (T.under && !T.mine) { WS.set({ panels: { bottom: 'laps' } }); WS.set(T.under); }
+      if (WS.state().panels.bottom !== w.tab) WS.set({ panels: { bottom: w.tab } });
+      if (stay) { WS.set({ cur: null }); return; }
+      const s = WS.state(); if (!T.mine) { if (s.laps.join() !== w.laps.join() || s.ref !== w.ref) WS.set({ laps: w.laps, ref: w.ref }); if (JSON.stringify(s.zoom) !== JSON.stringify(w.zoom)) WS.set({ zoom: w.zoom }); if (w.tab === 'theo' && w.by !== WS.state().mapBy) WS.set({ mapBy: w.by }); }
+      WS.set({ view: w.view, cur: w.cur });
+    });
+    if (w.doc && !stay) MOD.act['ws-doc']({ dataset: { v: w.doc } });
+    if (!stay) { bigTo(w.big); if (!T.mine) repY(w.rep); }
+  }
+  async function phBack(w) {
+    const n = T.n; if (!(await until(() => KPH.probe().id === w.id && KPH.probe().state === 'ok', LOAD, n)) || T.on) return;
+    const c = KPH.ctx(), p = KPH.probe(), all = KL.laps(c.sess[0], c.layout).concat((c.theo && c.theo.lap) || []), L = w.laps.map(k => all.find(l => l.key === k)).filter(Boolean), at = k => all.find(l => l.key === k) || L[0], plot = () => KPH.handles().plot;
+    if (w.xref && !(p.xref && p.xref.id === w.xref)) {
+      if (L.length) quiet(() => c.set({ laps: L, ref: L[0] }));
+      const say = UI.toast; let last = null; UI.toast = (...a) => { last = a; }; try { await KPH.xFrom(w.xref); } finally { UI.toast = say; }
+      if (T.on || KPH.probe().id !== w.id) return; if (!KPH.probe().xref && last) UI.toast(...last);
+    } else if (L.length && (p.laps.join() !== w.laps.join() || p.ref !== w.ref)) quiet(() => c.set({ laps: L, ref: at(w.ref) }));
+    if (w.grip && !KPH.probe().chans.includes('grip')) quiet(() => c.set({ gripOn: true }));
+    if (KPH.probe().tab !== w.tab) { const b = document.querySelector(`.kph-tb[data-v="${CSS.escape(w.tab)}"]`); if (b) b.click(); }
+    if (JSON.stringify(KPH.probe().zoom) !== JSON.stringify(w.zoom)) quiet(() => c.set({ zoom: w.zoom }));
+    if (w.meas && plot()) { const m = (WSP.probe(plot()) || {}).meas; if (!m || m.a !== w.meas[0] || m.b !== w.meas[1]) WSP.measAt(plot(), w.meas[0], w.meas[1]); }
+    if (w.cur) c.cursor(w.cur.x, w.cur.pin);
+    window.scrollTo(0, w.y);
+  }
+  const step = d => { if (d > 0 && T.wait) return; if (T.i + d >= T.L.length) end('done'); else if (T.i + d >= 0) show(T.i + d, d); };
+  function onKey(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;   // the browser's own
+    const k = e.key, card = T.card, B = [...card.querySelectorAll('button')], in_ = card.contains(document.activeElement);
+    e.stopImmediatePropagation();
+    if (k === 'Tab') { e.preventDefault(); const i = B.indexOf(document.activeElement); if (B.length) B[(i < 0 ? 0 : i + (e.shiftKey ? B.length - 1 : 1)) % B.length].focus({ preventScroll: true }); }
+    else if (k === 'Escape') { e.preventDefault(); end('skip'); }
+    else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); step(k === 'ArrowRight' ? 1 : -1); }
+    else if (!((k === 'Enter' || k === ' ') && in_) && !(/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(k) && in_ && card.scrollHeight > card.clientHeight + 1) && !/^F\d+$/.test(k)) e.preventDefault();
+  }
+  function onFocus(e) { if (!T.on || T.box.contains(e.target)) return; const b = T.card.querySelector('[data-v="next"]'); if (b) b.focus({ preventScroll: true }); }
+  LANG.on(() => { if (T.on) setTimeout(() => { if (T.on) show(T.i, 1); }, 50); });
+  Object.assign(MOD.act, {
+    'ktour-open'() { open(); },
+    ktour(el) { if (!T.on) return; const v = el.dataset.v; if (v === 'skip') end('skip'); else step(v === 'back' ? -1 : 1); },
+  });
+  return {
+    TXT: KTOUR_TXT, V, open, end,
+    get on() { return T.on; },
+    seen() { const m = LS.get(key()); return !!m && +m.v >= V; },
+    probe() { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(v => Math.round(v * 10) / 10); }, h = T.hole; return { on: T.on, mode: T.mode, i: T.i, n: T.L.length, id: (T.L[T.i] || {}).id, ids: T.L.map(s => s.id), wait: T.wait, mine: T.mine, said: T.said, none: T.none, demo: !!T.demo, part: r(T.at), hole: h && !h.classList.contains('ktour-none') ? r(h) : null, card: T.on ? r(T.card) : null }; },
+  };
+})();
+Object.assign(MOD.expose, { KTOUR });
+
+const KVIEW_TXT = LANG.live({
+  both: 'Έτσι θα το βλέπει και ο Στέφανος', took: 'Η τηλεμετρία άνοιξε όπως την έστησε ο Δήμος', mine: 'Άνοιξε όπως την έχεις στήσει', undo: 'Όπως ήταν', back: 'Έμεινε όπως ήταν', backB: 'Έμεινε όπως ήταν, και για τον Στέφανο',
+  h: 'Η εικόνα της τηλεμετρίας', lead: 'Ό,τι διαλέγει ο Δήμος στη σελίδα του (κανάλια, χρώμα του χάρτη, άξονας, sectors, κλίμακες) ανοίγει έτσι και σε αυτή τη συσκευή. Ό,τι αλλάζεις εσύ μένει ώσπου να ξαναδιαλέξει κάτι εκείνος.',
+  same: 'Ίδια με του Δήμου', own: 'Δική μου',
+}, {
+  both: 'Stefanos will see it like this too', took: 'Telemetry opened the way Dimos set it up', mine: 'It opened the way you have set it up', undo: 'As it was', back: 'It stayed as it was', backB: 'It stayed as it was, for Stefanos too',
+  h: 'How the telemetry looks', lead: 'What Dimos picks on his page (channels, colour of the map, axis, sectors, scales) opens the same way on this device. What you change yourself stays until he picks something again.',
+  same: 'Same as Dimos', own: 'My own',
+});
+const KVIEW = (() => {
+  const T = KVIEW_TXT, SEEN = 'rc-kview', OWN = 'rc-kview-own', WAIT = 'rc-kview-wait', CH = /^[A-Za-z][\w.]{0,23}$/, MINE = /^mc[1-8]$/, MAP = ['spd', 'gx', 'delta', 'corner'], SOON = 1500, AGAIN = [15000, 60000, 300000];
+  const PAGE = ['chans', 'xmode', 'mapBy', 'deltaMode'], DEV = ['split', 'mm', 'sc'];
+  const FRESH = 30000;
+  const SLOW = 30000;
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), fin = v => typeof v === 'number' && Number.isFinite(v), when = v => (typeof v === 'string' ? Date.parse(v) : NaN), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const S = { put: null, ask: null, timer: 0, tries: 0, going: false, told: false, taking: false, quiet: 0, was: null, host: null, at: 0, touched: false };
+
+  function parts(d) {
+    const o = {}, v = isObj(d) ? d : {};
+    if (Array.isArray(v.chans)) { const L = v.chans.filter((k, i, a) => typeof k === 'string' && CH.test(k) && !MINE.test(k) && a.indexOf(k) === i).slice(0, 12); if (L.length) o.chans = L; }
+    if (v.xmode === 'd' || v.xmode === 't') o.xmode = v.xmode;
+    if (MAP.includes(v.mapBy)) o.mapBy = v.mapBy;
+    if (v.deltaMode === 'pos' || v.deltaMode === 'dist') o.deltaMode = v.deltaMode;
+    if (v.split === 'own' || v.split === 'corners') o.split = v.split;
+    if (typeof v.mm === 'boolean') o.mm = v.mm;
+    if (isObj(v.sc)) { const sc = {}; Object.keys(v.sc).filter(k => CH.test(k) && !MINE.test(k)).slice(0, 24).forEach(k => { const r = v.sc[k]; if (r === null || (Array.isArray(r) && fin(r[0]) && fin(r[1]) && r[1] > r[0])) sc[k] = r === null ? null : [r[0], r[1]]; }); o.sc = sc; }
+    return o;
+  }
+  function norm(doc) { const at = isObj(doc) ? when(doc.at) : NaN, d = isObj(doc) ? parts(doc.d) : {}; return Number.isFinite(at) && Object.keys(d).length ? { at: doc.at, d } : null; }
+  function add(a, b) { const x = parts(a), y = parts(b), o = Object.assign({}, x, y); if (x.sc || y.sc) o.sc = Object.assign({}, x.sc, y.sc); return o; }
+  function merge(d, p) { const o = add(d, p); if (o.sc) o.sc = Object.fromEntries(Object.entries(o.sc).filter(([, r]) => r)); return o; }
+  function due(doc, seen) { const n = norm(doc); return n && !(when(seen) >= when(n.at)) ? n.d : null; }
+  const each = p => [].concat(...Object.keys(p).map(k => (k === 'sc' ? Object.keys(p.sc).map(c => `sc.${c}`) : [k])));
+  function onto(w, row) {
+    const r = isObj(row) ? row : {}, d = Object.assign({}, isObj(r.d) ? r.d : null), t = Object.assign({}, isObj(r.t) ? r.t : null), p = parts(w.p), f = merge(w.f, null), mine = isObj(w.t) ? w.t : {}, sc = Object.assign({}, isObj(d.sc) ? d.sc : f.sc);
+    Object.keys(f).forEach(k => { if (k !== 'sc' && !(k in d)) d[k] = f[k]; });
+    each(p).forEach(k => {
+      const at = fin(mine[k]) ? mine[k] : 0; if (fin(t[k]) && t[k] > at) return; t[k] = at;
+      if (k.startsWith('sc.')) { const c = k.slice(3); if (p.sc[c]) sc[c] = p.sc[c]; else delete sc[c]; } else d[k] = p[k];
+    });
+    if (isObj(d.sc) || f.sc || p.sc) d.sc = sc;
+    return { d, t };
+  }
+  function rest(now, w) {
+    const p = parts(now.p), keep = each(p).filter(k => (now.t || {})[k] !== (w.t || {})[k]), o = {}; if (!keep.length) return null;
+    keep.forEach(k => { if (k.startsWith('sc.')) (o.sc = o.sc || {})[k.slice(3)] = p.sc[k.slice(3)]; else o[k] = p[k]; });
+    return { p: o, t: Object.fromEntries(keep.map(k => [k, now.t[k]])), f: now.f };
+  }
+
+  function took(id, v) {
+    const o = Object.assign({}, isObj(LS.get(SEEN, null)) ? LS.get(SEEN, null) : null); if (v === undefined) return o[id] || null;
+    if (v) o[id] = v; else delete o[id];
+    if (Object.keys(o).length) LS.set(SEEN, o); else LS.del(SEEN); return v;
+  }
+  const leads = () => typeof Auth !== 'undefined' && Auth.coach === true;   // it is the coach's page
+  const waits = () => { const w = LS.get(WAIT, null); return isObj(w) && isObj(w.t) && each(parts(w.p)).length ? w : null; };
+  const row = () => { try { return Store.get('coach', 'view') || null; } catch (e) { return null; } }, stands = () => norm(row());
+  const pages = () => [typeof WS !== 'undefined' ? WS.kview : null, typeof KPH !== 'undefined' ? KPH.kview : null].filter(Boolean);
+  const device = () => { const o = { sc: {} }, P = typeof KMEAS !== 'undefined' ? KMEAS.pset() : null; if (P) { o.mm = P.mm; Object.keys(P.sc).forEach(k => { o.sc[k] = P.sc[k].slice(); }); } if (typeof KSPL !== 'undefined') o.split = KSPL.mode(); return o; };
+  const here = host => { const o = {}, g = host ? host.get() : {}; Object.keys(g).forEach(k => { if (g[k] !== undefined) o[k] = g[k]; }); return Object.assign(o, device()); };
+  function putDev(d, whole) {
+    if (typeof KMEAS !== 'undefined') {
+      const p = {}; if (typeof d.mm === 'boolean') p.mm = d.mm;
+      if (d.sc) { p.sc = Object.assign({}, d.sc); Object.keys(KMEAS.pset().sc).forEach(k => { if (!(k in p.sc) && (whole || !MINE.test(k))) p.sc[k] = null; }); }
+      if (Object.keys(p).length) KMEAS.psetSave(p);
+    }
+    if (d.split && typeof KSPL !== 'undefined') LS.set(KSPL.LS_KEY, d.split);
+  }
+
+  function said(patch, host) {
+    if (S.taking || S.quiet) return; S.touched = true; if (!leads()) return;
+    const p = parts(patch), w = waits(), ks = each(p), rt = (row() || {}).t, seen = k => Math.max(isObj(rt) && fin(rt[k]) ? rt[k] : 0, w && fin(w.t[k]) ? w.t[k] : 0); if (!ks.length) return;
+    LS.set(WAIT, { p: add(w ? w.p : null, p), t: Object.assign({}, w ? w.t : null, Object.fromEntries(ks.map(k => [k, Math.max(Date.now(), seen(k) + 1)]))), f: add(here(host || pages().find(h => h.live()) || null), w ? w.f : null) }); S.tries = 0; soon(SOON);
+    if (!S.told) { S.told = true; UI.toast(T.both); }
+  }
+  function quiet(fn) { S.quiet++; try { return fn(); } finally { S.quiet--; } }
+  const hushed = () => S.quiet > 0 || S.taking;
+  function soon(ms) { clearTimeout(S.timer); S.timer = setTimeout(send, ms); }
+  async function send() {
+    if (S.going || !S.put) return;
+    const w = waits(); if (!w) return;
+    S.going = true; let ok = false, t = 0;
+    try { await Promise.race([S.put(r0 => onto(w, r0)), new Promise((ok, no) => { t = setTimeout(() => no(new Error('slow')), SLOW); })]); ok = true; } catch (e) { /* no line, a busy server: it waits on this device and goes later */ }
+    clearTimeout(t); S.going = false; const now = waits();
+    if (!ok) { if (now && S.tries < AGAIN.length) soon(AGAIN[S.tries++]); return; }
+    const left = now && rest(now, w); if (left) { LS.set(WAIT, left); soon(SOON); } else LS.del(WAIT);
+  }
+  function writer(put, ask) {
+    const first = !S.put; S.put = put; S.ask = ask || null; if (waits()) soon(SOON); if (!first || typeof window === 'undefined' || !window.addEventListener) return;
+    const again = () => { if (waits() && !S.going) { S.tries = 0; soon(SOON); } }; window.addEventListener('online', again); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') again(); });
+  }
+
+  const mayTake = () => typeof Auth !== 'undefined' && (leads() ? !waits() : Auth.who === 'stefanos' && LS.get(OWN, null) !== true);
+  function news(k, d, now) {
+    if (!(k in d) || !(k in now)) return false; if (k === 'split') return typeof KSPL !== 'undefined' && KSPL.live() && !same(d.split, now.split);
+    const a = merge({ [k]: d[k] }, null)[k], b = merge({ [k]: now[k] }, null)[k], flat = o => Object.entries(o || {}).sort(([x], [y]) => (x < y ? -1 : 1)); return k === 'sc' ? !same(flat(a), flat(b)) : !same(a, b);
+  }
+  function take(host, again) {
+    if (!mayTake()) return false;
+    const n = stands(), seen = took(host.id), pg = n && (leads() ? n.d : due(n, seen)), dv = n && (leads() ? n.d : due(n, took('dev'))); if (!pg && !dv) return false;   // (on the coach's own page the row is always right: a pick of his that came too late does not stay on that screen alone)
+    const now = here(host), d = {}; (pg ? PAGE : []).concat(dv ? DEV : []).forEach(k => { if (news(k, n.d, now)) d[k] = n.d[k]; });
+    if (pg) took(host.id, n.at); if (dv) took('dev', n.at);
+    if (!Object.keys(d).length) return false;
+    if (!(again && S.was && S.was.at === S.at)) S.was = { host, at: S.at, page: host.keep(), dev: device(), now: parts(now), laid: [], can: !leads() || !!seen || host.mine() };
+    S.was.laid = [...new Set(S.was.laid.concat(Object.keys(d)))]; S.taking = true; try { putDev(d); host.put(d); } finally { S.taking = false; }
+    const can = S.was.can; if (!can) S.was = null;
+    setTimeout(() => UI.toast(leads() ? T.mine : T.took, can ? { act: 'kview-undo', v: '1', label: T.undo } : undefined), 400);
+    return true;
+  }
+  function into(host) { S.host = host; S.at = Date.now(); S.touched = false; const laid = take(host, false); if (S.ask && leads()) S.ask(); return laid; }
+  function came() { const h = S.host; if (h && !S.touched && Date.now() - S.at < FRESH && h.live() && take(h, true)) h.draw(); }
+  const fresh = id => took(id, null);
+  function undo() {
+    const w = S.was, cur = w && parts(here(w.host.live() ? w.host : null)); S.was = null; if (!w) return;   // cur: what stands there now; of a page he has left only the device's part is known
+    S.taking = true; try { putDev(Object.fromEntries(DEV.filter(k => w.laid.includes(k)).map(k => [k, w.dev[k]])), true); w.host.back(w.page, w.laid); } finally { S.taking = false; }
+    if (w.host.live()) w.host.draw();
+    if (leads()) {
+      const p = {}; w.laid.forEach(k => { if (k in w.now && !(k in cur && same(cur[k], w.now[k]))) p[k] = w.now[k]; });
+      if (p.sc) { const a = cur.sc || {}, b = w.now.sc; p.sc = Object.fromEntries([...new Set(Object.keys(a).concat(Object.keys(b)))].filter(c => !same(a[c], b[c])).map(c => [c, b[c] || null])); }
+      S.told = true; said(p, w.host);
+    }
+    UI.toast(leads() ? T.backB : T.back);
+  }
+  const own = v => { if (v === undefined) return LS.get(OWN, null) === true; if (v) LS.set(OWN, true); else { LS.del(OWN); LS.del(SEEN); } return v; };   // back to the coach's: his picture is taken at the next session
+  if (typeof document !== 'undefined' && document.addEventListener) ['pointerdown', 'keydown', 'wheel'].forEach(n => document.addEventListener(n, () => { S.touched = true; }, { capture: true, passive: true }));
+  return { TXT: T, SEEN, OWN, WAIT, SLOW, parts, norm, add, merge, due, onto, rest, took, said, quiet, hushed, writer, into, came, fresh, undo, own, _S: S, _send: send };
+})();
+Object.assign(MOD.act, { 'kview-undo'() { KVIEW.undo(); } });
+DESK.bus.on('ksplit', v => KVIEW.said({ split: v }));
+if (typeof Store !== 'undefined' && typeof Store.on === 'function') Store.on(kind => { if (kind === 'remote') KVIEW.came(); });   // SC: the server's answer comes after the page has opened from what the device had (the coach's page calls it itself, ctLoad)
+Object.assign(MOD.expose, { KVIEW });
+
 const CT_TXT = LANG.live({
   title: 'Τηλεμετρία', who: 'Στέφανος · Karting', back: '‹ SC Coach', backA: 'Πίσω στη σελίδα του προπονητή',
+  guide: 'Οδηγός', guideA: 'Ο οδηγός της τηλεμετρίας', ask: 'Ζήτα αλλαγή', askA: 'Ζήτα μια αλλαγή: ανοίγει τη φόρμα στη σελίδα σου', here: { list: 'Η λίστα των sessions', sess: 'Session', laps: 'Χρόνοι γύρων', rep: 'Αναφορά' },
   load: 'Φορτώνουν τα sessions…', refresh: 'Ανανέωση', refreshing: 'Ανανέωση…',
   err: 'Δεν φόρτωσαν τα sessions. Έλεγξε τη σύνδεση και πάτα «Ανανέωση».',
   offline: 'Χωρίς σύνδεση: τα sessions δεν φόρτωσαν. Πάτα «Ανανέωση» όταν έχεις ίντερνετ.',
@@ -11511,11 +12531,12 @@ const CT_TXT = LANG.live({
   countAll: '{n} sessions · {t} με τηλεμετρία', countAll1: '1 session · {t} με τηλεμετρία', teleTag: 'Τηλεμετρία', teleOnly: 'Με τηλεμετρία',
   teleOnlyA: 'Μόνο τα sessions με πλήρη τηλεμετρία', moreN: 'Παλαιότερα ({n} ακόμα)',
   noneAll: 'Δεν υπάρχουν ακόμα sessions.', noneAllSub: 'Τα sessions έρχονται από τα αρχεία του MyChron που περνά το SC του Στέφανου.', pick: 'Διάλεξε ένα session από αριστερά.',
-  laps: 'γύροι', lap1: 'γύρος', readOnly: 'Μόνο για ανάγνωση: εδώ δεν αλλάζει τίποτα.',
+  laps: 'γύροι', lap1: 'γύρος', readOnly: 'Μόνο για ανάγνωση: τα sessions δεν αλλάζουν από εδώ.',
   whoF: { mine: 'Του Στέφανου', all: 'Όλα', other: 'Άλλοι οδηγοί' }, whoL: 'Ποιανού', other: 'Άλλος οδηγός', asked: 'δεν έχει πει ακόμα ποιανού είναι',
   noneF: 'Κανένα session με αυτά τα φίλτρα.', countOf: '{n} από {all}',
 }, {
   title: 'Telemetry', who: 'Stefanos · Karting', backA: "Back to the coach's page",
+  guide: 'Guide', guideA: 'The guide to the telemetry', ask: 'Ask for a change', askA: 'Ask for a change: it opens the form on your page',
   load: 'Loading the sessions…', refresh: 'Refresh', refreshing: 'Refreshing…',
   err: 'The sessions did not load. Check the connection and press "Refresh".', offline: 'Offline: the sessions did not load. Press "Refresh" when you have internet.',
   fromCache: 'Offline: the sessions as they were at {when}, from this device\'s memory.',
@@ -11523,13 +12544,13 @@ const CT_TXT = LANG.live({
   countAll: '{n} sessions · {t} with telemetry', countAll1: '1 session · {t} with telemetry', teleTag: 'Telemetry', teleOnly: 'With telemetry',
   teleOnlyA: 'Only the sessions with full telemetry', moreN: 'Older ({n} more)',
   noneAll: 'No sessions yet.', noneAllSub: "Sessions come from the MyChron files Stefanos' SC reads.", pick: 'Pick a session on the left.',
-  laps: 'laps', lap1: 'lap', readOnly: 'Read only: nothing changes here.',
+  laps: 'laps', lap1: 'lap', readOnly: 'Read only: the sessions do not change from here.',
   whoF: { mine: "Stefanos'", all: 'All', other: 'Other drivers' }, whoL: 'Whose', other: 'Another driver', asked: 'not said yet whose it is',
   noneF: 'No session with these filters.', countOf: '{n} of {all}',
 });
 const ctMouse = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 const CT_WIDE = 1024, CT_PAGE = 30, CT_MORE = 100;
-const CT = { busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, at: '', off: false, readAt: 0, late: false, f: { who: 'all', track: '', kart: '', year: '', tele: false } };
+const CT = { tab: '', busy: false, err: '', loaded: false, shown: CT_PAGE, timer: 0, at: '', off: false, readAt: 0, late: false, f: { who: 'all', track: '', kart: '', year: '', tele: false } };
 const ctFill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
 const ctWide = () => innerWidth >= CT_WIDE;
 const ctHome = () => location.pathname.replace(/[^/]*$/, '');
@@ -11542,12 +12563,21 @@ function kartHead(active, sub) {
   if (DESK.on) return ctTop(sub || CT_TXT.title, sub ? `${CT_TXT.title} · ${CT_TXT.who}` : CT_TXT.who);
   if (active === 'kart/data' && ctWide()) return `<header class="top ct-top"><div class="top-mid left"><h1 class="dtitle">${esc(sub || CT_TXT.title)}</h1><p class="dsub">${sub ? `${CT_TXT.title} · ` : ''}${CT_TXT.who}</p></div></header>`;   // a computer: the session's own title beside the list
   return `<header class="top ct-top"><div class="top-row"><div class="top-mid left"><h1 class="dtitle">${CT_TXT.title}</h1><p class="dsub">${esc(sub || CT_TXT.who)}</p></div>`
-    + `<div class="ct-tools"><a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a>${ctLang()}</div></div></header>`;
+    + `<div class="ct-tools"><a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a>${ctLang()}</div></div>${Auth.session ? `<div class="ct-acts">${ctActs()}</div>` : ''}</header>`;
+}
+const ctActs = () => `<button class="btn ghost small ct-guide" data-act="ktour-open" aria-label="${CT_TXT.guideA}">${CT_TXT.guide}</button><button class="btn ghost small ct-ask" data-act="ct-ask" title="${esc(CT_TXT.askA)}">${CT_TXT.ask}</button>`;
+function ctHere() {
+  return LANG.stored(() => {
+    const H = CT_TXT.here, id = ctId(), W = DESK.on && Route.get().args[0] === 'ws' ? WS.probe() : null, open = W && !W.doc ? WS.state().open[0] : '', k = open ? WSRC.get(open) : ctDoc(W ? W.doc : id); if (!k) return H.list;
+    const d = String(k.date || '').split('-'), when = `${d.length === 3 ? `${+d[2]}/${+d[1]}/${d[0]}` : ''} ${String(k.time || '').slice(0, 5)}`.trim(), tab = open ? WS.state().panels.bottom : W || !ctUp(k) ? '' : CT.tab;
+    const what = open || (!W && ctUp(k)) ? (Route.get().args[0] === 'rep' ? `${H.rep}, session` : H.sess) : `${H.laps}, session`;
+    return [`${what} ${when}`, tab && DESK.panels[tab] ? `«${DESK.panels[tab].title}»` : ''].filter(Boolean).join(' · ');   // short: whole in sight in the form's one line on a phone
+  });
 }
 function ctTop(title, sub) {
   const note = !CT.loaded ? '' : CT.err ? CT_TXT[CT.err] : CT.off ? ctFill(CT_TXT.fromCache, { when: ctWhen(CT.at) }) : '';
   return `<header class="top ct-dtop"><div class="top-mid"><h1 class="dtitle">${esc(title)}</h1><p class="dsub">${esc(sub)}</p></div>${note ? `<p class="hint ct-err" title="${esc(note)}">${esc(note)}</p>` : ''}`
-    + `<div class="ct-dtools">${CT.loaded ? `<button class="linkbtn ct-ref" data-act="ct-refresh"${CT.busy ? ' disabled' : ''}>${CT.busy ? CT_TXT.refreshing : CT_TXT.refresh}</button>` : ''}${ctLang()}<a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a></div></header>`;
+    + `<div class="ct-dtools">${CT.loaded ? `<button class="linkbtn ct-ref" data-act="ct-refresh"${CT.busy ? ' disabled' : ''}>${CT.busy ? CT_TXT.refreshing : CT_TXT.refresh}</button>` : ''}${ctActs()}${ctLang()}<a class="btn ghost small ct-home" href="${esc(ctHome())}" aria-label="${CT_TXT.backA}">${CT_TXT.back}</a></div></header>`;
 }
 const ctUp = k => k && k.fx && typeof k.fx === 'object' && k.fx.sid && k.trace && typeof k.trace === 'object';
 const CT_ALL = { rev: null, L: [] };
@@ -11651,7 +12681,7 @@ const App = {
     const root = document.getElementById('app'), id = ctId(), desk = DESK.on && !!Auth.session, wide = ctWide() && !desk, y = scrollY, focus = ctFocus(root);
     ctMark(); this.wide = ctWide();
     let html;
-    if (!Auth.session) { html = kartHead('', CT_TXT.who) + ctSignin(); if (id) ctAfter(location.hash); }
+    if (!Auth.session) { html = kartHead('', CT_TXT.who) + ctSignin(); if (id) ctAfter(location.hash); else if (CT_TOUR.ask) ctAfter('#tour'); }
     else if (desk) html = ctDesk(id);
     else if (wide) html = `<div class="ct-grid"><aside class="ct-side">${kartHead('', CT_TXT.who)}${ctList(id)}</aside><section class="ct-main">${id && CT.loaded ? ctOne(id) : `${CT.loaded ? `<p class="hint ct-pick">${CT_TXT.pick}</p>` : ''}`}</section></div>`;
     else html = id && CT.loaded ? ctOne(id) : kartHead('', CT_TXT.who) + ctList(null);
@@ -11659,6 +12689,7 @@ const App = {
     document.documentElement.classList.toggle('ct-wide', wide); document.title = `SC Coach · ${CT_TXT.title}`;
     MOD.rendered.forEach(fn => { try { fn('kart', Route.get().args); } catch (e) { console.error(e); } });
     ctPut(id, y); focus();
+    ctTour();
   },
   schedule(ms) { clearTimeout(CT.timer); CT.timer = setTimeout(() => this.render(), ms > 0 ? ms : 30); },
   afterSheet() {},
@@ -11714,12 +12745,16 @@ let ctPick = false;
 const ctPicked = () => { ctPick = false; if (CT.late) App.schedule(400); };
 ['pointerdown', 'keydown'].forEach(n => document.addEventListener(n, ev => { if (ev.target && ev.target.tagName === 'SELECT') ctPick = true; else ctPicked(); }, true));
 ['change', 'focusout', 'scroll'].forEach(n => document.addEventListener(n, ctPicked, true));
+const CT_VIEW = '/rest/v1/docs?select=id,data&collection=eq.coach&id=eq.view';
+function ctViewIn(rows) { const L = rows.filter(r => r && r.id === 'view'), when = x => Date.parse((x || {}).at) || 0; if (!(L.length && when(L[0].data) < when(Store.get('coach', 'view')))) Store.put('coach', L); KVIEW.came(); }
+function ctView() { if (Auth.session) ctTimed(api(CT_VIEW)).then(r => { if (Array.isArray(r) && Auth.session) ctViewIn(r); }).catch(() => {}); }
 async function ctLoad() {
   if (CT.busy || !Auth.session) return;
   CT.busy = true; let draw = true;
   if (CT.loaded) ctRef(); else { CT.err = ''; App.schedule(); }
   try {
-    const [kart, set] = await ctTimed(Promise.all([ctPage(), api('/rest/v1/docs?select=id,data&collection=eq.settings&id=in.(kart,klayouts)')]));
+    const [kart, set, view] = await ctTimed(Promise.all([ctPage(), api('/rest/v1/docs?select=id,data&collection=eq.settings&id=in.(kart,klayouts)'), api(CT_VIEW).catch(() => null)]));
+    if (Array.isArray(view)) { KVIEW.writer(putView, ctView); ctViewIn(view); }
     const st = own(set, 'settings').filter(r => r.id === 'kart' || r.id === 'klayouts');
     draw = !(CT.loaded && ctSame('kart', kart) && ctSame('settings', st));
     if (draw) {
@@ -11754,11 +12789,21 @@ function ctGoAfter() {
   } catch (e) { /* unavailable */ }
 }
 
+const CT_TOUR = { ask: false, done: false, t: 0 };
+function ctTour() {
+  const go = () => Auth.session && CT.loaded && !KTOUR.on && !CT_TOUR.done && (CT_TOUR.ask || (!KTOUR.seen() && ctSessions().some(ctUp)));   // done: once in this page's life, also where nothing can be remembered
+  const busy = () => { const a = document.activeElement; return !CT_TOUR.ask && ((!!a && a.matches('input, textarea, select')) || UI.sheetOpen || !!document.querySelector('.ct-wait')); };
+  const look = ms => { if (!CT_TOUR.t && go()) CT_TOUR.t = setTimeout(() => { CT_TOUR.t = 0; if (!go()) return; if (busy()) { look(1000); return; } Object.assign(CT_TOUR, { ask: false, done: true }); KTOUR.open(); }, ms); };
+  look(350);
+}
+function ctHashTour() { if (location.hash !== '#tour') return false; Object.assign(CT_TOUR, { ask: true, done: false }); history.replaceState(null, '', `#${App.home()}`); return true; }
+
 function ctSet(k, v) { CT.f[k] = v; if (CT.f.who === 'other') CT.f.kart = ''; CT.shown = CT_PAGE; CT_POS.top = true; App.render(); }
 const CT_ACT = {
   go(el) { const v = el.dataset.v; if ((v !== App.home() && v !== 'kart/data') || !ctId()) Route.go(v); else if (history.state && history.state.ct) history.back(); else Route.go(App.home(), true); },
   'sheet-close'() { UI.closeSheet(); },
   'ct-refresh'() { ctLoad(); },
+  'ct-ask'() { location.assign(`${ctHome()}#ask?w=tele&t=${encodeURIComponent(ctHere())}`); },
   'ct-more'() { CT.shown += CT_MORE; App.render(); },
   'ct-who'(el) { ctSet('who', el.dataset.v); },
   'ct-tele'() { ctSet('tele', !CT.f.tele); },
@@ -11772,10 +12817,12 @@ document.addEventListener('input', ev => { if (ev.target) MOD.input.some(fn => {
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, fn = CT_ACT[a] || MOD.act[a];
+  if (a === 'kph-tab') CT.tab = el.dataset.v;
   if (typeof fn === 'function') { ev.preventDefault(); try { fn(el, ev); } catch (e) { console.error(e); } }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') UI.closeSheet(); });
 window.addEventListener('hashchange', () => {
+  ctHashTour(); CT.tab = '';
   if (ctId() && CT_POS.id === null && !history.state) history.replaceState({ ct: 1 }, '');
   App.navDepth++; UI.closeSheet(); App.render();
 });
@@ -11789,10 +12836,10 @@ function ctBack() {
 document.addEventListener('visibilitychange', ctBack);
 window.addEventListener('pageshow', ev => { if (ev.persisted) ctBack(); });
 window.addEventListener('online', () => { if (!CT.loaded || CT.off) ctLoad(); });
-window.__ct = { App, CT, Store, KPH, LAPV, KREP, KMEAS, KMEASUI, WS, WSRC, WSP, WSM, WSR, KS, KM, KL, DESK, sessions: ctSessions, load: ctLoad };
+window.__ct = { App, CT, Store, KPH, LAPV, KREP, KMEAS, KMEASUI, KTOUR, KVIEW, WS, WSRC, WSP, WSM, WSR, KS, KM, KL, DESK, sessions: ctSessions, load: ctLoad, here: ctHere };
 
-if (!location.hash) history.replaceState(null, '', `#${App.home()}`);
 if (Auth.session) ctGoAfter();
+if (!ctHashTour() && !location.hash) history.replaceState(null, '', `#${App.home()}`);
 App.render();
 if (!Auth.session) { ctDrop(); WSRC.drop(); }
 else ctKept().then(ctUse).then(ctLoad, ctLoad);
