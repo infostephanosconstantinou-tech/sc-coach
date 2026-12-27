@@ -95,6 +95,7 @@ a { color: var(--mut); }
     loading: 'Κατεβαίνει το SC…',
     loadingSub: 'Μόνο την πρώτη φορά σε αυτόν τον υπολογιστή.',
     expired: 'Η σύνδεση έληξε. Μπες ξανά με τον κωδικό σου.',
+    others: '{n}: δεν ήταν σίγουρο ότι αποσυνδέθηκαν οι άλλες συσκευές σου. Αν δεν τις αποσύνδεσες από αλλού, μπες ξανά και ξαναδοκίμασε.',   /* the app leaves rc-others-<who> = the day until the server has said yes (v166) */
     offlineLoad: 'Χωρίς σύνδεση',
     offlineLoadSub: 'Το SC δεν έχει κατέβει ακόμα σε αυτόν τον υπολογιστή. Θέλει ίντερνετ μία φορά.',
     noBundle: 'Το SC δεν κατέβηκε',
@@ -154,6 +155,7 @@ a { color: var(--mut); }
     loading: 'Downloading SC…',
     loadingSub: 'Only the first time on this computer.',
     expired: 'Your session expired. Sign in again with your code.',
+    others: '{n}: it was not certain that your other devices were signed out. Unless you did it from another one, sign in again and try once more.',
     offlineLoad: 'Offline',
     offlineLoadSub: 'SC has not been downloaded to this computer yet. It needs the internet once.',
     noBundle: 'SC did not download',
@@ -281,8 +283,7 @@ a { color: var(--mut); }
     if (code !== 'el' && code !== 'en') return;
     LANG_CODE = code;
     try { localStorage.setItem('rc-lang', JSON.stringify(code)); localStorage.removeItem('rc-lang-by'); } catch (e) { /* storage unavailable: this page only */ }   /* a device choice: every account without its own takes it */
-    setTable(); paintTexts();
-    $('ld-err').hidden = true;
+    setTable(); paintTexts(); sayErr(SAID);
   }
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('[data-lang]') : null;
@@ -298,7 +299,7 @@ a { color: var(--mut); }
     if (t) { w.textContent = t; w.hidden = false; }
   }
   /* The databases of the safety copies on this device. This page is public and names nobody: the browser is asked what stands here, and the keys of localStorage say whose device it has been
-     (for a browser that cannot list its databases). Ask BEFORE the keys are cleared. */
+     (for a browser that cannot list its databases). Ask BEFORE the keys are cleared; one that could not be deleted (another window of SC holds it) leaves its own key behind (dropCopy). */
   function copyDbs() {
     var N = {}, ask = null;
     LS.keys().forEach(function (k) { var m = /^rc-(?:cache|queue)-([a-z]+)/.exec(k || '') || /^rc-copy-[a-z]+-([a-z]+)$/.exec(k || ''); if (m) N[COPY + m[1]] = 1; });
@@ -308,6 +309,7 @@ a { color: var(--mut); }
       return Object.keys(N);
     });
   }
+  function dropCopy(name) { return dropDb(name).then(function (ok) { if (!ok) LS.set(COPY + 'left-' + name.slice(COPY.length), 1); return ok; }); }
   function pendingCount() {   /* the unsent changes of every account on this computer (rc-queue-<who>) */
     var n = 0;
     LS.keys().forEach(function (k) {
@@ -451,7 +453,7 @@ a { color: var(--mut); }
           if (fresh) { try { history.replaceState(null, '', HOME + location.hash); } catch (x) { /* keep the address */ } }
           return run(cached, 'cache');
         }
-        if (e.status === 400 || e.status === 401 || e.status === 403) { LS.del('rc-session'); return login(txt('expired')); }
+        if (e.status === 400 || e.status === 401 || e.status === 403) { LS.del('rc-session'); return login(function () { return txt('expired'); }); }
         if (broken) return message('err', 'brokenCopy', 'brokenCopySub', { again: true });
         if (e.kind === 'nobundle' || e.status) return message('err', 'noBundle', 'noBundleSub', { retry: true, again: true, n: e.status || 0 });
         return message('err', 'offlineLoad', 'offlineLoadSub', { retry: true });
@@ -477,26 +479,28 @@ a { color: var(--mut); }
             LS.set(ROLE_KEY, 'coach');
             return 'coach';
           }
-          http('POST', SB_URL + '/auth/v1/logout', at).catch(function () {});
+          http('POST', SB_URL + '/auth/v1/logout?scope=local', at).catch(function () {});
           var e = new Error('not a member'); e.kind = 'notmember'; throw e;
         });
       });
     });
   }
-  function login(msg) {
-    var err = $('ld-err');
-    err.textContent = msg || ''; err.hidden = !msg;
+  /* what stands over the form: a function that says it in the language of the moment (the switch says it again), or nothing */
+  var SAID = null;
+  function sayErr(f) { var e = $('ld-err'), t = f ? f() : ''; SAID = f || null; e.textContent = t; e.hidden = !t; }
+  function login(f) {
+    sayErr(f);
     show('login');
     try { $('ld-email').focus(); } catch (e) { /* not focusable yet */ }
   }
   function onLogin(ev) {
     ev.preventDefault();
-    var email = $('ld-email').value.trim(), code = $('ld-code').value.trim(), go = $('ld-go'), err = $('ld-err');
-    var say = function (key, n) { err.textContent = txt(key, n); err.hidden = false; go.disabled = false; go.textContent = txt('go'); };
+    var email = $('ld-email').value.trim(), code = $('ld-code').value.trim(), go = $('ld-go');
+    var say = function (key, n) { sayErr(function () { return txt(key, n); }); go.disabled = false; go.textContent = txt('go'); };
     if (!email || email.indexOf('@') < 1) return say('needEmail');
     if (!/^[0-9]{8}$/.test(code)) return say('needCode');
     if (go.disabled) return;
-    go.disabled = true; go.textContent = txt('going'); err.hidden = true;
+    go.disabled = true; go.textContent = txt('going'); sayErr(null);
     signIn(email, code).then(function (kind) {
       $('ld-code').value = '';
       if (kind === 'coach') return toCoach();
@@ -511,13 +515,16 @@ a { color: var(--mut); }
   }
 
   /* End a session on the server too (its refresh token stops working), never for longer than 4 s and never in the way
-     of what follows: without a network the local part is still done. */
+     of what follows: without a network the local part is still done. v166: this computer's alone (scope=local): without it
+     the server ends all of that person's, and his phones ask for the code within the hour. */
   function serverOut(tokens) {
-    var calls = tokens.filter(Boolean).map(function (t) { return http('POST', SB_URL + '/auth/v1/logout', t).catch(function () {}); });
+    var calls = tokens.filter(Boolean).map(function (t) { return http('POST', SB_URL + '/auth/v1/logout?scope=local', t).catch(function () {}); });
     return Promise.race([Promise.all(calls), new Promise(function (r) { setTimeout(r, 4000); })]);
   }
-  function freshToken(s) {   /* the app session's token, renewed when it ran out (an expired one signs nothing out) */
-    return token().catch(function () { return s && s.access_token; });
+  function freshToken(s) {   /* the app session's token, renewed when it ran out (an expired one signs nothing out): kept nowhere, he is leaving; and never for longer than 4 s */
+    if (!s.refresh_token || s.expires_at - Date.now() / 1000 >= 90) return Promise.resolve(s.access_token);
+    return Promise.race([http('POST', SB_URL + '/auth/v1/token?grant_type=refresh_token', null, { refresh_token: s.refresh_token }).then(function (j) { return j.access_token; }), new Promise(function (r) { setTimeout(r, 4000); })])
+      .catch(function () {}).then(function (t) { return t || s.access_token; });
   }
 
   /* ---------- ?reset=1: nothing is cleared before the button ---------- */
@@ -534,7 +541,7 @@ a { color: var(--mut); }
       }).then(function (copies) {
         LS.keys().forEach(function (k) { if (k && (k.indexOf('rc-') === 0 || (coach && k.indexOf('scc-') === 0))) LS.del(k); });
         LS.del(ROLE_KEY);
-        return Promise.all([dropDb(DB), dropDb(KART_DB), dropDb(TRACE_DB)].concat(copies.map(dropDb), coach ? [dropDb('sc-coach-list'), dropDb('sc-coach-ktrace')] : []));   /* the coach's Τηλεμετρία copy (coach/tele.html) */
+        return Promise.all([dropDb(DB), dropDb(KART_DB), dropDb(TRACE_DB)].concat(copies.map(dropCopy), coach ? [dropDb('sc-coach-list'), dropDb('sc-coach-ktrace')] : []));   /* the coach's Τηλεμετρία copy (coach/tele.html) */
       }).then(function (ok) {
         if (ok.every(Boolean)) message('done', 'resetDone', 'resetDoneSub', { back: true });
         else message('err', 'resetHalf', 'resetHalfSub', { retry: true });
@@ -554,11 +561,21 @@ a { color: var(--mut); }
       freshToken(s).then(function (t) { return serverOut([t]); }).then(function () { return cache ? copyDbs() : []; }).then(function (copies) {
         LS.del('rc-session');
         /* a shared PC: the copy of the data the app keeps for starting without a network (rc-cache-<who>…, the telemetry of the cloud) goes too;
-           changes not sent yet (rc-queue-…) stay, they are sent at the next sign-in. v165: the safety copies go the same way: with the box, or they stay beside that one */
-        LS.keys().forEach(function (k) { if (k && cache && (k.indexOf('rc-cache-') === 0 || k.indexOf('rc-copy-') === 0)) LS.del(k); });
-        return Promise.all([kart ? dropDb(KART_DB) : true, cache ? dropDb(TRACE_DB) : true].concat(copies.map(dropDb)));
+           changes not sent yet (rc-queue-…) stay, they are sent at the next sign-in. v165: the safety copies go the same way: with the box, or they stay beside that one.
+           v166: and the names of who had asked for their other devices */
+        LS.keys().forEach(function (k) { if (k && cache && /^rc-(cache|copy|others)-/.test(k)) LS.del(k); });
+        return Promise.all([kart ? dropDb(KART_DB) : true, cache ? dropDb(TRACE_DB) : true].concat(copies.map(dropCopy)));
       }).then(function () { message('done', 'outDone', 'outDoneSub', { back: true }); });
     });
+  }
+
+  /* who asked for their other devices to be signed out and nobody has said that it was done: each by name with the day, for a month (the app: rc-others-<who>) */
+  function others() {
+    return LS.keys().sort().map(function (k) {
+      var m = /^rc-others-([a-z]{2,20})$/.exec(k || ''), d = m && /^\d{4}-(\d\d)-(\d\d)$/.exec(String(LS.get(k)));
+      if (!d || (Date.now() - Date.parse(d[0])) / 864e5 > 31) return '';
+      return txt('others', m[1].charAt(0).toUpperCase() + m[1].slice(1) + ', D/M'.replace('D', Number(d[2])).replace('M', Number(d[1])));
+    }).filter(Boolean).join(' ');
   }
 
   /* ---------- one tab only: two tabs of one origin lose each other's unsent changes ---------- */
@@ -590,7 +607,7 @@ a { color: var(--mut); }
     if (Q.get('out') === '1') return outPage();
     if (LS.get('rc-session')) return boot();
     if (LS.get(ROLE_KEY) === 'coach' && LS.get('scc-session')) return toCoach();
-    return login('');
+    return login(others);
   });
 })();
 </script>
