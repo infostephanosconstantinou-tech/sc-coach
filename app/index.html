@@ -111,9 +111,13 @@ a { color: var(--mut); }
     tabSub: 'Συνέχισε εκεί. Ή κλείσε εκείνη την καρτέλα και πάτα «Δοκίμασε ξανά».',
     toCoach: 'Ανοίγει η σελίδα του προπονητή…',
     resetTitle: 'Καθάρισμα υπολογιστή',
-    resetSub: 'Σβήνει από αυτόν τον υπολογιστή τη σύνδεση, το τοπικό αντίγραφο των δεδομένων και την τηλεμετρία που έχει περαστεί εδώ. Ό,τι έχει ήδη σταλεί μένει στον λογαριασμό.',
+    resetSub: 'Σβήνει από αυτόν τον υπολογιστή τη σύνδεση, τα αντίγραφα των δεδομένων και την τηλεμετρία που έχει περαστεί εδώ. Ό,τι έχει ήδη σταλεί μένει στον λογαριασμό.',
     resetWarn1: '1 αλλαγή δεν έχει σταλεί και θα χαθεί.',
     resetWarnN: '{n} αλλαγές δεν έχουν σταλεί και θα χαθούν.',
+    copyWarn1: 'Μαζί σβήνουν και τα αντίγραφα ασφαλείας. Κρατούν ένα στοιχείο που λείπει από το cloud, ολόκληρο ή ένα μέρος του. Για να το φέρεις πίσω πρώτα: Coach → Ρυθμίσεις → «Δες τι λείπει».',
+    copyWarnN: 'Μαζί σβήνουν και τα αντίγραφα ασφαλείας. Κρατούν {n} στοιχεία που λείπουν από το cloud, ολόκληρα ή ένα μέρος τους. Για να τα φέρεις πίσω πρώτα: Coach → Ρυθμίσεις → «Δες τι λείπει».',
+    copyStay1: 'Τα αντίγραφα ασφαλείας κρατούν ένα στοιχείο που λείπει από το cloud, ολόκληρο ή ένα μέρος του. Αν τσεκάρεις «Κοινός υπολογιστής», σβήνουν.',
+    copyStayN: 'Τα αντίγραφα ασφαλείας κρατούν {n} στοιχεία που λείπουν από το cloud, ολόκληρα ή ένα μέρος τους. Αν τσεκάρεις «Κοινός υπολογιστής», σβήνουν.',
     resetOk: 'Καθάρισε αυτόν τον υπολογιστή',
     resetDone: 'Ο υπολογιστής καθαρίστηκε',
     resetDoneSub: 'Δεν έμεινε τίποτα από το SC εδώ.',
@@ -124,7 +128,7 @@ a { color: var(--mut); }
     outWarn1: '1 αλλαγή δεν έχει σταλεί ακόμα. Θα σταλεί όταν ξαναμπείς.',
     outWarnN: '{n} αλλαγές δεν έχουν σταλεί ακόμα. Θα σταλούν όταν ξαναμπείς.',
     outKart: 'Σβήσε και τα τοπικά δεδομένα τηλεμετρίας',
-    outCache: 'Κοινός υπολογιστής: σβήσε και το τοπικό αντίγραφο των δεδομένων',
+    outCache: 'Κοινός υπολογιστής: σβήσε και τα αντίγραφα των δεδομένων που μένουν εδώ',
     outOk: 'Αποσύνδεση',
     outDone: 'Αποσυνδέθηκες',
     outDoneSub: 'Ο υπολογιστής αυτός δεν έχει πια ανοιχτή σύνδεση.',
@@ -166,9 +170,13 @@ a { color: var(--mut); }
     tabSub: 'Carry on there. Or close that tab and press "Try again".',
     toCoach: 'Opening the coach page…',
     resetTitle: 'Clear this computer',
-    resetSub: 'Deletes the sign-in, the local copy of your data and the telemetry imported here from this computer. Whatever has been sent stays in your account.',
+    resetSub: 'Deletes the sign-in, the copies of your data and the telemetry imported here from this computer. Whatever has been sent stays in your account.',
     resetWarn1: '1 change has not been sent and will be lost.',
     resetWarnN: '{n} changes have not been sent and will be lost.',
+    copyWarn1: 'The safety copies are deleted too. They hold one item that is missing from the cloud, whole or in part. To bring it back first: Coach → Settings → "See what is missing".',
+    copyWarnN: 'The safety copies are deleted too. They hold {n} items that are missing from the cloud, whole or in part. To bring them back first: Coach → Settings → "See what is missing".',
+    copyStay1: 'The safety copies hold one item that is missing from the cloud, whole or in part. If you tick "Shared computer", they are deleted.',
+    copyStayN: 'The safety copies hold {n} items that are missing from the cloud, whole or in part. If you tick "Shared computer", they are deleted.',
     resetOk: 'Clear this computer',
     resetDone: 'This computer is clear',
     resetDoneSub: 'Nothing of SC is left here.',
@@ -179,7 +187,7 @@ a { color: var(--mut); }
     outWarn1: '1 change has not been sent yet. It is sent when you sign in again.',
     outWarnN: '{n} changes have not been sent yet. They are sent when you sign in again.',
     outKart: 'Also delete the local telemetry data',
-    outCache: 'Shared computer: also delete the local copy of the data',
+    outCache: 'Shared computer: also delete the copies of your data that stay here',
     outOk: 'Sign out',
     outDone: 'Signed out',
     outDoneSub: 'This computer no longer has an open session.',
@@ -209,7 +217,7 @@ a { color: var(--mut); }
   var COACH_PAGE = '../';          /* where the coach's page is, from this folder (mirror.sh can change it) */
   var SHELL = 999;                    /* above every min_shell in use: only a row that asks for more shows «νέο APK» */
   var MIN_HTML = 2000;
-  var DB = 'sc-loader', STORE = 'bundle', CUR = 'cur', KART_DB = 'sc-kart', TRACE_DB = 'sc-ktrace';   /* TRACE_DB: the telemetry read from the cloud (v150), kept to open again without a network */
+  var DB = 'sc-loader', STORE = 'bundle', CUR = 'cur', KART_DB = 'sc-kart', COPY = 'rc-copy-', TRACE_DB = 'sc-ktrace';   /* TRACE_DB: the telemetry read from the cloud (v150), kept to open again without a network */
   var ROLE_KEY = 'sc-loader-role';
 
   var Q = new URLSearchParams(location.search);
@@ -281,6 +289,25 @@ a { color: var(--mut); }
     if (!a) return;
     ev.preventDefault(); pickLang(a.getAttribute('data-lang'));
   });
+  function copyWarn(one, many) {   /* v165: how many things the cloud lacks that the copies on this computer still hold (web/src/26s-scopy.js keeps the number: rc-copy-miss-<who>) */
+    var n = 0; LS.keys().forEach(function (k) { var m = k && k.indexOf(COPY + 'miss-') === 0 ? LS.get(k) : null; if (m) n += (m.n || 0) + (m.o || 0); });
+    return !n ? '' : n === 1 ? txt(one) : txt(many, n);
+  }
+  function warn(id, one, many, copy1, copyN) {   /* what goes with it, where something does */
+    var n = pendingCount(), w = $(id), t = [n ? (n === 1 ? txt(one) : txt(many, n)) : '', copyWarn(copy1, copyN)].filter(Boolean).join(' ');
+    if (t) { w.textContent = t; w.hidden = false; }
+  }
+  /* The databases of the safety copies on this device. This page is public and names nobody: the browser is asked what stands here, and the keys of localStorage say whose device it has been
+     (for a browser that cannot list its databases). Ask BEFORE the keys are cleared. */
+  function copyDbs() {
+    var N = {}, ask = null;
+    LS.keys().forEach(function (k) { var m = /^rc-(?:cache|queue)-([a-z]+)/.exec(k || '') || /^rc-copy-[a-z]+-([a-z]+)$/.exec(k || ''); if (m) N[COPY + m[1]] = 1; });
+    try { ask = indexedDB.databases && indexedDB.databases(); } catch (e) { /* it cannot say */ }
+    return Promise.race([Promise.resolve(ask), new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}).then(function (L) {
+      (L || []).forEach(function (d) { if (d && String(d.name).indexOf(COPY) === 0) N[d.name] = 1; });
+      return Object.keys(N);
+    });
+  }
   function pendingCount() {   /* the unsent changes of every account on this computer (rc-queue-<who>) */
     var n = 0;
     LS.keys().forEach(function (k) {
@@ -495,8 +522,7 @@ a { color: var(--mut); }
 
   /* ---------- ?reset=1: nothing is cleared before the button ---------- */
   function resetPage() {
-    var n = pendingCount(), w = $('ld-reset-n');
-    if (n) { w.textContent = n === 1 ? txt('resetWarn1') : txt('resetWarnN', n); w.hidden = false; }
+    warn('ld-reset-n', 'resetWarn1', 'resetWarnN', 'copyWarn1', 'copyWarnN');
     show('reset');
     $('ld-reset-ok').addEventListener('click', function () {
       var b = $('ld-reset-ok'); if (b.disabled) return; b.disabled = true;
@@ -504,9 +530,11 @@ a { color: var(--mut); }
       (s && s.access_token ? freshToken(s) : Promise.resolve(null)).then(function (t) {
         return serverOut([t, cs && cs.access_token]);
       }).then(function () {
+        return copyDbs();
+      }).then(function (copies) {
         LS.keys().forEach(function (k) { if (k && (k.indexOf('rc-') === 0 || (coach && k.indexOf('scc-') === 0))) LS.del(k); });
         LS.del(ROLE_KEY);
-        return Promise.all([dropDb(DB), dropDb(KART_DB), dropDb(TRACE_DB)].concat(coach ? [dropDb('sc-coach-list'), dropDb('sc-coach-ktrace')] : []));   /* the coach's Τηλεμετρία copy (coach/tele.html) */
+        return Promise.all([dropDb(DB), dropDb(KART_DB), dropDb(TRACE_DB)].concat(copies.map(dropDb), coach ? [dropDb('sc-coach-list'), dropDb('sc-coach-ktrace')] : []));   /* the coach's Τηλεμετρία copy (coach/tele.html) */
       }).then(function (ok) {
         if (ok.every(Boolean)) message('done', 'resetDone', 'resetDoneSub', { back: true });
         else message('err', 'resetHalf', 'resetHalfSub', { retry: true });
@@ -518,18 +546,17 @@ a { color: var(--mut); }
   function outPage() {
     var s = LS.get('rc-session');
     if (!s || !s.access_token) return message('done', 'outNone', 'outNoneSub', { back: true });
-    var n = pendingCount(), w = $('ld-out-n');
-    if (n) { w.textContent = n === 1 ? txt('outWarn1') : txt('outWarnN', n); w.hidden = false; }
+    warn('ld-out-n', 'outWarn1', 'outWarnN', 'copyStay1', 'copyStayN');
     show('out');
     $('ld-out-ok').addEventListener('click', function () {
       var b = $('ld-out-ok'); if (b.disabled) return; b.disabled = true;
       var kart = $('ld-out-kart').checked, cache = $('ld-out-cache').checked;
-      freshToken(s).then(function (t) { return serverOut([t]); }).then(function () {
+      freshToken(s).then(function (t) { return serverOut([t]); }).then(function () { return cache ? copyDbs() : []; }).then(function (copies) {
         LS.del('rc-session');
         /* a shared PC: the copy of the data the app keeps for starting without a network (rc-cache-<who>…, the telemetry of the cloud) goes too;
-           changes not sent yet (rc-queue-…) stay, they are sent at the next sign-in */
-        if (cache) LS.keys().forEach(function (k) { if (k && k.indexOf('rc-cache-') === 0) LS.del(k); });
-        return Promise.all([kart ? dropDb(KART_DB) : true, cache ? dropDb(TRACE_DB) : true]);
+           changes not sent yet (rc-queue-…) stay, they are sent at the next sign-in. v165: the safety copies go the same way: with the box, or they stay beside that one */
+        LS.keys().forEach(function (k) { if (k && cache && (k.indexOf('rc-cache-') === 0 || k.indexOf('rc-copy-') === 0)) LS.del(k); });
+        return Promise.all([kart ? dropDb(KART_DB) : true, cache ? dropDb(TRACE_DB) : true].concat(copies.map(dropDb)));
       }).then(function () { message('done', 'outDone', 'outDoneSub', { back: true }); });
     });
   }
