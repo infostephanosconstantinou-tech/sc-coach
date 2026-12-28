@@ -1560,7 +1560,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="167">{}</script>
+<script id="ct-build" type="application/json" data-version="169">{}</script>
 <script>
 (function () {
 'use strict';
@@ -3987,6 +3987,9 @@ const KM = (() => {
     seq: 0.0015,
     minLaps: 3,
     ruleM: 5, ruleV: 1.5,
+    tail: 100,       // m before the end of a lap (a quarter of it at most) that take what the logger's two marks are off the start line by, in the difference of two laps (v169)
+    awry: 2.5,       // m (a tenth of a second on a straight): missing on one side of a border and over on the other, both at least this: the lap's GPS stood elsewhere there (v166: 161 borders of 15,158 of his; in five of six of them the shape of the corners beside says the same by over a metre, in one of sixty the opposite)
+    awryM: 100,
   };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   function lowerBound(arr, n, v) { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < v) lo = m + 1; else hi = m; } return lo; }
@@ -4025,6 +4028,9 @@ const KM = (() => {
     return w > 0 ? a + (t - e.t[a]) / w : i;
   }
   const eVal = (arr, n, f) => { const a = Math.min(n - 2, Math.floor(f)); return arr[a] + (arr[a + 1] - arr[a]) * (f - a); };
+  function endM(e, s, end) {
+    const w = Math.min(6, e.n - 2), a = end ? e.n - 1 - w : 1, b = end ? e.n - 2 : w, v = b > a ? (e.d[b] - e.d[a]) / Math.max(1e-6, e.t[b] - e.t[a]) : 0; return s * (v > 1 ? v : e.L / Math.max(1e-6, e.T));
+  }
   function tAtD(lap, dd) {
     const e = ext(lap);
     if (!(e.L > 0)) return null;
@@ -4150,7 +4156,9 @@ const KM = (() => {
       len.push(e.gps ? (k < gs.length ? eVal(e.d, e.n, eIdx(e, b)) : e.L) - (k ? eVal(e.d, e.n, eIdx(e, a)) : 0) : null);
       part.push((lap.kind === 'out' && k === 0) || (lap.kind === 'in' && k === gs.length));
     }
-    return { t, est, len, part, at: atT, gest, sf };
+    const over = lap.over || 0, past = Number.isFinite(lap.past) ? lap.past : over, m = over && e.gps ? endM(e, over) : 0;   // v169: from where it crossed the start line, not from where the logger's fix did; they add up to the lap's time and metres as before (but for a lap whose clock was started at the wrong moment)
+    if (gs.length) { t[0] -= over; t[gs.length] += past; if (e.gps) { len[0] -= m; len[gs.length] += past === over ? m : endM(e, past, true); } }
+    return { t, est, len, part, at: atT, gest, sf, over, past };
   }
 
   function oneLap(lap, line) {
@@ -4167,7 +4175,8 @@ const KM = (() => {
     const back = lap.kind === 'out' || (!on0 && on1), at = gs.map(g => { const c = crossAt(lap, line, g.d, back ? e.L - (L - g.d) : g.d); return c.est ? null : c.t; });
     if (back) { let next = Infinity; for (let k = at.length - 1; k >= 0; k--) { if (at[k] === null) continue; if (at[k] < next) next = at[k]; else at[k] = null; } }
     else { let prev = 0; at.forEach((t, k) => { if (t === null) return; if (t > prev) prev = t; else at[k] = null; }); }
-    const b = [on0 ? 0 : null].concat(at, [on1 ? lap.time : null]), mOf = t => eVal(e.d, e.n, eIdx(e, t)), t = [], len = [], part = [];
+    const over = lap.over || 0, past = Number.isFinite(lap.past) ? lap.past : over;
+    const b = [on0 ? over : null].concat(at, [on1 ? lap.time + past : null]), mOf = t => (t < 0 ? endM(e, t) : t > lap.time ? eVal(e.d, e.n, eIdx(e, lap.time)) + endM(e, t - lap.time, true) : eVal(e.d, e.n, eIdx(e, t))), t = [], len = [], part = [];
     for (let k = 0; k < S; k++) {
       const a = b[k], z = b[k + 1], want = (k < S - 1 ? gs[k].d : L) - (k ? gs[k - 1].d : 0), m = a !== null && z !== null && z > a ? mOf(z) - mOf(a) : null;
       const ok = m !== null && Math.abs(m - want) <= K.sf + K.piece * want;
@@ -4175,7 +4184,49 @@ const KM = (() => {
     }
     if (lap.kind === 'out') { const k = b.findIndex(v => v !== null); if (k > 0) { t[k - 1] = b[k]; len[k - 1] = mOf(b[k]); part[k - 1] = true; } }
     if (lap.kind === 'in') { let k = S; while (k >= 0 && b[k] === null) k--; if (k >= 0 && k < S) { t[k] = lap.time - b[k]; len[k] = e.L - mOf(b[k]); part[k] = true; } }
-    return { t, est: t.map(v => v === null), len, part, at, gest: at.map(v => v === null) };
+    return { t, est: t.map(v => v === null), len, part, at, gest: at.map(v => v === null), over, past };
+  }
+
+  function bounds(lap, s, full) {
+    const o = s.over || 0, z = Number.isFinite(s.past) ? s.past : o, x = Number.isFinite(lap.ends) ? lap.ends : z, at = [o].concat(s.at, [lap.time + z]), M = metres(lap, [o].concat(s.at, [lap.time + x]), full), e = ext(lap);
+    if (o < 0 && M[0] !== null) M[0] += endM(e, o);
+    if (x > 0 && M[M.length - 1] !== null) M[M.length - 1] += endM(e, x, true);
+    return { at, M };
+  }
+  function awry(rows, S, at) {
+    const fin = v => typeof v === 'number' && Number.isFinite(v), mid = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return (b[(n - 1) >> 1] + b[n >> 1]) / 2; }, len = at[S];
+    const holed = (l, a, b) => (l.holes || []).some(h => b > l.tOff + (h[0] - 1) / l.hz && a < l.tOff + (h[1] + 1) / l.hz), own = (r, k) => (r.seen[k] && r.seen[k + 1] && fin(r.t[k]) && fin(r.M[k]) && fin(r.M[k + 1]) && !holed(r.l, r.at[k], r.at[k + 1]) ? r.M[k + 1] - r.M[k] : null);
+    const D = rows.map(r => [...Array(S)].map((_, k) => own(r, k))), U = [...Array(S)].map((_, k) => { const L = D.map(d => d[k]).filter(v => v !== null); return { n: L.length, m: L.length ? mid(L) : 0 }; }), bad = (a, b) => (a === null || b === null || a * b >= 0 ? 0 : Math.min(Math.abs(a), Math.abs(b))), lim = (p, q) => (p.w || q.w ? K.awry / 2 : K.awry);
+    const P = rows.map((r, q) => {
+      const L = D[q].map((v, k) => ({ i: k, m: v === null ? null : (v - U[k].m) * (U[k].n === 2 ? 2 : 1) }));
+      for (;;) {
+        let w = null, top = 0;
+        for (let x = 0; x + 1 < L.length; x++) for (let y = x + 1; y < L.length && at[L[y].i] - at[L[x + 1].i] <= K.awryM && !(y > x + 1 && L[y - 1].m === null); y++) { const v = bad(L[x].m, L[y].m); if (v >= lim(L[x], L[y]) && v > top) { top = v; w = [x, y]; } }
+        if (!w) break; const [x, y] = w, one = L.slice(x, y + 1); one.slice(1).forEach(p => { r.seen[p.i] = false; }); L.splice(x, y - x + 1, { i: L[x].i, m: one.reduce((m, p) => m + p.m, 0), w: true });
+      }
+      return L;
+    });
+    rows.forEach(r => { if (r.l.odd0) r.seen[0] = false; if (r.l.odd1) r.seen[S] = false; });   // v169: the clock was started (or stopped) metres from where the session's laps begin (KL.laps): the lap before it, or the one after, may be none of these rows
+    rows.forEach((r, q) => {
+      const v = r.l.from > 0 ? q : rows.findIndex(x => x.l.n === r.l.n - 1 && !(x.l.from > 0)); if (v < 0) return; const A = P[v], B = P[q];
+      let w = null, top = 0;
+      for (let x = A.length - 1; x >= 0; x--) {
+        const a = x + 1 < A.length ? len - at[A[x + 1].i] : 0; if (a > K.awryM || (x + 1 < A.length && A[x + 1].m === null)) break;
+        for (let y = 0; y < (v === q ? x : B.length) && a + (y ? at[B[y].i] : 0) <= K.awryM && !(y && B[y - 1].m === null); y++) { const z = bad(A[x].m, B[y].m); if (z >= lim(A[x], B[y]) && z > top) { top = z; w = [x, y]; } }
+      }
+      if (w) { rows[v].seen[S] = false; r.seen[0] = false; A.slice(w[0] + 1).forEach(p => { rows[v].seen[p.i] = false; }); B.slice(1, w[1] + 1).forEach(p => { r.seen[p.i] = false; }); }
+    });
+  }
+  function elsewhere(laps, line, ds, got, copy) {
+    const by = new Map(), out = new Map(), gs = ds.map(d => ({ d })), S = ds.length + 1, at = line ? [0].concat(ds, [line.len]) : []; if (!line || !(line.len > 0) || !ds.length) return out;
+    (laps || []).forEach(l => { if (l.kind !== 'lap' || l.cut || !ext(l).pos) return; const L = by.get(l.sid); if (L) L.push(l); else by.set(l.sid, [l]); });
+    by.forEach(L => {
+      if (L.length < 2) return; const free = L.filter(l => !l.gap && l.len > 0).map(l => l.len), full = free.length ? median(free) : line.len;
+      const rows = L.map(l => { const s = got ? got(l) : splits(l, line, gs), w = bounds(l, s, full); return { l, t: s.t, at: w.at, seen: [!s.sf].concat(s.gest.map(g => !g), [!s.sf]), M: w.M }; }), was = rows.map(r => r.seen.slice());
+      awry(rows, S, at); rows.forEach((r, q) => { const w = []; for (let k = 0; k <= S; k++) if (was[q][k] && !r.seen[k]) w.push(k); if (w.length) out.set(r.l.key, w); });
+    });
+    if (copy && copy.length) { const C = elsewhere(copy, line, ds); copy.forEach(l => { const w = C.get(l.key); if (w) out.set(l.key, w); else out.delete(l.key); }); }
+    return out;
   }
 
   function table(rows, o) {
@@ -4188,7 +4239,7 @@ const KM = (() => {
       r.full = r.on && !r.cut && r.whole !== false;
       if (r.after !== null && r.after !== undefined) byAfter.set(r.after, r);
     });
-    const border = (r, k) => (r.gest ? !!r.gest[k - 1] : !!(r.est[k - 1] && r.est[k]));
+    const border = (r, k) => (r.gest ? !!r.gest[k - 1] : !!(r.est[k - 1] && r.est[k])), line0 = r => !!r.sf || (!!r.ends && !(r.ends[0] && r.ends[1]));
     const uses = (r, k) => r.t[k] !== null && (r.on || (r.fly && !r.est[k] && !(r.part && r.part[k]) && !(r.kind === 'out' && k === 0) && !(r.kind === 'in' && k === S - 1)));
     const best = [], bestOf = [], avg = [], med = [], max = [], sd = [], sdPop = [];
     for (let k = 0; k < S; k++) {
@@ -4200,7 +4251,7 @@ const KM = (() => {
     const timed = rows.filter(r => r.full), ls = stats(timed.map(r => r.time));
     let lb = null; timed.forEach(r => { if (!lb || r.time < lb.time) lb = r; });
     const lap = { best: lb ? lb.time : null, bestKey: lb ? lb.key : null, avg: ls.avg, med: ls.med, max: ls.max, sd: ls.sd, sdPop: ls.sdPop };
-    let rolling = null;
+    let rolling = null; const seam = (a, b) => (b.over || 0) - (Number.isFinite(a.past) ? a.past : a.over || 0);
     const offer = (time, r, split, nx, i) => { if (!rolling || time < rolling.time) rolling = { time, r, split, nx, i }; };
     const driven = r => {
       const q = r.turn; if (!q) return r.t.map((t, k) => ({ k, t }));
@@ -4213,19 +4264,20 @@ const KM = (() => {
       const nx = byAfter.get(r.key); if (!nx || !(nx.on || nx.fly)) return;
       const A = driven(r), B = driven(nx); if (A.length !== B.length || A[0].k !== B[0].k) return;
       for (let i = 1; i < A.length; i++) {
-        const k = A[i].k; if (k ? border(r, k) || border(nx, k) : r.sf || nx.sf) continue;
+        const k = A[i].k; if (k ? border(r, k) || border(nx, k) : line0(r) || line0(nx)) continue;
         let ok = true, tot = 0;
         for (let j = i; j < A.length && ok; j++) { ok = uses(r, A[j].k); tot += A[j].t; }
         for (let j = 0; j < i && ok; j++) { ok = uses(nx, B[j].k); tot += B[j].t; }
+        tot += seam(r, nx);
         if (ok) offer(tot, r, k, nx, i);
       }
     });
     if (rolling) {
       const { r, nx, i } = rolling, t = nx ? r.t.map(() => 0) : r.t.slice(), of = r.t.map(() => r.key);
-      if (nx) { driven(r).slice(i).forEach(q => { t[q.k] += q.t; }); driven(nx).slice(0, i).forEach(q => { t[q.k] += q.t; of[q.k] = nx.key; }); }
+      if (nx) { driven(r).slice(i).forEach(q => { t[q.k] += q.t; }); driven(nx).slice(0, i).forEach(q => { t[q.k] += q.t; of[q.k] = nx.key; }); t[S - 1] += seam(r, nx); }
       rolling = { time: rolling.time, from: { key: r.key, split: rolling.split }, to: nx ? nx.key : null, t, of };
     }
-    const way = S ? round(rows.map(r => (r.on ? { t: r.t, seen: r.t.map((v, k) => (k ? !(r.gest ? r.gest[k - 1] : r.est[k - 1] && r.est[k]) : !r.sf)).concat(!r.sf), fits: (i, j) => j - i === 1 || drove(r.M, o.at, i, j) } : { t: r.t.map((v, k) => (uses(r, k) ? v : null)), seen: null })), S) : null;
+    const way = S ? round(rows.map(r => (r.on ? { t: r.t, seen: r.t.map((v, k) => (k ? !(r.gest ? r.gest[k - 1] : r.est[k - 1] && r.est[k]) : r.ends ? r.ends[0] : !r.sf)).concat(r.ends ? r.ends[1] : !r.sf), fits: (i, j) => j - i === 1 || drove(r.M, o.at, i, j) } : { t: r.t.map((v, k) => (uses(r, k) ? v : null)), seen: null })), S) : null;
     let theo = way ? way.time : null;
     if (rolling && (theo === null || theo > rolling.time)) theo = rolling.time;
     if (!rolling) theo = null;
@@ -4250,8 +4302,9 @@ const KM = (() => {
     const free = (laps || []).filter(l => l.kind === 'lap' && !l.cut && !l.gap && l.gps !== false && l.len > 0).map(l => l.len), full = free.length ? median(free) : line.len;
     const list = laps || [], byNum = new Map(), start = l => (l.from > 0 ? l.began : l.i0 / l.hz - l.tOff), S = (gates || []).length;
     list.forEach(l => byNum.set(`${l.sid}|${l.n}`, l));
+    const cut = new Map(list.map(l => [l, splits(l, line, gates)])), off = elsewhere(list, line, (gates || []).map(g => g.d).sort((a, b) => a - b), l => cut.get(l), o.copy);
     const rows = list.map(l => {
-      const s = splits(l, line, gates), p = byNum.get(`${l.sid}|${l.n - 1}`);
+      const s = cut.get(l), p = byNum.get(`${l.sid}|${l.n - 1}`), w = off.get(l.key) || null;
       const both = p ? (l.from > 0 ? p.from > 0 && Math.abs(l.from - p.from) <= K.sf : !(p.from > 0)) : false;
       const follows = !!p && p !== l && both && (l.next === true || Math.abs(start(p) + p.time - start(l)) <= K.seq);
       let turn = null;
@@ -4259,7 +4312,8 @@ const KM = (() => {
         let k = 0; while (k < S && s.at[k] <= l.turn) k++;
         turn = { k, a: l.turn - (k ? s.at[k - 1] : 0), b: (k < S ? s.at[k] : l.time) - l.turn };
       }
-      return { key: l.key, n: l.n, kind: l.kind, cut: !!l.cut, whole: oneLap(l, line), gps: l.gps !== false, time: l.time, t: s.t, est: s.est, len: s.len, part: s.part, gest: s.gest, sf: !!s.sf, M: s.gest && s.gest.some(Boolean) ? metres(l, [0].concat(s.at, [l.time]), full) : null,
+      const est = !w ? s.est : s.est.map((v, k) => v || w.includes(k) || w.includes(k + 1)), gest = !w ? s.gest : s.gest.map((v, k) => v || w.includes(k + 1)), ends = [!s.sf && !(w && w.includes(0)), !s.sf && !(w && w.includes(S + 1))];
+      return { key: l.key, n: l.n, kind: l.kind, cut: !!l.cut, whole: oneLap(l, line), gps: l.gps !== false, time: l.time, t: s.t, est, len: s.len, part: s.part, gest, sf: !!s.sf, ends, over: s.over || 0, past: s.past, M: gest && gest.some(Boolean) ? bounds(l, s, full).M : null,
         turn, after: follows && !(l.from > 0 && !turn) ? p.key : null, clean: o.clean && typeof o.cleanOf === 'function' ? !!o.cleanOf(l) : true };
     });
     return table(rows, Object.assign({}, o, { at: [0].concat((gates || []).map(g => g.d).sort((a, b) => a - b), [line.len]) }));
@@ -4316,35 +4370,42 @@ const KM = (() => {
     }
   }
   function project(lap, ref) { const p = project64(lap, ref); return p ? Float32Array.from(p.T) : new Float32Array(0); }
+  function timeAt(D, x) {
+    const xs = D.x, n = xs.length; if (!n) return null; if (x <= xs[0] || n < 2) return D.T[0]; if (x >= xs[n - 1]) return D.T[n - 1];
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; } return D.T[lo] + (D.T[hi] - D.T[lo]) * (x - xs[lo]) / ((xs[hi] - xs[lo]) || 1);
+  }
+  const headStart = (lap, ref) => { const o = lap.over, g = ref.over, known = Number.isFinite(o) && Number.isFinite(g), r0 = known ? g - o : 0; return Math.abs(r0) > 1e-9 ? { known, r0, s: Math.abs(r0) * Math.max(lap.len / lap.time, ref.len / ref.time) } : { known, r0: 0, s: 0 }; };
   function delta(lap, ref, mode) {
     const el = ext(lap), er = ext(ref), nogps = !el.gps || !er.gps;
     const p = mode === 'dist' ? null : project64(lap, ref);
     if (p) {
-      const n = p.xs.length, L = p.xs[n - 1], x = new Float32Array(n), dt = new Float32Array(n), raw = new Float64Array(n);
+      const n = p.xs.length, L = p.xs[n - 1], x = new Float32Array(n), dt = new Float32Array(n), raw = new Float64Array(n), z = headStart(lap, ref); p.T[0] = clamp(-z.r0, 0, p.T[1]);   // where the reference's clock was started this lap may have been driving for some tenths
       for (let k = 0; k < n; k++) raw[k] = p.T[k] - tAtD(ref, p.xs[k]);
-      const end = lap.time - ref.time, r = end - raw[n - 1];
-      for (let k = 0; k < n; k++) { x[k] = p.xs[k]; dt[k] = raw[k] + r * p.xs[k] / L; }
+      const end = lap.time - ref.time, r0 = z.r0, off = z.s ? z.s * 1.5 + 4 : 0; let last = n - 1; while (z.s && last > 1 && p.xs[last] > L - off) last--;
+      const hid = (l, t) => (l.holes || []).some(h => l.tOff + (h[1] + 1) / l.hz > t), m1 = eVal(el.d, el.n, eIdx(el, p.T[last])) + L - p.xs[last], gain = last < n - 1 ? (m1 <= el.L ? tAtD(lap, m1) : el.T + (m1 - el.L) / endM(el, 1, true)) - p.T[last] - (ref.time - tAtD(ref, p.xs[last])) : 0, r = hid(lap, p.T[last]) || hid(ref, tAtD(ref, p.xs[last])) ? r0 : end - raw[last] - gain, x0 = z.known ? Math.max(0, p.xs[last] - Math.min(K.tail, L / 4)) : 0;
+      for (let k = 0; k < n; k++) { x[k] = p.xs[k]; dt[k] = raw[k] + r0 + (r - r0) * clamp((p.xs[k] - x0) / Math.max(1e-6, p.xs[last] - x0), 0, 1); }
+      if (z.s) { let k = 1; while (k < last && p.xs[k] < off) k++; for (let j = 1; j < k; j++) dt[j] = dt[k] * p.xs[j] / p.xs[k]; for (let j = last + 1; j < n; j++) dt[j] = dt[last] + (end - dt[last]) * (p.xs[j] - p.xs[last]) / (L - p.xs[last]); }
       dt[0] = 0; dt[n - 1] = end;
       const miss = n > 1 ? p.guessed / (n - 1) : 0;
-      return { x, dt, est: Math.abs(r) > K.resid || miss > K.missMax, miss, nogps: false, mode: 'pos' };
+      return { x, dt, T: p.T, est: Math.abs(r - r0) > K.resid * (z.known ? 5 : 1) || miss > K.missMax, miss, nogps: false, mode: 'pos' };
     }
     if (nogps) {
-      if (!(er.L > 0 && el.L > 0)) return { x: new Float32Array(1), dt: new Float32Array(1), est: true, miss: 0, nogps, mode: 'dist' };
-      const xs = stations(er.L), n = xs.length, x = new Float32Array(n), dt = new Float32Array(n);
-      for (let k = 0; k < n; k++) { x[k] = xs[k]; dt[k] = tAtD(lap, xs[k] * el.L / er.L) - tAtD(ref, xs[k]); }
+      if (!(er.L > 0 && el.L > 0)) return { x: new Float32Array(1), dt: new Float32Array(1), T: new Float64Array(1), est: true, miss: 0, nogps, mode: 'dist' };
+      const xs = stations(er.L), n = xs.length, x = new Float32Array(n), dt = new Float32Array(n), T = new Float64Array(n);
+      for (let k = 0; k < n; k++) { x[k] = xs[k]; T[k] = tAtD(lap, xs[k] * el.L / er.L); dt[k] = T[k] - tAtD(ref, xs[k]); }
       dt[0] = 0; dt[n - 1] = lap.time - ref.time;
-      return { x, dt, est: true, miss: 0, nogps, mode: 'dist' };
+      return { x, dt, T, est: true, miss: 0, nogps, mode: 'dist' };
     }
     const H = pairD(lap, ref);
     if (H) {
-      const xs = stations(er.L), x = new Float32Array(xs.length), dt = new Float32Array(xs.length); for (let k = 0; k < xs.length; k++) { x[k] = xs[k]; dt[k] = pairT(H, el, ref, er, xs[k]) - tAtD(ref, xs[k]); }
-      return { x, dt, est: true, miss: 0, nogps, mode: 'dist' };
+      const xs = stations(er.L), x = new Float32Array(xs.length), dt = new Float32Array(xs.length), T = new Float64Array(xs.length); for (let k = 0; k < xs.length; k++) { x[k] = xs[k]; T[k] = pairT(H, el, ref, er, xs[k]); dt[k] = T[k] - tAtD(ref, xs[k]); }
+      return { x, dt, T, est: true, miss: 0, nogps, mode: 'dist' };
     }
     const m = Math.min(el.L, er.L), est = mode !== 'dist';
-    if (!(m > 0)) return { x: new Float32Array(1), dt: new Float32Array(1), est: true, miss: 0, nogps, mode: 'dist' };
-    const xs = stations(m), x = new Float32Array(xs.length), dt = new Float32Array(xs.length);
-    for (let k = 0; k < xs.length; k++) { x[k] = xs[k]; dt[k] = tAtD(lap, xs[k]) - tAtD(ref, xs[k]); }
-    return { x, dt, est, miss: 0, nogps, mode: 'dist' };
+    if (!(m > 0)) return { x: new Float32Array(1), dt: new Float32Array(1), T: new Float64Array(1), est: true, miss: 0, nogps, mode: 'dist' };
+    const xs = stations(m), x = new Float32Array(xs.length), dt = new Float32Array(xs.length), T = new Float64Array(xs.length);
+    for (let k = 0; k < xs.length; k++) { x[k] = xs[k]; T[k] = tAtD(lap, xs[k]); dt[k] = T[k] - tAtD(ref, xs[k]); }
+    return { x, dt, T, est, miss: 0, nogps, mode: 'dist' };
   }
 
   function runAt(g, pos, from, to, need, cond, thr) {
@@ -4367,7 +4428,7 @@ const KM = (() => {
     return { lo, hi, near, close };
   }
   const close = (c, cs) => !!(c && reach(c, cs).close);
-  const RULE = 3;
+  const RULE = 4;
   function corner(lap, line, c, cs) {
     const N = lap.N | 0, hz = lap.hz, spd = lap.spd || (lap.ch && lap.ch.spd) || null, gx = lap.gx || (lap.ch && lap.ch.gx) || null;
     let a = crossAt(lap, line, c.d0), b = crossAt(lap, line, c.d1);
@@ -4460,7 +4521,7 @@ const KM = (() => {
     return Int32Array.from(keep);
   }
 
-  return { K, RULE, LTTB_PER_COL, at, spot, idxAtD, onLine, aside, project, delta, cross, oneLap, splits, sectors, table, round, metres, drove, corner, close, losses, chanStats, hist, lttb };
+  return { K, RULE, LTTB_PER_COL, at, spot, idxAtD, onLine, aside, project, delta, timeAt, cross, oneLap, splits, sectors, table, round, metres, bounds, drove, awry, elsewhere, corner, close, losses, chanStats, hist, lttb };
 })();
 Object.assign(MOD.expose, { KM });
 
@@ -4937,7 +4998,7 @@ const KL = (() => {
     return null;
   }
 
-  const FROM = { n: 24, win: 0.05, off: 25, fit: 0.8, half: 20 };
+  const FROM = { n: 24, win: 0.05, off: 25, fit: 0.8, half: 20, sec: 2 };
   const ASIDE = { n: 240, line: 12, lap: 15, run: 25, laps: 3 };   // places looked at; m aside that count, between two stored lines and for a session's laps; m of road in one piece that make it another road; laps that can say so against its start line (another)
   function placesOf(lap, k, n) {
     const N = lap.N, c = kx(k.lat0), out = [], many = n || FROM.n; let j = 0;
@@ -5038,6 +5099,71 @@ const KL = (() => {
     ['spd', 'rpm', 'lat', 'lon', 'gx', 'gy', 'egt', 'water'].forEach(key => { o[key] = ch[key] || (lap[key] ? take(lap[key]) : null); });
     return o;
   }
+  const LAID = { step: 3, hz: 5, win: 0.06, far: 30, hcos: 0.5, huber: 0.6, first: 3, rounds: 3, share: 0.6, side: 3, odd: 2.5 };   // m between two stations; places a second; the share of the line looked at around a place; m from it at most; the same way driven; m from where on a place counts less, and in the first look; looks; the share of the road a lap has to have places on; m its places may lie beside the line on the average once it is laid (more: it was drawn elsewhere); m from the usual start of the clock from where on a lap's own is not believed
+  const STAT = new WeakMap();
+  function stationsOf(k) {
+    let s = STAT.get(k); if (s) return s;
+    const n = Math.max(1, Math.floor(k.len / LAID.step)), at = d => { let a = 0, b = k.n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (k.d[m] <= d) a = m; else b = m; } const w = k.d[b] > k.d[a] ? (d - k.d[a]) / (k.d[b] - k.d[a]) : 0; return [k.x[a] + (k.x[b] - k.x[a]) * w, k.y[a] + (k.y[b] - k.y[a]) * w]; };
+    s = { n, x: new Float64Array(n), y: new Float64Array(n), hx: new Float64Array(n), hy: new Float64Array(n) };
+    for (let m = 0; m < n; m++) { const d = m * LAID.step, p = at(d), a = at(Math.max(0, d - LAID.step)), b = at(Math.min(k.len, d + LAID.step)), h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; s.x[m] = p[0]; s.y[m] = p[1]; s.hx[m] = (b[0] - a[0]) / h; s.hy[m] = (b[1] - a[1]) / h; }
+    STAT.set(k, s); return s;
+  }
+  function shiftOf(lap, k) {
+    if (!lap.gps || !lap.lat || !lap.lon || !(lap.len > 0) || !(k.len > 0) || lap.N < 20) return null;
+    const s = stationsOf(k), c = kx(k.lat0), by = Math.max(1, Math.round(lap.hz / LAID.hz)), H = holesOn(lap), P = [], d = withLost(lap, k.len), len = Math.max(lap.len, d[lap.N - 1]);
+    for (let j = 0; j < lap.N; j += by) P.push({ X: (lap.lon[j] - k.lon0) * c, Y: (lap.lat[j] - k.lat0) * M_LAT, d: d[j], out: H.some(h => j > h[0] && j < h[1]) });
+    P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], h = Math.hypot(b.X - a.X, b.Y - a.Y); p.hx = (b.X - a.X) / h; p.hy = (b.Y - a.Y) / h; p.w = h > 0.3 && !p.out && !a.out && !b.out ? Math.min(8, Math.max(0, (b.d - a.d) / 2)) : 0; });
+    const W = Math.round(LAID.win * s.n); let t = [0, 0], side = 0;
+    for (let round = 0; round < LAID.rounds; round++) {
+      const Q = []; let seen = 0;
+      P.forEach(p => {
+        if (!(p.w > 0)) return; const X = p.X - t[0], Y = p.Y - t[1], g = Math.round(p.d / len * s.n); let m1 = -1, best = LAID.far * LAID.far;
+        for (let q = g - W; q <= g + W; q++) { const m = ((q % s.n) + s.n) % s.n, dx = X - s.x[m], dy = Y - s.y[m], dd = dx * dx + dy * dy; if (dd < best && p.hx * s.hx[m] + p.hy * s.hy[m] > LAID.hcos) { best = dd; m1 = m; } }
+        if (m1 >= 0) { const nx = -s.hy[m1], ny = s.hx[m1]; Q.push([nx, ny, (X - s.x[m1]) * nx + (Y - s.y[m1]) * ny, p.w]); seen += p.w; }
+      });
+      if (seen < LAID.share * k.len) return null;
+      let u = [0, 0];
+      for (let it = 0; it < 5; it++) {
+        let A = 0, B = 0, C = 0, p = 0, q = 0, sum = 0; side = 0;
+        Q.forEach(([nx, ny, e, w]) => { const z = Math.abs(e - u[0] * nx - u[1] * ny), v = w / Math.max(1, z / (it || round ? LAID.huber : LAID.first)); A += v * nx * nx; B += v * nx * ny; C += v * ny * ny; p += v * nx * e; q += v * ny * e; sum += v; side += w * Math.min(z, LAID.far); });
+        side /= seen; A += 0.002 * sum; C += 0.002 * sum; const det = A * C - B * B; if (!(det > 1e-6 * sum * sum)) return null; u = [(C * p - B * q) / det, (A * q - B * p) / det];
+      }
+      t = [t[0] + u[0], t[1] + u[1]]; if (Math.hypot(u[0], u[1]) < 0.02) break;
+    }
+    return side <= LAID.side ? t : null;
+  }
+  function laidBy(lap, t, k) {
+    if (!t || !lap.lat || !lap.lon) return lap;
+    const c = kx(k.lat0), off = (a, v) => { const o = new Float64Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] - v; return o; }, lat = off(lap.lat, t[1] / M_LAT), lon = off(lap.lon, t[0] / c);
+    return Object.assign({}, lap, { lat, lon, ch: Object.assign({}, lap.ch, { lat, lon }), laid: t });
+  }
+  function overAt(lap, t, k) {
+    const q = Math.round(0.4 * lap.hz), lost = j => (lap.holes || []).some(h => j >= h[0] && j <= h[1]); let g = 0; if (!lap.lat || !lap.lon) return null;
+    while (g < lap.N && lost(g)) g++;   // no GPS as the clock started: from the first place seen, back to the line at the speed it had there and as that speed was growing (half a second at most: from further back the session's usual start is the better guess)
+    const at = lap.tOff + g / lap.hz; if (at > FROM.sec / 4 || g + 2 * q >= lap.N) return null; for (let j = g; j <= g + 2 * q; j++) if (lost(j)) return null;
+    const c = kx(k.lat0), s = q / lap.hz, v1 = (lap.d[g + q] - lap.d[g]) / s, v2 = (lap.d[g + 2 * q] - lap.d[g + q]) / s, up = (v2 - v1) / s, v = v1 - up * s / 2, P = []; if (!(v > 5)) return null;
+    for (let j = g; j < lap.N && (j - g) / lap.hz <= FROM.sec && !lost(j); j++) {
+      const X = (lap.lon[j] - k.lon0) * c - t[0], Y = (lap.lat[j] - k.lat0) * M_LAT - t[1], m = lap.d[j] - lap.d[g]; let best = FROM.half, x = null;
+      for (let i = 0; i + 1 < k.n && k.d[i] < m + 3 * FROM.half; i++) {
+        const dx = k.x[i + 1] - k.x[i], dy = k.y[i + 1] - k.y[i], u = Math.min(1, Math.max(i ? 0 : -1e3, ((X - k.x[i]) * dx + (Y - k.y[i]) * dy) / (dx * dx + dy * dy || 1))), e = Math.hypot(X - k.x[i] - u * dx, Y - k.y[i] - u * dy);   // (before the line's first piece: on straight back)
+        if (e < best) { best = e; x = k.d[i] + u * (k.d[i + 1] - k.d[i]); }
+      }
+      if (x !== null) P.push(x - m);
+    }
+    const p = P.length ? median(P) : null, over = p === null ? null : at - p / Math.max(1, v - up * p / (2 * v)); return over !== null && Math.abs(over) * v <= 2 * FROM.half ? { s: over, v } : null;
+  }
+  function layAll(raw, out, k, again) {
+    const own = out.map(l => (l.kind === 'lap' && !l.cut ? shiftOf(l, k) : null)); if (!own.some(Boolean)) return out;
+    const near = i => { for (let g = 0; g < own.length; g++) { if (own[i - g]) return own[i - g]; if (own[i + g]) return own[i + g]; } return null; }, S = out.map((l, i) => own[i] || near(i));
+    const whole = l => l.kind === 'lap' && !l.cut && !(l.from > 0), begins = l => !!l && l.kind !== 'out' && !(l.from > 0) && !!l.lat && !!l.lon, O = out.map((l, i) => (begins(l) ? overAt(l, S[i], k) : null)), said = out.map((l, i) => i).filter(i => O[i] && whole(out[i]));
+    const hx = Math.sin(k.hdg[0] * RAD), hy = Math.cos(k.hdg[0] * RAD), ahead = i => S[i][0] * hx + S[i][1] * hy, road = i => -O[i].s * O[i].v, fix = i => road(i) + ahead(i), mid = f => (said.length ? median(said.map(f)) : 0), R = mid(road), F = mid(fix), byFix = mid(i => Math.abs(fix(i) - F)) < mid(i => Math.abs(road(i) - R)), v0 = mid(i => O[i].v);
+    const usual = i => (byFix ? F - ahead(i) : R), odd = i => begins(out[i]) && !out[i].cut && !!O[i] && Math.abs(road(i) - usual(i)) * (said.length === 2 ? 2 : 1) >= LAID.odd;
+    const start = i => (!begins(out[i]) ? null : out[i].cut ? (O[i] ? O[i].s : null) : !O[i] || odd(i) ? (v0 > 0 ? -usual(i) / v0 : 0) : O[i].s), next = i => (out[i + 1] && out[i + 1].n === out[i].n + 1 ? i + 1 : -1);
+    return out.map((l, i) => {
+      if (!l.lat || !l.lon) return l; const o = l === raw[i] ? null : again(laidBy(raw[i], S[i], k), i); if (o) return Object.assign(o, { laid: S[i], over: 0 });
+      const z = laidBy(l, S[i], k), j = next(i); z.over = start(i); if ((!whole(l) && l.kind !== 'in') || (odd(i) && j >= 0 && !odd(j))) z.past = (j < 0 ? null : start(j)) || 0; if (odd(i)) z.odd0 = true; if (j >= 0 && odd(j)) z.odd1 = true; if (j >= 0 && O[j] && !odd(j)) z.ends = O[j].s; return z;
+    });
+  }
   const READ = new WeakMap();   // KSess → Map(the layout's line and length → { laps, fits, on (the laps that lie on it, each with the metre it began at), same })
   function readOn(sess, layout) {
     const lay = isObj(layout) && layout.len > 0 ? layout : null, raw = KS.lapsOf(sess, lay ? lay.len : 0);
@@ -5049,12 +5175,13 @@ const KL = (() => {
     const isWhole = l => l.kind === 'lap' && !l.cut, whole = raw.filter(isWhole).length;
     const m1 = said.length && said.every(m => m > 0 && Math.abs(m - said[0]) <= NEAR) ? median(said) : 0;
     M.forEach((m, i) => { if (m === HID) M[i] = m1; });
+    const from = [], turn = (l, m0) => { const o = fromStart(l, startIn(l, k, m0), m0); if (o.gap) o.holes = KS.holesIn(o, KS.holesOf(sess)); return o; };
     const out = !k ? raw : raw.map((l, i) => {
       const m0 = M[i] !== null ? M[i] : m1 > 0 && isWhole(l) && l.gps && l.lat && l.lon && l.N >= 40 ? m1 : null;
       if (!(m0 > 0)) return l;
-      any = true; const o = fromStart(l, startIn(l, k, m0), m0); if (o.gap) o.holes = KS.holesIn(o, KS.holesOf(sess)); return o;
+      any = true; from[i] = m0; return turn(l, m0);
     });
-    const v = { laps: any ? out : raw, fits: on > 0 && on * 2 > whole, on: raw.map((l, i) => [l, M[i]]).filter(x => x[1] !== null && x[1] !== undefined),
+    const v = { laps: !k ? raw : layAll(raw, any ? out : raw, k, (l, i) => turn(l, from[i])), fits: on > 0 && on * 2 > whole, on: raw.map((l, i) => [l, M[i]]).filter(x => x[1] !== null && x[1] !== undefined),
       can: k ? raw.filter(l => canSay(l, k)).length : 0 }; per.set(key, v);
     return v;
   }
@@ -5873,7 +6000,6 @@ const KTHEO = (() => {
   const FLAG = 0.05;
   const FLAGS = 3;
   const STEP = 3;
-  const AWRY = 2.5;         // m (a tenth of a second on a straight): missing on one side of a border and over on the other, both at least this: the lap's GPS stood elsewhere there (161 borders of 15,158 of his; in five of six of them the shape of the corners beside says the same by over a metre, in one of sixty the opposite)
   const KEY = ':T';         // a lap's key is «<session>:<number>»; this one's ends so
   const fin = v => typeof v === 'number' && Number.isFinite(v);
   const NTH = new WeakMap(); let nth = 0;   // a copy's laps' array → its number in the memory below
@@ -5889,21 +6015,10 @@ const KTHEO = (() => {
   function rowsOf(list, fast, B, line) {
     const whole = list.filter(l => l.gps && !l.gap).map(l => l.len).sort((a, b) => a - b), full = whole.length ? whole[whole.length >> 1] : line.len;
     const rows = [fast].concat(list.filter(l => l !== fast)).filter(l => l.gps && l.lat && l.lon).map(l => {
-      const s = KM.splits(l, line, B.gates), at = [0].concat(s.at, [l.time]), M = KM.metres(l, at, full); return { l, t: s.t, at, seen: [!s.sf].concat(s.gest.map(g => !g), [!s.sf]), M, fits: (i, j) => j - i === 1 || KM.drove(M, B.at, i, j) };
+      const s = KM.splits(l, line, B.gates), { at, M } = KM.bounds(l, s, full); return { l, t: s.t, at, seen: [!s.sf].concat(s.gest.map(g => !g), [!s.sf]), M, fits: (i, j) => j - i === 1 || KM.drove(M, B.at, i, j) };
     });
-    rows.forEach(r => { r.sure = r.seen.slice(); });   // as the sectors' table has them
-    awry(rows, B.at.length - 1); return rows;
-  }
-  function awry(rows, S) {
-    const mid = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return (b[(n - 1) >> 1] + b[n >> 1]) / 2; };
-    const holed = (l, a, b) => (l.holes || []).some(h => b > l.tOff + (h[0] - 1) / l.hz && a < l.tOff + (h[1] + 1) / l.hz), own = (r, k) => (r.seen[k] && r.seen[k + 1] && fin(r.t[k]) && fin(r.M[k]) && fin(r.M[k + 1]) && !holed(r.l, r.at[k], r.at[k + 1]) ? r.M[k + 1] - r.M[k] : null);
-    const D = rows.map(r => [...Array(S)].map((_, k) => own(r, k))), U = [...Array(S)].map((_, k) => { const L = D.map(d => d[k]).filter(v => v !== null); return { n: L.length, m: L.length ? mid(L) : 0 }; }), bad = (a, b) => (a === null || b === null || a * b >= 0 ? 0 : Math.min(Math.abs(a), Math.abs(b)));
-    const P = rows.map((r, q) => {
-      const L = D[q].map((v, k) => ({ i: k, m: v === null ? null : (v - U[k].m) * (U[k].n === 2 ? 2 : 1) }));
-      for (;;) { let w = -1, top = AWRY; for (let x = 0; x + 1 < L.length; x++) { const v = bad(L[x].m, L[x + 1].m); if (v >= top) { top = v; w = x; } } if (w < 0) break; r.seen[L[w + 1].i] = false; L.splice(w, 2, { i: L[w].i, m: L[w].m + L[w + 1].m }); }
-      return L;
-    });
-    rows.forEach((r, q) => { const v = r.l.from > 0 ? q : rows.findIndex(x => x.l.n === r.l.n - 1 && !(x.l.from > 0)); if (v >= 0 && bad(P[v][P[v].length - 1].m, P[q][0].m) >= AWRY) { rows[v].seen[S] = false; r.seen[0] = false; } });
+    rows.forEach(r => { r.sure = r.seen.slice(); });
+    KM.awry(rows, B.at.length - 1, B.at); return rows;
   }
 
   function make(laps, line, layout, copy) {
@@ -5922,12 +6037,12 @@ const KTHEO = (() => {
     let way = best(rows);
     if (copy) {
       const L2 = copy.filter(l => l && l.kind === 'lap' && !l.cut && l.time > 0 && l.N > 1), f2 = L2.length >= list.length ? L2.find(l => l.n === fast.n) : null, w2 = f2 ? rowsOf(L2, f2, B, line) : null, p2 = w2 ? best(w2) : null;
-      const path = p2 ? p2.path.map(p => ({ r: rows.findIndex(r => r.l.n === w2[p.r].l.n), i: p.i, j: p.j })) : null, sum = path ? path.reduce((m, p) => { const r = rows[p.r]; for (let k = p.i; k < p.j; k++) m += r && r.sure[p.i] && r.sure[p.j] && fin(r.t[k]) ? r.t[k] : NaN; return m; }, 0) : NaN;
+      const path = p2 ? p2.path.map(p => ({ r: rows.findIndex(r => r.l.n === w2[p.r].l.n), i: p.i, j: p.j })) : null, sum = path ? path.reduce((m, p) => { const r = rows[p.r]; for (let k = p.i; k < p.j; k++) m += r && r.sure[p.i] && r.sure[p.j] && r.fits(p.i, p.j) && fin(r.t[k]) ? r.t[k] : NaN; return m; }, 0) : NaN;
       if (sum <= fast.time + 1e-6) { way = { time: sum, path }; path.forEach(p => { const r = rows[p.r]; r.seen[p.i] = r.seen[p.j] = true; }); }
     }
     if (!way) return keep({ none: 'piece' });
     if (way.time > fast.time + 1e-6 || (S > 1 && way.path.length === 1)) return keep({ none: 'fast' });
-    const over = (r, i, j) => { let t = 0; for (let k = i; k < j; k++) t += r && r.seen[i] && r.seen[j] && fin(r.t[k]) ? r.t[k] : NaN; return t > 0 && r.fits(i, j) ? t : null; }, rf = rows.find(r => r.l === fast) || null, spd = (l, t) => KM.at(l, 'spd', t, 't'), more = (a, b) => (fin(a) && fin(b) ? a - b : null);
+    const over = (r, i, j) => { let t = 0; for (let k = i; k < j; k++) t += r && r.seen[i] && r.seen[j] && fin(r.t[k]) ? r.t[k] : NaN; return t > 0 && r.fits(i, j) ? t : null; }, rf = rows.find(r => r.l === fast) || null, spd = (l, t) => KM.at(l, 'spd', Math.max(0, Math.min(l.time, t)), 't'), more = (a, b) => (fin(a) && fin(b) ? a - b : null);
     const seg = way.path.map((p, k) => {
       const r = rows[p.r], t = over(r, p.i, p.j), all = rows.map(q => over(q, p.i, p.j)).filter(v => v !== null), tf = over(rf, p.i, p.j), loss = tf === null ? null : Math.max(0, tf - t);
       return { k, c0: p.i, c1: p.j - 1, d0: B.at[p.i], d1: B.at[p.j], corners: [].concat(...B.corners.slice(p.i, p.j)), lap: r.l, t, a: r.at[p.i], b: r.at[p.j], at: 0, tf, loss, flag: false, would: loss === null ? null : fast.time - loss,
@@ -5939,8 +6054,8 @@ const KTHEO = (() => {
     if (lost.length === 1) { const s = lost[0]; s.loss = rest; s.tf = s.t + rest; s.would = fast.time - rest; }
     hot(seg.map(s => s.loss)).forEach(k => { seg[k].flag = true; });
     const past = lost.length ? Math.max(0, seg.reduce((m, s) => m + (s.loss || 0), 0) - gap) : 0; seg.forEach(s => { if (s.would !== null) s.would += past; });
-    const lap = join(seg, T), all = KM.round(rows.map(r => ({ t: r.t, seen: r.sure, fits: r.fits })), S);
-    return keep({ none: '', lap, time: T, all: all ? all.time : T, by: B.by, gates: seg.slice(1).map(s => B.gates[s.c0 - 1]), fast, gap, same: seg.every(s => s.lap === fast), seg, rest: lost.length > 1 ? rest : 0, over: past });
+    const lap = join(seg, T);
+    return keep({ none: '', lap, time: T, by: B.by, gates: seg.slice(1).map(s => B.gates[s.c0 - 1]), fast, gap, same: seg.every(s => s.lap === fast), seg, rest: lost.length > 1 ? rest : 0, over: past });
   }
   function join(seg, T) {
     const L0 = seg[0].lap, hz = L0.hz, N = Math.max(2, Math.ceil(T * hz - 1e-9)), d = new Float64Array(N), from = [], keys = Object.keys(L0.ch || {}).filter(k => k !== 'd' && seg.every(s => s.lap.ch && s.lap.ch[k])), ch = {};
@@ -5956,19 +6071,19 @@ const KTHEO = (() => {
       keys.forEach(q => { const c = l.ch[q]; ch[q][i] = at.lat !== null && (q === 'lat' || q === 'lon') ? at[q] : c[a] + (c[a + 1] - c[a]) * u; });
     }
     ch.d = Float32Array.from(d);
-    const o = { theo: true, n: -1, no: null, kind: 'lap', time: T, hz, N, i0: -1, tOff: 0, d, len: Math.max(D, d[N - 1]), gps: true, ch, sid: L0.sid, key: `${L0.sid}${KEY}`, gap: holes.length > 0, holes, cut: false, next: false, piece: Uint8Array.from(from) };
+    const o = { theo: true, over: 0, n: -1, no: null, kind: 'lap', time: T, hz, N, i0: -1, tOff: 0, d, len: Math.max(D, d[N - 1]), gps: true, ch, sid: L0.sid, key: `${L0.sid}${KEY}`, gap: holes.length > 0, holes, cut: false, next: false, piece: Uint8Array.from(from) };
     ['spd', 'rpm', 'lat', 'lon', 'gx', 'gy', 'egt', 'water'].forEach(q => { o[q] = ch[q] || null; });
     return o;
   }
   function where(s, fast, line, corners) {
     if (!s || s.corners.length !== 1 || !fast || s.lap === fast || s.loss === null) return null;
-    const c = s.corners[0], at = (l, d) => { const x = KM.cross(l, line, { d }); return x && !x.est && fin(x.t) ? x.t : null; }, f0 = s.d0 > 0 ? at(fast, s.d0) : 0, L = [];
+    const c = s.corners[0], at = (l, d) => { const x = KM.cross(l, line, { d }); return x && !x.est && fin(x.t) ? x.t : null; }, f0 = s.d0 > 0 ? at(fast, s.d0) : fast.over || 0, L = [];
     for (const [l, a, b] of [[s.lap, s.a, s.b], [fast, f0, f0 === null ? null : f0 + s.tf]]) { const p = c.d0 > s.d0 ? at(l, c.d0) : a, q = c.d1 < s.d1 ? at(l, c.d1) : b; if (a === null || p === null || q === null || !(p >= a && q >= p && b >= q)) return null; L.push([p - a, q - p, b - q]); }
     let v = null; try { const a = KM.corner(s.lap, line, c, corners), b = KM.corner(fast, line, c, corners); if (fin(a.vMin) && fin(b.vMin)) v = a.vMin - b.vMin; } catch (e) { v = null; }
     return { before: L[1][0] - L[0][0], inside: L[1][1] - L[0][1], after: L[1][2] - L[0][2], vMin: v };
   }
   const isKey = k => typeof k === 'string' && k.endsWith(KEY);
-  return { NEAR, FLAG, FLAGS, STEP, AWRY, KEY, isKey, hot, borders, make, where };
+  return { NEAR, FLAG, FLAGS, STEP, KEY, isKey, hot, borders, make, where };
 })();
 Object.assign(MOD.expose, { KTHEO });
 
@@ -6601,11 +6716,7 @@ const WS = (() => {
     v = { line, gates }; S.lines.set(ref, v);
     return v;
   }
-  const COPY = new WeakMap();
-  function copyLaps(sess, layout) {
-    if (!COPY.has(sess)) { let c = null; try { c = KS.fromTrace(KS.trace(sess), { sid: sess.sid }); } catch (e) { console.error(e); } COPY.set(sess, c); }
-    const c = COPY.get(sess); return c ? KL.laps(c, layout) : null;
-  }
+  const copyLaps = (sess, layout) => KREP.copyLaps(sess, layout);
   function derive() {
     const s = S.s, c = S.ctx;
     s.open = s.open.filter(sid => S.sess.has(sid) && WSRC.get(sid));
@@ -7469,7 +7580,7 @@ const WSP = (() => {
     let T = null, sc = 1;
     if (D.mode === 'pos' && n >= 2) {
       T = new Float64Array(n);   // the lap's own time at each station of the reference (never running backwards)
-      for (let k = 0; k < n; k++) { const rt = refT(ref, D.x[k]); T[k] = Math.max(k ? T[k - 1] : 0, D.dt[k] + (rt === null ? 0 : rt)); }
+      for (let k = 0; k < n; k++) T[k] = Math.max(k ? T[k - 1] : 0, D.T[k]);
       let k = 0;
       for (let j = 0; j < N; j++) {
         const t = lap.tOff + j / lap.hz;
@@ -9374,6 +9485,7 @@ const WSR = (() => {
     });
     return out;
   }
+  function copyAll(c) { const rows = c.rows || [], first = rows[0] || null; return [].concat(...(c.sess || []).map((s, i) => KREP.copyLaps(s, i === 0 ? c.layout : KL.beside(s, rows[i] || {}, first, c.layout)) || [])); }
   function namer(c) {
     const rows = c.rows || [], many = rows.length > 1, days = {};
     rows.forEach(r => { if (r && r.date) days[r.date] = (days[r.date] || 0) + 1; });
@@ -9475,7 +9587,7 @@ const WSR = (() => {
       + copyBtn();
     if (!c.line) return { tools, note: KS.msg('nogps'), head: [], rows: [], meta: { S: 0, rows: [], n: 0 } };
     const cm = o.clean ? cleanMap(all) : null, byKey = new Map(); all.forEach(e => byKey.set(e.lap.key, e.lap));
-    const R = KM.sectors(all.map(e => e.lap), c.line, c.gates, { incOutIn: o.incOutIn, clean: o.clean, cut: o.cut, cleanOf: l => !cm || cm.get(l.key) !== false });
+    const R = KM.sectors(all.map(e => e.lap), c.line, c.gates, { incOutIn: o.incOutIn, clean: o.clean, cut: o.cut, cleanOf: l => !cm || cm.get(l.key) !== false, copy: copyAll(c) });
     const S = R.best.length, fall = !c.layout || c.gates.some(g => g && g.est), shownSet = new Set(c.laps.map(l => l.key));
     const theoRow = l => { const s = KM.splits(l, c.line, c.gates); return { key: l.key, kind: 'lap', cut: false, whole: true, time: l.time, t: s.t.map((t, k) => (s.est[k] ? null : t)) }; };
     const vis = R.rows.filter(r => r.kind === 'lap' || o.incOutIn), refRow = !c.ref ? null : c.ref.theo ? theoRow(c.ref) : R.rows.find(r => r.key === c.ref.key);
@@ -9655,18 +9767,12 @@ const WSR = (() => {
     const rows = keys.map((k, r) => { const ch = chOf(k); return { cls: '', cells: [{ t: P.live[r][0], c: 'wsr-name', title: ch.note || '', h: `${esc(ch.label)}${unitOf(ch) ? ` <i>${esc(unitOf(ch))}</i>` : ''}` }].concat(c.laps.map(() => ({ t: T.none, c: 'wsr-v' }))) }; });
     return { tools: copyBtn(), line: T.curNone, lineTop: true, head: [T.chan].concat(c.laps.map(l => ({ t: name(l), h: `${dot(c.slot(l.key))}${esc(name(l))}` }))), rows, meta: { keys } };
   }
-  function dtAt(D, x) {
-    const xs = D.x, n = xs.length; if (!n) return 0;
-    if (x <= xs[0]) return D.dt[0]; if (x >= xs[n - 1]) return D.dt[n - 1];
-    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; }
-    return D.dt[lo] + (D.dt[hi] - D.dt[lo]) * (x - xs[lo]) / ((xs[hi] - xs[lo]) || 1);
-  }
   function valsCursor(P, cur) {
     const c = P.ctx, keys = P.model.meta.keys, x = cur && fin(cur.x) ? cur.x : null, pin = !!(cur && cur.pin);
     if (P.curX === x && P.curPin === pin && P.curDraw === P.draws) return;
     P.curX = x; P.curPin = pin; P.curDraw = P.draws;
     const ref = c.ref, fr = x === null || !ref ? null : KM.idxAtD(ref, clamp(x, 0, ref.len)), tRef = fr === null ? null : ref.tOff + fr / ref.hz;
-    const at = c.laps.map((l, i) => (x === null ? null : i === 0 ? { x: clamp(x, 0, l.len), m: 'd' } : tRef === null || !P.delta[i] ? null : { x: tRef + dtAt(P.delta[i], x), m: 't' }));
+    const at = c.laps.map((l, i) => (x === null ? null : i === 0 ? { x: clamp(x, 0, l.len), m: 'd' } : tRef === null || !P.delta[i] ? null : { x: KM.timeAt(P.delta[i], x), m: 't' }));
     for (let r = 0; r < keys.length; r++) {
       const dec = chOf(keys[r]).dec, live = P.live[r], tds = P.cells[r];
       for (let i = 0; i < at.length; i++) {
@@ -9754,9 +9860,12 @@ const WSR = (() => {
     const c = P.ctx, ref = c.ref; if (!ref) return;
     let z = null;
     if (el.dataset.i !== undefined) {
-      const i = +el.dataset.i, row = ref.theo && c.line ? Object.assign(KM.splits(ref, c.line, c.gates), { time: ref.time }) : ((P.model.meta && P.model.meta.rows) || []).find(r => r.key === ref.key);
+      const i = +el.dataset.i, s = c.line ? KM.splits(ref, c.line, c.gates) : null, row = ref.theo && s ? Object.assign(s, { time: ref.time }) : ((P.model.meta && P.model.meta.rows) || []).find(r => r.key === ref.key);
       if (P.st.zi === i || !row || !(i >= 0 && i < row.t.length)) { P.st.zi = null; P.st.z = null; }
-      else { const w = row.len[0] === null ? row.t.map(t => t / (row.time || 1) * ref.len) : row.len; let m0 = 0; for (let k = 0; k < i; k++) m0 += w[k]; z = [clamp(m0, 0, ref.len), clamp(m0 + w[i], 0, ref.len)]; P.st.zi = i; P.st.z = z; }
+      else {
+        const b = s && s.at.length === row.t.length - 1 && ref.gps !== false ? [0].concat(s.at.map(t => (t === null ? null : KM.spot(ref, t).d)), [ref.len]) : null, w = row.len[0] === null ? row.t.map(t => t / (row.time || 1) * ref.len) : row.len; let m0 = 0; for (let k = 0; k < i; k++) m0 += w[k];
+        z = b && b[i] !== null && b[i + 1] !== null ? [b[i], b[i + 1]] : [m0, m0 + w[i]]; z = z.map(v => clamp(v, 0, ref.len)); P.st.zi = i; P.st.z = z;
+      }
     } else {
       const id = el.dataset.c, x = c.corners.find(q => q.id === id);
       if (P.st.zc === id || !x || !c.line) P.st.zc = null;
@@ -10151,6 +10260,12 @@ const KREP = (() => {
     const why = fill(T.why[o.kind] || T.why.pace, { m: num(o.m, 0), v: num(unK('dspd', o.v), 1), u: UN ? UN.ku('spd') : T.uKmh });
     return fill(o.kind === '' ? T.sayNo : T.say, { c: `${T.corner}${(o.i | 0) + 1}${o.name ? ` ${o.name}` : ''}`, loss: sec3(o.loss), why });
   }
+  const COPY = new WeakMap();
+  function copyLaps(sess, layout) {
+    if (!sess || sess.rv === 'trace') return null;
+    if (!COPY.has(sess)) { let c = null; try { c = KS.fromTrace(KS.trace(sess), { sid: sess.sid }); } catch (e) { console.error(e); } COPY.set(sess, c); }
+    const c = COPY.get(sess); return c ? KL.laps(c, layout) : null;
+  }
   function core(sess, layout) {
     const lay = layout && layout.len > 0 ? layout : null, sig = laySig(lay), had = CORE.get(sess);
     if (had && had.sig === sig) return had.v;
@@ -10164,9 +10279,9 @@ const KREP = (() => {
       turn: laps.filter(l => l.from > 0).length,
     };
     if (lay && bl) {
-      const line = KL.line(lay), gates = lay.gates || [], corners = lay.corners || [];
+      const line = KL.line(lay), gates = lay.gates || [], corners = lay.corners || [], copy = copyLaps(sess, lay);
       if (line && gates.length) {
-        const R = KM.sectors(laps, line, gates, { incOutIn: false, clean: false, cut: false });
+        const R = KM.sectors(laps, line, gates, { incOutIn: false, clean: false, cut: false, copy });
         if (fin(R.theo)) { v.theo = Math.min(R.theo, v.best); v.gap = Math.max(0, v.best - v.theo); v.theoN = gates.length + 1; }
       }
       if (line && corners.length) v.one = oneOf(KM.losses(laps, line, corners), corners);
@@ -10215,11 +10330,12 @@ const KREP = (() => {
     const lay = layout && layout.len > 0 ? layout : null, laps = KL.laps(sess, lay);
     const line = lay ? KL.line(lay) : null, gates = line ? (lay.gates || []) : [];
     const corners = line ? (lay.corners || []).filter(q => q && fin(q.d0) && fin(q.d1) && q.d1 > q.d0).slice().sort((a, b) => a.d0 - b.d0) : [];
+    const copy = line ? copyLaps(sess, lay) : null, off = gates.length ? KM.elsewhere(laps, line, gates.map(g => g.d).sort((a, b) => a - b), null, copy) : new Map();
     const top = l => { const a = l.spd || (l.ch && l.ch.spd); let m = null; if (a) for (let i = 0; i < a.length; i++) if (m === null || a[i] > m) m = a[i]; return m; };
     const rows = laps.map(l => {
       const clean = l.kind === 'lap' && !l.cut && l.gps;
       let sec = null, vmin = null;
-      if (clean && gates.length) { try { const q = KM.splits(l, line, gates); sec = q.t.map((v, k) => (fin(v) && !q.est[k] ? v : null)); } catch (e) { sec = null; } }
+      if (clean && gates.length) { try { const q = KM.splits(l, line, gates), w = off.get(l.key) || []; sec = q.t.map((v, k) => (fin(v) && !q.est[k] && !w.includes(k) && !w.includes(k + 1) ? v : null)); } catch (e) { sec = null; } }
       if (clean && corners.length) vmin = corners.map(q => { try { const k = KM.corner(l, line, q, corners); return k && !k.est && fin(k.vMin) ? k.vMin : null; } catch (e) { return null; } });
       return { no: l.no !== undefined ? l.no : l.n, kind: l.kind === 'lap' ? (l.cut ? 'cut' : 'lap') : l.kind, time: l.time, sec, top: top(l), vmin };
     });
@@ -10231,7 +10347,7 @@ const KREP = (() => {
     return KCSV.deliver(t, KCSV.fileName('laps', row && row.date, row && row.time));
   }
   function data(sess, row, layout, o) {
-    const opt = o || {}, c = withRep(core(sess, layout), sess.none ? null : opt.rep, layout, sess);
+    const opt = o || {}, c = withRep(core(sess, layout), sess.none ? null : opt.rep, layout, row);
     const rec = 'rec' in opt ? (fin(opt.rec) ? { t: opt.rec, date: '', time: '', docId: null, sid: null } : null) : recOf(row);
     const v = Object.assign({}, c, { rec, record: fin(c.best) && !!rec && c.best < rec.t - REC_EPS });
     splitOver(v, sess, layout, !!opt.split);
@@ -10255,7 +10371,7 @@ const KREP = (() => {
     let t = (SPLIT.get(sess) || {})[key];
     if (t === undefined) {
       const line = KL.line(lay); t = null;
-      if (line) { try { const R = KM.sectors(KL.laps(sess, lay), line, G.gates, { incOutIn: false, clean: false, cut: false }); t = fin(R.theo) ? R.theo : null; } catch (e) { console.error(e); } }
+      if (line) { try { const R = KM.sectors(KL.laps(sess, lay), line, G.gates, { incOutIn: false, clean: false, cut: false, copy: copyLaps(sess, lay) }); t = fin(R.theo) ? R.theo : null; } catch (e) { console.error(e); } }
       const m = SPLIT.get(sess) || {}; m[key] = t; SPLIT.set(sess, m);
     }
     v.theo = fin(t) ? Math.min(t, v.best) : null; v.gap = fin(v.theo) ? Math.max(0, v.best - v.theo) : null; v.theoN = G.n; v.theoBy = 'corners';
@@ -10276,7 +10392,7 @@ const KREP = (() => {
   function sumOld(d) {
     const t = d && d.trace, own = d && d.fx ? d.fx.lk : null;
     if (!t || !t.sum || typeof t.sum !== 'object' || (d.fx && d.fx.n === 0)) return false;
-    if (!(t.v >= 2) || KL.oneOld(d) || KL.theoOld(d)) return true;
+    if (!(t.v >= 2) || !(t.sum.rule >= KM.RULE) || KL.oneOld(d) || KL.theoOld(d)) return true;
     const ver = KL.ver(), lk = own ? KL.main(own) : null, l = lk ? KL.all()[lk] : null; if (SIG.ver !== ver) { SIG.ver = ver; SIG.m = {}; }
     return !!l && t.sum.ls !== (SIG.m[lk] || (SIG.m[lk] = laySig(l)));
   }
@@ -10294,15 +10410,12 @@ const KREP = (() => {
   }
   const beside = (sess, lay) => { const line = lay ? KL.line(lay) : null; return !!line && KL.laps(sess, lay).some(l => l.kind === 'lap' && !l.cut && KM.aside(l, line)); };
   const besideOf = (sess, row) => beside(sess, layoutFor(sess, row).lay);
-  function withRep(c, rep, layout, sess) {
+  function withRep(c, rep, layout, row) {
     if (!rep || rep.v !== 1) return c;
-    const v = Object.assign({}, c), lay = layout && layout.len > 0 ? layout : null;
+    const v = Object.assign({}, c), sig = laySig(layout && layout.len > 0 ? layout : null), now = q => !!q && typeof q === 'object' && q.ls === sig && q.rule >= KM.RULE;
     REP_KEYS.forEach(k => { if (k in rep && (fin(rep[k]) || typeof rep[k] === 'boolean')) v[k] = rep[k]; });
-    if (typeof rep.ls === 'string' && rep.ls === laySig(lay) && !(c.turn > 0 && !(rep.turn > 0)) && (rep.rule >= 3 || !beside(sess, lay))) {
-      v.theo = fin(rep.theo) ? rep.theo : null; v.gap = fin(rep.gap) ? rep.gap : null;
-      const q = lay && rep.one && !(rep.rule >= 2) ? (lay.corners || []).find(x => x && x.id === rep.one.corner) : null;
-      if (!KM.close(q, lay && lay.corners)) v.one = rep.one && typeof rep.one.kind === 'string' && fin(rep.one.loss) ? Object.assign({ text: oneText(rep.one) }, rep.one) : null;
-    }
+    const d = !now(rep) && row && row.docId && typeof Store !== 'undefined' ? Store.get('kart', row.docId) : null, q = now(rep) ? rep : d && d.trace && now(d.trace.sum) ? d.trace.sum : null; if (!q) return v;
+    v.theo = fin(q.theo) ? q.theo : null; v.gap = fin(q.gap) ? q.gap : null; v.one = q.one && typeof q.one.kind === 'string' && fin(q.one.loss) ? Object.assign({ text: oneText(q.one) }, q.one) : null;
     return v;
   }
 
@@ -10568,7 +10681,7 @@ const KREP = (() => {
   });
 
   return {
-    TXT: KREP_TXT, PANELS, data, recOf, condRec, lapRows, lapsCsv, reset, summary, sumOld, besideOf, cornersOf, oneText, turnNote, layoutFor, laySig, fallOf, pcKeep,
+    TXT: KREP_TXT, PANELS, data, recOf, condRec, lapRows, lapsCsv, reset, summary, sumOld, besideOf, copyLaps, cornersOf, oneText, turnNote, layoutFor, laySig, fallOf, pcKeep,
     get el() { return S.st ? S.st.el : null; },
     ctx() { return S.ctx; },
     cur() { return S.on && S.sess && S.row ? { sess: S.sess, row: S.row, lay: S.lay || null, v: S.v || null, sid: S.sid } : null; },
@@ -11082,7 +11195,7 @@ const KPH = (() => {
     const c = S.ctx, r = S.rd, el = S.dom.read;
     if (!c || !r || !c.cur) { put(el, `<span class="kph-rnone">${MOUSE ? KPH_TXT.readMouse : KPH_TXT.readNone}</span>`); return; }
     const x = c.cur.x, ref = r.ref, fr = KM.idxAtD(ref, x), tRef = fr === null ? null : ref.tOff + fr / ref.hz;
-    const o = r.others[0], dt = o ? dtOf(o.D, x) : null, at = o && dt !== null && tRef !== null ? tRef + dt : null;
+    const o = r.others[0], dt = o ? dtOf(o.D, x) : null, at = o && dt !== null && tRef !== null ? KM.timeAt(o.D, x) : null;
     const ch = k => { const c0 = KS.CH[k] || { label: k, unit: '' }; return UN && c0.unit ? { label: c0.label, unit: UN.u(k, c0.unit) } : c0; };   // W9: this device's units
     const val = (l, k, xx, m) => { const v0 = xx === null ? null : KM.at(l, k, xx, m), v = UN && fin(v0) ? UN.v(k, v0) : v0; return v === null || v === undefined || !fin(v) ? '—' : num(v, READ.find(q => q[0] === k)[1]); };
     const parts = [`<b>${num(x, 0)} ${KPH_TXT.unitM}</b>`];
@@ -11745,7 +11858,6 @@ const KTH_TXT = LANG.live({
   how: 'Κάθε κομμάτι είναι μία στροφή, από τη μέση της ευθείας πριν ως τη μέση της ευθείας μετά, όπως την οδήγησες στον γύρο που την έκανε πιο γρήγορα. Πάτα μία στροφή για να τη δεις στα γραφήματα.',
   howS: 'Κάθε κομμάτι είναι ένα sector, όπως το οδήγησες στον γύρο που το έκανε πιο γρήγορα. Πάτα ένα για να το δεις στα γραφήματα.', sum: 'Ο «ιδανικός» μετράει με τα {n} sectors της πίστας και όχι με μία στροφή σε κάθε κομμάτι, γι’ αυτό μπορεί να διαφέρει λίγο.',
   two: 'Όπου δύο στροφές είναι ένα κομμάτι, σε εκείνον τον γύρο το GPS δεν δείχνει σωστά πού χωρίζουν.',
-  more: 'Στον πίνακα «Sectors» ο ιδανικός με μία στροφή στο καθένα βγαίνει {t}: μετράει και περάσματα όπου το GPS έδειχνε το καρτ μέτρα πιο μπροστά ή πιο πίσω. Εδώ δεν μετράνε.',
   over: 'Στη γραμμή εκκίνησης το GPS του {f} έδειχνε το καρτ λίγα μέτρα αλλού, και ο χρόνος του γράφτηκε γύρω στα {t} s καλύτερος από ό,τι οδηγήθηκε. Γι’ αυτό όσα έχασε στις στροφές βγαίνουν μαζί περισσότερα από τη διαφορά των δύο γύρων.',
   show: 'Δες τον στα γραφήματα', zoomA: '{c}, από τον {l}: δες τη στα γραφήματα',
   none: { layout: 'Για τον θεωρητικό γύρο χρειάζεται η διάταξη αυτής της πίστας, δηλαδή πού είναι οι στροφές. Δεν υπάρχει ακόμα: βγαίνει από ένα session με GPS και {m} καθαρούς γύρους.',
@@ -11764,7 +11876,6 @@ const KTH_TXT = LANG.live({
   how: 'Each piece is one corner, from the middle of the straight before it to the middle of the one after, as you drove it in the lap that did it quickest. Press a corner to see it on the plots.',
   howS: 'Each piece is one sector, as you drove it in the lap that did it quickest. Press one to see it on the plots.', sum: 'The "ideal" lap counts with the track\'s {n} sectors and not with one corner in each piece, so it may differ a little.',
   two: 'Where two corners are one piece, that lap\'s GPS does not show rightly where they part.',
-  more: 'In the "Sectors" table the ideal lap with one corner in each comes out {t}: it also counts passes where the GPS showed the kart metres ahead or behind. Here they do not count.',
   over: 'At the start line the GPS of {f} showed the kart a few metres off, and its time was written about {t} s better than it was driven. That is why what it lost in the corners comes to more than the difference between the two laps.',
   show: 'See it on the plots', zoomA: '{c}, from {l}: see it on the plots',
   none: { layout: 'The theoretical lap needs this track\'s layout, that is, where its corners are. There is none yet: it is learnt from a session with GPS and {m} clean laps.',
@@ -11801,7 +11912,7 @@ const KTHEOUI = (() => {
       + `<td class="kth-loss"><i style="--w:${((s.loss || 0) / max * 100).toFixed(1)}%"></i><span>${s.loss === null ? '—' : s.loss < 0.0005 ? '0' : s3(s.loss)}</span></td><td>${[s.near, s.n].join('/')}</td></tr>`).join('');
     const near = fill(S ? T.nearAS : T.nearA, { s: KTHEO.NEAR.toFixed(1) }), table = `<table class="wsr-t kth-t"><thead><tr><th>${esc(th.by === 'corners' ? T.corner : T.piece)}</th><th>${esc(T.from)}</th><th>${esc(T.t)}</th><th>${esc(fill(T.in, { l: lapN(f) }))}</th><th>${esc(T.loss)}</th><th title="${esc(near)}">${esc(T.near)}</th></tr></thead><tbody>${rows}</tbody></table>`;
     const said = (s, t, v) => `<p class="wsr-note">${esc(fill(t, { c: nm(s), l: lapN(s.lap), f: lapN(f), v: nf1(dspd(v)), u: uSpd() }))}</p>`;
-    const step = flags.map(s => (fin(s.vi) && s.vi >= KTHEO.STEP ? said(s, T.stepIn, s.vi) : '') + (fin(s.vo) && s.vo <= -KTHEO.STEP ? said(s, T.stepOut, -s.vo) : '')).join('') + (S === '' && seg.some(s => s.c1 > s.c0) ? `<p class="wsr-note">${esc(T.two)}</p>` : '') + (th.over >= 0.01 ? `<p class="wsr-note">${esc(fill(T.over, { f: lapN(f), t: th.over.toFixed(2) }))}</p>` : '') + (th.time - th.all > 0.01 ? `<p class="wsr-note">${esc(fill(T.more, { t: lapFmt(th.all) }))}</p>` : ''), own = c.layout && (c.layout.gates || []).length;
+    const step = flags.map(s => (fin(s.vi) && s.vi >= KTHEO.STEP ? said(s, T.stepIn, s.vi) : '') + (fin(s.vo) && s.vo <= -KTHEO.STEP ? said(s, T.stepOut, -s.vo) : '')).join('') + (S === '' && seg.some(s => s.c1 > s.c0) ? `<p class="wsr-note">${esc(T.two)}</p>` : '') + (th.over >= 0.01 ? `<p class="wsr-note">${esc(fill(T.over, { f: lapN(f), t: th.over.toFixed(2) }))}</p>` : ''), own = c.layout && (c.layout.gates || []).length;
     const html = `<div class="wsr-scroll kth-scroll">${top}${line}${shown ? '' : `<p class="kth-go"><button class="wsr-btn" data-act="kth-show">${esc(T.show)}</button></p>`}${words}${table}${step}<p class="wsr-note wsr-after">${esc(th.by === 'corners' ? T.how : T.howS)} ${esc(near)}.${th.by === 'corners' && own && !(typeof KSPL !== 'undefined' && KSPL.mode() === 'corners') ? ` ${esc(fill(T.sum, { n: own + 1 }))}` : ''}</p></div>`;
     return { html, meta: { none: '', time: th.time, fast: f.key, gap: th.gap, by: th.by, seg: seg.map(s => ({ k: s.k, name: nm(s), lap: s.lap.key, t: s.t, tf: s.tf, loss: s.loss, flag: s.flag, near: s.near, n: s.n, dv: s.dv, vi: s.vi, vo: s.vo })), rest: th.rest } };
   }
