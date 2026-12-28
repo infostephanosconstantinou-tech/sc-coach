@@ -32,6 +32,9 @@ button.ld-danger { background: var(--bad); }
 .ld-links { margin-top: 16px; font-size: 14px; text-align: center; }
 a { color: var(--mut); }
 .ld-lang a { display: inline-block; padding: 6px 4px; }
+/* v170: the ways out of a message are as high as a finger (the coach's phone) */
+[data-panel="msg"] .ld-links { margin: 5px 0 0; }
+[data-panel="msg"] .ld-links a { display: inline-block; padding: 11px 6px; }
 .ld-lang a[aria-current="true"] { color: var(--ink); font-weight: 700; text-decoration: none; }
 [hidden] { display: none !important; }
 </style>
@@ -54,6 +57,7 @@ a { color: var(--mut); }
     <button id="ld-retry" type="button" data-t="retry" hidden></button>
     <p class="ld-links" id="ld-msg-back" hidden><a data-home data-t="back"></a></p>
     <p class="ld-links" id="ld-msg-again" hidden><a id="ld-again" data-t="again"></a></p>
+    <p class="ld-links" id="ld-msg-old" hidden><a id="ld-old" data-t="oldPage"></a></p>
     <p class="ld-links" id="ld-msg-open" hidden><a data-home target="_blank" rel="noopener" data-t="frameOpen"></a></p>
   </section>
   <section class="ld-card" data-panel="reset" hidden>
@@ -63,7 +67,7 @@ a { color: var(--mut); }
     <p class="ld-links"><a data-home data-t="back"></a></p>
   </section>
   <section class="ld-card" data-panel="out" hidden>
-    <h1 data-t="outTitle"></h1><p class="ld-mut" data-t="outSub"></p>
+    <h1 data-t="outTitle"></h1><p class="ld-mut" id="ld-out-sub" data-t="outSub"></p>
     <p class="ld-warn" id="ld-out-n" hidden></p>
     <label class="ld-check"><input id="ld-out-kart" type="checkbox"><span data-t="outKart"></span></label>
     <label class="ld-check"><input id="ld-out-cache" type="checkbox"><span data-t="outCache"></span></label>
@@ -89,20 +93,20 @@ a { color: var(--mut); }
     needEmail: 'Γράψε το email σου.',
     needCode: 'Ο κωδικός είναι 8 ψηφία.',
     badLogin: 'Λάθος email ή κωδικός. Δοκίμασε ξανά.',
-    offlineFirst: 'Χωρίς σύνδεση. Η πρώτη είσοδος σε αυτόν τον υπολογιστή θέλει ίντερνετ.',
+    offlineFirst: 'Χωρίς σύνδεση. Η πρώτη είσοδος σε αυτή τη συσκευή θέλει ίντερνετ.',
     notMember: 'Αυτός ο λογαριασμός δεν έχει πρόσβαση στο SC.',
     tryLater: 'Κάτι δεν πήγε καλά ({n}). Δοκίμασε ξανά σε λίγο.',
     loading: 'Κατεβαίνει το SC…',
-    loadingSub: 'Μόνο την πρώτη φορά σε αυτόν τον υπολογιστή.',
+    loadingSub: 'Μόνο την πρώτη φορά σε αυτή τη συσκευή.',
     expired: 'Η σύνδεση έληξε. Μπες ξανά με τον κωδικό σου.',
     others: '{n}: δεν ήταν σίγουρο ότι αποσυνδέθηκαν οι άλλες συσκευές σου. Αν δεν τις αποσύνδεσες από αλλού, μπες ξανά και ξαναδοκίμασε.',   /* the app leaves rc-others-<who> = the day until the server has said yes (v166) */
     offlineLoad: 'Χωρίς σύνδεση',
-    offlineLoadSub: 'Το SC δεν έχει κατέβει ακόμα σε αυτόν τον υπολογιστή. Θέλει ίντερνετ μία φορά.',
+    offlineLoadSub: 'Το SC δεν έχει κατέβει ακόμα σε αυτή τη συσκευή. Θέλει ίντερνετ μία φορά.',
     noBundle: 'Το SC δεν κατέβηκε',
     noBundleSub: 'Δεν βρέθηκε έκδοση να κατέβει ({n}). Δοκίμασε ξανά σε λίγο.',
     retry: 'Δοκίμασε ξανά',
     again: 'Κατέβασε ξανά',
-    brokenCopy: 'Το αντίγραφο του SC σε αυτόν τον υπολογιστή είναι μισό',
+    brokenCopy: 'Το αντίγραφο του SC σε αυτή τη συσκευή είναι μισό',
     brokenCopySub: 'Δεν ανοίγει όπως είναι και τώρα δεν κατέβηκε καινούριο. Τα δεδομένα σου δεν πειράχτηκαν. Με ίντερνετ, πάτα «Κατέβασε ξανά».',
     stuck: 'Το SC δεν άνοιξε.',
     frameTitle: 'Το SC δεν ανοίγει μέσα σε άλλη σελίδα',
@@ -110,7 +114,7 @@ a { color: var(--mut); }
     frameOpen: 'Άνοιξε το SC σε δική του καρτέλα',
     tabTitle: 'Το SC είναι ήδη ανοιχτό σε άλλη καρτέλα',
     tabSub: 'Συνέχισε εκεί. Ή κλείσε εκείνη την καρτέλα και πάτα «Δοκίμασε ξανά».',
-    toCoach: 'Ανοίγει η σελίδα του προπονητή…',
+    oldPage: 'Στο μεταξύ, άνοιξε τη δική σου σελίδα (chat, μέρες, αιτήματα)',   /* the coach's (v170): the one of his that is no part of SC */
     resetTitle: 'Καθάρισμα υπολογιστή',
     resetSub: 'Σβήνει από αυτόν τον υπολογιστή τη σύνδεση, τα αντίγραφα των δεδομένων και την τηλεμετρία που έχει περαστεί εδώ. Ό,τι έχει ήδη σταλεί μένει στον λογαριασμό.',
     resetWarn1: '1 αλλαγή δεν έχει σταλεί και θα χαθεί.',
@@ -126,15 +130,17 @@ a { color: var(--mut); }
     resetHalfSub: 'Κλείσε κάθε άλλη καρτέλα του SC και δοκίμασε ξανά.',
     outTitle: 'Αποσύνδεση;',
     outSub: 'Για να ξαναμπείς θα χρειαστείς τον κωδικό σου.',
+    outSubCoach: 'Για να ξαναμπείς θα χρειαστείς τον κωδικό σου. Μαζί φεύγουν από αυτή τη συσκευή τα αντίγραφα των δεδομένων και ό,τι έγραψες ή ηχογράφησες και δεν έστειλες.',
     outWarn1: '1 αλλαγή δεν έχει σταλεί ακόμα. Θα σταλεί όταν ξαναμπείς.',
     outWarnN: '{n} αλλαγές δεν έχουν σταλεί ακόμα. Θα σταλούν όταν ξαναμπείς.',
     outKart: 'Σβήσε και τα τοπικά δεδομένα τηλεμετρίας',
     outCache: 'Κοινός υπολογιστής: σβήσε και τα αντίγραφα των δεδομένων που μένουν εδώ',
     outOk: 'Αποσύνδεση',
     outDone: 'Αποσυνδέθηκες',
-    outDoneSub: 'Ο υπολογιστής αυτός δεν έχει πια ανοιχτή σύνδεση.',
+    outDoneSub: 'Αυτή η συσκευή δεν έχει πια ανοιχτή σύνδεση.',
+    outOther: 'Σε αυτή τη συσκευή μένει ανοιχτή η σύνδεση του άλλου λογαριασμού.',
     outNone: 'Δεν υπάρχει ανοιχτή σύνδεση',
-    outNoneSub: 'Κανείς δεν είναι συνδεδεμένος στο SC σε αυτόν τον υπολογιστή.',
+    outNoneSub: 'Κανείς δεν είναι συνδεδεμένος στο SC σε αυτή τη συσκευή.',
     linkReset: 'Κοινός υπολογιστής; Καθάρισέ τον',
     back: 'Πίσω στο SC',
     langName: 'Ελληνικά', langLabel: 'Γλώσσα / Language'
@@ -149,20 +155,20 @@ a { color: var(--mut); }
     needEmail: 'Type your email.',
     needCode: 'The code is 8 digits.',
     badLogin: 'Wrong email or code. Try again.',
-    offlineFirst: 'Offline. The first sign-in on this computer needs the internet.',
+    offlineFirst: 'Offline. The first sign-in on this device needs the internet.',
     notMember: 'This account has no access to SC.',
     tryLater: 'Something went wrong ({n}). Try again shortly.',
     loading: 'Downloading SC…',
-    loadingSub: 'Only the first time on this computer.',
+    loadingSub: 'Only the first time on this device.',
     expired: 'Your session expired. Sign in again with your code.',
     others: '{n}: it was not certain that your other devices were signed out. Unless you did it from another one, sign in again and try once more.',
     offlineLoad: 'Offline',
-    offlineLoadSub: 'SC has not been downloaded to this computer yet. It needs the internet once.',
+    offlineLoadSub: 'SC has not been downloaded to this device yet. It needs the internet once.',
     noBundle: 'SC did not download',
     noBundleSub: 'No version found to download ({n}). Try again shortly.',
     retry: 'Try again',
     again: 'Download again',
-    brokenCopy: 'The copy of SC on this computer is incomplete',
+    brokenCopy: 'The copy of SC on this device is incomplete',
     brokenCopySub: 'It does not open as it is, and no new one downloaded just now. Your data is untouched. With internet, press "Download again".',
     stuck: 'SC did not open.',
     frameTitle: 'SC does not open inside another page',
@@ -170,7 +176,7 @@ a { color: var(--mut); }
     frameOpen: 'Open SC in its own tab',
     tabTitle: 'SC is already open in another tab',
     tabSub: 'Carry on there. Or close that tab and press "Try again".',
-    toCoach: 'Opening the coach page…',
+    oldPage: 'Meanwhile, open your own page (chat, days, requests)',
     resetTitle: 'Clear this computer',
     resetSub: 'Deletes the sign-in, the copies of your data and the telemetry imported here from this computer. Whatever has been sent stays in your account.',
     resetWarn1: '1 change has not been sent and will be lost.',
@@ -186,15 +192,17 @@ a { color: var(--mut); }
     resetHalfSub: 'Close every other SC tab and try again.',
     outTitle: 'Sign out?',
     outSub: 'You will need your code to sign in again.',
+    outSubCoach: 'You will need your code to sign in again. The copies of the data and whatever you wrote or recorded and did not send leave this device too.',
     outWarn1: '1 change has not been sent yet. It is sent when you sign in again.',
     outWarnN: '{n} changes have not been sent yet. They are sent when you sign in again.',
     outKart: 'Also delete the local telemetry data',
     outCache: 'Shared computer: also delete the copies of your data that stay here',
     outOk: 'Sign out',
     outDone: 'Signed out',
-    outDoneSub: 'This computer no longer has an open session.',
+    outDoneSub: 'This device no longer has an open session.',
+    outOther: 'The other account is still signed in on this device.',
     outNone: 'No open session',
-    outNoneSub: 'Nobody is signed in to SC on this computer.',
+    outNoneSub: 'Nobody is signed in to SC on this device.',
     linkReset: 'Shared computer? Clear it',
     back: 'Back to SC',
     langName: 'Greek', langLabel: 'Language'
@@ -216,27 +224,31 @@ a { color: var(--mut); }
   /* ---------- settings (public values only: the same address and public key as the coach page) ---------- */
   var SB_URL = 'https://fzmxoduyehcipgkughpn.supabase.co';
   var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ6bXhvZHV5ZWhjaXBna3VnaHBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1MTkxNDgsImV4cCI6MjEwOTA5NTE0OH0.YqlmBIwsucd_EElw-pcrWghf3LzAveIwgn6u4P20BaQ';
-  var COACH_PAGE = '../';          /* where the coach's page is, from this folder (mirror.sh can change it) */
+  var COACH_PAGE = '../';          /* where the coach's old page is, from this folder (mirror.sh can change it): the way out when the one he opens here cannot (v170) */
   var SHELL = 999;                    /* above every min_shell in use: only a row that asks for more shows «νέο APK» */
   var MIN_HTML = 2000;
-  var DB = 'sc-loader', STORE = 'bundle', CUR = 'cur', KART_DB = 'sc-kart', COPY = 'rc-copy-', TRACE_DB = 'sc-ktrace';   /* TRACE_DB: the telemetry read from the cloud (v150), kept to open again without a network */
+  var DB = 'sc-loader', STORE = 'bundle', KART_DB = 'sc-kart', COPY = 'rc-copy-', TRACE_DB = 'sc-ktrace';   /* TRACE_DB: the telemetry read from the cloud (v150), kept to open again without a network */
   var ROLE_KEY = 'sc-loader-role';
 
   var Q = new URLSearchParams(location.search);
   /* This page without its query: works from any folder. Always ONE leading slash: a path that starts with two
      («//other.example/…») would be read as another site's address by every link and location change made from it. */
-  var HOME = String(location.pathname).replace(/^[\/\\]{2,}/, function (m) { return m.charAt(0); });
+  var PATH = String(location.pathname).replace(/^[\/\\]{2,}/, function (m) { return m.charAt(0); });
+  function here(q) { var L = (Q.get('c') === '1' ? ['c=1'] : []).concat(q || []); return PATH + (L.length ? '?' + L.join('&') : ''); }   /* …for the same account: c=1 stays */
+  var HOME = here();
   var WATCH_MS = 6000;                /* an app written into the page that has not started after this gets a way out */
   var T0 = performance.now();
 
-  var MARK = new RegExp('id="rc-' + 'data"[^>]*data-version="\\d+"');   /* the app's own version marker (spelled in two parts: this page holds nothing of the app) */
-  var AGAIN = HOME + '?fresh=1';      /* «Κατέβασε ξανά»: the app is downloaded again, his data stays */
+  var MARK = new RegExp('id="rc-' + 'data"[^>]*data-version="\\d+"[^>]*');   /* the app's own version marker (spelled in two parts: this page holds nothing of the app) */
+  var AGAIN = here('fresh=1');        /* «Κατέβασε ξανά»: the app is downloaded again, his data stays */
 
   /* ---------- small helpers ---------- */
   /* A whole SC page: long enough, with the app's version marker, and closed. A download cut short, an error page of
-     a proxy or a half-written copy is none of these, and is neither stored nor run. */
+     a proxy or a half-written copy is none of these, and is neither stored nor run. v170: nor is SC for the coach, or
+     his page (its marker says so: data-for) for a member, whatever a release or a server mixes up. */
   function okBundle(html) {
-    return typeof html === 'string' && html.length >= MIN_HTML && MARK.test(html) && /<\/html>\s*$/i.test(html.slice(-64));
+    var m = typeof html === 'string' && html.length >= MIN_HTML && MARK.exec(html);
+    return !!m && (m[0].indexOf('data-for="coach"') > 0) === COACH && /<\/html>\s*$/i.test(html.slice(-64));
   }
   /* only addresses a person can be sent to: a web page, a mail, a phone number (never javascript:, data:, file:, blob:) */
   function safeUrl(u) {
@@ -250,6 +262,17 @@ a { color: var(--mut); }
     del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* unavailable */ } },
     keys: function () { var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* unavailable */ } return out; }
   };
+  /* ---------- whose start this is (v170: the coach's page opens here too, not only SC) ----------
+     «?c=1» is always the coach (his old page links there); without it he is the one ROLE_KEY remembers, while he has a sign-in here.
+     One start is one account from its first line to its last: its sign-in, its downloaded page (CUR) and its lock are its own, so
+     that on one computer SC and his page stand side by side and neither ever runs, renews or writes over what is the other's. */
+  var COACH = Q.get('c') === '1' || (!!LS.get('scc-session') && (LS.get(ROLE_KEY) === 'coach' || (Q.get('out') === '1' && !LS.get('rc-session'))));   /* (?out=1 where he alone is signed in: his) */
+  var SESSION = COACH ? 'scc-session' : 'rc-session', CUR = COACH ? 'coach' : 'cur';
+  var OLD_PAGE = new URL(COACH_PAGE, location.href).href + '#days';
+  /* what is his on a device: his pages' keys (the copy of the data, what was not sent, his old page's drafts and marks) and databases (the telemetry's list and sessions, recordings that wait) */
+  var HIS_KEY = /^(scc-|rc-(cache|queue)-coach(-|$))/, HIS_DBS = ['sc-coach-list', 'sc-coach-ktrace', 'sc-coach-voice'];
+  /* An iPhone's IndexedDB (its locks may) has been known to never answer: the coach waits for them 3 s at most, as on his old page, and goes on as if there were none. SC waits, as before. */
+  function soon(p, none) { return COACH ? Promise.race([p, new Promise(function (r) { setTimeout(function () { r(none); }, 3000); })]) : p; }
   function show(panel) {
     var all = document.querySelectorAll('[data-panel]');
     for (var i = 0; i < all.length; i++) all[i].hidden = all[i].getAttribute('data-panel') !== panel;
@@ -261,6 +284,7 @@ a { color: var(--mut); }
     $('ld-retry').hidden = !opts.retry;
     $('ld-msg-back').hidden = !opts.back;
     $('ld-msg-again').hidden = !opts.again;
+    $('ld-msg-old').hidden = !opts.old;
     $('ld-msg-open').hidden = !opts.open;
     document.querySelector('[data-panel="msg"]').setAttribute('data-kind', kind);
     show('msg');
@@ -270,7 +294,9 @@ a { color: var(--mut); }
     for (var i = 0; i < els.length; i++) els[i].textContent = txt(els[i].getAttribute('data-t'));
     var homes = document.querySelectorAll('[data-home]');
     for (var j = 0; j < homes.length; j++) homes[j].setAttribute('href', HOME);
-    $('ld-again').setAttribute('href', AGAIN);
+    var resets = document.querySelectorAll('[data-t="linkReset"]');
+    for (var r = 0; r < resets.length; r++) resets[r].setAttribute('href', here('reset=1'));
+    $('ld-again').setAttribute('href', AGAIN); $('ld-old').setAttribute('href', OLD_PAGE);
     document.title = T.title;
     /* the switch names Greek in Greek whatever the page's language, so whoever reads either finds it */
     $('ld-lang-el').textContent = T_EL.langName;
@@ -294,8 +320,8 @@ a { color: var(--mut); }
     var n = 0; LS.keys().forEach(function (k) { var m = k && k.indexOf(COPY + 'miss-') === 0 ? LS.get(k) : null; if (m) n += (m.n || 0) + (m.o || 0); });
     return !n ? '' : n === 1 ? txt(one) : txt(many, n);
   }
-  function warn(id, one, many, copy1, copyN) {   /* what goes with it, where something does */
-    var n = pendingCount(), w = $(id), t = [n ? (n === 1 ? txt(one) : txt(many, n)) : '', copyWarn(copy1, copyN)].filter(Boolean).join(' ');
+  function warn(id, one, many, copy1, copyN, whose) {   /* what goes with it, where something does */
+    var n = pendingCount(whose), w = $(id), t = [n ? (n === 1 ? txt(one) : txt(many, n)) : '', copyWarn(copy1, copyN)].filter(Boolean).join(' ');
     if (t) { w.textContent = t; w.hidden = false; }
   }
   /* The databases of the safety copies on this device. This page is public and names nobody: the browser is asked what stands here, and the keys of localStorage say whose device it has been
@@ -310,10 +336,10 @@ a { color: var(--mut); }
     });
   }
   function dropCopy(name) { return dropDb(name).then(function (ok) { if (!ok) LS.set(COPY + 'left-' + name.slice(COPY.length), 1); return ok; }); }
-  function pendingCount() {   /* the unsent changes of every account on this computer (rc-queue-<who>) */
+  function pendingCount(whose) {   /* the unsent changes of every account on this computer (rc-queue-<who>), or of those `whose` says */
     var n = 0;
     LS.keys().forEach(function (k) {
-      if (k && k.indexOf('rc-queue-') === 0) { var q = LS.get(k); if (q && typeof q === 'object') n += Object.keys(q).length; }
+      if (k && k.indexOf('rc-queue-') === 0 && (!whose || whose(k))) { var q = LS.get(k); if (q && typeof q === 'object') n += Object.keys(q).length; }
     });
     return n;
   }
@@ -378,12 +404,22 @@ a { color: var(--mut); }
   function pack(j, who) {
     return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: { id: j.user && j.user.id, email: j.user && j.user.email }, who: who };
   }
+  /* …and the coach's (coach/index.html): { access_token, refresh_token, expires_at, email, … }. was: the one it takes the place of; what else that held stays */
+  function packCoach(j, was) {
+    return Object.assign({}, was, { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600) });
+  }
+  function noSession() { var e = new Error('no session'); e.status = 401; return e; }
   function token() {
-    var s = LS.get('rc-session');
-    if (!s || !s.access_token) { var e = new Error('no session'); e.status = 401; return Promise.reject(e); }
+    var s = LS.get(SESSION), err = null;
+    if (!s || !s.access_token) return Promise.reject(noSession());
     if (s.expires_at - Date.now() / 1000 >= 90) return Promise.resolve(s.access_token);
-    return http('POST', SB_URL + '/auth/v1/token?grant_type=refresh_token', null, { refresh_token: s.refresh_token }).then(function (j) {
-      var n = pack(j, s.who); LS.set('rc-session', n); return n.access_token;
+    return http('POST', SB_URL + '/auth/v1/token?grant_type=refresh_token', null, { refresh_token: s.refresh_token }).catch(function (e) { err = e; }).then(function (j) {
+      var now = LS.get(SESSION);
+      /* the coach's old page and its telemetry share his sign-in: one that they renewed meanwhile counts, whatever became of this try, and a sign-out there holds */
+      if (now && now.access_token && now.access_token !== s.access_token) return now.access_token;
+      if (err) throw err;
+      if (!now) throw noSession();
+      var n = COACH ? packCoach(j, s) : pack(j, s.who); LS.set(SESSION, n); return n.access_token;
     });
   }
   /* The app is asked for only here, only with the token of an account that `members` answered for. */
@@ -398,6 +434,23 @@ a { color: var(--mut); }
           return { version: b.version | 0, html: b.html };
         });
       });
+    });
+  }
+
+  /* The coach's page (v170): one row that every release writes over (supabase/migrations/20261228120000_coach_bundle.sql), asked for only here and only with
+     his own sign-in. kept: a copy is here already, so the version is asked for first: no 2,4 MB from a place that has nothing to give. The same version is
+     downloaded all the same: whoever gets this far with a copy (?fresh=1, a broken one) has one that does not open. Any answer but «who are you» (401) is
+     no page to be had: a table that is not there yet or not his to read is no sign-in that ended. */
+  function newestCoach(kept) {
+    return token().then(function (t) {
+      function ask(cols) {
+        return http('GET', SB_URL + '/rest/v1/coach_bundle?select=' + cols + '&id=eq.1', t).then(function (rows) {
+          var b = rows && rows[0], ok = b && b.version > 0 && (cols === 'version' || okBundle(b.html));
+          if (!ok) { var e = new Error('no bundle'); e.kind = 'nobundle'; throw e; }
+          return { version: b.version | 0, html: b.html };
+        }, function (e) { if (e.status && e.status !== 401) e.kind = 'nobundle'; throw e; });
+      }
+      return (kept ? ask('version') : Promise.resolve()).then(function () { return ask('version,html'); });
     });
   }
 
@@ -422,9 +475,16 @@ a { color: var(--mut); }
       },
       insets: function () { return '{"top":0,"bottom":0,"left":0,"right":0}'; }
     };
-    /* the one absolute link of the app (the shells' font path) → the fonts beside this page */
-    var html = b.html.replace('href="/assets/www/assets/fonts/fonts.css"', 'href="assets/fonts/fonts.css"');
+    /* the one absolute link of the app (the shells' font path), or the coach's page's one (Google's) → the fonts beside this page */
+    var html = b.html.replace('href="/assets/www/assets/fonts/fonts.css"', 'href="assets/fonts/fonts.css"').replace(/href="https:\/\/fonts\.googleapis\.com\/[^"]*"/, 'href="assets/fonts/fonts.css"');
     document.open(); document.write(html); document.close();
+    /* v170: the coach goes to his old page (his talk, his requests) and back in one tab. Where a browser keeps this page in its memory meanwhile, the lock
+       would stay with it and his next opening be «already open»: it is let go as he leaves, and a page that he comes back to starts anew. (After the
+       write: it takes every listener off.) */
+    if (COACH) {
+      window.addEventListener('pagehide', letGo);
+      window.addEventListener('pageshow', function (ev) { if (ev.persisted) location.reload(); });
+    }
     /* The copy looked whole but the app in it never started (a damaged script): one line with a way out, over the page. */
     setTimeout(function () {
       if (window.__rc || !document.body) return;
@@ -432,37 +492,40 @@ a { color: var(--mut); }
       bar.id = 'ld-rescue'; bar.setAttribute('role', 'alert');
       bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;padding:14px 16px;background:#121316;color:#f2f3f5;border-top:1px solid #2a2c31;font:16px/1.4 system-ui,sans-serif;text-align:center';
       bar.appendChild(document.createTextNode(txt('stuck') + ' '));
-      a.href = AGAIN; a.textContent = txt('again'); a.style.cssText = 'color:#e8ff47;font-weight:700';
-      bar.appendChild(a); document.body.appendChild(bar);
+      a.href = AGAIN; a.textContent = txt('again'); a.style.cssText = 'color:#e8ff47;font-weight:700;display:inline-block;padding:9px 4px';
+      bar.appendChild(a);
+      if (COACH) { var o = a.cloneNode(false); o.href = OLD_PAGE; o.textContent = txt('oldPage'); o.style.display = 'block'; bar.appendChild(o); }
+      document.body.appendChild(bar);
     }, WATCH_MS);
   }
   function boot() {
     var fresh = Q.get('fresh') === '1';
-    return kvGet(CUR).catch(function () { return null; }).then(function (cached) {
+    return soon(kvGet(CUR), null).catch(function () { return null; }).then(function (cached) {
       var good = !!cached && okBundle(cached.html);      /* a copy that is not a whole page is never run */
       var broken = !!cached && !good;
       if (good && !fresh) return run(cached, 'cache');
       message('load', 'loading', 'loadingSub');
-      return newest().then(function (b) {
-        return kvSet(CUR, b).catch(function () { return false; }).then(function () {
+      if (COACH) setTimeout(function () { var p = document.querySelector('[data-panel="msg"][data-kind="load"]'); if (p) $('ld-msg-old').hidden = false; }, WATCH_MS);   /* a line that hangs: he need not wait for its end */
+      return (COACH ? newestCoach(!!cached) : newest()).then(function (b) {
+        return soon(kvSet(CUR, b), false).catch(function () { return false; }).then(function () {
           if (fresh) { try { history.replaceState(null, '', HOME + location.hash); } catch (e) { /* keep the address */ } }
           run(b, 'network');
         });
       }, function (e) {
-        if (good) {
+        var ended = e.kind !== 'nobundle' && (e.status === 400 || e.status === 401 || e.status === 403);
+        if (good && !(COACH && ended)) {   /* (SC asks for the code itself; the coach's page has only the form here) */
           if (fresh) { try { history.replaceState(null, '', HOME + location.hash); } catch (x) { /* keep the address */ } }
           return run(cached, 'cache');
         }
-        if (e.status === 400 || e.status === 401 || e.status === 403) { LS.del('rc-session'); return login(function () { return txt('expired'); }); }
-        if (broken) return message('err', 'brokenCopy', 'brokenCopySub', { again: true });
-        if (e.kind === 'nobundle' || e.status) return message('err', 'noBundle', 'noBundleSub', { retry: true, again: true, n: e.status || 0 });
-        return message('err', 'offlineLoad', 'offlineLoadSub', { retry: true });
+        if (ended) { LS.del(SESSION); return login(function () { return txt('expired'); }); }
+        if (broken) return message('err', 'brokenCopy', 'brokenCopySub', { again: true, old: COACH });
+        if (e.kind === 'nobundle' || e.status) return message('err', 'noBundle', 'noBundleSub', { retry: true, again: !COACH, old: COACH, n: e.status || 0 });
+        return message('err', 'offlineLoad', 'offlineLoadSub', { retry: true, old: COACH });
       });
     });
   }
 
   /* ---------- sign-in: a member gets the app, the coach gets his page, anyone else stops here ---------- */
-  function toCoach() { message('load', 'toCoach'); location.replace(new URL(COACH_PAGE, location.href).href); }
   function signIn(email, code) {
     return http('POST', SB_URL + '/auth/v1/token?grant_type=password', null, { email: email, password: code }).then(function (j) {
       var uid = j && j.user && j.user.id, at = j && j.access_token;
@@ -473,10 +536,10 @@ a { color: var(--mut); }
         if (typeof who === 'string' && /^[a-z]{2,20}$/.test(who)) { LS.del(ROLE_KEY); LS.set('rc-session', pack(j, who)); return 'member'; }
         return http('GET', SB_URL + '/rest/v1/coaches?select=user_id' + by, at).catch(function () { return null; }).then(function (c) {
           if (c && c[0]) {
-            /* the coach page's own session shape (coach/index.html): he is signed in there without typing again */
-            LS.set('scc-session', { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: j.user.email });
+            /* his old page's own session shape (coach/index.html): he is signed in there too without typing again */
+            LS.set('scc-session', packCoach(j, { email: j.user.email }));
             LS.set('scc-email', j.user.email || email);
-            LS.set(ROLE_KEY, 'coach');
+            if (!LS.get('rc-session')) LS.set(ROLE_KEY, 'coach');   /* v170: where a member is signed in too, the address without c=1 stays SC's */
             return 'coach';
           }
           http('POST', SB_URL + '/auth/v1/logout?scope=local', at).catch(function () {});
@@ -503,7 +566,8 @@ a { color: var(--mut); }
     go.disabled = true; go.textContent = txt('going'); sayErr(null);
     signIn(email, code).then(function (kind) {
       $('ld-code').value = '';
-      if (kind === 'coach') return toCoach();
+      /* v170: this start was for the other account: a new one, at the address of whoever has just signed in (his sign-in, copy and lock from the first line) */
+      if ((kind === 'coach') !== COACH) { history.replaceState(null, '', PATH + (kind === 'coach' ? '?c=1' : '') + location.hash); return location.reload(); }
       go.disabled = false; go.textContent = txt('go');
       return boot();
     }).catch(function (e) {
@@ -533,15 +597,13 @@ a { color: var(--mut); }
     show('reset');
     $('ld-reset-ok').addEventListener('click', function () {
       var b = $('ld-reset-ok'); if (b.disabled) return; b.disabled = true;
-      var coach = LS.get(ROLE_KEY) === 'coach', s = LS.get('rc-session'), cs = coach ? LS.get('scc-session') : null;
-      (s && s.access_token ? freshToken(s) : Promise.resolve(null)).then(function (t) {
-        return serverOut([t, cs && cs.access_token]);
-      }).then(function () {
+      /* v170: the coach's too, whoever of the two opened this and wherever he signed in (his old page leaves no role) */
+      Promise.all(['rc-session', 'scc-session'].map(function (k) { var s = LS.get(k); return s && s.access_token ? freshToken(s) : null; })).then(serverOut).then(function () {
         return copyDbs();
       }).then(function (copies) {
-        LS.keys().forEach(function (k) { if (k && (k.indexOf('rc-') === 0 || (coach && k.indexOf('scc-') === 0))) LS.del(k); });
+        LS.keys().forEach(function (k) { if (k && /^(rc|scc)-/.test(k)) LS.del(k); });
         LS.del(ROLE_KEY);
-        return Promise.all([dropDb(DB), dropDb(KART_DB), dropDb(TRACE_DB)].concat(copies.map(dropCopy), coach ? [dropDb('sc-coach-list'), dropDb('sc-coach-ktrace')] : []));   /* the coach's Τηλεμετρία copy (coach/tele.html) */
+        return Promise.all([DB, KART_DB, TRACE_DB].concat(HIS_DBS).map(dropDb).concat(copies.map(dropCopy)));
       }).then(function (ok) {
         if (ok.every(Boolean)) message('done', 'resetDone', 'resetDoneSub', { back: true });
         else message('err', 'resetHalf', 'resetHalfSub', { retry: true });
@@ -551,21 +613,30 @@ a { color: var(--mut); }
 
   /* ---------- ?out=1: sign out of this computer, optionally with the local telemetry ---------- */
   function outPage() {
-    var s = LS.get('rc-session');
-    if (!s || !s.access_token) return message('done', 'outNone', 'outNoneSub', { back: true });
-    warn('ld-out-n', 'outWarn1', 'outWarnN', 'copyStay1', 'copyStayN');
+    var s = LS.get(SESSION), other = LS.get(COACH ? 'rc-session' : 'scc-session') ? 'outOther' : '';   /* v170: «nobody is signed in here any more» only where that is so */
+    if (!s || !s.access_token) return message('done', 'outNone', other || 'outNoneSub', { back: true });
+    var own = function (k) { return HIS_KEY.test(k) === COACH; };   /* the unsent changes of whoever leaves: the other's are not touched, so nothing is said of them */
+    if (COACH) {   /* v170: nothing to choose, all that his pages keep goes with him, what was not sent too: the page says so */
+      $('ld-out-sub').textContent = txt('outSubCoach'); $('ld-out-kart').parentNode.hidden = $('ld-out-cache').parentNode.hidden = true;
+      warn('ld-out-n', 'resetWarn1', 'resetWarnN', '', '', own);
+    } else warn('ld-out-n', 'outWarn1', 'outWarnN', 'copyStay1', 'copyStayN', own);
     show('out');
     $('ld-out-ok').addEventListener('click', function () {
       var b = $('ld-out-ok'); if (b.disabled) return; b.disabled = true;
       var kart = $('ld-out-kart').checked, cache = $('ld-out-cache').checked;
       freshToken(s).then(function (t) { return serverOut([t]); }).then(function () { return cache ? copyDbs() : []; }).then(function (copies) {
-        LS.del('rc-session');
+        LS.del(SESSION);
+        if (COACH) {
+          LS.keys().forEach(function (k) { if (k && HIS_KEY.test(k)) LS.del(k); });
+          LS.del(ROLE_KEY);
+          return Promise.all([soon(kvSet(CUR, null), false).catch(function () { return false; })].concat(HIS_DBS.map(dropDb)));
+        }
         /* a shared PC: the copy of the data the app keeps for starting without a network (rc-cache-<who>…, the telemetry of the cloud) goes too;
            changes not sent yet (rc-queue-…) stay, they are sent at the next sign-in. v165: the safety copies go the same way: with the box, or they stay beside that one.
            v166: and the names of who had asked for their other devices */
-        LS.keys().forEach(function (k) { if (k && cache && /^rc-(cache|copy|others)-/.test(k)) LS.del(k); });
+        LS.keys().forEach(function (k) { if (k && cache && /^rc-(cache|copy|others)-/.test(k) && !HIS_KEY.test(k)) LS.del(k); });
         return Promise.all([kart ? dropDb(KART_DB) : true, cache ? dropDb(TRACE_DB) : true].concat(copies.map(dropCopy)));
-      }).then(function () { message('done', 'outDone', 'outDoneSub', { back: true }); });
+      }).then(function () { message('done', 'outDone', other || 'outDoneSub', { back: true }); });
     });
   }
 
@@ -578,15 +649,17 @@ a { color: var(--mut); }
     }).filter(Boolean).join(' ');
   }
 
-  /* ---------- one tab only: two tabs of one origin lose each other's unsent changes ---------- */
-  function oneTab() {   /* → true (ours, held while this page lives) | false (another tab has it) | null (no Web Locks here) */
+  /* ---------- one tab only: two tabs of one origin lose each other's unsent changes. v170: of one account: SC and the coach's page keep theirs apart, each has a lock of its own ---------- */
+  var FREE = [];
+  function letGo() { FREE.splice(0).forEach(function (f) { f(); }); }   /* the locks this page has */
+  function oneTab(name) {   /* → true (ours, held while this page lives) | false (another tab has it) | null (no Web Locks here) */
     if (!navigator.locks || typeof navigator.locks.request !== 'function') return Promise.resolve(null);
     return new Promise(function (res) {
       try {
-        navigator.locks.request('sc-app', { ifAvailable: true }, function (lock) {
+        navigator.locks.request(name, { ifAvailable: true }, function (lock) {
           if (!lock) { res(false); return undefined; }
           res(true);
-          return new Promise(function () {});
+          return new Promise(function (free) { FREE.push(free); });
         }).catch(function () { res(null); });
       } catch (e) { res(null); }
     });
@@ -601,13 +674,13 @@ a { color: var(--mut); }
   if (framed) { message('frame', 'frameTitle', 'frameSub', { open: true }); return; }
   $('ld-login').addEventListener('submit', onLogin);
   $('ld-retry').addEventListener('click', function () { location.reload(); });
-  oneTab().then(function (mine) {
-    if (mine === false) return message('tab', 'tabTitle', 'tabSub', { retry: true });
+  var LOCKS = ['sc-app', 'sc-app-coach'];   /* the clean-up takes from both accounts: neither may be open */
+  Promise.all((Q.get('reset') === '1' ? LOCKS : [LOCKS[COACH ? 1 : 0]]).map(function (n) { return soon(oneTab(n), null); })).then(function (mine) {
+    if (mine.indexOf(false) >= 0) { letGo(); return message('tab', 'tabTitle', 'tabSub', { retry: true, old: COACH }); }
     if (Q.get('reset') === '1') return resetPage();
     if (Q.get('out') === '1') return outPage();
-    if (LS.get('rc-session')) return boot();
-    if (LS.get(ROLE_KEY) === 'coach' && LS.get('scc-session')) return toCoach();
-    return login(others);
+    if (LS.get(SESSION)) return boot();
+    return login(COACH ? null : others);
   });
 })();
 </script>
