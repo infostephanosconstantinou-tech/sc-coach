@@ -464,6 +464,8 @@ html[data-desk] .screen{max-width: 760px; padding: 24px 32px 40px; margin-left: 
 html[data-desk] #screen:has(.desk-wide){max-width: none; margin-left: var(--desk-side);}
 html[data-desk] .seg.sub, html[data-desk] .seg.sub.wrap{display: flex; flex-wrap: wrap; overflow: visible; border-radius: 22px;}
 html[data-desk] .seg.sub button, html[data-desk] .seg.sub.wrap button{flex: 0 1 auto; min-width: 0; padding: 0 16px; font-size: 15px;}
+@media (max-width: 1500px){html[data-desk] .seg.sub button, html[data-desk] .seg.sub.wrap button{padding: 0 10px; font-size: 14px;}}
+@media (max-width: 1320px){html[data-desk] .seg.sub button, html[data-desk] .seg.sub.wrap button{padding: 0 8px; font-size: 13.5px;}}
 html[data-desk] .sheet-panel{top: 50%; right: auto; bottom: auto; left: 50%; translate: -50% -50%; width: min(600px, calc(100vw / var(--z, 1) - 48px)); max-height: calc(86vh / var(--z, 1)); margin: 0; padding: 20px 24px 24px; border-top: 0; border-radius: 20px;}
 html[data-desk] .sheet-panel.wide{width: min(760px, calc(100vw / var(--z, 1) - 48px)); max-width: 760px;}
 html[data-desk] .grab{display: none;}
@@ -1412,12 +1414,13 @@ html[data-desk] #kprint h2{font-size: 12.5pt; margin: 12pt 0 4pt; border-bottom:
 .lpv-t tr.lpv-isbest{background: var(--best-bg);}
 .lpv-warn{margin: 10px 0 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn); font-size: 14px;}
 html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)){--kw: 760px; max-width: var(--kw); margin-left: max(var(--desk-side), calc(var(--desk-side) + (100vw / var(--z, 1) - var(--desk-side) - var(--kw)) / 2));}
-@media (min-width: 1340px){html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)){--kw: 1500px;}
+@media (min-width: 1100px){html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)){--kw: 1500px;}
 html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)) .lpv-cols{display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 32px; align-items: start;}
 html[data-desk] #screen[data-view="kart"] .laps{margin-top: 10px;}
 html[data-desk] #screen[data-view="kart"] .laps + .btn.block{margin-top: 12px;}
 html[data-desk] #screen[data-view="kart"] > .block > p{max-width: 900px;}
 html[data-desk] #screen[data-view="kart"] > .block > .btn.block{width: auto; min-width: 320px;}}
+@media (min-width: 1100px) and (max-width: 1339px){html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)) .lpv-cols{display: block;}}
 @media (min-width: 2200px){html[data-desk] #screen[data-view="kart"]:not(.ct, :has(.desk-wide)){--kw: 2140px;}}
 html[data-desk] .kth-scroll, .kph .kth-scroll{padding: 0 0 10px;}
 html[data-desk] .kth-none, .kph .kth-none{padding-top: 12px;}
@@ -1560,7 +1563,7 @@ html[data-desk]{--desk-side: 0px;}
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="ct-build" type="application/json" data-version="169">{}</script>
+<script id="ct-build" type="application/json" data-version="170">{}</script>
 <script>
 (function () {
 'use strict';
@@ -1571,7 +1574,7 @@ class ApiError extends Error {
   constructor(status, kind) { super(`HTTP ${status}`); this.status = status; this.kind = kind || (status === 0 ? 'network' : 'http'); }
 }
 const Auth = {
-  coach: true,
+  coach: true, alone: true,
   who: 'coach',
   get session() { try { const s = JSON.parse(localStorage.getItem(COACH_KEY)); return s && s.access_token ? s : null; } catch (e) { return null; } },
   refreshing: null,
@@ -2797,7 +2800,7 @@ const DESK = {
   touch() { DESK.touchAt = Date.now(); },
   idle(ms) { return Date.now() - DESK.touchAt >= ms; },
   want() {
-    if (Auth.coach === true) return innerWidth >= DESK.MIN && !!Auth.session && deskMouse();
+    if (Auth.coach === true) return innerWidth >= DESK.MIN && !!Auth.session && deskMouse() && (Auth.alone === true || LS.get('rc-desk') !== 'off');
     return innerWidth >= DESK.MIN && Auth.who === 'stefanos' && LS.get('rc-desk') !== 'off' && deskHost();
   },
   apply() {
@@ -2845,7 +2848,7 @@ function deskPlace() {
   });
 }
 function deskHint(view) {
-  if (view !== 'kart' || Auth.who !== 'stefanos') return;
+  if (view !== 'kart' || !DESK.reader() || Auth.alone === true) return;
   const scr = document.getElementById('screen'); if (!scr || scr.querySelector('.desk-hint')) return;
   const off = LS.get('rc-desk') === 'off' && innerWidth >= DESK.MIN && deskHost();
   const small = !off && (deskPlatform() === 'windows' || (deskPlatform() === 'none' && screen.availWidth >= DESK.MIN && matchMedia('(pointer: fine)').matches));
@@ -2861,7 +2864,7 @@ MOD.rendered.push(view => {
     deskFoot();
     if (!deskHashOn) {
       deskHashOn = true;
-      window.addEventListener('hashchange', () => { const r = (location.hash || '').replace(/^#/, ''); if (DESK.on && Auth.who === 'stefanos' && DESK_ROUTE.test(r)) LS.set('rc-desk-route', r); });
+      window.addEventListener('hashchange', () => { const r = (location.hash || '').replace(/^#/, ''); if (DESK.on && DESK.reader() && Auth.alone !== true && DESK_ROUTE.test(r)) LS.set('rc-desk-route', r); });
     }
   } else deskHint(view);
   deskPlace();
@@ -2880,7 +2883,7 @@ Object.assign(MOD.expose, { DESK, isDesk });
 deskOn = DESK.want();
 deskAttr(deskOn);
 DESK.bare = !location.hash;
-if (deskOn && Auth.who === 'stefanos' && !location.hash) {
+if (deskOn && DESK.reader() && Auth.alone !== true && !location.hash) {
   const deskLast = LS.get('rc-desk-route');
   if (typeof deskLast === 'string' && DESK_ROUTE.test(deskLast)) history.replaceState(null, '', `#${deskLast}`);
 }
@@ -2921,7 +2924,7 @@ const KCOND = (() => {
   function own(d) {
     let o = null;
     if (isObj(d) && typeof d._id === 'string' && d._id) { try { o = ownSrc(d); } catch (e) { o = null; } }
-    o = isObj(o) ? o : isObj(d) && isObj(d.condOwn) ? d.condOwn : null;
+    { const on = isObj(d) && isObj(d.condOwn) ? d.condOwn : null; o = !isObj(o) ? on : on && String(on.at || '') > String(o.at || '') ? on : o; }
     if (!o || !OWN.includes(o.c)) return null;
     return { c: o.c, note: typeof o.note === 'string' ? o.note.trim().slice(0, NOTE_MAX) : '', at: typeof o.at === 'string' ? o.at : '' };
   }
@@ -3074,7 +3077,7 @@ const KCSV = (() => {
     const k = String(kind || '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'table', d = /^\d{4}-\d\d-\d\d$/.test(date || '') ? date : '', t = String(time || '').replace(/\D/g, '').slice(0, 4);
     return `sc-${[k, d, t].filter(Boolean).join('-')}.csv`;
   }
-  const saves = () => (typeof DESK !== 'undefined' && DESK.on) || (typeof Auth !== 'undefined' && Auth.coach === true && typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches);
+  const saves = () => (typeof DESK !== 'undefined' && DESK.on) || (typeof Auth !== 'undefined' && Auth.alone === true && typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches);
   async function deliver(t, name) {
     const csv = text(t.cols, t.rows);
     if (saves() && typeof Blob === 'function' && typeof URL !== 'undefined' && URL.createObjectURL) {
@@ -5200,7 +5203,7 @@ const KL = (() => {
   }
   const beside = (sess, row, first, layout) => (row && first && ((row.lk && first.lk && main(row.lk) === main(first.lk)) || fits(sess, layout)) ? layout : of(row));
 
-  const mine = () => typeof Auth === 'undefined' || Auth.who === 'stefanos';
+  const mine = () => typeof Auth === 'undefined' || Auth.who === 'stefanos' || (Auth.coach === true && Auth.alone !== true);
   const reads = () => mine() || (typeof Auth !== 'undefined' && Auth.coach === true);
   let HELD = {}, heldVer = 0;
   const older = l => !(l.cr >= CR) && !edited(l);
@@ -6523,7 +6526,8 @@ const WS = (() => {
   const trkSay = v => TRF.track(String(v || '').trim());
   const trkShort = v => trkSay(v).replace(/^(Daytona) Raceway (?=\S)/, '$1 ');
   const mine = () => DESK.on;
-  const coach = () => Auth.coach === true;   // the coach's telemetry page: he reads, he changes nothing
+  const coach = () => Auth.coach === true;
+  const alone = () => Auth.alone === true;
   const flat = rows => { const n = WSRC.files(); return !n || (rows || WSRC.all()).length - n > n; };
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const ownerOf = (row, doc) => (typeof KIMP !== 'undefined' && KIMP && typeof KIMP.owner === 'function' ? KIMP.owner(row, doc || null)
@@ -6684,7 +6688,7 @@ const WS = (() => {
     const d = S.dom, r = WSRC.get(sid); if (!r) return;
     if (S.pop === sid) { closePop(); return; }
     const own = infoOf(r).own, v = esc(sid);
-    d.pop.innerHTML = (coach() ? '' : `<button data-act="ws-who" data-v="${v}" data-w="mine" aria-pressed="${own === 'mine'}">${TXT.mine}</button>`
+    d.pop.innerHTML = (alone() ? '' : `<button data-act="ws-who" data-v="${v}" data-w="mine" aria-pressed="${own === 'mine'}">${coach() ? TXT.co.who.mine : TXT.mine}</button>`
       + `<button data-act="ws-who" data-v="${v}" data-w="other" aria-pressed="${own === 'other'}">${TXT.others}</button>`)
       + `<button data-act="ws-rep" data-v="${v}">${TXT.rep}</button>`;
     const b = el.getBoundingClientRect(), box = d.browse.getBoundingClientRect(), z = pageZ();
@@ -6745,7 +6749,7 @@ const WS = (() => {
     if (s.cur && !ref) s.cur = null;
     if (s.cur && s.cur.x > L) s.cur = { x: L, pin: s.cur.pin };
     const pc = first && first.cloudy && s.open.length === 1 ? WSRC.pc(first.sid, line && layout ? layout : null) : null;
-    Object.assign(c, { rep: pc ? pc.rep : null, gear: pc ? pc.gear : null, ro: coach(), theo: th,
+    Object.assign(c, { rep: pc ? pc.rep : null, gear: pc ? pc.gear : null, ro: alone(), theo: th,
       sess, rows, laps, ref, layout: line && layout ? layout : null, line, gates, edges: ref && ref.theo && th && !th.none ? th.gates : null, corners, split, zoom: s.zoom ? s.zoom.slice() : null, cur: s.cur,
       xmode: s.xmode, chans: s.chans.slice(), mapBy: s.mapBy, deltaMode: s.deltaMode, opts: Object.assign({}, s.opts), compact: false,
     });
@@ -7294,7 +7298,7 @@ const WS = (() => {
   }
   function wide() {
     if (!S.dom) return;
-    const w = S.st.el.clientWidth || (S.st.el.isConnected && S.dom.root.classList.contains('ws-wide') ? WIDE : innerWidth / pageZ() - (coach() ? 40 : 260));
+    const w = S.st.el.clientWidth || (S.st.el.isConnected && S.dom.root.classList.contains('ws-wide') ? WIDE : innerWidth / pageZ() - (alone() ? 40 : 260));
     S.dom.root.classList.toggle('ws-wide', w >= WIDE);
   }
   function sizeSoon() { clearTimeout(S.sizeT); S.sizeT = setTimeout(() => { if (!S.built) return; wide(); paintList(true); tabEdge(); paintOne(); tell(['size']); }, 60); }
@@ -7308,7 +7312,7 @@ const WS = (() => {
       if (!mine()) { S.starting = null; return; }
       const was = keep || ui;
       S.s = restore(was);
-      if (coach() && !isObj(was)) coachFirst(S.s);
+      if (alone() && !isObj(was)) coachFirst(S.s);
       S.used = isObj(was); if (!isObj(was) && typeof KVIEW !== 'undefined') KVIEW.fresh('ws');   // nothing of this page was kept: the coach's picture is not on it either
       if (!keep) coachView();
       const s = S.s, want = { open: s.open.filter(sid => WSRC.get(sid)), laps: s.laps, ref: s.ref, zoom: s.zoom, cur: s.cur, view: s.view };
@@ -7381,9 +7385,9 @@ const WS = (() => {
   }
 
   function whoSay(sid, w) {
-    const r = WSRC.get(sid); if (!r || coach() || (w !== 'mine' && w !== 'other')) return;
+    const r = WSRC.get(sid); if (!r || alone() || (w !== 'mine' && w !== 'other')) return;
     const before = infoOf(r).own;
-    const p = typeof KIMP !== 'undefined' && KIMP && typeof KIMP.setWho === 'function' ? KIMP.setWho(r.cloudy ? r.docId : sid, w) : WSRC.patch(sid, { who: w });
+    const p = coach() ? (r.docId ? kAskSet([r.docId], w === 'mine' ? 'own' : 'rival') : null) : typeof KIMP !== 'undefined' && KIMP && typeof KIMP.setWho === 'function' ? KIMP.setWho(r.cloudy ? r.docId : sid, w) : WSRC.patch(sid, { who: w });
     return Promise.resolve(p).then(() => { refreshList(false); if (S.s.open.includes(sid)) apply(['laps']); return before; });
   }
   Object.assign(MOD.act, {
@@ -7421,7 +7425,7 @@ const WS = (() => {
         UI.toast(`${w === 'mine' ? TXT.saidMine : TXT.saidOther}${held}`, before === 'mine' || before === 'other' ? { act: 'ws-who', v: `${sid}|${before}`, label: TXT.undo } : null);
       });
     },
-    'ws-rep'(el) { closePop(); const r = WSRC.get(el.dataset.v); if (r) Route.go(r.cloudy ? `kart/${coach() ? 'rep' : 'data'}/${r.docId}` : `kart/rep/${r.sid}`); },
+    'ws-rep'(el) { closePop(); const r = WSRC.get(el.dataset.v); if (r) Route.go(r.cloudy ? `kart/${alone() ? 'rep' : 'data'}/${r.docId}` : `kart/rep/${r.sid}`); },
   });
   MOD.input.push(el => { if (!DESK.on) return false; if (el.id !== 'ws-q') return false; filter({ q: el.value.slice(0, 80) }); return true; });
   MOD.change.push(el => { if (!DESK.on) return false; if (!el.dataset.wsf || !S.dom || !S.dom.filt.contains(el)) return false; S.opts = ''; filter({ [el.dataset.wsf]: el.value }); return true; });
@@ -7431,7 +7435,7 @@ const WS = (() => {
     if (!DESK.on) return `${kartHead('kart/data', TXT.title)}<section class="block"><p class="note">${TXT.phone}</p><button class="btn" data-act="go" data-v="${esc(here() ? `kart/data/${here()}` : 'kart/data')}">${TXT.phoneBtn}</button></section>`;
     if (!S.st) S.st = DESK.stage('ws');
     S.arg = args && args[1] ? String(args[1]) : '';
-    return `${coach() ? '' : kartHead('kart/ws', TXT.title)}<div class="desk-stage-host desk-wide" id="ws-host"></div>`;   // the coach's page has its own line on top (coach/tele/app.js)
+    return `${alone() ? '' : kartHead('kart/ws', TXT.title)}<div class="desk-stage-host desk-wide" id="ws-host"></div>`;
   };
   function here() { const r = S.built && !S.doc ? WSRC.get(S.s.open[0]) : null; return (S.left = S.doc || (r && r.docId) || ''); }
   function takeArg() {
@@ -7529,7 +7533,7 @@ const WSP = (() => {
   const MAX_CH = 6;
   const PAD_L = 52, PAD_R = 10;
   const AXIS_H = 30;
-  const CAP_H = 18, CAP_FROM = 78;  // px a strip's title takes above its plot, in strips at least this tall (lower: it lies over the plot)
+  const CAP_H = 18, CAP_FROM = 78, TAG_ROOM = 60;  // px a strip's title takes above its plot, in strips at least this tall and where the plot under it keeps room for the speeds (lower: it lies over the plot; v170: between 78 and 84 px it took their room and none was written)
   const HEADROOM = 0.05;
   const ZOOM_MIN = 20;
   const WHEEL_X2 = 240;
@@ -7796,7 +7800,7 @@ const WSP = (() => {
     P.w = w; P.h = h; P.dpr = dpr; P.cap = cap; P.gen++;
     const fit = (cv, cw, chh) => { const pw = Math.max(1, Math.round(cw * dpr)), ph = Math.max(1, Math.round(chh * dpr)); if (cv.width !== pw) cv.width = pw; if (cv.height !== ph) cv.height = ph; };
     P.strips.forEach((s, i) => {
-      s.top = rd[i][0]; s.h = rd[i][1]; s.w = w; fit(s.cv, w, s.h); s.pt = s.h >= CAP_FROM ? Math.max(CAP_H, cap + 1) : 3; s.ph = Math.max(4, s.h - s.pt - 3);
+      s.top = rd[i][0]; s.h = rd[i][1]; s.w = w; fit(s.cv, w, s.h); s.pt = s.h >= CAP_FROM && s.h - Math.max(CAP_H, cap + 1) - 3 >= TAG_ROOM ? Math.max(CAP_H, cap + 1) : 3; s.ph = Math.max(4, s.h - s.pt - 3);
       const q = s.pt === 3 && s.cap && s.cap.querySelectorAll('b, i'), e = q && q[q.length - 1]; s.name = e ? [0, 0, (s.cap.offsetLeft + e.offsetLeft + e.offsetWidth) / u + 2, cap + 1] : null;   // v166: a low strip's title lies over its plot: no speed under it («98» was not seen)
     });
     fit(d.over, w, h); fit(d.axis, w, AXIS_H);
@@ -7835,9 +7839,9 @@ const WSP = (() => {
     if (hi - lo < 1e-9) { const pad = Math.max(1e-3, Math.abs(hi) * 0.02); lo -= pad; hi += pad; }
     const fx0 = P.set && s.key !== 'delta' ? KMEAS.scaleOf(P.set, s.key) : null;
     const fx = fx0 ? [unConv(s.key, fx0[0]), unConv(s.key, fx0[1])] : null;   // W9: kept in km/h / °C, drawn in this device's units
-    const tags = s.key === 'spd' && s.ph >= 60 ? m.marks.tags.filter(t => t.x >= m0 && t.x <= m1) : [];
+    const tags = s.key === 'spd' && s.ph >= TAG_ROOM ? m.marks.tags.filter(t => t.x >= m0 && t.x <= m1) : [];
     const mm = !!(P.set && P.set.mm && s.key !== 'delta');
-    const free = s.ph >= 60 && (mm || (s.key === 'spd' && m.marks.tags.length)) ? (P.ctx.touch ? TAG_FREE : Math.min(TAG_FREE, s.ph * 0.1)) : 0;
+    const free = s.ph >= TAG_ROOM && (mm || (s.key === 'spd' && m.marks.tags.length)) ? (P.ctx.touch ? TAG_FREE : Math.min(TAG_FREE, s.ph * 0.1)) : 0;
     const pad = (hi - lo) * Math.max(HEADROOM, free / (s.ph - 2 * free)), y0 = fx ? fx[0] : lo - pad, y1 = fx ? fx[1] : hi + pad, ky = s.ph / (y1 - y0), top = s.pt;
     const X = v => PAD_L + (v - m0) * kx, Y = v => top + (y1 - v) * ky;
     s.y0 = y0; s.y1 = y1; s.yMin = lo; s.yMax = hi; s.series = ser.length; s.points = pts; s.peak = null; s.mm = null; s.fixed = !!fx;
@@ -10007,7 +10011,7 @@ const GEARUI = (() => {
   const tyreMm = () => GEAR.tyreOf(settings().tyre);
   const docOf = row => (row && row.docId && typeof Store !== 'undefined' && Store.get ? Store.get('kart', row.docId) || null : null);
   const gearText = row => { const d = docOf(row); return d && isObj(d.setup) && d.setup.gear ? String(d.setup.gear) : ''; };
-  const canEdit = () => typeof Auth !== 'undefined' && Auth.who === 'stefanos' && Auth.coach !== true && typeof Store !== 'undefined' && typeof Store.set === 'function';
+  const canEdit = () => typeof Auth !== 'undefined' && DESK.reader() && Auth.alone !== true && typeof Store !== 'undefined' && typeof Store.set === 'function';
   function measureOf(sess, ctx, i) {
     if (ctx && isObj(ctx.gear) && ctx.gear.v === 1 && (ctx.sess || []).length === 1 && i === 0) return { m: ctx.gear, pc: true };
     if (!sess) return { m: null, pc: false };
@@ -10124,7 +10128,7 @@ const GEARUI = (() => {
 
 DESK.panel('gear', { get title() { return GEARUI.TXT.title; }, mount: (host, ctx) => GEARUI.mount(host, ctx) });
 Object.assign(MOD.act, {
-  'gear-tyre'(el) { if (!DESK.ok(el) || Auth.who !== 'stefanos' || Auth.coach === true) return; GEARUI.saveTyre(el); },
+  'gear-tyre'(el) { if (!DESK.ok(el) || !DESK.reader() || Auth.alone === true) return; GEARUI.saveTyre(el); },
 });
 Object.assign(MOD.expose, { GEARUI });
 
@@ -10658,7 +10662,7 @@ const KREP = (() => {
   });
 
   DESK.sub.rep = args => {
-    if (Auth.who !== 'stefanos') return '';
+    if (!DESK.reader()) return '';
     if (!DESK.on) return `${kartHead('kart/data', T.title)}<section class="block"><p class="note">${T.phone}</p><button class="btn" data-act="go" data-v="kart/data">${T.phoneBtn}</button></section>`;
     if (!S.st) S.st = DESK.stage('krep');
     S.arg = args && args[1] ? String(args[1]) : '';
@@ -10667,7 +10671,7 @@ const KREP = (() => {
   DESK.bus.on('stage', m => {
     if (!m || m.id !== 'krep') return;
     S.on = !!m.on;
-    if (m.on) show(); else if (Auth.who !== 'stefanos') reset();
+    if (m.on) show(); else if (!Auth.session) reset();
   });
   DESK.bus.on('kdb', () => { if (S.on && S.built) soon(); });
   if (typeof window !== 'undefined') window.addEventListener('online', () => { if (S.on && S.built) soon(); });
@@ -10676,7 +10680,7 @@ const KREP = (() => {
   DESK.bus.on('kplot', () => { const u = UN ? UN.sig() : ''; if (u === unSeen) return; unSeen = u; if (S.built && S.sess && S.row && S.view === 'rep') fillIn(S.sess, S.row); });
   LANG.on(() => { if (!S.built) return; reset(); if (S.on && DESK.on) show(); });
   MOD.rendered.push(() => {
-    if (!DESK.on) { if (S.built && Auth.who !== 'stefanos') reset(); return; }
+    if (!DESK.on) { if (S.built && !DESK.reader()) reset(); return; }
     if (S.on) show();
   });
 
@@ -10880,7 +10884,7 @@ const KPH = (() => {
   function paintDeb() {
     const one = S.dom ? S.dom.one : null; if (!one || !one.parentNode) return;
     let b = one.parentNode.querySelector('.kdb-kph');
-    const on = Auth.coach !== true && typeof KDEBUI !== 'undefined' && typeof KMEAS !== 'undefined' && KMEAS.live() && !!S.id;
+    const on = Auth.alone !== true && typeof KDEBUI !== 'undefined' && typeof KMEAS !== 'undefined' && KMEAS.live() && !!S.id;
     const h = on ? (KDEBUI.nudge(S.id) || (KDEBUI.headBtn(S.id, 'btn ghost small') ? `<p class="kdb-nudge">${KDEBUI.headBtn(S.id, 'btn ghost small')}</p>` : '')) : '';
     if (!h) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.className = 'kdb-kph'; one.parentNode.insertBefore(b, one.nextSibling); }
@@ -11037,7 +11041,7 @@ const KPH = (() => {
       paintXref();
     }
     if (c.cur && c.ref && c.cur.x > c.ref.len) c.cur = { x: c.ref.len, pin: c.cur.pin };
-    if (list.includes('laps') && Auth.coach !== true && typeof KMCHUI !== 'undefined') KMCHUI.apply(S.laps.concat(c.laps), c.ref);
+    if (list.includes('laps') && Auth.alone !== true && typeof KMCHUI !== 'undefined') KMCHUI.apply(S.laps.concat(c.laps), c.ref);
     if (list.includes('laps')) { const e = c.ref && c.ref.theo && c.theo ? c.theo.gates : null; if (e !== (c.edges || null)) { c.edges = e; list.push('layout'); } }
     if (list.includes('laps') || list.includes('chans')) plotSize();
     if (list.length) tell(list);
@@ -11061,7 +11065,7 @@ const KPH = (() => {
     const n = (c.laps.length >= 2 ? 1 : 0) + Math.max(1, (c.chans || []).length), h = `${n * STRIP_H}px`;
     if (S.dom.plot.style.getPropertyValue('--kph-strips') !== h) S.dom.plot.style.setProperty('--kph-strips', h);
   }
-  const chans0 = () => (Auth.coach === true && S.sess && S.sess.ch && S.sess.ch.gx ? ['spd', 'gx'] : ['spd', 'rpm']), by0 = () => (Auth.coach === true && S.lay && (S.lay.corners || []).length ? 'corner' : 'spd');
+  const chans0 = () => (Auth.alone === true && S.sess && S.sess.ch && S.sess.ch.gx ? ['spd', 'gx'] : ['spd', 'rpm']), by0 = () => (Auth.alone === true && S.lay && (S.lay.corners || []).length ? 'corner' : 'spd');
   const KV = { id: 'ph', live: () => !!(S.el && S.el.isConnected && S.state === 'ok'), get: () => ({ chans: typeof KMEAS !== 'undefined' && KMEAS.live() ? KMEAS.pset().ch || chans0() : undefined, mapBy: BY_LAST.v || by0() }), put(d) { if (d.mapBy) BY_LAST.v = d.mapBy; if (d.chans && typeof KMEAS !== 'undefined') KMEAS.psetSave({ ch: d.chans }); },
     mine: () => !!(BY_LAST.v || (typeof KMEAS !== 'undefined' && KMEAS.pset().ch)), keep: () => ({ by: BY_LAST.v, ch: typeof KMEAS !== 'undefined' ? KMEAS.pset().ch : null }), back(w, ks) { if (ks.includes('mapBy')) BY_LAST.v = w.by; if (ks.includes('chans') && typeof KMEAS !== 'undefined') KMEAS.psetSave({ ch: w.ch || [] }); }, draw() { redraw(true); } };
   function panels() {
@@ -11082,8 +11086,8 @@ const KPH = (() => {
       const got = kp.laps.map(k => S.laps.find(l => l.key === k) || (th.lap && th.lap.key === k ? th.lap : null)).filter(Boolean), r = got.find(l => l.key === kp.ref);
       if (r) { shown = [r].concat(got.filter(l => l !== r)); refK = r; zoom = kp.zoom; }
     }
-    const coach = Auth.coach === true;
-    if (!coach && typeof KMCHUI !== 'undefined') KMCHUI.apply(th.lap ? laps.concat(th.lap) : laps, refK);   // gap plan W11a-3: his maths channels, with «Δείξ' τα» (31kmc-kmchui.js)
+    const coach = Auth.alone === true;
+    if (Auth.alone !== true && typeof KMCHUI !== 'undefined') KMCHUI.apply(th.lap ? laps.concat(th.lap) : laps, refK);   // gap plan W11a-3: his maths channels, with «Δείξ' τα» (31kmc-kmchui.js)
     const kms = typeof KMEAS !== 'undefined' && KMEAS.live(), saved = kms ? (KMEAS.pset().ch || []).filter(k => hasCh(k, sess, refK)) : [];
     S.gripOn = null;
     S.xref = null; S.xgen++; paintXref();
@@ -12086,6 +12090,7 @@ Object.assign(MOD.expose, { KGRIPUI });
 
 const KTOUR = (() => {
   const KTOUR_TXT = LANG.live({
+  find: ['«Οδηγός», πάνω', '«Τι νέο στο Karting · Πού είναι»'],
     head: 'ΟΔΗΓΟΣ', back: '‹ Πίσω', next: 'Επόμενο ›', go: 'Ξεκίνα ›', skip: 'Παράλειψη', end: 'Τέλος',
     wait: 'Μια στιγμή…', waitS: 'Ανοίγω ένα πρόσφατο session για να σου δείξω…',
     opened: 'Άνοιξα το πιο πρόσφατο session με τηλεμετρία, {d}, για να σου δείξω.', openedG: 'Άνοιξα το πιο πρόσφατο session που έχει GPS και στροφές, {d}, για να σου δείξω.', openedA: 'Άνοιξα ένα πρόσφατο session, {d}, για να σου δείξω.',
@@ -12093,7 +12098,7 @@ const KTOUR = (() => {
     none: 'Δεν άνοιξε session (χωρίς σύνδεση ή χωρίς τηλεμετρία ακόμα). Άνοιξε ξανά τον οδηγό όταν ανοίγει κάποιο, για τα γραφήματα και τον χάρτη.',
     s: {
       hello: { t: 'Η τηλεμετρία', d: 'Κάθε session, γύρο γύρο και στροφή στροφή. Σε λίγα βήματα σου δείχνω τι βλέπεις και τι πατάς· το κλείνεις όποτε θες και το ξαναβρίσκεις στο «Τι νέο».',
-        co: { d: 'Κάθε session του Στέφανου, γύρο γύρο και στροφή στροφή. Σε λίγα βήματα σου δείχνω τι βλέπεις και τι πατάς· το κλείνεις όποτε θες και το ξαναβρίσκεις στο «Οδηγός», πάνω.' } },
+        co: { d: 'Κάθε session του Στέφανου, γύρο γύρο και στροφή στροφή. Σε λίγα βήματα σου δείχνω τι βλέπεις και τι πατάς· το κλείνεις όποτε θες και το ξαναβρίσκεις στο {find}.' } },
       list: { t: 'Διάλεξε session', d: 'Κάθε γραμμή είναι ένα session: ώρα, γύροι, καλύτερος χρόνος, πίστα. Πάτα την και ανοίγει· όσα δεν έχουν ακόμα τηλεμετρία είναι μαζεμένα στο τέλος της λίστας.',
         p: 'Κάθε γραμμή είναι ένα session, το νεότερο πάνω. Πάτα την και ανοίγει· όσα γράφουν «Τηλεμετρία» έχουν γραφήματα και χάρτη, τα άλλα τους χρόνους των γύρων.',
         co: { d: 'Κάθε γραμμή είναι ένα session: ώρα, γύροι, καλύτερος χρόνος, πίστα. Πάτα την και ανοίγει· όσα γράφουν «μόνο χρόνοι» δεν έχουν ακόμα τηλεμετρία.' } },
@@ -12119,6 +12124,7 @@ const KTOUR = (() => {
       ask: { t: 'Θέλεις κάτι αλλιώς;', d: 'Πάτα «Ζήτα αλλαγή» και γράψ\' το{say}: το session που κοιτάς γράφεται μόνο του. Ό,τι ζητήσεις γίνεται και για τους δυο σας, στη σελίδα σου και στο πρόγραμμα του Στέφανου.' },
     },
   }, {
+  find: ['"Guide", at the top', '"What\'s new in Karting · Where is it"'],
     head: 'GUIDE', back: '‹ Back', next: 'Next ›', go: 'Start ›', skip: 'Skip', end: 'Done',
     wait: 'One moment…', waitS: 'Opening a recent session to show you…',
     opened: 'I opened the newest session with telemetry, {d}, to show you.', openedG: 'I opened the newest session that has GPS and corners, {d}, to show you.', openedA: 'I opened a recent session, {d}, to show you.',
@@ -12126,7 +12132,7 @@ const KTOUR = (() => {
     none: 'No session opened (offline, or no telemetry yet). Open the guide again when one does, for the plots and the map.',
     s: {
       hello: { t: 'The telemetry', d: 'Every session, lap by lap and corner by corner. In a few steps I show you what you see and what you press; close it whenever you like, you find it again in "What\'s new".',
-        co: { d: 'Every session of Stefanos, lap by lap and corner by corner. In a few steps I show you what you see and what you press; close it whenever you like, you find it again under "Guide", at the top.' } },
+        co: { d: 'Every session of Stefanos, lap by lap and corner by corner. In a few steps I show you what you see and what you press; close it whenever you like, you find it again under {find}.' } },
       list: { t: 'Pick a session', d: 'Every row is a session: time, laps, best lap, track. Press it and it opens; the ones with no telemetry yet are folded at the end of the list.',
         p: 'Every row is a session, the newest on top. Press it and it opens; the ones that say "Telemetry" have plots and a map, the others their lap times.',
         co: { d: 'Every row is a session: time, laps, best lap, track. Press it and it opens; the ones that say "times only" have no telemetry yet.' } },
@@ -12163,14 +12169,14 @@ const KTOUR = (() => {
     const e = edge(), y = z => z.getBoundingClientRect(); return innerHeight - over(a, e) - e.b - GAP * e.z - 2 * PAD - y(T.card).height - (y(b).top - y(a).top) < LEAST * e.z ? b : a;
   };
   const over = (el, e) => { const r = el.matches('.kph-plot, .wsp-strips') && document.querySelector('.kph-read'); return r ? r.getBoundingClientRect().height + GAP * e.z : e.t; };
-  const panel = id => () => !!DESK.panels[id], asks = () => !!document.querySelector('.ct-ask');
+  const ASK = ['.ct-ask', '.tabbar a[href="#ask"]'], panel = id => () => !!DESK.panels[id], asks = () => !!document.querySelector(ASK.join(', '));
   const STEPS = {
     desk: [{ id: 'hello' }, { id: 'list', at: 'list', el: ['.ws-browse'] }, { id: 'find', at: 'list', el: ['.ws-find'] }, { id: 'laps', at: 'sess', el: ['.ws-lapbar'], ref: true }, { id: 'plots', at: 'sess', el: ['.ws-left'] },
       { id: 'cursor', at: 'sess', el: ['.ws-left'], run: true }, { id: 'map', at: 'sess', el: ['.ws-right'], by: 'corner' }, { id: 'one', at: 'sess', el: oneAt }, { id: 'lose', at: 'sess', el: ['.ws-rep'], tab: 'corners', rows: '.ws-rep .wsr-t' },
-      { id: 'theo', at: 'sess', el: ['.ws-rep'], tab: 'theo', has: panel('theo') }, { id: 'grip', at: 'sess', el: ['.ws-rep'], tab: 'grip', has: panel('grip') }, { id: 'ask', el: ['.ct-ask'], has: asks }],
+      { id: 'theo', at: 'sess', el: ['.ws-rep'], tab: 'theo', has: panel('theo') }, { id: 'grip', at: 'sess', el: ['.ws-rep'], tab: 'grip', has: panel('grip') }, { id: 'ask', el: ASK, has: asks }],
     phone: [{ id: 'hello' }, { id: 'list', at: 'list', el: ['.ct-list', '#screen ul.laps'] }, { id: 'find', at: 'list', el: ['.ct-filters', '#screen .tr-filters'] }, { id: 'laps', at: 'sess', el: ['.kph-chips'] }, { id: 'plots', at: 'sess', el: lines('.kph-plot') },
       { id: 'cursor', at: 'sess', el: lines('.kph-plotsec'), run: true }, { id: 'map', at: 'sess', el: ['.kph-map'], by: 'corner' }, { id: 'one', at: 'sess', el: ['.kph-one'] }, { id: 'lose', at: 'sess', el: lines('.kph-pan[data-p="corners"]', '.kph-pan[data-p="corners"] .wsr-t'), tab: 'corners' },
-      { id: 'theo', at: 'sess', el: ['.kph-pan[data-p="theo"]'], tab: 'theo', has: panel('theo') }, { id: 'grip', at: 'sess', el: ['.kph-pan[data-p="grip"]'], tab: 'grip', has: panel('grip') }, { id: 'ask', el: ['.ct-ask'], has: asks }],
+      { id: 'theo', at: 'sess', el: ['.kph-pan[data-p="theo"]'], tab: 'theo', has: panel('theo') }, { id: 'grip', at: 'sess', el: ['.kph-pan[data-p="grip"]'], tab: 'grip', has: panel('grip') }, { id: 'ask', el: ASK, has: asks }],
   };
   const T = { on: false, mode: '', L: [], i: 0, n: 0, at: null, wait: false, was: null, under: null, left: false, mine: '', tint: '', by0: '', pict: null, fitted: '', said: '', none: false, toast: '', rt: '', box: null, card: null, hole: null, timer: 0, demo: 0, top: null, sig: '', from: null };
   const sleep = ms => new Promise(f => { setTimeout(f, ms); });
@@ -12319,7 +12325,7 @@ const KTOUR = (() => {
   const spoken = () => !!Auth.session && LS.get(`scc-voice-ok-${Auth.session.email || ''}`, null) === true;
   function say(s) {
     const t = KTOUR_TXT.s[s.id], k = desk() ? 'd' : 'p', co = (coach() || (s.id === 'list' && desk() && among())) && t.co, c = s.id === 'cursor' && ctx();
-    return ((co && co[k]) || t[k] || (co && co.d) || t.d).replace('{dot}', c && c.ref && c.ref.lat ? KTOUR_TXT.dot : '').replace('{say}', spoken() ? KTOUR_TXT.say : '');
+    return ((co && co[k]) || t[k] || (co && co.d) || t.d).replace('{dot}', c && c.ref && c.ref.lat ? KTOUR_TXT.dot : '').replace('{say}', spoken() ? KTOUR_TXT.say : '').replace('{find}', KTOUR_TXT.find[Auth.alone === true ? 0 : 1]);
   }
   function paint() {
     const s = T.L[T.i], N = T.L.length, last = T.i === N - 1, X = KTOUR_TXT, card = T.card, had = card.contains(document.activeElement) && document.activeElement.dataset.v;
@@ -12500,13 +12506,13 @@ const KTOUR = (() => {
 Object.assign(MOD.expose, { KTOUR });
 
 const KVIEW_TXT = LANG.live({
-  both: 'Έτσι θα το βλέπει και ο Στέφανος', took: 'Η τηλεμετρία άνοιξε όπως την έστησε ο Δήμος', mine: 'Άνοιξε όπως την έχεις στήσει', undo: 'Όπως ήταν', back: 'Έμεινε όπως ήταν', backB: 'Έμεινε όπως ήταν, και για τον Στέφανο',
-  h: 'Η εικόνα της τηλεμετρίας', lead: 'Ό,τι διαλέγει ο Δήμος στη σελίδα του (κανάλια, χρώμα του χάρτη, άξονας, sectors, κλίμακες) ανοίγει έτσι και σε αυτή τη συσκευή. Ό,τι αλλάζεις εσύ μένει ώσπου να ξαναδιαλέξει κάτι εκείνος.',
-  same: 'Ίδια με του Δήμου', own: 'Δική μου',
+  both: 'Έτσι θα το βλέπει και ο Στέφανος', bothD: 'Έτσι θα το βλέπει και ο Δήμος', took: 'Η τηλεμετρία άνοιξε όπως την έστησε ο Δήμος', tookS: 'Η τηλεμετρία άνοιξε όπως την έστησε ο Στέφανος', mine: 'Άνοιξε όπως την έχεις στήσει', undo: 'Όπως ήταν', back: 'Έμεινε όπως ήταν', backB: 'Έμεινε όπως ήταν, και για τον Στέφανο', backD: 'Έμεινε όπως ήταν, και για τον Δήμο',
+  h: 'Η εικόνα της τηλεμετρίας', lead: 'Κανάλια, χρώμα του χάρτη, άξονας, sectors, κλίμακες: ό,τι διαλέγεις εσύ ή ο Δήμος ανοίγει έτσι και στους δύο. Με το «Δική μου» αυτή η συσκευή κρατά ό,τι διαλέγεις εσύ μόνο για σένα.',
+  same: 'Ίδια και στους δύο', own: 'Δική μου', leadD: 'Κανάλια, χρώμα του χάρτη, άξονας, sectors, κλίμακες: ό,τι διαλέγεις εσύ ή ο Στέφανος ανοίγει έτσι και στους δύο. Με το «Δική μου» αυτή η συσκευή κρατά ό,τι διαλέγεις εσύ μόνο για σένα.',
 }, {
-  both: 'Stefanos will see it like this too', took: 'Telemetry opened the way Dimos set it up', mine: 'It opened the way you have set it up', undo: 'As it was', back: 'It stayed as it was', backB: 'It stayed as it was, for Stefanos too',
-  h: 'How the telemetry looks', lead: 'What Dimos picks on his page (channels, colour of the map, axis, sectors, scales) opens the same way on this device. What you change yourself stays until he picks something again.',
-  same: 'Same as Dimos', own: 'My own',
+  both: 'Stefanos will see it like this too', bothD: 'Dimos will see it like this too', took: 'Telemetry opened the way Dimos set it up', tookS: 'Telemetry opened the way Stefanos set it up', mine: 'It opened the way you have set it up', undo: 'As it was', back: 'It stayed as it was', backB: 'It stayed as it was, for Stefanos too', backD: 'It stayed as it was, for Dimos too',
+  h: 'How the telemetry looks', lead: 'Channels, colour of the map, axis, sectors, scales: what you or Dimos pick opens the same way for both of you. With "My own" this device keeps what you pick for you alone.',
+  same: 'The same for both', own: 'My own', leadD: 'Channels, colour of the map, axis, sectors, scales: what you or Stefanos pick opens the same way for both of you. With "My own" this device keeps what you pick for you alone.',
 });
 const KVIEW = (() => {
   const T = KVIEW_TXT, SEEN = 'rc-kview', OWN = 'rc-kview-own', WAIT = 'rc-kview-wait', CH = /^[A-Za-z][\w.]{0,23}$/, MINE = /^mc[1-8]$/, MAP = ['spd', 'gx', 'delta', 'corner'], SOON = 1500, AGAIN = [15000, 60000, 300000];
@@ -12553,9 +12559,13 @@ const KVIEW = (() => {
     if (v) o[id] = v; else delete o[id];
     if (Object.keys(o).length) LS.set(SEEN, o); else LS.del(SEEN); return v;
   }
-  const leads = () => typeof Auth !== 'undefined' && Auth.coach === true;   // it is the coach's page
-  const waits = () => { const w = LS.get(WAIT, null); return isObj(w) && isObj(w.t) && each(parts(w.p)).length ? w : null; };
-  const row = () => { try { return Store.get('coach', 'view') || null; } catch (e) { return null; } }, stands = () => norm(row());
+  const dimos = () => typeof Auth !== 'undefined' && Auth.coach === true, me = () => (dimos() ? 'dimos' : 'stefanos');
+  const leads = () => typeof Auth !== 'undefined' && (dimos() || (Auth.who === 'stefanos' && !!Auth.session)) && LS.get(okey(), null) !== true;   // what is picked here is picked for both (until v170 on the coach's page alone)
+  const okey = () => (dimos() ? `${OWN}-d` : OWN);
+  const wkey = () => (dimos() ? WAIT : `${WAIT}-s`);
+  const waits = () => { const w = LS.get(wkey(), null); return isObj(w) && isObj(w.t) && each(parts(w.p)).length ? w : null; };
+  const row = () => { try { return Store.get('coach', 'view') || null; } catch (e) { return null; } };
+  const stands = () => { const r = row(), n = norm(r), w = leads() ? waits() : null; return w ? norm({ at: n ? n.at : new Date(Math.max(0, ...Object.values(w.t).filter(fin))).toISOString(), d: onto(w, r).d }) : n; };
   const pages = () => [typeof WS !== 'undefined' ? WS.kview : null, typeof KPH !== 'undefined' ? KPH.kview : null].filter(Boolean);
   const device = () => { const o = { sc: {} }, P = typeof KMEAS !== 'undefined' ? KMEAS.pset() : null; if (P) { o.mm = P.mm; Object.keys(P.sc).forEach(k => { o.sc[k] = P.sc[k].slice(); }); } if (typeof KSPL !== 'undefined') o.split = KSPL.mode(); return o; };
   const here = host => { const o = {}, g = host ? host.get() : {}; Object.keys(g).forEach(k => { if (g[k] !== undefined) o[k] = g[k]; }); return Object.assign(o, device()); };
@@ -12571,12 +12581,24 @@ const KVIEW = (() => {
   function said(patch, host) {
     if (S.taking || S.quiet) return; S.touched = true; if (!leads()) return;
     const p = parts(patch), w = waits(), ks = each(p), rt = (row() || {}).t, seen = k => Math.max(isObj(rt) && fin(rt[k]) ? rt[k] : 0, w && fin(w.t[k]) ? w.t[k] : 0); if (!ks.length) return;
-    LS.set(WAIT, { p: add(w ? w.p : null, p), t: Object.assign({}, w ? w.t : null, Object.fromEntries(ks.map(k => [k, Math.max(Date.now(), seen(k) + 1)]))), f: add(here(host || pages().find(h => h.live()) || null), w ? w.f : null) }); S.tries = 0; soon(SOON);
-    if (!S.told) { S.told = true; UI.toast(T.both); }
+    LS.set(wkey(), { p: add(w ? w.p : null, p), t: Object.assign({}, w ? w.t : null, Object.fromEntries(ks.map(k => [k, Math.max(Date.now(), seen(k) + 1)]))), f: add(here(host || pages().find(h => h.live()) || null), w ? w.f : null) }); S.tries = 0; soon(SOON);
+    if (!S.told) { S.told = true; UI.toast(dimos() ? T.both : T.bothD); }
   }
   function quiet(fn) { S.quiet++; try { return fn(); } finally { S.quiet--; } }
   const hushed = () => S.quiet > 0 || S.taking;
   function soon(ms) { clearTimeout(S.timer); S.timer = setTimeout(send, ms); }
+  async function viaApi(change) {
+    const at0 = '/rest/v1/docs?collection=eq.coach&id=eq.view', flat = o => JSON.stringify(o, (k, v) => (isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)), stands = (data, at) => { Store.applyRow({ collection: 'coach', id: 'view', data, updated_at: at }, 'write'); Store.persist(); };
+    for (let i = 0; i < 4; i++) {
+      const old = ((await api(`${at0}&select=data,updated_at`)) || [])[0] || null, was = (old && old.data) || {}, next = change(old ? was : null), t0 = when(was.at), one = !!old && flat(was.d) === flat(next.d);
+      if (one && flat(was.t) === flat(next.t)) { stands(was, old.updated_at); return; }
+      const data = Object.assign({}, was, { v: 1 }, one ? null : { at: new Date(Math.max(Date.now(), Number.isFinite(t0) ? t0 + 1 : 0)).toISOString(), by: me() }, next);   // (never older than what stood there, whatever this clock says; the same picture picked again keeps its `at`)
+      let r;
+      try { r = await api(old ? `${at0}&updated_at=eq.${encodeURIComponent(old.updated_at)}&select=updated_at` : '/rest/v1/docs?select=updated_at', { method: old ? 'PATCH' : 'POST', body: old ? { data } : [{ collection: 'coach', id: 'view', data }], prefer: 'return=representation' }); } catch (e) { if (e && e.status === 409) continue; throw e; }
+      if (Array.isArray(r) && r.length) { stands(data, r[0].updated_at); return; }
+    }
+    throw new Error('busy');
+  }
   async function send() {
     if (S.going || !S.put) return;
     const w = waits(); if (!w) return;
@@ -12584,14 +12606,14 @@ const KVIEW = (() => {
     try { await Promise.race([S.put(r0 => onto(w, r0)), new Promise((ok, no) => { t = setTimeout(() => no(new Error('slow')), SLOW); })]); ok = true; } catch (e) { /* no line, a busy server: it waits on this device and goes later */ }
     clearTimeout(t); S.going = false; const now = waits();
     if (!ok) { if (now && S.tries < AGAIN.length) soon(AGAIN[S.tries++]); return; }
-    const left = now && rest(now, w); if (left) { LS.set(WAIT, left); soon(SOON); } else LS.del(WAIT);
+    const left = now && rest(now, w); if (left) { LS.set(wkey(), left); soon(SOON); } else LS.del(wkey());
   }
   function writer(put, ask) {
     const first = !S.put; S.put = put; S.ask = ask || null; if (waits()) soon(SOON); if (!first || typeof window === 'undefined' || !window.addEventListener) return;
     const again = () => { if (waits() && !S.going) { S.tries = 0; soon(SOON); } }; window.addEventListener('online', again); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') again(); });
   }
 
-  const mayTake = () => typeof Auth !== 'undefined' && (leads() ? !waits() : Auth.who === 'stefanos' && LS.get(OWN, null) !== true);
+  const mayTake = () => leads();
   function news(k, d, now) {
     if (!(k in d) || !(k in now)) return false; if (k === 'split') return typeof KSPL !== 'undefined' && KSPL.live() && !same(d.split, now.split);
     const a = merge({ [k]: d[k] }, null)[k], b = merge({ [k]: now[k] }, null)[k], flat = o => Object.entries(o || {}).sort(([x], [y]) => (x < y ? -1 : 1)); return k === 'sc' ? !same(flat(a), flat(b)) : !same(a, b);
@@ -12602,10 +12624,11 @@ const KVIEW = (() => {
     const now = here(host), d = {}; (pg ? PAGE : []).concat(dv ? DEV : []).forEach(k => { if (news(k, n.d, now)) d[k] = n.d[k]; });
     if (pg) took(host.id, n.at); if (dv) took('dev', n.at);
     if (!Object.keys(d).length) return false;
-    if (!(again && S.was && S.was.at === S.at)) S.was = { host, at: S.at, page: host.keep(), dev: device(), now: parts(now), laid: [], can: !leads() || !!seen || host.mine() };
+    if (!(again && S.was && S.was.at === S.at)) S.was = { host, at: S.at, page: host.keep(), dev: device(), now: parts(now), laid: [], can: !dimos() || !!seen || host.mine() };
     S.was.laid = [...new Set(S.was.laid.concat(Object.keys(d)))]; S.taking = true; try { putDev(d); host.put(d); } finally { S.taking = false; }
-    const can = S.was.can; if (!can) S.was = null;
-    setTimeout(() => UI.toast(leads() ? T.mine : T.took, can ? { act: 'kview-undo', v: '1', label: T.undo } : undefined), 400);
+    const can = S.was.can; if (!can) S.was = null;   // Dimos's page, and he has never set it up: what it «was» is how it came, and that would go up for both (Stefanos has the button always: how it was is SC's own look)
+    const by = (row() || {}).by || 'dimos';
+    setTimeout(() => UI.toast(by === me() ? T.mine : by === 'dimos' ? T.took : T.tookS, can ? { act: 'kview-undo', v: '1', label: T.undo } : undefined), 400);
     return true;
   }
   function into(host) { S.host = host; S.at = Date.now(); S.touched = false; const laid = take(host, false); if (S.ask && leads()) S.ask(); return laid; }
@@ -12620,9 +12643,10 @@ const KVIEW = (() => {
       if (p.sc) { const a = cur.sc || {}, b = w.now.sc; p.sc = Object.fromEntries([...new Set(Object.keys(a).concat(Object.keys(b)))].filter(c => !same(a[c], b[c])).map(c => [c, b[c] || null])); }
       S.told = true; said(p, w.host);
     }
-    UI.toast(leads() ? T.backB : T.back);
+    UI.toast(!leads() ? T.back : dimos() ? T.backB : T.backD);
   }
-  const own = v => { if (v === undefined) return LS.get(OWN, null) === true; if (v) LS.set(OWN, true); else { LS.del(OWN); LS.del(SEEN); } return v; };   // back to the coach's: his picture is taken at the next session
+  const own = v => { if (v === undefined) return LS.get(okey(), null) === true; if (v) LS.set(okey(), true); else { LS.del(okey()); LS.del(SEEN); } return v; };   // back to the coach's: his picture is taken at the next session
+  if (typeof Store !== 'undefined' && typeof Store.applyRow === 'function') writer(viaApi);
   if (typeof document !== 'undefined' && document.addEventListener) ['pointerdown', 'keydown', 'wheel'].forEach(n => document.addEventListener(n, () => { S.touched = true; }, { capture: true, passive: true }));
   return { TXT: T, SEEN, OWN, WAIT, SLOW, parts, norm, add, merge, due, onto, rest, took, said, quiet, hushed, writer, into, came, fresh, undo, own, _S: S, _send: send };
 })();
