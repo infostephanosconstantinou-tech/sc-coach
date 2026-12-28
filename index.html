@@ -2061,7 +2061,8 @@ const mondayOf = d => { const [y, m, dd] = d.split('-').map(Number); return addD
     the road (settings/klayouts), and a summary put up before that knows the corner's id and its old number. A corner that is none any
     more (two of them lay on the straight) is not said. v153: nor anything of a copy no lap of which is one (fx.n 0, KIMP.lapsRest). */
 const sumOf = k => {
-  const s = k && k.trace && typeof k.trace === 'object' && k.trace.sum && typeof k.trace.sum === 'object' && !(k.fx && k.fx.n === 0) ? k.trace.sum : null, o = s && s.one, cs = o ? layCorners(k) : [];
+  const s = k && k.trace && typeof k.trace === 'object' && k.trace.sum && typeof k.trace.sum === 'object' && !(k.fx && k.fx.n === 0) ? k.trace.sum : null, o = s && s.one && !(k.a && k.a.clean && k.a.clean.length < 3) ? s.one : null, cs = o ? layCorners(k) : [];   // v171: fewer than three laps at pace name no corner (KL.sumOf)
+  if (s && s.one && !o) return Object.assign({}, s, { one: null });
   if (!cs.length) return o ? Object.assign({}, s, { one: Object.assign({}, o, { own: k._id }) }) : s;   // v151: numbered along that session's own line, as KL.sumOf
   const at = cornerId(k.fx.lk, o.corner), i = cs.findIndex(c => String(c.id) === at);
   return Object.assign({}, s, { one: i < 0 ? null : Object.assign({}, o, { corner: at, i, name: cs[i].name || '' }, !(k.trace.v >= 3) && oneClose(cs, cs[i]) ? { kind: '' } : null) });
