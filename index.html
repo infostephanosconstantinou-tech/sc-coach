@@ -2069,7 +2069,7 @@ const sumOf = k => {
 };
 /** v152: a corner with another one's apex in the 40 m before or after it (31yb-kmath.js close; web/test/unit/coachcorners.test.mjs holds the two together): the reason
     his computer gave for it before v152 («brakes 41 m earlier») could be that other corner's braking, so it is not said until the session has come up again */
-function oneClose(cs, c) { return cs.some(x => x.id !== c.id && ((x.dA < c.dA && x.dA > c.d0 - 40) || (x.dA > c.dA && x.dA < c.d1 + 40))); }
+function oneClose(cs, c) { return cs.some(x => x.id !== c.id && !(x.soft && !c.soft) && ((x.dA < c.dA && x.dA > c.d0 - 40) || (x.dA > c.dA && x.dA < c.d1 + 40))); }
 const fin = v => typeof v === 'number' && isFinite(v);
 const ONE_WHY = {
   brake: m => `${Lg('φρενάρει', 'brakes')} ${m} ${Lg('m νωρίτερα από τον πιο γρήγορο γύρο του εκεί', 'm earlier than his fastest lap there')}`,
@@ -2397,22 +2397,39 @@ const MEASURED = {
   'l7igt75iv-104': '42/84/128 206/268/314 408/468/504 562/618/650 678/708/724 732/768/786 794/830/862 886/916/936 948/998/1020',
   'l7igu75j5-103': '1/36/78 134/184/220 248/276/292 298/338/358 366/396/432 456/490/514 526/570/606 634/680/728 808/868/910',
 };
+/* v183: the circuit's gentle corners (the 1st, 3rd and 5th of its twelve), which the nine above leave out: KL.GENTLE in SC, equal by the same test */
+const GENTLE = {
+  'l7ih175iw-105': '40/66/84R 186/210/240L 334/344/356L',
+  'l7ih075iw-103': '38/63/80R 188/209/238L 330/341/353L',
+  'l7ih175iw-109': '39/67/85R 186/210/241L 344/354/366L',
+  'l7igt75iv-104': '361/388/407R 504/528/559L 650/659/670L',
+  'l7igu75j5-103': '78/101/130L 220/230/242L 957/983/1001R',
+};
+/** corners with those of them that are not there yet, each with the next free id: as KL has them (31yc-klayout.js, gentle) */
+function gentle(C, lk) {
+  if (GENTLE[lk]) {
+    let top = 0; C.forEach(c => { const m = /^c(\d+)$/.exec(c.id); if (m && +m[1] > top) top = +m[1]; });
+    GENTLE[lk].split(' ').forEach(x => { const [d0, dA, d1] = x.slice(0, -1).split('/').map(Number); if (!C.some(c => c.dA >= d0 && c.dA <= d1)) C.push({ id: `c${++top}`, d0, dA, d1, soft: true }); });
+  }
+  return C.sort((a, b) => a.d0 - b.d0);
+}
 /** the corners of a stored layout (settings/klayouts), in track order, as SC reads them (KL.all); [] when it is not known here. A layout from
     before v150 holds the corners the speed of one lap gave (one missing, two on a straight) until a device of Stefanos's with v150 and signal
     writes the right ones there (KL.mend). Until then they are the nine above: a stored corner that lies in one of them gives it its id (the
     notes' pins and trace.sum go by the id), one that had none gets the next free id. A layout v150 wrote (cr 2) or he changed himself (his
-    own borders, a name) is read as it stands. */
+    own borders, a name) is read as it stands, with the gentle ones it has not (v183: they are in what SC writes from then on, cr 3). */
 function layOf(lk) {
   const lay = lk && S.layouts ? S.layouts[lk] : null, C = lay && Array.isArray(lay.corners) ? lay.corners.filter(c => c && c.id && typeof c.d0 === 'number') : [];
   const his = lay && (lay.ed || lay.preset === 'custom' || lay.preset === 'lens' || [].concat(lay.gates || [], lay.corners || []).some(x => x && x.name));
-  if (!lay || lay.cr >= 2 || his || !MEASURED[lk]) return C.sort((a, b) => a.d0 - b.d0);
+  if (!lay || lay.cr >= 3) return C.sort((a, b) => a.d0 - b.d0);
+  if (lay.cr >= 2 || his || !MEASURED[lk]) return gentle(C, lk);
   let top = 0; C.forEach(c => { const m = /^c(\d+)$/.exec(c.id); if (m && +m[1] > top) top = +m[1]; });
   const took = new Set();
-  return MEASURED[lk].split(' ').map(x => {
+  return gentle(MEASURED[lk].split(' ').map(x => {
     const [d0, dA, d1] = x.split('/').map(Number), c = C.filter(q => !took.has(q) && q.dA >= d0 && q.dA <= d1).sort((p, q) => Math.abs(p.dA - dA) - Math.abs(q.dA - dA))[0];
     if (c) took.add(c);
     return { id: c ? c.id : `c${++top}`, d0, dA, d1 };
-  });
+  }), lk);
 }
 /* v152: one road, one layout. Daytona is stored five times, each with its own start line and its own corner 1; SC reads every session of the road on
    one of them (KL.main) and writes into the others which one, and which corner of it each of theirs is (settings/klayouts, road: { to, c }, KL.mend).
